@@ -5,9 +5,11 @@ import { Library } from "./Library";
 import { Header } from "./Header";
 import { Lightbox } from "./Lightbox";
 import { Desk } from "./Desk";
+import { useAppearance } from "./AppearancePanel";
 import { Popup } from "./Popup";
 export function FileManager(props: FileManagerProps) {
   const drive = useFileManager(props);
+  const resolved = useAppearance(drive.appearance);
   const {
     t,
     language,
@@ -27,6 +29,8 @@ export function FileManager(props: FileManagerProps) {
     <Context.Provider value={drive}>
       <div
         tabIndex={-1}
+        data-theme={resolved.theme}
+        data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
         lang={language}
         className={[

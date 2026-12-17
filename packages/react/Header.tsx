@@ -3,7 +3,7 @@ import {
   Undo2,
   Redo2,
   Search,
-  Keyboard,
+  Settings2,
   Command,
   Check,
   X,
@@ -15,7 +15,7 @@ import { Icon } from "./shared";
 export function Header() {
   const {
     t,
-    showDemoInfo,
+
     language,
     available,
     canSwitchLocale,
@@ -118,9 +118,9 @@ export function Header() {
           </label>
         )}
         <Icon
-          icon={Keyboard}
-          label={t(showDemoInfo ? "help" : "shortcuts")}
-          onClick={() => show({ type: "help" })}
+          icon={Settings2}
+          label={t("appearance")}
+          onClick={() => show({ type: "appearance" })}
         />
         {mode !== "preview" && (
           <button

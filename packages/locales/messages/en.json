@@ -156,5 +156,12 @@
   "toggleItem": "Toggle selection",
   "previewFailed": "Couldn’t load the preview. Try downloading the original.",
   "previewLarge": "This file exceeds the preview size limit.",
-  "previewLoading": "Loading preview…"
+  "previewLoading": "Loading preview…",
+  "theme": "Theme",
+  "appearance": "Appearance",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "reduceMotion": "Reduce motion",
+  "motionHint": "Device settings that reduce motion always apply."
 }

@@ -51,6 +51,19 @@ See the [component contract](ARCHITECTURE.md#host-integration) for events, data 
 }
 ```
 
+## Appearance
+
+Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.
+
+```tsx
+<FileManager
+  initialFiles={files}
+  defaultAppearance={{ theme: "system", reduceMotion: false }}
+  fileIcon={(item) => item.name.endsWith(".zip") ? <span>ZIP</span> : null}
+  onAppearanceChange={(next) => console.log(next.theme)}
+/>
+```
+
 ## Custom previews
 
 Supply a renderer for any supported type. This example replaces the built-in video player in both preview surfaces.
@@ -86,6 +99,18 @@ Press Space on a focused item for Quick Look. Arrow keys step through items. Esc
 - Try PDF, audio, video and source previews. Step away during playback and confirm it stops. Check download recovery for invalid, oversized and unsupported files.
 - Import the same local image twice. Verify distinct names and working previews. Open the built HTML offline.
 - Embed the component with custom entries and theme tokens. With a file row focused, press Ctrl+Space, Delete and Ctrl/⌘+Z. Verify the file returns and the host receives one callback per change. Focus an adjacent host control and check that Ctrl/⌘+Z leaves the file manager alone.
+
+### Phase 3 appearance checks
+
+In Chrome, Tab from search to the command button in Library, Lightbox and Organize. Check for a visible focus outline. Use the keyboard to select a theme, close the dialog and verify focus returns. Change the device theme and motion preference while System is active. Reload to check the saved choice.
+
+The built-in palettes were checked in Chrome with reduced motion enabled. Each view displayed a 2px focus ring and zero transition duration on the command button. These are the minimum foreground/background ratios from 30 sampled text pairs across both themes. They cover titles, secondary text, actions, selected navigation and summaries. They are a sample of the built-in UI.
+
+| View | Light | Dark |
+| --- | --- | --- |
+| Library | 5.78:1 | 6.44:1 |
+| Lightbox | 6.07:1 | 8.89:1 |
+| Organize | 5.69:1 | 7.24:1 |
 
 ## Credits
 

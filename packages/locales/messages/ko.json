@@ -138,5 +138,12 @@
   "toggleItem": "선택 전환",
   "previewFailed": "미리보기를 불러오지 못했습니다. 원본을 다운로드해 보세요.",
   "previewLarge": "미리보기 용량 제한을 초과한 파일입니다.",
-  "previewLoading": "미리보기 불러오는 중…"
+  "previewLoading": "미리보기 불러오는 중…",
+  "theme": "테마",
+  "appearance": "화면 설정",
+  "light": "라이트",
+  "dark": "다크",
+  "system": "시스템",
+  "reduceMotion": "동작 줄이기",
+  "motionHint": "기기에서 동작 줄이기를 켜면 항상 적용됩니다."
 }

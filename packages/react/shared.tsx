@@ -9,6 +9,10 @@ import {
   List,
   ArrowDownWideNarrow,
   FileText,
+  FileCode,
+  Film,
+  Music,
+  FileType,
   Files,
   type LucideIcon,
 } from "lucide-react";
@@ -48,8 +52,23 @@ export function FolderArt({ item }: { item: Entry }) {
   );
 }
 export function Thumb({ item }: { item: Entry }) {
+  const { fileIcon } = useDrive();
   const [broken, setBroken] = useState(false);
   if (item.folder) return <FolderArt item={item} />;
+  const custom = fileIcon?.(item);
+  if (custom != null)
+    return (
+      <div className="doc custom-icon" aria-hidden>
+        {custom}
+      </div>
+    );
+  const Symbol = {
+    pdf: FileType,
+    video: Film,
+    audio: Music,
+    code: FileCode,
+    image: FileText,
+  }[previewKind(item) ?? "image"];
   if (
     previewKind(item) === "image" &&
     !tooLarge(item, "image") &&
@@ -66,7 +85,7 @@ export function Thumb({ item }: { item: Entry }) {
     );
   return (
     <div className="doc">
-      <FileText />
+      <Symbol />
       {item.name.split(".").pop()?.slice(0, 6).toUpperCase()}
     </div>
   );

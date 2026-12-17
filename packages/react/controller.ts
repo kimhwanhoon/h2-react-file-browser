@@ -33,7 +33,11 @@ import { surfaceShortcut } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported } from "./browser";
 
+import type { Appearance } from "./appearance";
 export interface FileManagerProps {
+  defaultAppearance?: Partial<Appearance>;
+  onAppearanceChange?: (appearance: Appearance) => void;
+  fileIcon?: (item: Entry) => React.ReactNode;
   renderers?: PreviewRenderers;
   initialFiles?: readonly Entry[];
   defaultView?: Layout;
@@ -49,7 +53,7 @@ export interface FileManagerProps {
 
 export type DialogState =
   | { type: "create"; parent?: string; item?: undefined }
-  | { type: "help" | "move" | "commands"; item?: Entry }
+  | { type: "help" | "move" | "commands" | "appearance"; item?: Entry }
   | { type: "actions" | "rename" | "tag" | "quick"; item: Entry };
 
 type Layout = "grid" | "list" | "columns";
@@ -65,6 +69,9 @@ type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
+  defaultAppearance,
+  onAppearanceChange,
+  fileIcon,
   renderers,
   defaultView = "grid",
   locale,
@@ -75,6 +82,14 @@ export function useFileManager({
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileManagerProps) {
+  const [appearance, setAppearance] = useState<Appearance>({
+    theme: defaultAppearance?.theme ?? "system",
+    reduceMotion: defaultAppearance?.reduceMotion ?? false,
+  });
+  function changeAppearance(next: Appearance) {
+    setAppearance(next);
+    onAppearanceChange?.(next);
+  }
   const container = useRef<HTMLDivElement>(null);
   const [localLanguage, setLanguage] = useState("en");
   const available = useMemo(
@@ -655,6 +670,9 @@ export function useFileManager({
   });
   const drive = {
     ...i18n,
+    appearance,
+    changeAppearance,
+    fileIcon,
     renderers,
     available,
     container,

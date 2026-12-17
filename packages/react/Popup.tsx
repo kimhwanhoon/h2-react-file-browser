@@ -15,6 +15,7 @@ import {
   ArchiveRestore,
 } from "lucide-react";
 import { useDrive, type DialogState } from "./controller";
+import { AppearancePanel } from "./AppearancePanel";
 import { QuickLook, Commands } from "./Surfaces";
 import { Icon, Dot } from "./shared";
 export function Popup({ modal }: { modal: DialogState }) {
@@ -66,7 +67,9 @@ export function Popup({ modal }: { modal: DialogState }) {
       .querySelector<HTMLElement>(".quick-body")
       ?.focus({ preventScroll: true });
     dialog.querySelector<HTMLButtonElement>(".menu button")?.focus();
-    dialog.querySelector("input")?.select();
+    dialog
+      .querySelector<HTMLInputElement>("input:not([type=checkbox])")
+      ?.select();
     return () => {
       dialog.close();
       if (trigger instanceof HTMLElement && trigger.isConnected)
@@ -78,6 +81,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     };
   }, []);
   const titles = {
+    appearance: t("appearance"),
     quick: item?.name,
     commands: t("commands"),
     help: t(showDemoInfo ? "help" : "shortcuts"),
@@ -102,6 +106,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           {titles[type]}
           <Icon label={t("close")} icon={X} onClick={close} />
         </h3>
+        {type === "appearance" && <AppearancePanel />}
         {type === "commands" && <Commands item={item} />}
         {type === "quick" && <QuickLook item={item} />}
         {type === "help" && (
