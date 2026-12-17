@@ -5,6 +5,7 @@ import {
   restoreFiles,
   toggleSelection,
   rangeSelection,
+  columnEntries,
   updateEntries,
   visibleEntries,
   reserveName,
@@ -127,4 +128,17 @@ test("ranges use the displayed order and handle a filtered-out anchor", () => {
   assert.deepEqual(rangeSelection(order, "dir", "a"), ["dir", "c", "a"]);
   assert.deepEqual(rangeSelection(order, "missing", "a"), ["a"]);
   assert.deepEqual(rangeSelection(order, "c", "missing"), []);
+});
+
+test("columns keep sibling IDs and isolate search and trash", () => {
+  const nested = { ...file, id: "deep", parent: folder.id };
+  const input = [file, nested, folder, { ...file, id: "gone", deleted: true }];
+  const query = { place: folder.id, language: "en", sort: "name", query: "" };
+  const ids = (opts) =>
+    columnEntries(input, { ...query, ...opts }, [folder]).map((c) =>
+      c.rows.map((x) => x.id),
+    );
+  assert.deepEqual(ids({}), [["f", "a"], ["deep"]]);
+  assert.deepEqual(ids({ query: "art" }), [["a", "deep"]]);
+  assert.deepEqual(ids({ place: "trash", query: "art" }), [["gone"]]);
 });

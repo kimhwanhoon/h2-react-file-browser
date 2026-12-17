@@ -20,6 +20,7 @@ import {
   Files,
 } from "lucide-react";
 import { type Entry } from "@folio/core";
+import { Columns, Splitter } from "./Columns";
 import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
 import {
@@ -168,14 +169,27 @@ export function Library() {
     dirs,
     files,
     selected,
-    list,
+    layout,
+    thumbnail,
+    sidebar,
+    setSidebar,
+    selectable,
     scrolling,
     setSelected,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected);
   return (
-    <div className="library">
+    <div
+      className="library"
+      style={{ "--side": sidebar + "px" } as React.CSSProperties}
+    >
       <Sidebar />
+      <Splitter
+        value={sidebar}
+        change={setSidebar}
+        label={t("resizeSidebar")}
+        sidebar
+      />
       <main ref={scrolling} {...marquee.handlers}>
         {marquee.overlay}
         <div className="heading">
@@ -256,7 +270,7 @@ export function Library() {
             />
           </div>
         )}
-        {dirs.length > 0 && (
+        {layout !== "columns" && dirs.length > 0 && (
           <section>
             <h3>
               {t("folders")} <small>{number(dirs.length)}</small>
@@ -270,15 +284,32 @@ export function Library() {
         )}
         <div className="file-head">
           <h3>
-            {t("files")} <small>{number(files.length)}</small>
+            {layout === "columns" ? t("itemsLabel") : t("files")}{" "}
+            <small>
+              {number(layout === "columns" ? selectable.length : files.length)}
+            </small>
           </h3>
           <Controls />
         </div>
-        {files.length ? (
-          list ? (
+        {layout === "columns" ? (
+          <Columns />
+        ) : files.length ? (
+          layout === "list" ? (
             <Rows />
           ) : (
-            <div className="grid">
+            <div
+              className="grid"
+              style={
+                thumbnail
+                  ? {
+                      gridTemplateColumns:
+                        "repeat(auto-fill,minmax(min(100%, " +
+                        thumbnail +
+                        "px),1fr))",
+                    }
+                  : undefined
+              }
+            >
               {files.map((x) => (
                 <Card key={x.id} item={x} />
               ))}

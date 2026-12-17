@@ -24,6 +24,7 @@ import {
   updateEntries,
   usedNames,
   visibleEntries,
+  columnEntries,
   toggleSelection,
   rangeSelection,
 } from "@folio/core";
@@ -32,7 +33,7 @@ import { imported } from "./browser";
 
 export interface FileManagerProps {
   initialFiles?: readonly Entry[];
-  defaultView?: "grid" | "list";
+  defaultView?: Layout;
   locale?: string;
   onLocaleChange?: (language: string) => void;
   translations?: Catalogs;
@@ -48,12 +49,13 @@ export type DialogState =
   | { type: "help" | "move"; item?: Entry }
   | { type: "actions" | "rename" | "tag"; item: Entry };
 
+type Layout = "grid" | "list" | "columns";
 interface Visit {
   place: string;
   query: string;
   selected: string[];
   sort: number;
-  list: boolean;
+  layout: Layout;
   offsets: { library: number; desk: number };
 }
 type Mode = "library" | "preview" | "organize";
@@ -99,7 +101,10 @@ export function useFileManager({
     message: string;
     undoable: boolean;
   } | null>(null);
-  const [list, setList] = useState(defaultView === "list");
+  const [layout, changeLayout] = useState<Layout>(defaultView);
+  const [thumbnail, setThumbnail] = useState<number>();
+  const [sidebar, setSidebar] = useState(222);
+  const [pane, setPane] = useState<number[]>([]);
   const [wide, setWide] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -118,9 +123,36 @@ export function useFileManager({
       visibleEntries(items, { place, query, language, sort: sortOrder[sort] }),
     [items, place, query, language, sort],
   );
-  const files = visible.filter((x) => !x.folder);
+  const columns = useMemo(
+    () =>
+      layout === "columns" && mode !== "organize"
+        ? columnEntries(
+            items,
+            { place, query, language, sort: sortOrder[sort] },
+            tree.path(place),
+          )
+        : [],
+    [layout, mode, items, place, query, language, sort, tree],
+  );
   const dirs = visible.filter((x) => x.folder);
-  const selectable = mode === "organize" ? files : [...dirs, ...files];
+  const localFiles = visible.filter((x) => !x.folder);
+  const selectable =
+    mode === "organize"
+      ? localFiles
+      : columns.length
+        ? columns.flatMap((c) => c.rows)
+        : [...dirs, ...localFiles];
+  const files = columns.length
+    ? selectable.filter((x) => !x.folder)
+    : localFiles;
+  function keepLocal() {
+    const ids = new Set(visible.map((x) => x.id));
+    setSelected((s) => s.filter((id) => ids.has(id)));
+  }
+  function setLayout(next: Layout) {
+    if (layout === "columns" && next !== "columns") keepLocal();
+    changeLayout(next);
+  }
   const anchor = useRef<string | null>(null);
   const current = files.find((x) => x.id === focus) || files[0];
   const [previewOrigin, setPreviewOrigin] =
@@ -156,7 +188,7 @@ export function useFileManager({
       query,
       selected,
       sort,
-      list,
+      layout,
       offsets: { ...positions.current },
     };
   }
@@ -166,26 +198,32 @@ export function useFileManager({
       Object.hasOwn(places, next.place) ||
       /^tag[0-2]$/.test(next.place);
     const location = valid ? next.place : "root";
-    const ids = new Set(
-      visibleEntries(items, {
-        place: location,
-        query: next.query,
-        language,
-        sort: sortOrder[next.sort],
-      }).map((x) => x.id),
-    );
+    const options = {
+      place: location,
+      query: next.query,
+      language,
+      sort: sortOrder[next.sort],
+    };
+    const scope =
+      next.layout === "columns" && mode === "library"
+        ? columnEntries(items, options, tree.path(location)).flatMap(
+            (c) => c.rows,
+          )
+        : visibleEntries(items, options);
+    const ids = new Set(scope.map((x) => x.id));
     clear();
     setPlace(location);
     setQuery(next.query);
     setSort(next.sort);
-    setList(next.list);
+    changeLayout(next.layout);
     setSelected(next.selected.filter((id) => ids.has(id)));
     setFocus(null);
     positions.current = { ...next.offsets };
     setVisitId((value) => value + 1);
   }
-  function go(next: string) {
+  function go(next: string, retain = false) {
     if (next === place && !query) {
+      if (retain) return;
       clear();
       return;
     }
@@ -194,9 +232,9 @@ export function useFileManager({
     visit({
       place: next,
       query: "",
-      selected: [],
+      selected: retain ? selected : [],
       sort,
-      list,
+      layout,
       offsets: { library: 0, desk: 0 },
     });
   }
@@ -213,6 +251,7 @@ export function useFileManager({
     setDrawer(false);
     show(null);
     captureScroll();
+    if (next === "organize" && layout === "columns") keepLocal();
     setMode(next);
   }
   // A deleted row or dismissed dialog can take the shortcut target with it.
@@ -598,8 +637,15 @@ export function useFileManager({
     setDrawer,
     sort,
     setSort,
-    list,
-    setList,
+    layout,
+    setLayout,
+    columns,
+    thumbnail,
+    setThumbnail,
+    sidebar,
+    setSidebar,
+    pane,
+    setPane,
     files,
     dirs,
 

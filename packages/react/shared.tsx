@@ -1,6 +1,7 @@
 import { useState, type ButtonHTMLAttributes } from "react";
 import {
   LayoutGrid,
+  Columns3,
   Star,
   ChevronRight,
   Check,
@@ -66,9 +67,23 @@ export function Thumb({ item }: { item: Entry }) {
   );
 }
 export function Controls() {
-  const { t, sort, setSort, mode, list, setList } = useDrive();
+  const { t, sort, setSort, mode, layout, setLayout, thumbnail, setThumbnail } =
+    useDrive();
   return (
     <div className="controls">
+      {mode === "library" && layout === "grid" && (
+        <input
+          className="thumb-size"
+          aria-label={t("thumbnailSize")}
+          title={t("thumbnailSize")}
+          type="range"
+          min="112"
+          max="340"
+          step="4"
+          value={thumbnail ?? 204}
+          onChange={(e) => setThumbnail(+e.target.value)}
+        />
+      )}
       <label className="sort">
         <ArrowDownWideNarrow />
         {[t("newest"), t("byName"), t("bySize")][sort]}
@@ -87,14 +102,20 @@ export function Controls() {
           <Icon
             icon={LayoutGrid}
             label={t("grid")}
-            aria-pressed={!list}
-            onClick={() => setList(false)}
+            aria-pressed={layout === "grid"}
+            onClick={() => setLayout("grid")}
           />
           <Icon
             icon={List}
             label={t("list")}
-            aria-pressed={list}
-            onClick={() => setList(true)}
+            aria-pressed={layout === "list"}
+            onClick={() => setLayout("list")}
+          />
+          <Icon
+            icon={Columns3}
+            label={t("columns")}
+            aria-pressed={layout === "columns"}
+            onClick={() => setLayout("columns")}
           />
         </div>
       )}

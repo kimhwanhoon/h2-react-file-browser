@@ -52,7 +52,7 @@ export function Gallery() {
 | Prop | Behavior |
 | --- | --- |
 | `initialFiles` | Readonly entry array, initially empty by default. The manager owns subsequent edits. |
-| `defaultView` | Initial library layout, either `grid` (default) or `list`. |
+| `defaultView` | Initial library layout, one of `grid` (default), `list` and `columns`. |
 | `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
 | `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. |
 | `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
@@ -65,7 +65,7 @@ export function Gallery() {
 Use unique stable IDs. Reserve `root`, `recent`, `stars`, `trash` and `tag` followed by digits for built-in views. A top-level item has parent `root`. Nested folders use parent IDs. On mount, a missing or invalid parent is repaired at the root. Cycles are broken at the first back edge in input order. The sidebar renders child branches on expansion. Back and forward restore the search, layout, sort, visible selection and scroll offsets by ID. Dates use Unix milliseconds, sizes use bytes, and tag indices identify review, approved and reference. Treat the URL as a trusted browser-readable source. In-memory blob URLs expire when the manager unmounts.
 
 1. The controller derives visible entries from the active location, query, sort and language. Search spans active folders. Trash remains isolated.
-2. Grid and rows share a range anchor and the same filtered order with folders first. The organizer uses files as sources and folders as targets. Right-click, Shift+F10 and the actions button resolve the same IDs. A selected item acts on the group, an unselected item acts alone. Opening a preview saves the origin and scroll offset. Returning restores that view.
+2. Grid and rows share a range anchor and the same filtered order with folders first. Columns keep selections on the visible branch and drop IDs that leave it. Search and smart locations use a single pane. The organizer uses files as sources and folders as targets. Right-click, Shift+F10 and the actions button resolve the same IDs. A selected item acts on the group, an unselected item acts alone. Opening a preview saves the origin and scroll offset. Returning restores that view.
 3. Copy and cut use an instance-local clipboard of stable IDs. Paste resolves live entries, collapses overlapping subtrees and rejects transfers into a selected branch. A copy remaps every active descendant ID. Moves preserve IDs. Existing names receive a numbered suffix. Trash groups descendants by deletion root and leaves earlier deletions independent. Restoration falls back to root when a parent is unavailable.
 4. Each instance retains up to 50 edit snapshots of entries, location and query. Commands share unchanged entry objects across snapshots. A batch produces a single step, including when some entries were skipped. No-op and rejected commands leave both stacks intact. A successful edit clears redo. Undo and redo exchange the current snapshot with the top of the opposite stack and clear the selection. Navigation history is independent. Reloading the playground resets file state and history.
 

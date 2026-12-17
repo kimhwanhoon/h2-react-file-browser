@@ -125,5 +125,10 @@
   "rangeSelect": "범위 선택",
   "contextActions": "항목 메뉴",
   "redoLast": "다시 실행",
-  "redone": "변경을 다시 실행했습니다"
+  "redone": "변경을 다시 실행했습니다",
+  "columns": "열 보기",
+  "thumbnailSize": "썸네일 크기",
+  "resizeSidebar": "사이드바 너비",
+  "resizePane": "열 너비",
+  "itemsLabel": "항목"
 }

@@ -185,3 +185,29 @@ export function rangeSelection(
   if (start < 0) return [target];
   return ordered.slice(Math.min(start, end), Math.max(start, end) + 1);
 }
+
+// Preserve folder-first order inside each visible branch. Search and smart
+// locations have one flat result pane, even when matching nested folders.
+export function columnEntries(
+  entries: readonly Entry[],
+  query: Query,
+  path: readonly Entry[],
+) {
+  const parents =
+    query.query.trim() || !path.length
+      ? [query.place]
+      : ["root", ...path.map((x) => x.id)];
+  const groups = new Map(parents.map((parent) => [parent, [] as Entry[]]));
+  if (parents.length > 1)
+    for (const item of entries) groups.get(item.parent)?.push(item);
+  return parents.map((parent) => {
+    const rows = visibleEntries(
+      parents.length === 1 ? entries : groups.get(parent)!,
+      { ...query, place: parent },
+    );
+    return {
+      parent,
+      rows: [...rows.filter((x) => x.folder), ...rows.filter((x) => !x.folder)],
+    };
+  });
+}

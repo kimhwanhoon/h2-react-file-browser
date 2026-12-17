@@ -1854,3 +1854,190 @@
     }
   }
 }
+.folio {
+  .library aside {
+    max-width: calc(38% - 10px);
+  }
+  .splitter {
+    width: 10px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    touch-action: none;
+    position: relative;
+    z-index: 2;
+    user-select: none;
+  }
+  .splitter:after {
+    content: "";
+    position: absolute;
+    inset: 0 4px;
+    border-radius: 4px;
+  }
+  .splitter:is(:hover, :focus-visible, :active):after {
+    background: var(--accent);
+  }
+  .sidebar-grip {
+    margin-inline: -5px;
+  }
+  .thumb-size {
+    width: 78px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+  .panes {
+    display: flex;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    height: clamp(262px, calc(var(--folio-height, 100dvh) - 290px), 850px);
+    overscroll-behavior-x: contain;
+  }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    flex: none;
+    max-width: calc(100% - 10px);
+    border-right: 1px solid var(--line);
+  }
+  .pane h4 {
+    margin: 0;
+    padding: 13px 15px;
+    background: var(--tint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-bottom: 1px solid var(--line);
+  }
+  .pane .splitter {
+    position: absolute;
+    inset: 0 -5px 0 auto;
+  }
+  .branch {
+    overflow: auto;
+    padding: 6px;
+    flex: 1;
+  }
+  .branch-row,
+  .branch-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .branch-row {
+    padding: 4px 2px 4px 6px;
+    border-radius: 8px;
+  }
+  .branch-row:hover {
+    background: var(--hover);
+  }
+  .branch-row:is(.picked, .over),
+  .branch-row:has([aria-current]) {
+    background: var(--light);
+    color: var(--accent);
+  }
+  .branch-name {
+    min-width: 0;
+    flex: 1;
+    justify-content: start;
+    padding-block: 4px;
+  }
+  .branch-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .branch-name > span {
+    flex: 1;
+    text-align: left;
+  }
+  .branch-name :is(.folder-art, img, .doc) {
+    width: 27px;
+    height: 22px;
+    border-radius: 4px;
+    object-fit: cover;
+    flex-shrink: 0;
+    font-size: 0;
+  }
+  .branch-name > svg {
+    width: 14px;
+  }
+  .branch-row > .icon {
+    width: 22px;
+  }
+  .branch-row > .check {
+    width: 15px;
+    height: 15px;
+  }
+  .pane-empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+  }
+  @container (max-width:520px) {
+    .file-head {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .controls {
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .thumb-size {
+      width: 62px;
+    }
+  }
+  @media (max-width: 890px) {
+    .sidebar-grip {
+      display: none;
+    }
+    .library aside.shown {
+      max-width: 85%;
+    }
+  }
+}
+.folio {
+  .inspect-space {
+    flex: 1;
+    min-width: 0;
+    container-type: inline-size;
+    background: var(--tint);
+  }
+  .inspect-card {
+    display: none;
+  }
+  @container (min-width:220px) {
+    .inspect-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      padding: 24px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .inspect-card > :first-child {
+      margin-bottom: 14px;
+    }
+    .inspect-card img {
+      max-width: 100%;
+      max-height: 68%;
+      object-fit: contain;
+      box-shadow: 0 10px 24px #17245515;
+      border-radius: 12px;
+    }
+    .inspect-card .folder-art {
+      width: 98px;
+      height: 76px;
+    }
+    .inspect-card .doc {
+      width: 104px;
+      height: 120px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+  }
+}

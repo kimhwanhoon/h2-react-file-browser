@@ -41,7 +41,7 @@ export function useMarquee(
       return;
     if (
       e.target.closest(
-        "button, a, input, select, label, [data-entry], .clipboard, .columns, .heading, .selection",
+        "button, a, input, select, label, [data-entry], .clipboard, .columns, .panes, .heading, .selection",
       )
     )
       return;

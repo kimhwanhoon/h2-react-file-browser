@@ -59,6 +59,7 @@ Use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header button
 
 ## Browser checks
 
+- In Column view, select a file and follow Photo archive → Fieldwork → Iceland. Use the arrow keys to move between columns. Drag a divider or focus it and use arrows, Home or End. Return to the grid and adjust thumbnail size.
 - Open the desktop and 390px mobile layouts. Search for Casa, clear the query, switch to list view and sort by name.
 - Select a file, open a preview, navigate by arrow keys or swipe, and return. Confirm the selection and scroll position.
 - Sort and filter, select a range with Shift-click, then switch to list view. Check the same items with Space and Shift+Space. Open actions with Shift+F10 or right-click. Drag from a gap to select a rectangle. Ctrl or ⌘ adds to the selection.

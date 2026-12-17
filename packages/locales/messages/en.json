@@ -143,5 +143,10 @@
   "rangeSelect": "Select range",
   "contextActions": "Item actions",
   "redoLast": "Redo last change",
-  "redone": "Change redone"
+  "redone": "Change redone",
+  "columns": "Column view",
+  "thumbnailSize": "Thumbnail size",
+  "resizeSidebar": "Sidebar width",
+  "resizePane": "Column width",
+  "itemsLabel": "Items"
 }
