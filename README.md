@@ -81,6 +81,10 @@ function handleAction(action: FileAction) {
 
 Import the `FileAction` type from `@folio/react`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files in the same order as the new IDs. File bytes stay in the browser.
 
+### Extend the toolbar and item menu
+
+See [exampleActions](apps/playground/exampleActions.ts) for a shared action with English and Korean labels. Pass the result as `<FileManager initialFiles={files} {...exampleActions(ids => console.log(ids))} />`. Each factory receives `{ ids, entries, language, place }` and returns buttons with a stable `id`, a text `label`, optional `icon` and `disabled`, and an `onSelect(context)` callback. Use `hidden` to omit named built-ins on that surface. Keyboard shortcuts and other surfaces remain available.
+
 ## Appearance
 
 Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.

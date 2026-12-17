@@ -1,19 +1,6 @@
 import { useState, useRef, useLayoutEffect } from "react";
-import {
-  Folder,
-  Star,
-  Trash2,
-  Copy,
-  Scissors,
-  ClipboardPaste,
-  X,
-  Download,
-  FolderInput,
-  Pencil,
-  Tag,
-  Eye,
-  ArchiveRestore,
-} from "lucide-react";
+import { Folder, X } from "lucide-react";
+import { ItemActions } from "./ActionButtons";
 import { useDrive, type DialogState } from "./controller";
 import { AppearancePanel } from "./AppearancePanel";
 import { QuickLook, Commands } from "./Surfaces";
@@ -26,19 +13,12 @@ export function Popup({ modal }: { modal: DialogState }) {
     labels,
     show,
     rename,
-    star,
-    stage,
-    trash,
-    clipIds,
-    paste,
     tag,
-    open,
     folders,
     tree,
     selected,
     mode,
     move,
-    restore,
   } = useDrive();
   const { type, item } = modal;
   const bulk =
@@ -67,7 +47,11 @@ export function Popup({ modal }: { modal: DialogState }) {
     dialog
       .querySelector<HTMLElement>(".quick-body")
       ?.focus({ preventScroll: true });
-    dialog.querySelector<HTMLButtonElement>(".menu button")?.focus();
+    dialog
+      .querySelector<HTMLButtonElement>(
+        ".menu button:not(:disabled), .menu a[href]",
+      )
+      ?.focus();
     dialog
       .querySelector<HTMLInputElement>("input:not([type=checkbox])")
       ?.select();
@@ -165,93 +149,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           </form>
         )}
         <div className="menu">
-          {type === "actions" && (
-            <>
-              {!bulk && (
-                <button onClick={() => show({ type: "quick", item })}>
-                  <Eye />
-                  {t("quick")}
-                </button>
-              )}
-              {bulk ? null : item.folder ? (
-                !item.deleted && (
-                  <button onClick={() => open(item)}>
-                    <Folder />
-                    {t("openFolder")}
-                  </button>
-                )
-              ) : (
-                <>
-                  <button onClick={() => open(item)}>
-                    <Eye />
-                    {t("preview")}
-                  </button>
-                  <a href={item.url} download={item.name} onClick={close}>
-                    <Download />
-                    {t("download")}
-                  </a>
-                </>
-              )}
-              {item.deleted ? (
-                <button onClick={() => restore(ids)}>
-                  <ArchiveRestore />
-                  {t("restore")}
-                </button>
-              ) : (
-                <>
-                  <button onClick={() => stage(ids, false)}>
-                    <Copy />
-                    {t("copyItem")}
-                  </button>
-                  <button onClick={() => stage(ids, true)}>
-                    <Scissors />
-                    {t("cut")}
-                  </button>
-                  {!bulk && item.folder && !!clipIds.length && (
-                    <button
-                      onClick={() => {
-                        paste(item.id);
-                        close();
-                      }}
-                    >
-                      <ClipboardPaste />
-                      {t("pasteInto")}
-                    </button>
-                  )}
-                  {!bulk && !item.folder && (
-                    <>
-                      <button onClick={() => star(item)}>
-                        <Star />
-                        {item.star ? t("removeFavorite") : t("favorite")}
-                      </button>
-                      <button onClick={() => show({ type: "tag", item })}>
-                        <Tag />
-                        {t("editTag")}
-                      </button>
-                    </>
-                  )}
-                  {!bulk && (
-                    <button onClick={() => show({ type: "rename", item })}>
-                      <Pencil />
-                      {t("rename")}
-                    </button>
-                  )}
-                  <button
-                    onClick={() =>
-                      show(bulk ? { type: "move" } : { type: "move", item })
-                    }
-                  >
-                    <FolderInput />
-                    {t("move")}
-                  </button>
-                  <button className="danger" onClick={() => trash(ids)}>
-                    <Trash2 />
-                    {t("toTrash")}
-                  </button>
-                </>
-              )}
-            </>
-          )}
+          {type === "actions" && <ItemActions item={item} ids={ids} />}
           {type === "move" &&
             [{ id: "root", name: t("root") }, ...folders].map((x) => (
               <button

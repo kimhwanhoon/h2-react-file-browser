@@ -36,8 +36,11 @@ import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
 
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
+import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
 import type { Appearance } from "./appearance";
 export interface FileManagerProps {
+  toolbar?: ActionGroup<ToolbarAction>;
+  itemMenu?: ActionGroup<ItemMenuAction>;
   defaultAppearance?: Partial<Appearance>;
   onAppearanceChange?: (appearance: Appearance) => void;
   fileIcon?: (item: Entry) => React.ReactNode;
@@ -75,6 +78,8 @@ const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
   files: controlledFiles,
+  toolbar,
+  itemMenu,
   defaultAppearance,
   onAppearanceChange,
   fileIcon,
@@ -756,6 +761,8 @@ export function useFileManager({
   });
   const drive = {
     ...i18n,
+    toolbar,
+    itemMenu,
     appearance,
     changeAppearance,
     fileIcon,

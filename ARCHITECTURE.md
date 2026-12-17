@@ -63,6 +63,7 @@ export function Gallery() {
 | `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `folio.appearance` when storage is available. Embedded instances keep their own settings. |
 | `fileIcon` | Receives an entry and returns a decorative React node for the file thumbnail. Return null or undefined to retain the built-in thumbnail. |
 | `renderers` | Optional React components keyed by `image`, `pdf`, `video`, `audio` or `code`. Each receives `{ item, onError }` and unmounts on file changes. |
+| `toolbar`, `itemMenu` | Each accepts a typed `hidden` list and an `actions(context)` factory. The library toolbar receives selected IDs. The menu receives the active group or just its target. Hiding a button affects that surface only. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |
 

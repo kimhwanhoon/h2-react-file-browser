@@ -1,3 +1,4 @@
+import { actionContext } from "../packages/react/extensions.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { describeAction } from "../packages/react/actions.ts";
@@ -28,4 +29,12 @@ test("batch metadata includes only affected IDs and maps deep copies", () => {
     describeAction(items, entries, { type: "undo" }).ids,
     event.ids,
   );
+});
+test("extension contexts preserve target order and omit missing IDs", () => {
+  const group = actionContext(entries, ["y", "stale", "x"], "recent", "ko");
+  assert.deepEqual(group.ids, ["y", "x"]);
+  assert.deepEqual(group.entries, [entries[2], entries[1]]);
+  assert.equal(group.language, "ko");
+  assert.equal(group.place, "recent");
+  assert.deepEqual(actionContext(entries, ["x"], "f", "en").ids, ["x"]);
 });

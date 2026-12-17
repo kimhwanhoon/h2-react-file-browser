@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { type Entry } from "@folio/core";
 import { Columns, Splitter } from "./Columns";
+import { CustomButtons } from "./ActionButtons";
 import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
 import {
@@ -160,6 +161,7 @@ export function Library() {
     setClipboard,
     clipboard,
     canGoBack,
+    toolbar,
     canGoForward,
     folder,
     query,
@@ -228,14 +230,15 @@ export function Library() {
             <h1>{query ? t("results") : title}</h1>
           </div>
           <div className="buttons">
-            {folder && (
+            <CustomButtons ids={selected} />
+            {folder && !toolbar?.hidden?.includes("rename") && (
               <Icon
                 label={t("renameFolder")}
                 icon={Pencil}
                 onClick={() => show({ type: "rename", item: folder })}
               />
             )}
-            {
+            {!toolbar?.hidden?.includes("create") && (
               <button
                 className="outline"
                 onClick={() => show({ type: "create" })}
@@ -243,11 +246,16 @@ export function Library() {
                 <FolderPlus />
                 {t("newFolder")}
               </button>
-            }
-            <button className="primary" onClick={() => input.current?.click()}>
-              <Upload />
-              {t("upload")}
-            </button>
+            )}
+            {!toolbar?.hidden?.includes("upload") && (
+              <button
+                className="primary"
+                onClick={() => input.current?.click()}
+              >
+                <Upload />
+                {t("upload")}
+              </button>
+            )}
           </div>
         </div>
         {!!clipIds.length && (
