@@ -83,11 +83,11 @@ Controlled replacements preserve visible selection and navigation by ID. Missing
 
 The host owns data access, authorization and any durable storage. Folio provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
 
-[Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4) plans controlled entries, action callbacks, customizable controls and host-supplied status views. The table above documents the API available today.
+[Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4) adds controlled entries, typed callbacks, customizable controls and host-supplied status views. [The example panels](apps/playground/examplePanels.tsx) share a seed and locale while each instance owns its navigation and selection. The host can decline a proposal without changing the displayed files.
 
 ## Styling and localization
 
-The [stylesheet](packages/react/style.css) scopes element selectors to `.folio`. Library variables are `--folio-bg`, `--folio-ink`, `--folio-muted`, `--folio-line`, `--folio-tint`, `--folio-hover`, `--folio-accent` `--folio-light` and `--folio-on-accent`. Lightbox and Organize use their own palettes. The height token applies across views. The root exposes resolved `data-theme` and `data-motion` attributes. Check custom text, backgrounds and focus indicators together in both color schemes.
+The [stylesheet](packages/react/style.css) scopes element selectors to `.folio`. Library variables are `--folio-bg`, `--folio-ink`, `--folio-muted`, `--folio-line`, `--folio-tint`, `--folio-hover`, `--folio-accent`, `--folio-light` and `--folio-on-accent`. Lightbox and Organize use their own palettes. The height token applies across views. Each manager uses a named inline-size container so nested layout breakpoints follow the component width. The root exposes resolved `data-theme` and `data-motion` attributes. Check custom text, backgrounds and focus indicators together in both color schemes.
 
 ```css
 .gallery {

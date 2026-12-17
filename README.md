@@ -15,14 +15,23 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the playground](http://127.0.0.1:4173). Refresh after editing source files to rebuild the page. Stop the local server with Ctrl+C.
+Open [the playground](http://127.0.0.1:4173) or [compare the two React examples](http://127.0.0.1:4173/examples). Refresh after editing source files to rebuild the page. Stop the local server with Ctrl+C.
 
 | Command | Result |
 | --- | --- |
 | `pnpm check-types` | Check all packages and the playground in strict TypeScript mode. |
 | `pnpm test` | Run Node tests for core operations and translations. |
-| `pnpm build` | Generate a self-contained `Folio.html` at the workspace root. Open it directly in a browser. |
+| `pnpm build` | Open `Folio.html` or `dist/Folio-Examples.html` directly in a browser after the build. Both are self-contained. |
 | `pnpm check` | Run the three checks above in order. |
+
+## Compare the examples
+
+[Standalone and Controlled](apps/playground/examplePanels.tsx) start with the same sample files. The first uses `initialFiles` and internal history. The second uses `files`, `onFileAction` and the [custom actions](apps/playground/exampleActions.ts). Neither requires a service or credentials.
+
+1. Rename a file on the left. Confirm that the right side still shows the original name.
+2. On the right, turn off **Apply edits** and create a folder. The event log shows the declined proposal. Turn the switch on and repeat to accept it.
+3. Select two files and use **Inspect selection** to see their IDs. Try **Loading**, **Error** and **Try again**.
+4. Switch to Korean. Both panels keep their independent file lists. **Reset both** restores the sample.
 
 ## Embed in a workspace app
 
@@ -135,7 +144,7 @@ See the [preview limits and browser requirements](ARCHITECTURE.md#data-and-comma
 
 Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right for navigation history. Copy or cut with Ctrl/⌘+C or Ctrl/⌘+X, then paste with Ctrl/⌘+V inside a destination. The clipboard belongs to this manager instance. Copies include nested folders and use numbered names when there is a conflict.
 
-Use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header buttons work on touch screens. Each successful batch counts as one of up to 50 steps. A new edit clears redo. Reloading clears history.
+In standalone mode, use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header buttons work on touch screens. Each successful batch counts as one of up to 50 steps. A new edit clears redo. Reloading clears history.
 
 Press Space on a focused item for Quick Look. Arrow keys step through items. Escape closes the overlay. Ctrl/⌘+K opens the command palette. Type part of a command and use arrows and Enter to run it. Press / outside text fields for file search.
 

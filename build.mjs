@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 function extraCatalogs() {
@@ -17,9 +17,11 @@ function extraCatalogs() {
   return catalogs;
 }
 
-async function render(development) {
+async function render(development, examples = false) {
   const result = await build({
-    entryPoints: ["apps/playground/main.tsx"],
+    entryPoints: [
+      examples ? "apps/playground/examples.tsx" : "apps/playground/main.tsx",
+    ],
     bundle: true,
     jsx: "automatic",
     write: false,
@@ -45,12 +47,12 @@ async function render(development) {
 
 if (process.argv[2] === "--dev") {
   createServer(async (req, res) => {
-    if (req.url !== "/") {
+    if (req.url !== "/" && req.url !== "/examples") {
       res.writeHead(404).end();
       return;
     }
     try {
-      const page = await render(true);
+      const page = await render(true, req.url === "/examples");
       res
         .writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
@@ -66,4 +68,8 @@ if (process.argv[2] === "--dev") {
   );
 } else {
   writeFileSync(process.argv[2] || "Folio.html", await render(false));
+  if (!process.argv[2]) {
+    mkdirSync("dist", { recursive: true });
+    writeFileSync("dist/Folio-Examples.html", await render(false, true));
+  }
 }

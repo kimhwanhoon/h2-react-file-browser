@@ -29,6 +29,7 @@ export function Lightbox() {
     labels,
     number,
     previewOrigin,
+    container,
     current: item,
     files,
     step,
@@ -44,7 +45,7 @@ export function Lightbox() {
     restore,
   } = useDrive();
   const [info, setInfo] = useState(
-    () => !matchMedia("(max-width:740px)").matches,
+    () => (container.current?.clientWidth ?? window.innerWidth) > 740,
   );
   const [swatches, setSwatches] = useState<{ id: string; colors: string[] }>();
   const colors = swatches && swatches.id === item?.id ? swatches.colors : [];

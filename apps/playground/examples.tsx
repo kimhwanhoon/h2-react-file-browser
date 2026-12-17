@@ -1,0 +1,46 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "@folio/react/style.css";
+import "./examples.css";
+import { Standalone, Controlled, copy, type Language } from "./examplePanels";
+function Examples() {
+  const [language, setLanguage] = useState<Language>("en");
+  const [revision, reset] = useState(0);
+  const text = copy[language];
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = "Folio · " + text.title;
+  }, [language, text]);
+  return (
+    <div className="examples">
+      <div className="examples-top">
+        <h1>
+          Folio <span>/</span> {text.title}
+        </h1>
+        <div className="example-actions">
+          <button
+            lang="en"
+            aria-pressed={language === "en"}
+            onClick={() => setLanguage("en")}
+          >
+            English
+          </button>
+          <button
+            lang="ko"
+            aria-pressed={language === "ko"}
+            onClick={() => setLanguage("ko")}
+          >
+            한국어
+          </button>
+          <button onClick={() => reset((x) => x + 1)}>{text.reset}</button>
+        </div>
+      </div>
+      <div className="example-grid" key={revision}>
+        <Standalone language={language} />
+        <Controlled language={language} />
+      </div>
+    </div>
+  );
+}
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<Examples />);
