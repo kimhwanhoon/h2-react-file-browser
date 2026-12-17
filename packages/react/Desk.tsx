@@ -1,0 +1,121 @@
+import { FolderPlus, X, ArrowRight, ArchiveRestore, Files } from "lucide-react";
+import { useDrive } from "./controller";
+import { Icon, Thumb, Controls, FolderCard, Rows, Empty } from "./shared";
+export function Desk() {
+  const {
+    t,
+    number,
+    places,
+    labels,
+    scrolling,
+    files,
+    selected,
+    setSelected,
+    folders,
+    place,
+    go,
+    show,
+    query,
+    restore,
+  } = useDrive();
+  const locations = [
+    {
+      id: "root",
+      name: t("root"),
+      color: "blue",
+      folder: true,
+      parent: "",
+      date: 0,
+    },
+    ...folders,
+  ];
+  return (
+    <main className="desk">
+      <div className="heading">
+        <div>
+          <h1>{t("deskTitle")}</h1>
+          <p>{place === "trash" ? t("restoreHint") : t("moveHint")}</p>
+        </div>
+        <button className="outline" onClick={() => show({ type: "create" })}>
+          <FolderPlus />
+          {t("newFolder")}
+        </button>
+      </div>
+      <div className="board">
+        <section>
+          <div className="board-top">
+            <select
+              aria-label={t("source")}
+              value={place}
+              onChange={(e) => go(e.target.value)}
+            >
+              {Object.entries(places).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+              {folders.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+              {labels.map((label, i) => (
+                <option key={i} value={"tag" + i}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <small>{number(files.length)}</small>
+            <Controls />
+          </div>
+          <div className="scroll" ref={scrolling}>
+            {files.length ? <Rows /> : <Empty />}
+          </div>
+        </section>
+        <div className="bridge">
+          <ArrowRight />
+        </div>
+        <section className="targets">
+          <div className="board-top">
+            <h3>{place === "trash" ? t("restore") : t("destination")}</h3>
+          </div>
+          <div className="scroll">
+            <div className="summary">
+              <div className="stack">
+                {files
+                  .filter((x) => selected.includes(x.id))
+                  .slice(0, 3)
+                  .map((x) => (
+                    <Thumb key={x.id} item={x} />
+                  ))}
+                {!selected.length && <Files />}
+              </div>
+              <strong>{t("selected", { count: selected.length })}</strong>
+              {!!selected.length && (
+                <Icon
+                  icon={X}
+                  label={t("clearSelection")}
+                  onClick={() => setSelected([])}
+                />
+              )}
+            </div>
+            {place === "trash" ? (
+              <button
+                className="primary"
+                disabled={!selected.length}
+                onClick={() => restore(selected)}
+              >
+                <ArchiveRestore />
+                {t("restoreTo")}
+              </button>
+            ) : (
+              locations
+                .filter((x) => query || x.id !== place)
+                .map((x) => <FolderCard key={x.id} item={x} desk />)
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

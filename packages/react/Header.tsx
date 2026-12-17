@@ -1,0 +1,107 @@
+import {
+  Columns2,
+  Search,
+  Keyboard,
+  Check,
+  X,
+  Menu,
+  Globe,
+} from "lucide-react";
+import { useDrive } from "./controller";
+import { Icon } from "./shared";
+export function Header() {
+  const {
+    t,
+    showDemoInfo,
+    language,
+    available,
+    canSwitchLocale,
+    changeLanguage,
+    mode,
+    switchMode,
+    show,
+    query,
+    setQuery,
+    search,
+    setSelected,
+    setDrawer,
+  } = useDrive();
+  return (
+    <header>
+      <div className="brand">
+        {mode === "library" && (
+          <Icon
+            icon={Menu}
+            label={t("openMenu")}
+            onClick={() => setDrawer(true)}
+          />
+        )}
+        <span className="logo">
+          <i />
+          <i />
+          <i />
+        </span>
+        Folio
+      </div>
+      <label className="search">
+        <Search />
+        <input
+          aria-label={t("search")}
+          placeholder={t("search")}
+          ref={search}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelected([]);
+          }}
+        />
+        {query ? (
+          <Icon
+            icon={X}
+            label={t("clearSearch")}
+            onClick={() => {
+              setQuery("");
+              setSelected([]);
+            }}
+          />
+        ) : (
+          <kbd>⌘ K</kbd>
+        )}
+      </label>
+      <div className="tools">
+        {canSwitchLocale && (
+          <label className="language">
+            <Globe />
+            <select
+              value={language}
+              aria-label={t("language")}
+              onChange={(event) => changeLanguage(event.target.value)}
+            >
+              {Object.entries(available).map(([code, messages]) => (
+                <option key={code} value={code} lang={code}>
+                  {messages.languageName}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <Icon
+          icon={Keyboard}
+          label={t(showDemoInfo ? "help" : "shortcuts")}
+          onClick={() => show({ type: "help" })}
+        />
+        {mode !== "preview" && (
+          <button
+            className={mode === "organize" ? "primary" : "outline"}
+            onClick={() =>
+              switchMode(mode === "organize" ? "library" : "organize")
+            }
+          >
+            {mode === "organize" ? <Check /> : <Columns2 />}
+            {t(mode === "organize" ? "done" : "organize")}
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}

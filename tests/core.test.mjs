@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  moveFiles,
+  restoreFiles,
+  toggleSelection,
+  updateEntries,
+  visibleEntries,
+  reserveName,
+  nameError,
+} from "../packages/core/index.ts";
+
+const folder = {
+  id: "f",
+  name: "Design",
+  folder: true,
+  parent: "root",
+  date: 1,
+};
+const file = {
+  id: "a",
+  name: "Art 2.png",
+  parent: "root",
+  date: 2,
+  tag: 0,
+  size: 12,
+};
+const other = {
+  ...file,
+  id: "b",
+  name: "Art 10.png",
+  parent: "f",
+  date: 3,
+  star: true,
+  size: 16,
+};
+const removed = { ...file, id: "c", deleted: true, star: true };
+const items = [folder, file, other, removed];
+const select = (place, query = "", sort = "name") =>
+  visibleEntries(items, { place, query, sort, language: "en" }).map(
+    (x) => x.id,
+  );
+
+test("search spans folders and isolates trash", () => {
+  assert.deepEqual(select("root", "  ART "), ["a", "b"]);
+  assert.deepEqual(select("trash", "art"), ["c"]);
+  assert.deepEqual(select("stars"), ["b"]);
+  assert.deepEqual(select("tag0", "", "size"), ["b", "a"]);
+  assert.deepEqual(select("f"), ["b"]);
+  assert.deepEqual(select("recent", "", "newest"), ["b", "a"]);
+});
+
+test("selection and edits use stable IDs and leave the previous snapshot intact", () => {
+  const selection = toggleSelection(["b"], "a");
+  assert.deepEqual(toggleSelection(selection, "b"), ["a"]);
+  const next = updateEntries(items, selection, { deleted: true });
+  assert.equal(next[1].deleted, true);
+  assert.equal(next[0], folder);
+  assert.equal(file.deleted, undefined);
+});
+
+test("batch move reserves names in order and skips ineligible IDs", () => {
+  const duplicate = { ...file, id: "d" };
+  const conflict = { ...file, id: "e", parent: "f" };
+  const result = moveFiles(
+    [...items, duplicate, conflict],
+    ["a", "b", "c", "d", "f"],
+    "f",
+  );
+  assert.equal(result.count, 2);
+  assert.equal(result.items[1].name, "Art 2 (2).png");
+  assert.equal(result.items[4].name, "Art 2 (3).png");
+  assert.equal(result.items[3], removed);
+  assert.equal(file.parent, "root");
+  assert.throws(() => moveFiles(items, ["a"], "missing"), RangeError);
+});
+
+test("restore resolves conflicts independently per parent", () => {
+  const next = restoreFiles(
+    [...items, { ...removed, id: "d", parent: "f" }],
+    ["c", "d"],
+  );
+  assert.equal(next[3].name, "Art 2 (2).png");
+  assert.equal(next[4].name, "Art 2.png");
+  assert.equal(next[3].deleted, false);
+  assert.equal(removed.deleted, true);
+});
+
+test("validation and hidden names preserve extensions and folder scope", () => {
+  assert.equal(nameError(items, "  ", "root"), "invalidName");
+  assert.equal(nameError(items, "a/b", "root"), "invalidName");
+  assert.equal(nameError(items, file.name, "root"), "duplicate");
+  assert.equal(nameError(items, file.name, "root", file.id), undefined);
+  assert.equal(nameError(items, file.name, "f"), undefined);
+  assert.equal(reserveName(".env", new Set([".env"])), ".env (2)");
+});

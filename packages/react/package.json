@@ -1,0 +1,21 @@
+{
+  "name": "@folio/react",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./style.css": "./style.css"
+  },
+  "dependencies": {
+    "@folio/core": "workspace:*",
+    "@folio/locales": "workspace:*",
+    "lucide-react": "1.52.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "19.2.8"
+  }
+}

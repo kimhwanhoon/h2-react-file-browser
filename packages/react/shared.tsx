@@ -1,0 +1,226 @@
+import { useState, type ButtonHTMLAttributes } from "react";
+import {
+  LayoutGrid,
+  Star,
+  ChevronRight,
+  Check,
+  Ellipsis,
+  List,
+  ArrowDownWideNarrow,
+  FileText,
+  Files,
+  type LucideIcon,
+} from "lucide-react";
+import { type Entry } from "@folio/core";
+import { useDrive } from "./controller";
+export function Icon({
+  icon: Symbol,
+  label,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon: LucideIcon;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="icon"
+      title={label}
+      aria-label={label}
+      {...props}
+    >
+      <Symbol />
+    </button>
+  );
+}
+export function Dot({ tag }: { tag?: number }) {
+  const { labels } = useDrive();
+  return <i className={"dot tag" + tag} title={labels[tag ?? -1]} />;
+}
+export function FolderArt({ item }: { item: Entry }) {
+  return (
+    <div aria-hidden className={"folder-art " + (item.color ?? "blue")}>
+      <i />
+      <b />
+      <span />
+    </div>
+  );
+}
+export function Thumb({ item }: { item: Entry }) {
+  const [broken, setBroken] = useState(false);
+  if (item.folder) return <FolderArt item={item} />;
+  if (item.image && !broken)
+    return (
+      <img
+        src={item.url}
+        alt=""
+        draggable="false"
+        onError={() => setBroken(true)}
+      />
+    );
+  return (
+    <div className="doc">
+      <FileText />
+      {item.name.split(".").pop()?.slice(0, 6).toUpperCase()}
+    </div>
+  );
+}
+export function Controls() {
+  const { t, sort, setSort, mode, list, setList } = useDrive();
+  return (
+    <div className="controls">
+      <label className="sort">
+        <ArrowDownWideNarrow />
+        {[t("newest"), t("byName"), t("bySize")][sort]}
+        <select
+          aria-label={t("sort")}
+          value={sort}
+          onChange={(e) => setSort(+e.target.value)}
+        >
+          <option value="0">{t("newest")}</option>
+          <option value="1">{t("byName")}</option>
+          <option value="2">{t("bySize")}</option>
+        </select>
+      </label>
+      {mode === "library" && (
+        <div className="switch">
+          <Icon
+            icon={LayoutGrid}
+            label={t("grid")}
+            aria-pressed={!list}
+            onClick={() => setList(false)}
+          />
+          <Icon
+            icon={List}
+            label={t("list")}
+            aria-pressed={list}
+            onClick={() => setList(true)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+export function FolderCard({
+  item,
+  desk = false,
+}: {
+  item: Entry;
+  desk?: boolean;
+}) {
+  const { t, items, open, destination, show, selected, move } = useDrive();
+  const count = items.filter((x) => x.parent === item.id && !x.deleted).length;
+  const target = desk && selected.length > 0;
+  return (
+    <div className="folder-card" {...destination(item.id)}>
+      <button onClick={() => (target ? move(selected, item.id) : open(item))}>
+        <FolderArt item={item} />
+        <div className="truncate">
+          <strong>{item.name}</strong>
+          <small>{t("fileCount", { count })}</small>
+        </div>
+        {desk && <ChevronRight />}
+      </button>
+      {!desk && (
+        <Icon
+          label={t("renameItem", { name: item.name })}
+          icon={Ellipsis}
+          onClick={() => show({ type: "rename", item })}
+        />
+      )}
+    </div>
+  );
+}
+export function Select({ item }: { item: Entry }) {
+  const { t, selected, toggle } = useDrive();
+  return (
+    <button
+      className="check"
+      role="checkbox"
+      aria-label={t("selectItem", { name: item.name })}
+      aria-checked={selected.includes(item.id)}
+      onClick={() => toggle(item.id)}
+    >
+      <Check />
+    </button>
+  );
+}
+export function More({ item }: { item: Entry }) {
+  const { t, show } = useDrive();
+  return (
+    <Icon
+      icon={Ellipsis}
+      label={t("itemMenu", { name: item.name })}
+      onClick={() => show({ type: "actions", item })}
+    />
+  );
+}
+export function Rows() {
+  const {
+    t,
+    bytes,
+    stamp,
+    files,
+    selected,
+    setSelected,
+    open,
+    toggle,
+    dragProps,
+    mode,
+  } = useDrive();
+  const all = selected.length === files.length;
+  return (
+    <div className="rows">
+      <div className="row columns">
+        <button
+          role="checkbox"
+          className="check"
+          aria-label={t("selectAll")}
+          aria-checked={all}
+          onClick={() => setSelected(all ? [] : files.map((x) => x.id))}
+        >
+          <Check />
+        </button>
+        <span>{t("fileName")}</span>
+        <span className="date">{t("modified")}</span>
+        <span>{t("size")}</span>
+      </div>
+      {files.map((item) => (
+        <div
+          key={item.id}
+          className={"row " + (selected.includes(item.id) ? "picked" : "")}
+          {...dragProps(item)}
+        >
+          <Select item={item} />
+          <button
+            className="row-name"
+            onClick={() => (mode === "organize" ? toggle(item.id) : open(item))}
+          >
+            <Thumb item={item} />
+            <strong>{item.name}</strong>
+            {item.star && <Star className="gold" fill="currentColor" />}
+          </button>
+          <span className="date">{stamp(item.date)}</span>
+          <span>{bytes(item.size)}</span>
+          <More item={item} />
+        </div>
+      ))}
+    </div>
+  );
+}
+export function Empty() {
+  const { t, go, query, place } = useDrive();
+  return (
+    <div className="empty">
+      <Files />
+      {query
+        ? t("noResults")
+        : place === "trash"
+          ? t("trashEmpty")
+          : t("empty")}
+      <button className="outline" onClick={() => go("root")}>
+        {t("showAll")}
+      </button>
+    </div>
+  );
+}

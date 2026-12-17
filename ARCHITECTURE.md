@@ -1,0 +1,87 @@
+# Folio architecture
+
+Folio is a pnpm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. All packages are private and export TypeScript source for a bundler.
+
+```mermaid
+flowchart TD
+  Playground["apps/playground"] --> React["@folio/react"]
+  Playground --> Locale["@folio/locales"]
+  Playground --> Core["@folio/core"]
+  React --> Locale
+  React --> Core
+  React --> Views["Library · Lightbox · Desk"]
+```
+
+## Boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| [Core](packages/core/index.ts) | Entry and query types, visibility, selection, name validation, updates, move and restore. Pure data operations can run under Node. |
+| [Locales](packages/locales/index.ts) | English and Korean catalogs, fallback, message interpolation, locale-aware dates, counts and file sizes. |
+| [React entry](packages/react/index.ts) | Public component and host types. [Controller](packages/react/controller.ts) owns in-memory state, navigation, previous snapshot and event handlers. |
+| [Browser helpers](packages/react/browser.ts) | Object URLs for imported files and sampled image colors. |
+| [Playground](apps/playground/main.tsx) | Example data, language persistence, document title and language, global shortcuts, demo messaging. |
+| [Build](build.mjs) | Bundle the playground with esbuild, discover extra locale JSON files, embed assets and notices, and serve the development page. |
+
+## Host integration
+
+Import the stylesheet once. Values passed as initial data seed a manager instance. Give the component a new React key when switching between independent datasets.
+
+```tsx
+import { FileManager, type Entry } from "@folio/react";
+import "@folio/react/style.css";
+
+const files: Entry[] = [
+  { id: "art", parent: "root", name: "Artwork", folder: true, date: 1767225600000 },
+  { id: "lake", parent: "art", name: "Lake.jpg", date: 1767225600000,
+    image: true, size: 8192, url: "/images/lake.jpg" },
+];
+
+export function Gallery() {
+  return (
+    <FileManager
+      initialFiles={files}
+      defaultView="grid"
+      className="gallery"
+      onFileOpen={(file) => console.log(file.id)}
+    />
+  );
+}
+```
+
+| Prop | Behavior |
+| --- | --- |
+| `initialFiles` | Readonly entry array, initially empty by default. The manager owns subsequent edits. |
+| `defaultView` | Initial library layout, either `grid` (default) or `list`. |
+| `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
+| `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. |
+| `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
+| `onFilesChange` | Receives the next snapshot after a mutation or undo. This synchronous notification has no server persistence or conflict handling. |
+| `className` | Extra class on the manager root for sizing and theme overrides. |
+| `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |
+
+## Data and commands
+
+Use unique stable IDs. Reserve `root`, `recent`, `stars`, `trash` and `tag` followed by digits for built-in views. A top-level item has parent `root`. The current playground supports one folder level. Dates use Unix milliseconds, sizes use bytes, and tag indices identify review, approved and reference. Treat the URL as a trusted browser-readable source. In-memory blob URLs expire when the manager unmounts.
+
+1. The controller derives visible entries from the active location, query, sort and language. Search spans active folders. Trash remains isolated.
+2. Grid, rows and the organizer use selection IDs. Opening a preview saves the origin and scroll offset. Returning restores that view.
+3. Moves skip non-files, deleted entries and files already at the target. Each batch reserves names as it goes. Restores resolve conflicts within the original parent.
+4. A command snapshots the previous items, location and query, applies the next array and notifies the host. One undo restores that snapshot. Reloading the playground resets file state.
+
+Nested navigation and multi-step history belong to [Phase 2](https://github.com/kimhwanhoon/folio-react/milestone/2). Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).
+
+## Styling and localization
+
+The [stylesheet](packages/react/style.css) scopes element selectors to `.folio`. Library variables are `--folio-bg`, `--folio-ink`, `--folio-muted`, `--folio-line`, `--folio-tint`, `--folio-hover`, `--folio-accent` and `--folio-light`. Lightbox and Organize use their own palettes. The height token applies across views.
+
+```css
+.gallery {
+  --folio-height: 75dvh;
+  --folio-bg: #f9fbff;
+  --folio-accent: #186e67;
+  --folio-light: #e4f6f0;
+}
+```
+
+The English JSON defines message keys. Locale code handles dates, sizes and plural forms through Intl. Filename collation lives in the core query. File contents and names stay independent of locale. [Adding a language](README.md#add-a-language) covers automatic discovery in the playground.

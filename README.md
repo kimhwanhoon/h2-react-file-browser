@@ -1,21 +1,47 @@
 # Folio
 
-An offline React 19 file manager prototype. Use Node 22.18.0 and pnpm.
+An English-first React file manager with a searchable library, image lightbox and bulk organizer. The example runs offline and includes Korean. All packages are private workspace packages.
+
+[Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/folio-react/issues) · [Milestones](https://github.com/kimhwanhoon/folio-react/milestones?state=all)
+
+## Run locally
+
+Use Node 22.18.0 and pnpm 10.29.1. From the repository root, run
 
 ```sh
-pnpm install
-pnpm build
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Open Folio.html in a browser. Select a file to preview it. Use the back arrow or Escape to return. Organize opens the bulk move workspace with your selection. Done returns to the library. Reloading resets files and edits.
+Open [the playground](http://127.0.0.1:4173). Refresh after editing source files to rebuild the page. Stop the local server with Ctrl+C.
+
+| Command | Result |
+| --- | --- |
+| `pnpm check-types` | Check all packages and the playground in strict TypeScript mode. |
+| `pnpm test` | Run Node tests for core operations and translations. |
+| `pnpm build` | Generate a self-contained `Folio.html` at the workspace root. Open it directly in a browser. |
+| `pnpm check` | Run the three checks above in order. |
+
+## Embed in a workspace app
+
+Use a React 19 host with a TypeScript-aware bundler. Add `"@folio/react": "workspace:*"` to its dependencies and run `pnpm install` at the root.
+
+```tsx
+import { FileManager, type Entry } from "@folio/react";
+import "@folio/react/style.css";
+
+export function Library({ files }: { files: Entry[] }) {
+  return <FileManager initialFiles={files} defaultView="list" />;
+}
+```
+
+See the [component contract](ARCHITECTURE.md#host-integration) for events, data shape, theme tokens and controlled language selection. The example uses in-memory entries. Reloading resets edits and uploads. The user's explicit language choice persists when local storage is available.
 
 ## Add a language
 
-1. Copy `locales/en.json` to a BCP 47 filename, for example `locales/fr.json`.
-2. Set `languageName` to the language's own name, for example `Français`. Translate the values. Keep the keys and the placeholders in braces. Omit unfinished keys to use English.
-3. Run `pnpm build`. The build automatically bundles each language and lists it in the header. Check search, sorting, file counts, dialogs, dates and narrow screens in the new language.
-
-The English catalog defines the message keys. A value can be a string or a plural object with an `other` form and optional CLDR categories such as `one`, `few` and `many`. For example:
+1. Copy [en.json](packages/locales/messages/en.json) to a BCP 47 filename such as `packages/locales/messages/fr.json`. Set `languageName` to the native name.
+2. Translate the values, preserving placeholders. Omit unfinished keys to fall back to English. A plural message needs an `other` form and can include `one`, `few` or other locale categories.
+3. Run `pnpm check`. The playground discovers added JSON files at build time. An embedded host can provide the same JSON via `translations={{ fr }}`.
 
 ```json
 {
@@ -25,14 +51,15 @@ The English catalog defines the message keys. A value can be a string or a plura
 }
 ```
 
-Use `t("fileCount", { count })` from `useDrive()` in a component. Supply raw numbers for plural selection. The app uses Intl for dates, numbers, plural forms and filename sorting. Keep file names, tag IDs, folder IDs and user content independent of the UI language. English is the default even when the browser is set to another language. The explicit choice is stored as `folio.locale` when localStorage is available. The current layouts have been checked for English and Korean, both left-to-right languages.
+## Browser checks
 
-## Source
+- Open the desktop and 390px mobile layouts. Search for Casa, clear the query, switch to list view and sort by name.
+- Select a file, open a preview, navigate by arrow keys or swipe, and return. Confirm the selection and scroll position.
+- Select two files, open Organize and move them into Campaigns. Undo the move and verify the source and destination counts.
+- Switch to Korean, rename an item, send it to Trash, restore it, then reload. Check the saved language and the reset dataset.
+- Import the same local image twice. Verify distinct names and working previews. Open the built HTML offline.
+- Embed the component with custom entries and theme tokens. Verify the host's adjacent controls and keyboard shortcuts.
 
-- app.jsx contains the library, preview, bulk organizer, dialogs and file commands.
-- model.js creates sample content, imports local files and extracts image colors.
-- i18n.js handles locale choice and formatting. build.mjs reads the JSON catalogs and supplies FOLIO_CATALOGS to esbuild.
-- style.css contains shared and responsive styles.
-- assets contains generated photos and Geist fonts. See notices.txt and assets/Geist-LICENSE.txt for license notices.
+## Credits
 
-The UI and extension points were informed by [SVAR React File Manager](https://github.com/svar-widgets/react-filemanager).
+The interaction model draws on [SVAR React File Manager](https://github.com/svar-widgets/react-filemanager). The playground includes generated sample photos. Dependency and font notices are in [notices.txt](notices.txt) and the [Geist license](packages/react/assets/Geist-LICENSE.txt).
