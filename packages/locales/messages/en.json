@@ -141,5 +141,7 @@
     "other": "Copied {count} items to {folder}"
   },
   "rangeSelect": "Select range",
-  "contextActions": "Item actions"
+  "contextActions": "Item actions",
+  "redoLast": "Redo last change",
+  "redone": "Change redone"
 }

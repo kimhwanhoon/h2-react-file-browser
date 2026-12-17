@@ -1,5 +1,7 @@
 import {
   Columns2,
+  Undo2,
+  Redo2,
   Search,
   Keyboard,
   Check,
@@ -23,6 +25,10 @@ export function Header() {
     query,
     setQuery,
     search,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
     setSelected,
     setDrawer,
   } = useDrive();
@@ -43,31 +49,47 @@ export function Header() {
         </span>
         Folio
       </div>
-      <label className="search">
-        <Search />
-        <input
-          aria-label={t("search")}
-          placeholder={t("search")}
-          ref={search}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setSelected([]);
-          }}
-        />
-        {query ? (
-          <Icon
-            icon={X}
-            label={t("clearSearch")}
-            onClick={() => {
-              setQuery("");
+      <div className="search-group">
+        <label className="search">
+          <Search />
+          <input
+            aria-label={t("search")}
+            placeholder={t("search")}
+            ref={search}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
               setSelected([]);
             }}
           />
-        ) : (
-          <kbd>⌘ K</kbd>
-        )}
-      </label>
+          {query ? (
+            <Icon
+              icon={X}
+              label={t("clearSearch")}
+              onClick={() => {
+                setQuery("");
+                setSelected([]);
+              }}
+            />
+          ) : (
+            <kbd>⌘ K</kbd>
+          )}
+        </label>
+        <div className="edit-history">
+          <Icon
+            label={t("undoLast")}
+            icon={Undo2}
+            disabled={!canUndo}
+            onClick={undo}
+          />
+          <Icon
+            label={t("redoLast")}
+            icon={Redo2}
+            disabled={!canRedo}
+            onClick={redo}
+          />
+        </div>
+      </div>
       <div className="tools">
         {canSwitchLocale && (
           <label className="language">

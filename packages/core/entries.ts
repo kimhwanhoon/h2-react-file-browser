@@ -66,8 +66,11 @@ export function updateEntries(
   changes: FileChanges,
 ) {
   const selected = new Set(ids);
+  const keys = Object.keys(changes) as (keyof FileChanges)[];
   return items.map((item) =>
-    selected.has(item.id) ? { ...item, ...changes } : item,
+    selected.has(item.id) && keys.some((key) => item[key] !== changes[key])
+      ? { ...item, ...changes }
+      : item,
   );
 }
 

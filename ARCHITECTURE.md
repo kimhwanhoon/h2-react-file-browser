@@ -56,7 +56,7 @@ export function Gallery() {
 | `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
 | `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. |
 | `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
-| `onFilesChange` | Receives the next snapshot after a mutation or undo. This synchronous notification has no server persistence or conflict handling. |
+| `onFilesChange` | Receives the next snapshot once after a successful mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |
 
@@ -67,9 +67,9 @@ Use unique stable IDs. Reserve `root`, `recent`, `stars`, `trash` and `tag` foll
 1. The controller derives visible entries from the active location, query, sort and language. Search spans active folders. Trash remains isolated.
 2. Grid and rows share a range anchor and the same filtered order with folders first. The organizer uses files as sources and folders as targets. Right-click, Shift+F10 and the actions button resolve the same IDs. A selected item acts on the group, an unselected item acts alone. Opening a preview saves the origin and scroll offset. Returning restores that view.
 3. Copy and cut use an instance-local clipboard of stable IDs. Paste resolves live entries, collapses overlapping subtrees and rejects transfers into a selected branch. A copy remaps every active descendant ID. Moves preserve IDs. Existing names receive a numbered suffix. Trash groups descendants by deletion root and leaves earlier deletions independent. Restoration falls back to root when a parent is unavailable.
-4. A command snapshots the previous items, location and query, applies the next array and notifies the host. One undo restores that snapshot. Reloading the playground resets file state.
+4. Each instance retains up to 50 edit snapshots of entries, location and query. Commands share unchanged entry objects across snapshots. A batch produces a single step, including when some entries were skipped. No-op and rejected commands leave both stacks intact. A successful edit clears redo. Undo and redo exchange the current snapshot with the top of the opposite stack and clear the selection. Navigation history is independent. Reloading the playground resets file state and history.
 
-Multi-step edit history belongs to [Phase 2](https://github.com/kimhwanhoon/folio-react/milestone/2). Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).
+Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).
 
 ## Styling and localization
 

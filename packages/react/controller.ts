@@ -11,6 +11,9 @@ import {
 import {
   type Entry,
   type FileChanges,
+  type EditHistory,
+  recordEdit,
+  stepEdit,
   type Sort,
   nameError,
   normalizeTree,
@@ -102,11 +105,7 @@ export function useFileManager({
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const search = useRef<HTMLInputElement>(null);
-  const previous = useRef<{
-    items: readonly Entry[];
-    place: string;
-    query: string;
-  }>(null);
+  const [edits, setEdits] = useState<EditHistory>({ undo: [], redo: [] });
   const scrolling = useRef<HTMLDivElement>(null);
 
   const tree = useMemo(() => folderIndex(items), [items]);
@@ -216,23 +215,45 @@ export function useFileManager({
     captureScroll();
     setMode(next);
   }
+  // A deleted row or dismissed dialog can take the shortcut target with it.
+  const hadFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (hadFocus.current && document.activeElement === document.body)
+      container.current?.focus({ preventScroll: true });
+    hadFocus.current = false;
+  }, [items]);
   function commit(next: Entry[], message: string) {
-    previous.current = { items, place, query };
+    const history = recordEdit(edits, { items, place, query }, next);
+    if (history === edits) {
+      show(null);
+      return;
+    }
+    hadFocus.current = !!container.current?.contains(document.activeElement);
+    setEdits(history);
     setItems(next);
     onFilesChange?.(next);
     clear();
     notify(message, true);
   }
-  function undo() {
-    if (!previous.current) return;
-    const last = previous.current;
-    setItems(last.items);
-    onFilesChange?.(last.items);
-    go(last.place);
-    setQuery(last.query);
-    previous.current = null;
-    notify(t("undone"));
+  function replay(direction: keyof EditHistory) {
+    const step = stepEdit(edits, { items, place, query }, direction);
+    if (!step) return;
+    const { snapshot: next, history } = step;
+    setEdits(history);
+    setItems(next.items);
+    clear();
+    setPlace(next.place);
+    setQuery(next.query);
+    if (next.place !== place || next.query !== query) {
+      positions.current = { library: 0, desk: 0 };
+      setVisitId((n) => n + 1);
+    }
+    onFilesChange?.(next.items);
+    notify(t(direction === "undo" ? "undone" : "redone"));
+    container.current?.focus({ preventScroll: true });
   }
+  const undo = () => replay("undo");
+  const redo = () => replay("redo");
   function patch(ids: string[], changes: FileChanges, message: string) {
     commit(updateEntries(items, ids, changes), message);
   }
@@ -251,6 +272,10 @@ export function useFileManager({
       "root";
     const error = nameError(items, name, parent, item?.id);
     if (error) return t(error);
+    if (item?.name === name) {
+      show(null);
+      return;
+    }
     if (item) patch([item.id], { name, date: Date.now() }, t("renamed"));
     else {
       commit(
@@ -512,9 +537,14 @@ export function useFileManager({
           return;
         }
       }
-      if (mod && e.key.toLowerCase() === "z") {
+      if (
+        mod &&
+        (e.key.toLowerCase() === "z" ||
+          (e.ctrlKey && e.key.toLowerCase() === "y"))
+      ) {
         e.preventDefault();
-        undo();
+        if (e.shiftKey || e.key.toLowerCase() === "y") redo();
+        else undo();
         return;
       }
       if (e.key === "?") show({ type: "help" });
@@ -602,6 +632,9 @@ export function useFileManager({
     get,
     notify,
     undo,
+    redo,
+    canUndo: !!edits.undo.length,
+    canRedo: !!edits.redo.length,
     scrolling,
   };
   return drive;

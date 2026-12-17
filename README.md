@@ -51,15 +51,21 @@ See the [component contract](ARCHITECTURE.md#host-integration) for events, data 
 }
 ```
 
+## Editing files
+
+Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right for navigation history. Copy or cut with Ctrl/⌘+C or Ctrl/⌘+X, then paste with Ctrl/⌘+V inside a destination. The clipboard belongs to this manager instance. Copies include nested folders and use numbered names when there is a conflict.
+
+Use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header buttons work on touch screens. Each successful batch counts as one of up to 50 steps. A new edit clears redo. Reloading clears history.
+
 ## Browser checks
 
 - Open the desktop and 390px mobile layouts. Search for Casa, clear the query, switch to list view and sort by name.
 - Select a file, open a preview, navigate by arrow keys or swipe, and return. Confirm the selection and scroll position.
 - Sort and filter, select a range with Shift-click, then switch to list view. Check the same items with Space and Shift+Space. Open actions with Shift+F10 or right-click. Drag from a gap to select a rectangle. Ctrl or ⌘ adds to the selection.
 - Select two files, open Organize and move them into Campaigns. Undo the move and verify the source and destination counts.
-- Switch to Korean, rename an item, send it to Trash, restore it, then reload. Check the saved language and the reset dataset.
+- Switch to Korean, rename an item, send it to Trash and restore it. Undo all three changes, redo them and check the file name and parent. Undo once, make another edit and check that redo is disabled. Reload and verify the language persists while the dataset resets.
 - Import the same local image twice. Verify distinct names and working previews. Open the built HTML offline.
-- Embed the component with custom entries and theme tokens. Verify the host's adjacent controls and keyboard shortcuts.
+- Embed the component with custom entries and theme tokens. With a file row focused, press Space, Delete and Ctrl/⌘+Z. Verify the file returns and the host receives one callback per change. Focus an adjacent host control and check that Ctrl/⌘+Z leaves the file manager alone.
 
 ## Credits
 

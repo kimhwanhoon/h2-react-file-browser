@@ -1814,3 +1814,43 @@
     bottom: 110px;
   }
 }
+.folio {
+  .search-group,
+  .edit-history {
+    display: flex;
+    align-items: center;
+  }
+  .search-group {
+    gap: 10px;
+    min-width: 0;
+  }
+  .edit-history button:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+  .edit-history button:not(:disabled) {
+    color: var(--accent);
+  }
+  @media (max-width: 980px) {
+    header {
+      gap: 10px;
+    }
+    .search-group {
+      gap: 4px;
+    }
+    .search {
+      width: 205px;
+    }
+  }
+  @media (max-width: 740px) {
+    .search-group {
+      grid-column: 1/-1;
+      grid-row: 2;
+      gap: 8px;
+    }
+    .search {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

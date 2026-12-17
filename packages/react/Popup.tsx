@@ -89,6 +89,7 @@ export function Popup({ modal }: { modal: DialogState }) {
               [t("cut"), "⌘ / Ctrl + X"],
               [t("paste"), "⌘ / Ctrl + V"],
               [t("undoLast"), "⌘ / Ctrl + Z"],
+              [t("redoLast"), "⌘ / Ctrl + Shift + Z"],
               [t("navigate"), "←   →"],
               [t("escape"), "Esc"],
             ].map(([label, key]) => (
