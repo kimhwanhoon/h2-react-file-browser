@@ -30,9 +30,11 @@ import {
 } from "@folio/core";
 import { catalogs, createI18n, type Catalogs } from "@folio/locales";
 import { surfaceShortcut } from "./shortcuts";
+import type { PreviewRenderers } from "./Preview";
 import { imported } from "./browser";
 
 export interface FileManagerProps {
+  renderers?: PreviewRenderers;
   initialFiles?: readonly Entry[];
   defaultView?: Layout;
   locale?: string;
@@ -63,6 +65,7 @@ type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
+  renderers,
   defaultView = "grid",
   locale,
   translations,
@@ -393,6 +396,20 @@ export function useFileManager({
       owned.clear();
     };
   }, []);
+  // Original uploads stay downloadable while reachable from redo or undo.
+  useEffect(() => {
+    const owned = objectUrls.current;
+    if (!owned.size) return;
+    const unused = new Set(owned);
+    for (const snapshot of [{ items }, ...edits.undo, ...edits.redo]) {
+      for (const item of snapshot.items) if (item.url) unused.delete(item.url);
+      if (!unused.size) return;
+    }
+    for (const url of unused) {
+      URL.revokeObjectURL(url);
+      owned.delete(url);
+    }
+  }, [items, edits]);
   function upload(incoming: FileList | null) {
     if (!incoming?.length || modal) return;
     const parent = folder?.id || "root";
@@ -638,6 +655,7 @@ export function useFileManager({
   });
   const drive = {
     ...i18n,
+    renderers,
     available,
     container,
     showDemoInfo,

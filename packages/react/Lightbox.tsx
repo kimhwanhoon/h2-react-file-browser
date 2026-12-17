@@ -17,6 +17,7 @@ import {
   Files,
 } from "lucide-react";
 import { useDrive } from "./controller";
+import { Preview } from "./Preview";
 import { palette } from "./browser";
 import { Icon, Dot, Thumb } from "./shared";
 export function Lightbox() {
@@ -45,8 +46,8 @@ export function Lightbox() {
   const [info, setInfo] = useState(
     () => !matchMedia("(max-width:740px)").matches,
   );
-  const [colors, setColors] = useState<string[]>([]);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [swatches, setSwatches] = useState<{ id: string; colors: string[] }>();
+  const colors = swatches && swatches.id === item?.id ? swatches.colors : [];
   const strip = useRef<HTMLDivElement>(null);
   const touch = useRef(0);
   useEffect(() => {
@@ -109,33 +110,24 @@ export function Lightbox() {
             touch.current = e.touches[0].clientX;
           }}
           onTouchEnd={(e) => {
+            if (
+              e.target instanceof Element &&
+              e.target.closest("video,audio,object,pre")
+            )
+              return;
             const delta = touch.current - e.changedTouches[0].clientX;
             if (Math.abs(delta) > 60) step(Math.sign(delta));
           }}
         >
           <Icon icon={ChevronLeft} label={t("prev")} onClick={() => step(-1)} />
-          {item.image && failed !== item.id ? (
-            <img
-              key={item.id}
-              alt={item.name}
-              src={item.url}
-              onClick={() => setWide(!wide)}
-              onError={() => setFailed(item.id)}
-              onLoad={(e) => {
-                setColors(palette(e.currentTarget));
-              }}
-            />
-          ) : (
-            <div className="paper">
-              <FileText />
-              <h2>{item.name}</h2>
-              <p>{item.body || t("unsupported")}</p>
-              <a className="outline" href={item.url} download={item.name}>
-                <Download />
-                {t("download")}
-              </a>
-            </div>
-          )}
+          <Preview
+            key={item.id}
+            item={item}
+            expand={() => setWide(!wide)}
+            onImage={(img) =>
+              setSwatches({ id: item.id, colors: palette(img) })
+            }
+          />
           <Icon icon={ChevronRight} label={t("next")} onClick={() => step(1)} />
         </div>
         {!wide && (
@@ -208,7 +200,7 @@ export function Lightbox() {
               )}
             </dd>
           </dl>
-          {item.image && failed !== item.id && colors.length > 0 && (
+          {colors.length > 0 && (
             <div className="palette">
               <h4>{t("colors")}</h4>
               <div>
@@ -225,10 +217,12 @@ export function Lightbox() {
             </div>
           )}
           <div className="actions">
-            <a href={item.url} download={item.name} className="primary">
-              <Download />
-              {t("download")}
-            </a>
+            {item.url && (
+              <a href={item.url} download={item.name} className="primary">
+                <Download />
+                {t("download")}
+              </a>
+            )}
             {item.deleted ? (
               <button className="outline" onClick={() => restore([item.id])}>
                 <ArchiveRestore />

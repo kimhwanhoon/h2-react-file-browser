@@ -12,6 +12,7 @@ export interface Entry {
   url?: string;
   size?: number;
   image?: boolean;
+  mime?: string;
   body?: string;
 }
 

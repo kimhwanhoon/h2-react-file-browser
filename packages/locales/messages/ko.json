@@ -135,5 +135,8 @@
   "findCommand": "명령 검색",
   "noCommands": "일치하는 명령이 없습니다",
   "quick": "훑어보기",
-  "toggleItem": "선택 전환"
+  "toggleItem": "선택 전환",
+  "previewFailed": "미리보기를 불러오지 못했습니다. 원본을 다운로드해 보세요.",
+  "previewLarge": "미리보기 용량 제한을 초과한 파일입니다.",
+  "previewLoading": "미리보기 불러오는 중…"
 }

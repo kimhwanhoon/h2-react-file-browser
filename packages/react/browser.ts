@@ -6,6 +6,7 @@ export function imported(files: FileList, parent: string, used: Set<string>) {
     name: reserveName(file.name, used),
     date: Date.now(),
     size: file.size,
+    mime: file.type,
     url: URL.createObjectURL(file),
     image: /^image\/(png|jpeg|webp|gif|avif|bmp)$/i.test(file.type),
   }));

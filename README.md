@@ -51,6 +51,22 @@ See the [component contract](ARCHITECTURE.md#host-integration) for events, data 
 }
 ```
 
+## Custom previews
+
+Supply a renderer for any supported type. This example replaces the built-in video player in both preview surfaces.
+
+```tsx
+import type { PreviewProps } from "@folio/react";
+
+function Movie({ item, onError }: PreviewProps) {
+  return <video controls playsInline src={item.url} onError={onError} />;
+}
+
+<FileManager initialFiles={files} renderers={{ video: Movie }} />
+```
+
+See the [preview limits and browser requirements](ARCHITECTURE.md#data-and-commands).
+
 ## Editing files
 
 Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right for navigation history. Copy or cut with Ctrl/⌘+C or Ctrl/⌘+X, then paste with Ctrl/⌘+V inside a destination. The clipboard belongs to this manager instance. Copies include nested folders and use numbered names when there is a conflict.
@@ -67,6 +83,7 @@ Press Space on a focused item for Quick Look. Arrow keys step through items. Esc
 - Sort and filter, select a range with Shift-click, then switch to list view. Use Space on a checkbox or Ctrl+Space on a row to toggle selection, then Shift+Space to extend it. Open actions with Shift+F10 or right-click. Drag from a gap to select a rectangle. Ctrl or ⌘ adds to the selection.
 - Select two files, open Organize and move them into Campaigns. Undo the move and verify the source and destination counts.
 - Switch to Korean, rename an item, send it to Trash and restore it. Undo all three changes, redo them and check the file name and parent. Undo once, make another edit and check that redo is disabled. Reload and verify the language persists while the dataset resets.
+- Try PDF, audio, video and source previews. Step away during playback and confirm it stops. Check download recovery for invalid, oversized and unsupported files.
 - Import the same local image twice. Verify distinct names and working previews. Open the built HTML offline.
 - Embed the component with custom entries and theme tokens. With a file row focused, press Ctrl+Space, Delete and Ctrl/⌘+Z. Verify the file returns and the host receives one callback per change. Focus an adjacent host control and check that Ctrl/⌘+Z leaves the file manager alone.
 

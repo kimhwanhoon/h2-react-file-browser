@@ -1,0 +1,215 @@
+import {
+  Component,
+  useState,
+  useRef,
+  useEffect,
+  type ReactNode,
+  type ComponentType,
+} from "react";
+import { Download, FileWarning, Headphones } from "lucide-react";
+import {
+  type Entry,
+  type PreviewKind,
+  previewKind,
+  previewLimits,
+  tooLarge,
+} from "@folio/core";
+import { useDrive } from "./controller";
+
+export interface PreviewProps {
+  item: Entry;
+  onError: () => void;
+}
+export type PreviewRenderers = Partial<
+  Record<PreviewKind, ComponentType<PreviewProps>>
+>;
+type Reason = "previewFailed" | "previewLarge" | "unsupported";
+function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
+  const { t } = useDrive();
+  return (
+    <div className="paper" role="status">
+      <FileWarning />
+      <h2>{item.name}</h2>
+      <p>{t(reason)}</p>
+      {item.url && (
+        <a className="outline" href={item.url} download={item.name}>
+          <Download />
+          {t("download")}
+        </a>
+      )}
+    </div>
+  );
+}
+class RendererBoundary extends Component<{
+  children: ReactNode;
+  fallback: ReactNode;
+}> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
+  const node = useRef<HTMLMediaElement | null>(null);
+  useEffect(() => {
+    const el = node.current;
+    return () => {
+      if (el) {
+        el.pause();
+        el.removeAttribute("src");
+        el.load();
+      }
+    };
+  }, []);
+  const props = {
+    src: item.url,
+    controls: true,
+    preload: "metadata",
+    onError,
+    "aria-label": item.name,
+    ref: (el: HTMLMediaElement | null) => {
+      node.current = el;
+    },
+  };
+  return video ? (
+    <video playsInline {...props} />
+  ) : (
+    <div className="audio-player">
+      <Headphones />
+      <strong>{item.name}</strong>
+      <audio {...props} />
+    </div>
+  );
+}
+
+class LimitExceeded extends Error {}
+async function readFile(url: string, limit: number, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok || !response.body) throw Error();
+  const reader = response.body.getReader();
+  const parts: BlobPart[] = [];
+  let total = 0;
+  try {
+    if (Number(response.headers.get("content-length")) > limit)
+      throw new LimitExceeded();
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      total += chunk.value.byteLength;
+      if (total > limit) throw new LimitExceeded();
+      parts.push(chunk.value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return new Blob(parts);
+}
+function DocumentView({ item, pdf }: { item: Entry; pdf: boolean }) {
+  const { t } = useDrive();
+  const [value, setValue] = useState(pdf ? undefined : item.body);
+  const [reason, setReason] = useState<Reason>();
+  useEffect(() => {
+    if (!pdf && item.body !== undefined) return;
+    const abort = new AbortController();
+    let url: string | undefined;
+    async function load() {
+      if (!item.url) throw Error();
+      const data = await readFile(
+        item.url,
+        pdf ? previewLimits.pdf : previewLimits.code,
+        abort.signal,
+      );
+      if (pdf) {
+        if (
+          navigator.pdfViewerEnabled === false ||
+          !(await data.slice(0, 8).text()).startsWith("%PDF-") ||
+          !(await data.slice(-1024).text()).includes("%%EOF")
+        )
+          throw Error();
+        if (abort.signal.aborted) return;
+        url = URL.createObjectURL(data.slice(0, data.size, "application/pdf"));
+        setValue(url);
+      } else {
+        const source = await data.text();
+        if (source.includes("\0")) throw Error();
+        if (!abort.signal.aborted) setValue(source);
+      }
+    }
+    load().catch((err) => {
+      if (!abort.signal.aborted)
+        setReason(
+          err instanceof LimitExceeded ? "previewLarge" : "previewFailed",
+        );
+    });
+    return () => {
+      abort.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [item.url, item.body, pdf]);
+  if (reason) return <Fallback item={item} reason={reason} />;
+  if (value === undefined)
+    return <small role="status">{t("previewLoading")}</small>;
+  if (pdf)
+    return (
+      <object
+        aria-label={item.name}
+        data={value}
+        type="application/pdf"
+        onError={() => setReason("previewFailed")}
+      >
+        <Fallback item={item} reason="previewFailed" />
+      </object>
+    );
+  return (
+    <div className="paper code-view">
+      <pre tabIndex={0} aria-label={item.name}>
+        <code>{value}</code>
+      </pre>
+    </div>
+  );
+}
+
+export function Preview({
+  item,
+  onImage,
+  expand,
+}: {
+  item: Entry;
+  onImage?: (img: HTMLImageElement) => void;
+  expand?: () => void;
+}) {
+  const { renderers } = useDrive();
+  const [failed, setFailed] = useState(false);
+  const kind = previewKind(item);
+  if (!kind) return <Fallback item={item} reason="unsupported" />;
+  if (tooLarge(item, kind))
+    return <Fallback item={item} reason="previewLarge" />;
+  const fallback = <Fallback item={item} reason="previewFailed" />;
+  const Custom = renderers?.[kind];
+  const onError = () => setFailed(true);
+  if (failed) return fallback;
+  if (Custom)
+    return (
+      <RendererBoundary fallback={fallback}>
+        <Custom item={item} onError={onError} />
+      </RendererBoundary>
+    );
+  if (!item.url && !(kind === "code" && item.body !== undefined))
+    return fallback;
+  if (kind === "image")
+    return (
+      <img
+        alt={item.name}
+        src={item.url}
+        onClick={expand}
+        onError={onError}
+        onLoad={(e) => onImage?.(e.currentTarget)}
+      />
+    );
+  if (kind === "video" || kind === "audio")
+    return <Playback item={item} video={kind === "video"} onError={onError} />;
+  return <DocumentView item={item} pdf={kind === "pdf"} />;
+}

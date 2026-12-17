@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { Entry } from "@folio/core";
 import { useDrive } from "./controller";
+import { Preview } from "./Preview";
 import { Icon, Thumb } from "./shared";
 
 export function QuickLook({ item }: { item: Entry }) {
@@ -48,7 +49,7 @@ export function QuickLook({ item }: { item: Entry }) {
       <div className="quick-frame">
         <Icon icon={ChevronLeft} label={t("prev")} onClick={() => step(-1)} />
         <div className="peek" key={item.id}>
-          {item.body ? <pre>{item.body}</pre> : <Thumb item={item} />}
+          {item.folder ? <Thumb item={item} /> : <Preview item={item} />}
         </div>
         <Icon icon={ChevronRight} label={t("next")} onClick={() => step(1)} />
       </div>

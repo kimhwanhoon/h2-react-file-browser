@@ -12,7 +12,7 @@ import {
   Files,
   type LucideIcon,
 } from "lucide-react";
-import { type Entry } from "@folio/core";
+import { type Entry, previewKind, tooLarge } from "@folio/core";
 import { useDrive } from "./controller";
 export function Icon({
   icon: Symbol,
@@ -50,7 +50,12 @@ export function FolderArt({ item }: { item: Entry }) {
 export function Thumb({ item }: { item: Entry }) {
   const [broken, setBroken] = useState(false);
   if (item.folder) return <FolderArt item={item} />;
-  if (item.image && !broken)
+  if (
+    previewKind(item) === "image" &&
+    !tooLarge(item, "image") &&
+    item.url &&
+    !broken
+  )
     return (
       <img
         src={item.url}
