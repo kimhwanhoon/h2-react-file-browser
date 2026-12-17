@@ -67,6 +67,20 @@ export function ControlledLibrary({ seed }: { seed: Entry[] }) {
 }
 ```
 
+### File action events
+
+Use `onFileAction` when you need the intent and result together. In a controlled host, choose which proposals to accept. Leave `onFilesChange` unset if this handler decides whether to apply an edit.
+
+```tsx
+function handleAction(action: FileAction) {
+  if (action.type === "trash" && action.ids.length > 1) return;
+  if (action.type === "import") console.log(action.files.map(file => file.name));
+  setFiles(action.nextFiles);
+}
+```
+
+Import the `FileAction` type from `@folio/react`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files in the same order as the new IDs. File bytes stay in the browser.
+
 ## Appearance
 
 Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.

@@ -57,6 +57,7 @@ export function Gallery() {
 | `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
 | `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. |
 | `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
+| `onFileAction` | Receives one typed proposed action per effective command, followed by `onFilesChange` with the same snapshot. No events for no-ops, blocked transfers or staging the clipboard. |
 | `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
 | `defaultAppearance` | Initial `{ theme, reduceMotion }`. Both fields are optional. Theme defaults to `system` and follows device changes. Choose `light` or `dark` to override. Device motion reduction always applies. |
 | `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `folio.appearance` when storage is available. Embedded instances keep their own settings. |

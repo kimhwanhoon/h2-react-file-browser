@@ -35,6 +35,7 @@ import { surfaceShortcut } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
 
+import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { Appearance } from "./appearance";
 export interface FileManagerProps {
   defaultAppearance?: Partial<Appearance>;
@@ -48,6 +49,7 @@ export interface FileManagerProps {
   onLocaleChange?: (language: string) => void;
   translations?: Catalogs;
   onFileOpen?: (item: Entry) => void;
+  onFileAction?: (action: FileAction) => void;
   onFilesChange?: (items: readonly Entry[]) => void;
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
@@ -82,6 +84,7 @@ export function useFileManager({
   translations,
   onLocaleChange,
   onFilesChange,
+  onFileAction,
   onFileOpen,
   globalShortcuts = false,
   showDemoInfo = false,
@@ -289,21 +292,24 @@ export function useFileManager({
       container.current?.focus({ preventScroll: true });
     hadFocus.current = false;
   }, [items]);
-  function commit(next: Entry[], message: string) {
+  function report(next: readonly Entry[], details: ActionDetails) {
+    if (onFileAction) onFileAction(describeAction(items, next, details));
+    onFilesChange?.(next);
+  }
+  function commit(next: Entry[], message: string, details: ActionDetails) {
     const history = recordEdit(edits, { items, place, query }, next);
     if (history === edits) {
       show(null);
       return;
     }
     hadFocus.current = !!container.current?.contains(document.activeElement);
+    report(next, details);
     if (controlled) {
       show(null);
-      onFilesChange?.(next);
       return;
     }
     setEdits(history);
     setItems(next);
-    onFilesChange?.(next);
     clear();
     notify(message, true);
   }
@@ -321,20 +327,29 @@ export function useFileManager({
       positions.current = { library: 0, desk: 0 };
       setVisitId((n) => n + 1);
     }
-    onFilesChange?.(next.items);
+    report(next.items, { type: direction });
     notify(t(direction === "undo" ? "undone" : "redone"));
     container.current?.focus({ preventScroll: true });
   }
   const undo = () => replay("undo");
   const redo = () => replay("redo");
-  function patch(ids: string[], changes: FileChanges, message: string) {
-    commit(updateEntries(items, ids, changes), message);
+  function patch(
+    ids: string[],
+    changes: FileChanges,
+    message: string,
+    details: ActionDetails,
+  ) {
+    commit(updateEntries(items, ids, changes), message, details);
+  }
+  function tag(item: Entry, tag: number | undefined) {
+    patch([item.id], { tag }, t("tagChanged"), { type: "tag", tag });
   }
   function star(item: Entry) {
     patch(
       [item.id],
       { star: !item.star },
       item.star ? t("unstarred") : t("starred"),
+      { type: "favorite", star: !item.star },
     );
   }
   function rename(item: Entry | undefined, name: string) {
@@ -349,7 +364,12 @@ export function useFileManager({
       show(null);
       return;
     }
-    if (item) patch([item.id], { name, date: Date.now() }, t("renamed"));
+    if (item)
+      patch([item.id], { name, date: Date.now() }, t("renamed"), {
+        type: "rename",
+        name,
+        previousName: item.name,
+      });
     else {
       commit(
         [
@@ -364,6 +384,7 @@ export function useFileManager({
           },
         ],
         t("created"),
+        { type: "create", name, parentId: parent },
       );
       if (!controlled && mode === "library") go(parent);
     }
@@ -419,7 +440,7 @@ export function useFileManager({
   }
   function trash(ids: string[]) {
     const next = trashEntries(items, ids);
-    commit(next, t("trashed"));
+    commit(next, t("trashed"), { type: "trash" });
     if (!controlled && next.some((x) => x.id === place && x.deleted))
       go("root");
   }
@@ -447,11 +468,16 @@ export function useFileManager({
         count: result.count,
         folder: get(target)?.name || places.root,
       }),
+      copy
+        ? { type: "copy", targetId: target, copies: result.copies }
+        : { type: "move", targetId: target },
     );
     return true;
   }
   function restore(ids: string[]) {
-    commit(restoreFiles(items, ids), t("restored", { count: ids.length }));
+    commit(restoreFiles(items, ids), t("restored", { count: ids.length }), {
+      type: "restore",
+    });
   }
   const [importRevision, setImportRevision] = useState(0);
   const objectUrls = useRef(new Set<string>());
@@ -481,7 +507,11 @@ export function useFileManager({
     const parent = folder?.id || "root";
     const added = imported(incoming, parent, usedNames(items, parent));
     for (const entry of added) objectUrls.current.add(entry.url);
-    commit([...added, ...items], t("added", { count: added.length }));
+    commit([...added, ...items], t("added", { count: added.length }), {
+      type: "import",
+      parentId: parent,
+      files: Array.from(incoming),
+    });
     if (controlled) {
       setImportRevision((n) => n + 1);
       return;
@@ -797,7 +827,7 @@ export function useFileManager({
     entryProps,
     destination,
     star,
-    patch,
+    tag,
     rename,
     restore,
     get,

@@ -31,7 +31,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     trash,
     clipIds,
     paste,
-    patch,
+    tag,
     open,
     folders,
     tree,
@@ -269,13 +269,7 @@ export function Popup({ modal }: { modal: DialogState }) {
             [...labels, t("noTag")].map((name, i) => (
               <button
                 key={i}
-                onClick={() =>
-                  patch(
-                    [item.id],
-                    { tag: i === labels.length ? undefined : i },
-                    t("tagChanged"),
-                  )
-                }
+                onClick={() => tag(item, i === labels.length ? undefined : i)}
               >
                 <Dot tag={i} />
                 {name}

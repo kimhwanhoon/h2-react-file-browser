@@ -38,13 +38,14 @@ export function transferEntries(
   target: string,
   copyId?: () => string,
 ) {
+  const copies = new Map<string, string>();
   const tree = folderIndex(items);
   if (target !== "root" && !tree.byId.has(target))
     throw new RangeError("Unknown destination");
   const roots = selectionRoots(items, ids);
   const destinationPath = new Set(tree.path(target).map((item) => item.id));
   if (roots.some((item) => destinationPath.has(item.id)))
-    return { items: [...items], count: 0, blocked: true };
+    return { items: [...items], count: 0, blocked: true, copies };
   const used = usedNames(items, target);
   const names = new Map<string, string>();
   for (const root of roots) {
@@ -56,10 +57,9 @@ export function transferEntries(
       const name = names.get(item.id);
       return name === undefined ? item : { ...item, parent: target, name };
     });
-    return { items: next, count: names.size, blocked: false };
+    return { items: next, count: names.size, blocked: false, copies };
   }
   const owners = subtreeOwners(items, roots);
-  const copies = new Map<string, string>();
   for (const id of owners.keys()) copies.set(id, copyId());
   const next = [...items];
   for (const item of items) {
@@ -68,7 +68,7 @@ export function transferEntries(
     const parent = copies.get(item.parent) ?? target;
     next.push({ ...item, id, parent, name: names.get(item.id) ?? item.name });
   }
-  return { items: next, count: names.size, blocked: false };
+  return { items: next, count: names.size, blocked: false, copies };
 }
 
 // Preserve the file-only entry point for callers that pass mixed IDs.
