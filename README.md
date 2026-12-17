@@ -55,6 +55,7 @@ See the [component contract](ARCHITECTURE.md#host-integration) for events, data 
 
 - Open the desktop and 390px mobile layouts. Search for Casa, clear the query, switch to list view and sort by name.
 - Select a file, open a preview, navigate by arrow keys or swipe, and return. Confirm the selection and scroll position.
+- Sort and filter, select a range with Shift-click, then switch to list view. Check the same items with Space and Shift+Space. Open actions with Shift+F10 or right-click. Drag from a gap to select a rectangle. Ctrl or ⌘ adds to the selection.
 - Select two files, open Organize and move them into Campaigns. Undo the move and verify the source and destination counts.
 - Switch to Korean, rename an item, send it to Trash, restore it, then reload. Check the saved language and the reset dataset.
 - Import the same local image twice. Verify distinct names and working previews. Open the built HTML offline.

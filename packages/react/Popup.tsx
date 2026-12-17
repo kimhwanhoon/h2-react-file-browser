@@ -33,10 +33,17 @@ export function Popup({ modal }: { modal: DialogState }) {
     folders,
     tree,
     selected,
+    mode,
     move,
     restore,
   } = useDrive();
   const { type, item } = modal;
+  const bulk =
+    type === "actions" &&
+    mode !== "preview" &&
+    selected.length > 1 &&
+    selected.includes(item.id);
+  const ids = bulk || !item ? selected : [item.id];
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const close = () => show(null);
@@ -44,6 +51,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     const dialog = ref.current;
     if (!dialog) return;
     dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>(".menu button")?.focus();
     dialog.querySelector("input")?.select();
     return () => dialog.close();
   }, []);
@@ -51,7 +59,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     help: t(showDemoInfo ? "help" : "shortcuts"),
     create: t("newFolder"),
     rename: t("rename"),
-    actions: item?.name,
+    actions: bulk ? t("selected", { count: ids.length }) : item?.name,
     move: t("destination"),
     tag: t("editTag"),
   };
@@ -74,6 +82,8 @@ export function Popup({ modal }: { modal: DialogState }) {
             {showDemoInfo && <p>{t("helpText")}</p>}
             {[
               [t("search"), "⌘ / Ctrl + K"],
+              [t("rangeSelect"), "Shift + Space"],
+              [t("contextActions"), "Shift + F10"],
               [t("selectFiles"), "⌘ / Ctrl + A"],
               [t("copyItem"), "⌘ / Ctrl + C"],
               [t("cut"), "⌘ / Ctrl + X"],
@@ -116,7 +126,7 @@ export function Popup({ modal }: { modal: DialogState }) {
         <div className="menu">
           {type === "actions" && (
             <>
-              {item.folder ? (
+              {bulk ? null : item.folder ? (
                 !item.deleted && (
                   <button onClick={() => open(item)}>
                     <Folder />
@@ -136,21 +146,21 @@ export function Popup({ modal }: { modal: DialogState }) {
                 </>
               )}
               {item.deleted ? (
-                <button onClick={() => restore([item.id])}>
+                <button onClick={() => restore(ids)}>
                   <ArchiveRestore />
                   {t("restore")}
                 </button>
               ) : (
                 <>
-                  <button onClick={() => stage([item.id], false)}>
+                  <button onClick={() => stage(ids, false)}>
                     <Copy />
                     {t("copyItem")}
                   </button>
-                  <button onClick={() => stage([item.id], true)}>
+                  <button onClick={() => stage(ids, true)}>
                     <Scissors />
                     {t("cut")}
                   </button>
-                  {item.folder && !!clipIds.length && (
+                  {!bulk && item.folder && !!clipIds.length && (
                     <button
                       onClick={() => {
                         paste(item.id);
@@ -161,7 +171,7 @@ export function Popup({ modal }: { modal: DialogState }) {
                       {t("pasteInto")}
                     </button>
                   )}
-                  {!item.folder && (
+                  {!bulk && !item.folder && (
                     <>
                       <button onClick={() => star(item)}>
                         <Star />
@@ -173,15 +183,21 @@ export function Popup({ modal }: { modal: DialogState }) {
                       </button>
                     </>
                   )}
-                  <button onClick={() => show({ type: "rename", item })}>
-                    <Pencil />
-                    {t("rename")}
-                  </button>
-                  <button onClick={() => show({ type: "move", item })}>
+                  {!bulk && (
+                    <button onClick={() => show({ type: "rename", item })}>
+                      <Pencil />
+                      {t("rename")}
+                    </button>
+                  )}
+                  <button
+                    onClick={() =>
+                      show(bulk ? { type: "move" } : { type: "move", item })
+                    }
+                  >
                     <FolderInput />
                     {t("move")}
                   </button>
-                  <button className="danger" onClick={() => trash([item.id])}>
+                  <button className="danger" onClick={() => trash(ids)}>
                     <Trash2 />
                     {t("toTrash")}
                   </button>

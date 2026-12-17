@@ -20,6 +20,7 @@ import {
   Files,
 } from "lucide-react";
 import { type Entry } from "@folio/core";
+import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
 import {
   Icon,
@@ -169,11 +170,14 @@ export function Library() {
     selected,
     list,
     scrolling,
+    setSelected,
   } = useDrive();
+  const marquee = useMarquee(selected, setSelected);
   return (
     <div className="library">
       <Sidebar />
-      <main ref={scrolling}>
+      <main ref={scrolling} {...marquee.handlers}>
+        {marquee.overlay}
         <div className="heading">
           <div className="path">
             <div className="nav-steps">
@@ -283,28 +287,19 @@ export function Library() {
         ) : (
           !dirs.length && <Empty />
         )}
-        {selected.length > 0 && <Selection />}
       </main>
+      {selected.length > 0 && <Selection />}
     </div>
   );
 }
 function Card({ item }: { item: Entry }) {
-  const { bytes, stamp, open, selected, toggle, dragProps, show } = useDrive();
+  const { bytes, stamp, activate, selected, entryProps } = useDrive();
   return (
     <article
       className={selected.includes(item.id) ? "picked" : ""}
-      {...dragProps(item)}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        show({ type: "actions", item });
-      }}
+      {...entryProps(item)}
     >
-      <button
-        className="card"
-        onClick={(e) =>
-          e.metaKey || e.ctrlKey || e.shiftKey ? toggle(item.id) : open(item)
-        }
-      >
+      <button className="card" onClick={(e) => activate(item, e)}>
         <div className="cover">
           <Thumb item={item} />
           {item.star && (

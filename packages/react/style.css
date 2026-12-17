@@ -1779,3 +1779,38 @@
     justify-content: center;
   }
 }
+.folio {
+  .library main,
+  .board .scroll {
+    position: relative;
+  }
+  .marquee {
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+  .folder-card.picked {
+    border-color: var(--accent);
+    background: var(--light);
+  }
+  .folder-card > .check {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    opacity: 0;
+  }
+  .folder-card:is(:hover, :focus-within, .picked) > .check {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .folder-card > .check {
+      opacity: 1;
+    }
+  }
+  &:has(.selection) .toast {
+    bottom: 110px;
+  }
+}

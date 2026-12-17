@@ -108,17 +108,37 @@ export function FolderCard({
   item: Entry;
   desk?: boolean;
 }) {
-  const { t, tree, dragProps, items, open, destination, show, selected, move } =
-    useDrive();
+  const {
+    t,
+    tree,
+    entryProps,
+    activate,
+    items,
+    open,
+    destination,
+    show,
+    selected,
+    move,
+  } = useDrive();
   const count = items.filter((x) => x.parent === item.id && !x.deleted).length;
   const target = desk && selected.length > 0;
   return (
     <div
-      className="folder-card"
-      {...(desk ? {} : dragProps(item))}
+      className={
+        "folder-card" + (!desk && selected.includes(item.id) ? " picked" : "")
+      }
+      {...(desk ? {} : entryProps(item))}
       {...(item.deleted ? {} : destination(item.id))}
     >
-      <button onClick={() => (target ? move(selected, item.id) : open(item))}>
+      <button
+        onClick={(e) =>
+          desk
+            ? target
+              ? move(selected, item.id)
+              : open(item)
+            : activate(item, e)
+        }
+      >
         <FolderArt item={item} />
         <div className="truncate">
           <strong>
@@ -132,6 +152,7 @@ export function FolderCard({
         </div>
         {desk && <ChevronRight />}
       </button>
+      {!desk && <Select item={item} />}
       {!desk && (
         <Icon
           label={t("itemMenu", { name: item.name })}
@@ -143,14 +164,14 @@ export function FolderCard({
   );
 }
 export function Select({ item }: { item: Entry }) {
-  const { t, selected, toggle } = useDrive();
+  const { t, selected, activate } = useDrive();
   return (
     <button
       className="check"
       role="checkbox"
       aria-label={t("selectItem", { name: item.name })}
       aria-checked={selected.includes(item.id)}
-      onClick={() => toggle(item.id)}
+      onClick={(e) => activate(item, e, true)}
     >
       <Check />
     </button>
@@ -174,12 +195,11 @@ export function Rows() {
     files,
     selected,
     setSelected,
-    open,
-    toggle,
-    dragProps,
-    mode,
+    activate,
+    entryProps,
+    selectable,
   } = useDrive();
-  const all = selected.length === files.length;
+  const all = selectable.every((x) => selected.includes(x.id));
   return (
     <div className="rows">
       <div className="row columns">
@@ -188,7 +208,7 @@ export function Rows() {
           className="check"
           aria-label={t("selectAll")}
           aria-checked={all}
-          onClick={() => setSelected(all ? [] : files.map((x) => x.id))}
+          onClick={() => setSelected(all ? [] : selectable.map((x) => x.id))}
         >
           <Check />
         </button>
@@ -200,13 +220,10 @@ export function Rows() {
         <div
           key={item.id}
           className={"row " + (selected.includes(item.id) ? "picked" : "")}
-          {...dragProps(item)}
+          {...entryProps(item)}
         >
           <Select item={item} />
-          <button
-            className="row-name"
-            onClick={() => (mode === "organize" ? toggle(item.id) : open(item))}
-          >
+          <button className="row-name" onClick={(e) => activate(item, e)}>
             <Thumb item={item} />
             <strong>{item.name}</strong>
             {item.star && <Star className="gold" fill="currentColor" />}

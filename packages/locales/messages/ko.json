@@ -84,7 +84,7 @@
   "rename": "이름 변경",
   "editTag": "태그 변경",
   "helpText": "추가한 파일은 이 탭에서만 열립니다. 새로고침하면 파일과 편집 내용이 초기화됩니다. 브라우저 저장소를 사용할 수 있으면 언어 설정은 유지됩니다.",
-  "selectFiles": "모든 파일 선택",
+  "selectFiles": "모든 항목 선택",
   "undoLast": "최근 변경 한 번 취소",
   "navigate": "이전 · 다음 미리보기",
   "escape": "선택 해제 · 닫기",
@@ -121,5 +121,7 @@
   "copyReady": "복사 준비 · {count}개",
   "cutReady": "이동 준비 · {count}개",
   "invalidTarget": "선택한 폴더와 그 하위 폴더 외의 위치를 선택하세요.",
-  "copiedItems": "{folder}에 항목 {count}개를 복사했습니다"
+  "copiedItems": "{folder}에 항목 {count}개를 복사했습니다",
+  "rangeSelect": "범위 선택",
+  "contextActions": "항목 메뉴"
 }

@@ -87,7 +87,7 @@
   "rename": "Rename",
   "editTag": "Change tag",
   "helpText": "Files stay in this tab. Reloading resets files and edits. Your language choice is saved when browser storage is available.",
-  "selectFiles": "Select all files",
+  "selectFiles": "Select all items",
   "undoLast": "Undo last change",
   "navigate": "Previous or next file",
   "escape": "Clear selection or go back",
@@ -139,5 +139,7 @@
   "copiedItems": {
     "one": "Copied {count} item to {folder}",
     "other": "Copied {count} items to {folder}"
-  }
+  },
+  "rangeSelect": "Select range",
+  "contextActions": "Item actions"
 }

@@ -22,6 +22,7 @@ import {
   usedNames,
   visibleEntries,
   toggleSelection,
+  rangeSelection,
 } from "@folio/core";
 import { catalogs, createI18n, type Catalogs } from "@folio/locales";
 import { imported } from "./browser";
@@ -120,6 +121,8 @@ export function useFileManager({
   );
   const files = visible.filter((x) => !x.folder);
   const dirs = visible.filter((x) => x.folder);
+  const selectable = mode === "organize" ? files : [...dirs, ...files];
+  const anchor = useRef<string | null>(null);
   const current = files.find((x) => x.id === focus) || files[0];
   const [previewOrigin, setPreviewOrigin] =
     useState<Exclude<Mode, "preview">>("library");
@@ -335,8 +338,53 @@ export function useFileManager({
     setSort(0);
     setFocus(added[0].id);
   }
-  function toggle(id: string) {
-    setSelected((s) => toggleSelection(s, id));
+  function toggle(id: string, shift: boolean, additive: boolean) {
+    if (!shift) {
+      anchor.current = id;
+      setSelected((s) => toggleSelection(s, id));
+      return;
+    }
+    const base =
+      anchor.current && selected.includes(anchor.current)
+        ? anchor.current
+        : selected.at(-1);
+    anchor.current = base ?? id;
+    const range = rangeSelection(
+      selectable.map((x) => x.id),
+      base,
+      id,
+    );
+    setSelected(additive ? [...new Set([...selected, ...range])] : range);
+  }
+  function activate(item: Entry, e: React.MouseEvent, checkbox = false) {
+    const additive = e.ctrlKey || e.metaKey;
+    if (checkbox || mode === "organize" || e.shiftKey || additive)
+      toggle(item.id, e.shiftKey, additive);
+    else open(item);
+  }
+  function entryProps(item: Entry) {
+    function actions(e: React.SyntheticEvent) {
+      e.preventDefault();
+      e.stopPropagation();
+      show({ type: "actions", item });
+    }
+    return {
+      ...dragProps(item),
+      "data-entry": item.id,
+      onContextMenu: actions,
+      onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+        if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))
+          return actions(e);
+        if (
+          e.key === " " &&
+          e.target instanceof Element &&
+          !e.target.closest(".icon")
+        ) {
+          e.preventDefault();
+          if (!e.repeat) toggle(item.id, e.shiftKey, e.ctrlKey || e.metaKey);
+        }
+      },
+    };
   }
   function open(item: Entry) {
     if (item.folder) {
@@ -431,7 +479,17 @@ export function useFileManager({
         requestAnimationFrame(() => search.current?.select());
         return;
       }
-      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.target.closest("input,select,textarea,[contenteditable]")) return;
+      if (
+        mode !== "preview" &&
+        selected.length &&
+        place !== "trash" &&
+        e.key === "Delete"
+      ) {
+        e.preventDefault();
+        trash(selected);
+        return;
+      }
       if (
         mode === "library" &&
         e.altKey &&
@@ -469,7 +527,8 @@ export function useFileManager({
         }
       } else if (mod && e.key.toLowerCase() === "a") {
         e.preventDefault();
-        setSelected(files.map((x) => x.id));
+        anchor.current = null;
+        setSelected(selectable.map((x) => x.id));
       }
     }
     window.addEventListener("keydown", handle);
@@ -516,7 +575,8 @@ export function useFileManager({
 
     selected,
     setSelected,
-    toggle,
+    activate,
+    selectable,
     current,
     open,
     step,
@@ -533,7 +593,7 @@ export function useFileManager({
     clipboard,
     setClipboard,
     pasteTarget,
-    dragProps,
+    entryProps,
     destination,
     star,
     patch,

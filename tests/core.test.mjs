@@ -4,6 +4,7 @@ import {
   moveFiles,
   restoreFiles,
   toggleSelection,
+  rangeSelection,
   updateEntries,
   visibleEntries,
   reserveName,
@@ -119,4 +120,11 @@ test("deep paths preserve IDs and recover broken ancestors and cycles", () => {
   );
   assert.equal(normalizeTree(fixed), fixed);
   assert.equal(folderIndex(fixed).path("deep").length, 2);
+});
+test("ranges use the displayed order and handle a filtered-out anchor", () => {
+  const order = ["dir", "c", "a", "b"];
+  assert.deepEqual(rangeSelection(order, "b", "c"), ["c", "a", "b"]);
+  assert.deepEqual(rangeSelection(order, "dir", "a"), ["dir", "c", "a"]);
+  assert.deepEqual(rangeSelection(order, "missing", "a"), ["a"]);
+  assert.deepEqual(rangeSelection(order, "c", "missing"), []);
 });

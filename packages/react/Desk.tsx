@@ -1,4 +1,5 @@
 import { FolderPlus, X, ArrowRight, ArchiveRestore, Files } from "lucide-react";
+import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
 import { Icon, Thumb, Controls, FolderCard, Rows, Empty } from "./shared";
 export function Desk() {
@@ -8,6 +9,7 @@ export function Desk() {
     places,
     labels,
     scrolling,
+    dirs,
     files,
     selected,
     setSelected,
@@ -19,6 +21,7 @@ export function Desk() {
     query,
     restore,
   } = useDrive();
+  const marquee = useMarquee(selected, setSelected);
   const locations = [
     {
       id: "root",
@@ -69,7 +72,8 @@ export function Desk() {
             <small>{number(files.length)}</small>
             <Controls />
           </div>
-          <div className="scroll" ref={scrolling}>
+          <div className="scroll" ref={scrolling} {...marquee.handlers}>
+            {marquee.overlay}
             {files.length ? <Rows /> : <Empty />}
           </div>
         </section>
@@ -83,7 +87,7 @@ export function Desk() {
           <div className="scroll">
             <div className="summary">
               <div className="stack">
-                {files
+                {[...dirs, ...files]
                   .filter((x) => selected.includes(x.id))
                   .slice(0, 3)
                   .map((x) => (

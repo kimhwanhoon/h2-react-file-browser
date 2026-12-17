@@ -170,3 +170,15 @@ export function folderIndex(entries: readonly Entry[]) {
         .join(" / "),
   };
 }
+
+export function rangeSelection(
+  ordered: readonly string[],
+  anchor: string | undefined,
+  target: string,
+) {
+  const end = ordered.indexOf(target);
+  if (end < 0) return [];
+  const start = anchor === undefined ? -1 : ordered.indexOf(anchor);
+  if (start < 0) return [target];
+  return ordered.slice(Math.min(start, end), Math.max(start, end) + 1);
+}
