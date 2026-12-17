@@ -1,0 +1,5 @@
+node_modules/
+.pnpm-store/
+Folio.html
+dist/
+.DS_Store
