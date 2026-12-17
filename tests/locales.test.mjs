@@ -46,3 +46,15 @@ test("a partial locale falls back with English plural rules and local number for
   assert.equal(createI18n("ko").t("fileCount", { count: 2 }), "파일 2개");
   assert.equal(createI18n("unknown").language, "en");
 });
+test("status and retry labels follow the host locale", () => {
+  for (const [language, labels] of [
+    ["en", ["Loading files…", "Couldn’t load files.", "Try again"]],
+    ["ko", ["파일을 불러오는 중…", "파일을 불러오지 못했습니다.", "다시 시도"]],
+  ]) {
+    const { t } = createI18n(language);
+    assert.deepEqual(
+      ["loadingFiles", "loadError", "retry"].map((key) => t(key)),
+      labels,
+    );
+  }
+});

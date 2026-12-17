@@ -6,6 +6,7 @@ import { Header } from "./Header";
 import { Lightbox } from "./Lightbox";
 import { Desk } from "./Desk";
 import { useAppearance } from "./AppearancePanel";
+import { StatusView } from "./StatusView";
 import { Popup } from "./Popup";
 export function FileManager(props: FileManagerProps) {
   const drive = useFileManager(props);
@@ -13,6 +14,7 @@ export function FileManager(props: FileManagerProps) {
   const {
     t,
     language,
+    status,
     mode,
     wide,
     container,
@@ -43,7 +45,8 @@ export function FileManager(props: FileManagerProps) {
           .join(" ")}
         onDragOver={(e) => {
           e.preventDefault();
-          if (e.dataTransfer.types.includes("Files")) setDragging(true);
+          if (status === "ready" && e.dataTransfer.types.includes("Files"))
+            setDragging(true);
         }}
         onDragLeave={(e) => {
           if (!e.relatedTarget) setDragging(false);
@@ -54,43 +57,53 @@ export function FileManager(props: FileManagerProps) {
           upload(e.dataTransfer.files);
         }}
       >
-        <input
-          hidden
-          ref={input}
-          multiple
-          type="file"
-          onChange={(e) => {
-            upload(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        {!wide && <Header />}
-        {mode === "library" ? (
-          <Library />
-        ) : mode === "preview" ? (
-          <Lightbox />
+        {status !== "ready" ? (
+          <StatusView status={status} />
         ) : (
-          <Desk />
-        )}
-        {modal && <Popup key={modal.type} modal={modal} />}
-        {toast && (
-          <div className="toast" role="status">
-            <Check />
-            {toast.message}
-            {toast.undoable && (
-              <button onClick={undo}>
-                <Undo2 />
-                {t("undo")}
-              </button>
+          <>
+            <input
+              hidden
+              ref={input}
+              multiple
+              type="file"
+              onChange={(e) => {
+                upload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            {!wide && <Header />}
+            {mode === "library" ? (
+              <Library />
+            ) : mode === "preview" ? (
+              <Lightbox />
+            ) : (
+              <Desk />
             )}
-            <Icon label={t("close")} icon={X} onClick={() => setToast(null)} />
-          </div>
-        )}
-        {dragging && (
-          <div className="drop">
-            <Upload />
-            {t("drop")}
-          </div>
+            {modal && <Popup key={modal.type} modal={modal} />}
+            {toast && (
+              <div className="toast" role="status">
+                <Check />
+                {toast.message}
+                {toast.undoable && (
+                  <button onClick={undo}>
+                    <Undo2 />
+                    {t("undo")}
+                  </button>
+                )}
+                <Icon
+                  label={t("close")}
+                  icon={X}
+                  onClick={() => setToast(null)}
+                />
+              </div>
+            )}
+            {dragging && (
+              <div className="drop">
+                <Upload />
+                {t("drop")}
+              </div>
+            )}
+          </>
         )}
       </div>
     </Context.Provider>

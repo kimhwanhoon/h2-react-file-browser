@@ -1,3 +1,4 @@
+import { StatusMessage } from "./StatusView";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { useDrive } from "./controller";
@@ -178,9 +179,9 @@ export function Columns() {
             <h4 title={name}>{name}</h4>
             <div className="branch">
               {!rows.length && (
-                <p tabIndex={-1} className="pane-empty">
-                  {t(query ? "noResults" : "empty")}
-                </p>
+                <div tabIndex={-1} className="pane-empty">
+                  <StatusMessage kind="empty" />
+                </div>
               )}
               {rows.map((item) => (
                 <div

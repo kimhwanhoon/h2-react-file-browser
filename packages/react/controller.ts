@@ -38,7 +38,11 @@ import { imported, newEntryId } from "./browser";
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
 import type { Appearance } from "./appearance";
+import type { ManagerStatus, StatusContent } from "./StatusView";
 export interface FileManagerProps {
+  status?: ManagerStatus;
+  statusContent?: StatusContent;
+  onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
   itemMenu?: ActionGroup<ItemMenuAction>;
   defaultAppearance?: Partial<Appearance>;
@@ -78,6 +82,9 @@ const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
   files: controlledFiles,
+  status = "ready",
+  statusContent,
+  onRetry,
   toolbar,
   itemMenu,
   defaultAppearance,
@@ -508,7 +515,7 @@ export function useFileManager({
     }
   }, [items, edits, importRevision]);
   function upload(incoming: FileList | null) {
-    if (!incoming?.length || modal) return;
+    if (status !== "ready" || !incoming?.length || modal) return;
     const parent = folder?.id || "root";
     const added = imported(incoming, parent, usedNames(items, parent));
     for (const entry of added) objectUrls.current.add(entry.url);
@@ -601,6 +608,19 @@ export function useFileManager({
     );
   }
   const draggingIds = useRef<string[]>([]);
+  useLayoutEffect(() => {
+    if (status === "ready") return;
+    // Pending targets must not survive the host switching data states.
+    draggingIds.current = [];
+    anchor.current = null;
+    clear();
+    setClipboard(null);
+    setToast(null);
+    setDragging(false);
+    setWide(false);
+    setFocus(null);
+    if (mode === "preview") setMode(previewOrigin);
+  }, [status]);
   function dragProps(item: Entry) {
     if (item.deleted) return {};
     return {
@@ -650,6 +670,7 @@ export function useFileManager({
     return () => clearTimeout(timer);
   }, [toast]);
   useEffect(() => {
+    if (status !== "ready") return;
     function handle(e: KeyboardEvent) {
       if (!(e.target instanceof Element)) return;
       if (!globalShortcuts && !container.current?.contains(e.target)) return;
@@ -761,6 +782,9 @@ export function useFileManager({
   });
   const drive = {
     ...i18n,
+    status,
+    statusContent,
+    onRetry,
     toolbar,
     itemMenu,
     appearance,

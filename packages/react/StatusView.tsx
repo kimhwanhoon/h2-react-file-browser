@@ -1,0 +1,65 @@
+import type { ReactNode } from "react";
+import { CircleAlert, Files, LoaderCircle, RotateCw } from "lucide-react";
+import { useDrive } from "./controller";
+
+export type ManagerStatus = "ready" | "loading" | "error";
+type StatusKind = "empty" | "loading" | "error";
+export interface StatusContext {
+  language: string;
+  query: string;
+  place: string;
+}
+export type StatusContent = Partial<
+  Record<StatusKind, ReactNode | ((context: StatusContext) => ReactNode)>
+>;
+
+export function StatusMessage({ kind }: { kind: StatusKind }) {
+  const { t, language, place, query, statusContent } = useDrive();
+  const content = statusContent?.[kind];
+  const custom =
+    typeof content === "function"
+      ? content({ language, place, query })
+      : content;
+  const fallback =
+    kind === "empty"
+      ? query
+        ? "noResults"
+        : place === "trash"
+          ? "trashEmpty"
+          : "empty"
+      : kind === "loading"
+        ? "loadingFiles"
+        : "loadError";
+  const Symbol = { empty: Files, loading: LoaderCircle, error: CircleAlert }[
+    kind
+  ];
+  return (
+    <div
+      className="status-message"
+      role={kind === "error" ? "alert" : "status"}
+      aria-atomic="true"
+    >
+      {custom ?? (
+        <>
+          <Symbol aria-hidden />
+          {t(fallback)}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function StatusView({ status }: { status: "error" | "loading" }) {
+  const { onRetry, t } = useDrive();
+  return (
+    <div className="empty status-view">
+      <StatusMessage kind={status} />
+      {status === "error" && onRetry && (
+        <button type="button" className="primary" onClick={() => onRetry()}>
+          <RotateCw />
+          {t("retry")}
+        </button>
+      )}
+    </div>
+  );
+}

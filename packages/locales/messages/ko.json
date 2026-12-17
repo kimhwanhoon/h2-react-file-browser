@@ -145,5 +145,8 @@
   "dark": "다크",
   "system": "시스템",
   "reduceMotion": "동작 줄이기",
-  "motionHint": "기기에서 동작 줄이기를 켜면 항상 적용됩니다."
+  "motionHint": "기기에서 동작 줄이기를 켜면 항상 적용됩니다.",
+  "loadingFiles": "파일을 불러오는 중…",
+  "loadError": "파일을 불러오지 못했습니다.",
+  "retry": "다시 시도"
 }

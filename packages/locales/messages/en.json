@@ -163,5 +163,8 @@
   "dark": "Dark",
   "system": "System",
   "reduceMotion": "Reduce motion",
-  "motionHint": "Device settings that reduce motion always apply."
+  "motionHint": "Device settings that reduce motion always apply.",
+  "loadingFiles": "Loading files…",
+  "loadError": "Couldn’t load files.",
+  "retry": "Try again"
 }

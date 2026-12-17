@@ -1,3 +1,4 @@
+import { StatusMessage } from "./StatusView";
 import { useState, type ButtonHTMLAttributes } from "react";
 import {
   LayoutGrid,
@@ -13,7 +14,6 @@ import {
   Film,
   Music,
   FileType,
-  Files,
   type LucideIcon,
 } from "lucide-react";
 import { type Entry, previewKind, tooLarge } from "@folio/core";
@@ -282,15 +282,10 @@ export function Rows() {
   );
 }
 export function Empty() {
-  const { t, go, query, place } = useDrive();
+  const { t, go } = useDrive();
   return (
     <div className="empty">
-      <Files />
-      {query
-        ? t("noResults")
-        : place === "trash"
-          ? t("trashEmpty")
-          : t("empty")}
+      <StatusMessage kind="empty" />
       <button className="outline" onClick={() => go("root")}>
         {t("showAll")}
       </button>

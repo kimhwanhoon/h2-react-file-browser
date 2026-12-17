@@ -6,6 +6,7 @@ export type {
   CustomAction,
 } from "./extensions";
 export type { Appearance } from "./appearance";
+export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export { FileManager } from "./FileManager";
 export type { FileAction } from "./actions";
 export type { FileManagerProps } from "./controller";

@@ -85,6 +85,23 @@ Import the `FileAction` type from `@folio/react`. Every event includes the next 
 
 See [exampleActions](apps/playground/exampleActions.ts) for a shared action with English and Korean labels. Pass the result as `<FileManager initialFiles={files} {...exampleActions(ids => console.log(ids))} />`. Each factory receives `{ ids, entries, language, place }` and returns buttons with a stable `id`, a text `label`, optional `icon` and `disabled`, and an `onSelect(context)` callback. Use `hidden` to omit named built-ins on that surface. Keyboard shortcuts and other surfaces remain available.
 
+### Host-driven status
+
+```tsx
+<FileManager
+  files={files}
+  status={status}
+  statusContent={{
+    empty: ({ language }) => language === "ko" ? "첫 파일을 추가하세요" : "Add your first file",
+    loading: <span>Preparing the list…</span>,
+    error: <span>Couldn’t display this folder.</span>,
+  }}
+  onRetry={handleRetry}
+/>
+```
+
+Set `status` to `"ready"`, `"loading"` or `"error"`. Slots accept React nodes or functions of `{ language, place, query }`. Omitted content uses localized defaults. Empty lists keep navigation available. Loading and error states remove pending menus and disable manager shortcuts and drops. Retry appears on error when supplied. The host chooses the next state.
+
 ## Appearance
 
 Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.

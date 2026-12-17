@@ -1,3 +1,4 @@
+import { StatusMessage } from "./StatusView";
 import { useState, useRef, useEffect } from "react";
 import {
   Folder,
@@ -14,7 +15,6 @@ import {
   Minimize2,
   Image as ImageIcon,
   ArchiveRestore,
-  Files,
 } from "lucide-react";
 import { useDrive } from "./controller";
 import { Preview } from "./Preview";
@@ -58,8 +58,7 @@ export function Lightbox() {
   if (!item)
     return (
       <div className="empty">
-        <Files />
-        {t("empty")}
+        <StatusMessage kind="empty" />
         <button className="outline" onClick={() => switchMode(previewOrigin)}>
           {t(previewOrigin === "organize" ? "backDesk" : "back")}
         </button>
