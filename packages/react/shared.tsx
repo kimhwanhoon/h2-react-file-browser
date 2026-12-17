@@ -108,7 +108,8 @@ export function FolderCard({
   item: Entry;
   desk?: boolean;
 }) {
-  const { t, items, open, destination, show, selected, move } = useDrive();
+  const { t, tree, items, open, destination, show, selected, move } =
+    useDrive();
   const count = items.filter((x) => x.parent === item.id && !x.deleted).length;
   const target = desk && selected.length > 0;
   return (
@@ -116,8 +117,14 @@ export function FolderCard({
       <button onClick={() => (target ? move(selected, item.id) : open(item))}>
         <FolderArt item={item} />
         <div className="truncate">
-          <strong>{item.name}</strong>
-          <small>{t("fileCount", { count })}</small>
+          <strong>
+            {desk && item.id !== "root" ? tree.label(item.id) : item.name}
+          </strong>
+          <small>
+            {t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
+              count,
+            })}
+          </small>
         </div>
         {desk && <ChevronRight />}
       </button>

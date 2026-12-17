@@ -12,6 +12,7 @@ export function Desk() {
     selected,
     setSelected,
     folders,
+    tree,
     place,
     go,
     show,
@@ -56,7 +57,7 @@ export function Desk() {
               ))}
               {folders.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.name}
+                  {tree.label(x.id)}
                 </option>
               ))}
               {labels.map((label, i) => (

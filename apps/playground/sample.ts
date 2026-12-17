@@ -54,6 +54,20 @@ export const initial: Entry[] = [
       size: new Blob([body]).size,
     },
   ]),
+  {
+    id: "series",
+    name: "Fieldwork",
+    parent: "folder2",
+    folder: true,
+    color: "green",
+  },
+  {
+    id: "north",
+    name: "Iceland",
+    parent: "series",
+    folder: true,
+    color: "blue",
+  },
   ...pictures.map(([name, url, tag], i) => ({
     id: "photo" + i,
     name: name + ".jpg",

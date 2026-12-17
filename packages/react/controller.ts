@@ -13,6 +13,8 @@ import {
   type FileChanges,
   type Sort,
   nameError,
+  normalizeTree,
+  folderIndex,
   moveFiles,
   restoreFiles,
   updateEntries,
@@ -37,9 +39,18 @@ export interface FileManagerProps {
 }
 
 export type DialogState =
-  | { type: "create" | "help" | "move"; item?: Entry }
+  | { type: "create"; parent?: string; item?: undefined }
+  | { type: "help" | "move"; item?: Entry }
   | { type: "actions" | "rename" | "tag"; item: Entry };
 
+interface Visit {
+  place: string;
+  query: string;
+  selected: string[];
+  sort: number;
+  list: boolean;
+  offsets: { library: number; desk: number };
+}
 type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
@@ -69,7 +80,9 @@ export function useFileManager({
     onLocaleChange?.(next);
     setToast(null);
   }
-  const [items, setItems] = useState<readonly Entry[]>(initialFiles);
+  const [items, setItems] = useState<readonly Entry[]>(() =>
+    normalizeTree(initialFiles),
+  );
   const [mode, setMode] = useState<Mode>("library");
   const [place, setPlace] = useState("root");
   const [query, setQuery] = useState("");
@@ -93,8 +106,9 @@ export function useFileManager({
     query: string;
   }>(null);
   const scrolling = useRef<HTMLDivElement>(null);
-  const active = items.filter((x) => !x.deleted);
-  const folders = active.filter((x) => x.folder);
+
+  const tree = useMemo(() => folderIndex(items), [items]);
+  const { folders } = tree;
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const get = (id: string) => items.find((x) => x.id === id);
@@ -109,12 +123,15 @@ export function useFileManager({
   const [previewOrigin, setPreviewOrigin] =
     useState<Exclude<Mode, "preview">>("library");
   const positions = useRef({ library: 0, desk: 0 });
+  const [past, setPast] = useState<Visit[]>([]);
+  const [future, setFuture] = useState<Visit[]>([]);
+  const [visitId, setVisitId] = useState(0);
   useLayoutEffect(() => {
     if (mode === "preview") container.current?.focus({ preventScroll: true });
     if (scrolling.current)
       scrolling.current.scrollTop =
         mode === "library" ? positions.current.library : positions.current.desk;
-  }, [mode]);
+  }, [mode, visitId]);
   function captureScroll() {
     if (!scrolling.current) return;
     if (mode === "library")
@@ -129,13 +146,64 @@ export function useFileManager({
     setDrawer(false);
     show(null);
   }
-  function go(next: string) {
-    setPlace(next);
-    setQuery("");
+  function snapshot(): Visit {
+    captureScroll();
+    return {
+      place,
+      query,
+      selected,
+      sort,
+      list,
+      offsets: { ...positions.current },
+    };
+  }
+  function visit(next: Visit) {
+    const valid =
+      tree.byId.has(next.place) ||
+      Object.hasOwn(places, next.place) ||
+      /^tag[0-2]$/.test(next.place);
+    const location = valid ? next.place : "root";
+    const ids = new Set(
+      visibleEntries(items, {
+        place: location,
+        query: next.query,
+        language,
+        sort: sortOrder[next.sort],
+      }).map((x) => x.id),
+    );
     clear();
+    setPlace(location);
+    setQuery(next.query);
+    setSort(next.sort);
+    setList(next.list);
+    setSelected(next.selected.filter((id) => ids.has(id)));
     setFocus(null);
-    positions.current = { library: 0, desk: 0 };
-    if (scrolling.current) scrolling.current.scrollTop = 0;
+    positions.current = { ...next.offsets };
+    setVisitId((value) => value + 1);
+  }
+  function go(next: string) {
+    if (next === place && !query) {
+      clear();
+      return;
+    }
+    setPast([...past, snapshot()]);
+    setFuture([]);
+    visit({
+      place: next,
+      query: "",
+      selected: [],
+      sort,
+      list,
+      offsets: { library: 0, desk: 0 },
+    });
+  }
+  function navigate(back: boolean) {
+    const destination = (back ? past : future).at(-1);
+    if (!destination) return;
+    const here = snapshot();
+    setPast(back ? past.slice(0, -1) : [...past, here]);
+    setFuture(back ? [...future, here] : future.slice(0, -1));
+    visit(destination);
   }
   function switchMode(next: Mode) {
     setWide(false);
@@ -172,7 +240,11 @@ export function useFileManager({
     );
   }
   function rename(item: Entry | undefined, name: string) {
-    const parent = item?.parent ?? "root";
+    const parent =
+      item?.parent ??
+      (modal?.type === "create" ? modal.parent : undefined) ??
+      folder?.id ??
+      "root";
     const error = nameError(items, name, parent, item?.id);
     if (error) return t(error);
     if (item) patch([item.id], { name, date: Date.now() }, t("renamed"));
@@ -191,7 +263,7 @@ export function useFileManager({
         ],
         t("created"),
       );
-      if (mode === "library") go("root");
+      if (mode === "library") go(parent);
     }
   }
   function move(ids: string[], target: string) {
@@ -322,6 +394,15 @@ export function useFileManager({
         return;
       }
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (
+        mode === "library" &&
+        e.altKey &&
+        ["ArrowLeft", "ArrowRight"].includes(e.key)
+      ) {
+        e.preventDefault();
+        navigate(e.key === "ArrowLeft");
+        return;
+      }
       if (mod && e.key.toLowerCase() === "z") {
         e.preventDefault();
         undo();
@@ -359,6 +440,10 @@ export function useFileManager({
     previewOrigin,
     items,
     folders,
+    tree,
+    navigate,
+    canGoBack: past.length > 0,
+    canGoForward: future.length > 0,
     place,
     title,
     folder,

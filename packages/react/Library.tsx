@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import {
   Folder,
   Star,
@@ -6,6 +6,7 @@ import {
   Trash2,
   FolderPlus,
   Upload,
+  ChevronLeft,
   ChevronRight,
   X,
   FolderInput,
@@ -29,6 +30,58 @@ import {
   Empty,
 } from "./shared";
 const navIcons = [Files, Clock3, Star, Trash2];
+function FolderTree({ parent }: { parent: string }) {
+  const { tree, place, go, t, destination } = useDrive();
+  const [expanded, setExpanded] = useState<string[]>([]);
+  useEffect(() => {
+    const ancestor = tree
+      .path(place)
+      .find((x) => x.parent === parent && x.id !== place);
+    if (ancestor)
+      setExpanded((ids) =>
+        ids.includes(ancestor.id) ? ids : [...ids, ancestor.id],
+      );
+  }, [place, parent, tree]);
+  return (
+    <div className="folder-tree">
+      {tree.children.get(parent)?.map((item) => {
+        const open = expanded.includes(item.id);
+        const branch = tree.children.has(item.id);
+        return (
+          <div key={item.id}>
+            <div className="tree-line" {...destination(item.id)}>
+              {branch && (
+                <Icon
+                  icon={ChevronRight}
+                  aria-expanded={open}
+                  label={t(open ? "collapseFolder" : "expandFolder", {
+                    name: item.name,
+                  })}
+                  onClick={() =>
+                    setExpanded(
+                      open
+                        ? expanded.filter((id) => id !== item.id)
+                        : [...expanded, item.id],
+                    )
+                  }
+                />
+              )}
+              <button
+                className={place === item.id ? "active" : ""}
+                title={tree.label(item.id)}
+                onClick={() => go(item.id)}
+              >
+                <Folder className={item.color ?? "blue"} fill="currentColor" />
+                <span>{item.name}</span>
+              </button>
+            </div>
+            {branch && open && <FolderTree parent={item.id} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 function Sidebar() {
   const {
     t,
@@ -36,12 +89,10 @@ function Sidebar() {
     places,
     labels,
     go,
-    folders,
     place,
     drawer,
     setDrawer,
     show,
-    destination,
   } = useDrive();
   const nav = (id: string, icon: ReactNode, label: string) => (
     <button
@@ -69,20 +120,10 @@ function Sidebar() {
             <Icon
               icon={Plus}
               label={t("addRootFolder")}
-              onClick={() => show({ type: "create" })}
+              onClick={() => show({ type: "create", parent: "root" })}
             />
           </h4>
-          {folders.map((x) => (
-            <div key={x.id} {...destination(x.id)}>
-              <button
-                className={place === x.id ? "active" : ""}
-                onClick={() => go(x.id)}
-              >
-                <Folder className={x.color} fill="currentColor" />
-                <span>{x.name}</span>
-              </button>
-            </div>
-          ))}
+          <FolderTree parent="root" />
         </section>
         <section>
           <h4>{t("tags")}</h4>
@@ -106,6 +147,10 @@ export function Library() {
     t,
     number,
     title,
+    tree,
+    navigate,
+    canGoBack,
+    canGoForward,
     folder,
     query,
     go,
@@ -123,10 +168,36 @@ export function Library() {
       <main ref={scrolling}>
         <div className="heading">
           <div className="path">
+            <div className="nav-steps">
+              <Icon
+                label={t("goBack")}
+                disabled={!canGoBack}
+                icon={ChevronLeft}
+                onClick={() => navigate(true)}
+              />
+              <Icon
+                label={t("goForward")}
+                disabled={!canGoForward}
+                icon={ChevronRight}
+                onClick={() => navigate(false)}
+              />
+            </div>
             {folder && !query && (
-              <button onClick={() => go("root")}>
-                {t("root")} <ChevronRight />
-              </button>
+              <>
+                <button onClick={() => go("root")}>
+                  {t("root")}
+                  <ChevronRight />
+                </button>
+                {tree
+                  .path(folder.id)
+                  .slice(0, -1)
+                  .map((ancestor) => (
+                    <button key={ancestor.id} onClick={() => go(ancestor.id)}>
+                      {ancestor.name}
+                      <ChevronRight />
+                    </button>
+                  ))}
+              </>
             )}
             <h1>{query ? t("results") : title}</h1>
           </div>
@@ -138,7 +209,7 @@ export function Library() {
                 onClick={() => show({ type: "rename", item: folder })}
               />
             )}
-            {!folder && (
+            {
               <button
                 className="outline"
                 onClick={() => show({ type: "create" })}
@@ -146,7 +217,7 @@ export function Library() {
                 <FolderPlus />
                 {t("newFolder")}
               </button>
-            )}
+            }
             <button className="primary" onClick={() => input.current?.click()}>
               <Upload />
               {t("upload")}
@@ -182,7 +253,7 @@ export function Library() {
             </div>
           )
         ) : (
-          <Empty />
+          !dirs.length && <Empty />
         )}
         {selected.length > 0 && <Selection />}
       </main>

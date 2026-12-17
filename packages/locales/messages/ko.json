@@ -106,5 +106,10 @@
   "selected": "{count}개 선택",
   "fileCount": "파일 {count}개",
   "added": "이 탭에 파일 {count}개를 추가했습니다",
-  "moved": "{folder} 폴더로 파일 {count}개를 이동했습니다"
+  "moved": "{folder} 폴더로 파일 {count}개를 이동했습니다",
+  "goBack": "뒤로",
+  "goForward": "앞으로",
+  "expandFolder": "{name} 펼치기",
+  "collapseFolder": "{name} 접기",
+  "itemCount": "항목 {count}개"
 }

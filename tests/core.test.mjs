@@ -94,3 +94,29 @@ test("validation and hidden names preserve extensions and folder scope", () => {
   assert.equal(nameError(items, file.name, "f"), undefined);
   assert.equal(reserveName(".env", new Set([".env"])), ".env (2)");
 });
+import { normalizeTree, folderIndex } from "../packages/core/index.ts";
+test("deep paths preserve IDs and recover broken ancestors and cycles", () => {
+  const deep = { ...folder, id: "deep", parent: folder.id };
+  const leaf = { ...folder, id: "leaf", parent: deep.id };
+  const chain = [leaf, deep, folder];
+  assert.equal(normalizeTree(chain), chain);
+  assert.deepEqual(
+    folderIndex(chain)
+      .path("leaf")
+      .map((x) => x.id),
+    ["f", "deep", "leaf"],
+  );
+  const bad = [
+    { ...deep, parent: "leaf" },
+    leaf,
+    { ...folder, parent: "missing" },
+    { ...file, parent: "a" },
+  ];
+  const fixed = normalizeTree(bad);
+  assert.deepEqual(
+    fixed.map((x) => x.parent),
+    ["leaf", "root", "root", "root"],
+  );
+  assert.equal(normalizeTree(fixed), fixed);
+  assert.equal(folderIndex(fixed).path("deep").length, 2);
+});

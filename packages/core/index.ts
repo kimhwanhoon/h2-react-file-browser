@@ -149,3 +149,67 @@ export function restoreFiles(items: readonly Entry[], ids: readonly string[]) {
     return { ...item, deleted: false, name: reserveName(item.name, used) };
   });
 }
+
+// Repair the first broken link on each walk without changing stable IDs.
+export function normalizeTree(entries: readonly Entry[]) {
+  const folders = new Map(
+    entries.filter((item) => item.folder).map((item) => [item.id, item]),
+  );
+  const settled = new Set<string>();
+  const repair = new Set<string>();
+  for (const entry of entries) {
+    const path = new Set<string>();
+    let current = entry;
+    while (!settled.has(current.id) && current.parent !== "root") {
+      path.add(current.id);
+      const parent = folders.get(current.parent);
+      if (
+        !parent ||
+        path.has(parent.id) ||
+        (!current.deleted && parent.deleted)
+      ) {
+        repair.add(current.id);
+        break;
+      }
+      current = parent;
+    }
+    for (const id of path) settled.add(id);
+  }
+  if (!repair.size) return entries;
+  const names = usedNames(entries, "root");
+  return entries.map((item) =>
+    repair.has(item.id)
+      ? { ...item, parent: "root", name: reserveName(item.name, names) }
+      : item,
+  );
+}
+
+export function folderIndex(entries: readonly Entry[]) {
+  const folders = entries.filter((item) => item.folder && !item.deleted);
+  const byId = new Map(folders.map((item) => [item.id, item]));
+  const children = new Map<string, Entry[]>();
+  for (const folder of folders) {
+    const group = children.get(folder.parent) ?? [];
+    group.push(folder);
+    children.set(folder.parent, group);
+  }
+  function path(id: string) {
+    const result: Entry[] = [];
+    let current = byId.get(id);
+    while (current && result.length < folders.length) {
+      result.push(current);
+      current = byId.get(current.parent);
+    }
+    return result.reverse();
+  }
+  return {
+    folders,
+    byId,
+    children,
+    path,
+    label: (id: string) =>
+      path(id)
+        .map((f) => f.name)
+        .join(" / "),
+  };
+}

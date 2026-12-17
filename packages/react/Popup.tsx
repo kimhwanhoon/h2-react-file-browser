@@ -24,6 +24,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     patch,
     open,
     folders,
+    tree,
     selected,
     move,
     restore,
@@ -159,7 +160,7 @@ export function Popup({ modal }: { modal: DialogState }) {
                 }}
               >
                 <Folder />
-                {x.name}
+                {x.id === "root" ? x.name : tree.label(x.id)}
               </button>
             ))}
           {type === "tag" &&

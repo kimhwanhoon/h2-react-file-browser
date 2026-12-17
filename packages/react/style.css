@@ -1701,3 +1701,56 @@
     flex-shrink: 0;
   }
 }
+.folio {
+  .folder-tree .folder-tree {
+    margin-left: 14px;
+    border-left: 1px solid var(--line);
+    padding-left: 4px;
+  }
+  .tree-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  aside .tree-line button:not(.icon) {
+    padding-left: 21px;
+    padding-right: 6px;
+    gap: 8px;
+  }
+  .tree-line .icon {
+    position: absolute;
+    width: 20px;
+    height: 26px;
+  }
+  .tree-line .icon svg {
+    width: 14px;
+  }
+  .tree-line .icon[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  .nav-steps {
+    display: flex;
+    gap: 1px;
+  }
+  .nav-steps button {
+    width: 26px;
+  }
+  .nav-steps button:disabled {
+    opacity: 0.35;
+  }
+  .path button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: left;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  .path {
+    gap: 6px;
+  }
+  .path h1 {
+    min-width: 0;
+  }
+}

@@ -62,14 +62,14 @@ export function Gallery() {
 
 ## Data and commands
 
-Use unique stable IDs. Reserve `root`, `recent`, `stars`, `trash` and `tag` followed by digits for built-in views. A top-level item has parent `root`. The current playground supports one folder level. Dates use Unix milliseconds, sizes use bytes, and tag indices identify review, approved and reference. Treat the URL as a trusted browser-readable source. In-memory blob URLs expire when the manager unmounts.
+Use unique stable IDs. Reserve `root`, `recent`, `stars`, `trash` and `tag` followed by digits for built-in views. A top-level item has parent `root`. Nested folders use parent IDs. On mount, a missing or invalid parent is repaired at the root. Cycles are broken at the first back edge in input order. The sidebar renders child branches on expansion. Back and forward restore the search, layout, sort, visible selection and scroll offsets by ID. Dates use Unix milliseconds, sizes use bytes, and tag indices identify review, approved and reference. Treat the URL as a trusted browser-readable source. In-memory blob URLs expire when the manager unmounts.
 
 1. The controller derives visible entries from the active location, query, sort and language. Search spans active folders. Trash remains isolated.
 2. Grid, rows and the organizer use selection IDs. Opening a preview saves the origin and scroll offset. Returning restores that view.
 3. Moves skip non-files, deleted entries and files already at the target. Each batch reserves names as it goes. Restores resolve conflicts within the original parent.
 4. A command snapshots the previous items, location and query, applies the next array and notifies the host. One undo restores that snapshot. Reloading the playground resets file state.
 
-Nested navigation and multi-step history belong to [Phase 2](https://github.com/kimhwanhoon/folio-react/milestone/2). Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).
+Multi-step edit history belongs to [Phase 2](https://github.com/kimhwanhoon/folio-react/milestone/2). Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).
 
 ## Styling and localization
 

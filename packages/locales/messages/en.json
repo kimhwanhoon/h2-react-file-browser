@@ -118,5 +118,13 @@
   "moved": {
     "one": "Moved {count} file to {folder}",
     "other": "Moved {count} files to {folder}"
+  },
+  "goBack": "Back",
+  "goForward": "Forward",
+  "expandFolder": "Expand {name}",
+  "collapseFolder": "Collapse {name}",
+  "itemCount": {
+    "one": "{count} item",
+    "other": "{count} items"
   }
 }
