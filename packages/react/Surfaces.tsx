@@ -1,0 +1,238 @@
+import { useId, useState, useRef, useLayoutEffect } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  ArrowUpRight,
+  CornerDownLeft,
+} from "lucide-react";
+import type { Entry } from "@folio/core";
+import { useDrive } from "./controller";
+import { Icon, Thumb } from "./shared";
+
+export function QuickLook({ item }: { item: Entry }) {
+  const { t, stamp, bytes, open, selectable, items, show } = useDrive();
+  function step(n: number) {
+    const index = selectable.indexOf(item);
+    show({
+      type: "quick",
+      item: selectable[(index + selectable.length + n) % selectable.length],
+    });
+  }
+  const area = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    area.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div
+      ref={area}
+      className="quick-body"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (
+          e.nativeEvent.isComposing ||
+          !(e.target instanceof Element) ||
+          e.target.closest(
+            "input,textarea,select,video,audio,[contenteditable]",
+          )
+        )
+          return;
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+        if (e.key === " " && e.target === area.current) {
+          e.preventDefault();
+          show(null);
+        }
+      }}
+    >
+      <div className="quick-frame">
+        <Icon icon={ChevronLeft} label={t("prev")} onClick={() => step(-1)} />
+        <div className="peek" key={item.id}>
+          {item.body ? <pre>{item.body}</pre> : <Thumb item={item} />}
+        </div>
+        <Icon icon={ChevronRight} label={t("next")} onClick={() => step(1)} />
+      </div>
+      <div className="quick-foot">
+        <small>
+          {item.folder
+            ? t("itemCount", {
+                count: items.filter((x) => x.parent === item.id && !x.deleted)
+                  .length,
+              })
+            : bytes(item.size)}{" "}
+          · {stamp(item.date)}
+        </small>
+        {!(item.folder && item.deleted) && (
+          <button
+            className="primary"
+            onClick={() => {
+              show(null);
+              open(item);
+            }}
+          >
+            {t(item.folder ? "openFolder" : "preview")}
+            <ArrowUpRight />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Commands({ item }: { item?: Entry }) {
+  const {
+    t,
+    language,
+    show,
+    mode,
+    switchMode,
+    setLayout,
+    go,
+    places,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    search,
+    selected,
+    stage,
+    place,
+    pasteTarget,
+    clipIds,
+    paste,
+    setWide,
+  } = useDrive();
+  const [value, setValue] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const id = useId();
+  const list = useRef<HTMLDivElement>(null);
+  const actions: { label: string; run: () => void; hint?: string }[] = [];
+  function add(label: string, run: () => void, hint?: string) {
+    actions.push({ label, run, hint });
+  }
+  if (item && mode !== "preview") {
+    add(
+      t("quick") + " · " + item.name,
+      () => show({ type: "quick", item }),
+      "Space",
+    );
+    add(
+      t("contextActions") + " · " + item.name,
+      () => show({ type: "actions", item }),
+      "⇧ F10",
+    );
+  }
+  add(
+    t("search"),
+    () => {
+      setWide(false);
+      requestAnimationFrame(() => search.current?.select());
+    },
+    "/",
+  );
+  if (mode !== "preview") {
+    if (place !== "trash") {
+      add(t("newFolder"), () => show({ type: "create" }));
+      if (selected.length) {
+        add(t("copyItem"), () => stage(selected, false));
+        add(t("cut"), () => stage(selected, true));
+        add(t("move"), () => show({ type: "move" }));
+      }
+      if (pasteTarget && clipIds.length) add(t("paste"), () => paste());
+    }
+    add(t(mode === "library" ? "organize" : "back"), () =>
+      switchMode(mode === "library" ? "organize" : "library"),
+    );
+  }
+  for (const view of ["grid", "list", "columns"] as const)
+    add(t(view), () => {
+      switchMode("library");
+      setLayout(view);
+    });
+  for (const [key, name] of Object.entries(places))
+    add(name, () => {
+      go(key);
+      switchMode("library");
+    });
+  if (canUndo) add(t("undoLast"), undo);
+  if (canRedo) add(t("redoLast"), redo);
+  add(t("shortcuts"), () => show({ type: "help" }), "?");
+  const results = actions.filter((a) =>
+    a.label
+      .toLocaleLowerCase(language)
+      .includes(value.trim().toLocaleLowerCase(language)),
+  );
+  const active = results[cursor];
+  function execute(action: typeof active) {
+    if (action) {
+      show(null);
+      action.run();
+    }
+  }
+  useLayoutEffect(() => {
+    list.current?.children[cursor]?.scrollIntoView({ block: "nearest" });
+  }, [cursor, value]);
+  return (
+    <>
+      <label className="command-input">
+        <Search />
+        <input
+          autoComplete="off"
+          role="combobox"
+          aria-controls={id}
+          aria-expanded={true}
+          aria-activedescendant={active ? id + cursor : undefined}
+          aria-label={t("findCommand")}
+          placeholder={t("findCommand")}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setCursor(0);
+          }}
+          onKeyDown={(e) => {
+            if (
+              e.nativeEvent.isComposing ||
+              e.keyCode === 229 ||
+              !results.length
+            )
+              return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              execute(active);
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              setCursor(
+                (cursor + results.length + (e.key === "ArrowDown" ? 1 : -1)) %
+                  results.length,
+              );
+            }
+          }}
+        />
+      </label>
+      <div
+        className="command-list"
+        role="listbox"
+        aria-label={t("commands")}
+        id={id}
+        ref={list}
+      >
+        {results.map((a, i) => (
+          <button
+            type="button"
+            key={a.label}
+            id={id + i}
+            tabIndex={-1}
+            role="option"
+            aria-selected={i === cursor}
+            onClick={() => execute(a)}
+          >
+            <span>{a.label}</span>
+            {a.hint ? <kbd>{a.hint}</kbd> : i === cursor && <CornerDownLeft />}
+          </button>
+        ))}
+      </div>
+      {!results.length && <p role="status">{t("noCommands")}</p>}
+    </>
+  );
+}

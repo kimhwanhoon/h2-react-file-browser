@@ -4,6 +4,7 @@ import {
   Redo2,
   Search,
   Keyboard,
+  Command,
   Check,
   X,
   Menu,
@@ -25,6 +26,8 @@ export function Header() {
     query,
     setQuery,
     search,
+    selected,
+    get,
     undo,
     redo,
     canUndo,
@@ -72,10 +75,17 @@ export function Header() {
               }}
             />
           ) : (
-            <kbd>⌘ K</kbd>
+            <kbd>/</kbd>
           )}
         </label>
         <div className="edit-history">
+          <Icon
+            icon={Command}
+            label={t("commands")}
+            onClick={() =>
+              show({ type: "commands", item: get(selected.at(-1) ?? "") })
+            }
+          />
           <Icon
             label={t("undoLast")}
             icon={Undo2}

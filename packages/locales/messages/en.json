@@ -148,5 +148,10 @@
   "thumbnailSize": "Thumbnail size",
   "resizeSidebar": "Sidebar width",
   "resizePane": "Column width",
-  "itemsLabel": "Items"
+  "itemsLabel": "Items",
+  "commands": "Command palette",
+  "findCommand": "Find a command",
+  "noCommands": "No matching commands",
+  "quick": "Quick Look",
+  "toggleItem": "Toggle selection"
 }

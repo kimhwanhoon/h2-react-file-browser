@@ -130,5 +130,10 @@
   "thumbnailSize": "썸네일 크기",
   "resizeSidebar": "사이드바 너비",
   "resizePane": "열 너비",
-  "itemsLabel": "항목"
+  "itemsLabel": "항목",
+  "commands": "명령 팔레트",
+  "findCommand": "명령 검색",
+  "noCommands": "일치하는 명령이 없습니다",
+  "quick": "훑어보기",
+  "toggleItem": "선택 전환"
 }

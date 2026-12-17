@@ -57,16 +57,18 @@ Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right fo
 
 Use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header buttons work on touch screens. Each successful batch counts as one of up to 50 steps. A new edit clears redo. Reloading clears history.
 
+Press Space on a focused item for Quick Look. Arrow keys step through items. Escape closes the overlay. Ctrl/⌘+K opens the command palette. Type part of a command and use arrows and Enter to run it. Press / outside text fields for file search.
+
 ## Browser checks
 
 - In Column view, select a file and follow Photo archive → Fieldwork → Iceland. Use the arrow keys to move between columns. Drag a divider or focus it and use arrows, Home or End. Return to the grid and adjust thumbnail size.
 - Open the desktop and 390px mobile layouts. Search for Casa, clear the query, switch to list view and sort by name.
 - Select a file, open a preview, navigate by arrow keys or swipe, and return. Confirm the selection and scroll position.
-- Sort and filter, select a range with Shift-click, then switch to list view. Check the same items with Space and Shift+Space. Open actions with Shift+F10 or right-click. Drag from a gap to select a rectangle. Ctrl or ⌘ adds to the selection.
+- Sort and filter, select a range with Shift-click, then switch to list view. Use Space on a checkbox or Ctrl+Space on a row to toggle selection, then Shift+Space to extend it. Open actions with Shift+F10 or right-click. Drag from a gap to select a rectangle. Ctrl or ⌘ adds to the selection.
 - Select two files, open Organize and move them into Campaigns. Undo the move and verify the source and destination counts.
 - Switch to Korean, rename an item, send it to Trash and restore it. Undo all three changes, redo them and check the file name and parent. Undo once, make another edit and check that redo is disabled. Reload and verify the language persists while the dataset resets.
 - Import the same local image twice. Verify distinct names and working previews. Open the built HTML offline.
-- Embed the component with custom entries and theme tokens. With a file row focused, press Space, Delete and Ctrl/⌘+Z. Verify the file returns and the host receives one callback per change. Focus an adjacent host control and check that Ctrl/⌘+Z leaves the file manager alone.
+- Embed the component with custom entries and theme tokens. With a file row focused, press Ctrl+Space, Delete and Ctrl/⌘+Z. Verify the file returns and the host receives one callback per change. Focus an adjacent host control and check that Ctrl/⌘+Z leaves the file manager alone.
 
 ## Credits
 

@@ -29,6 +29,7 @@ import {
   rangeSelection,
 } from "@folio/core";
 import { catalogs, createI18n, type Catalogs } from "@folio/locales";
+import { surfaceShortcut } from "./shortcuts";
 import { imported } from "./browser";
 
 export interface FileManagerProps {
@@ -46,8 +47,8 @@ export interface FileManagerProps {
 
 export type DialogState =
   | { type: "create"; parent?: string; item?: undefined }
-  | { type: "help" | "move"; item?: Entry }
-  | { type: "actions" | "rename" | "tag"; item: Entry };
+  | { type: "help" | "move" | "commands"; item?: Entry }
+  | { type: "actions" | "rename" | "tag" | "quick"; item: Entry };
 
 type Layout = "grid" | "list" | "columns";
 interface Visit {
@@ -437,6 +438,7 @@ export function useFileManager({
       "data-entry": item.id,
       onContextMenu: actions,
       onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
         if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))
           return actions(e);
         if (
@@ -445,7 +447,13 @@ export function useFileManager({
           !e.target.closest(".icon")
         ) {
           e.preventDefault();
-          if (!e.repeat) toggle(item.id, e.shiftKey, e.ctrlKey || e.metaKey);
+          if (e.repeat) return;
+          if (
+            surfaceShortcut(e.nativeEvent, false) === "quick" &&
+            !e.target.closest(".check")
+          )
+            show({ type: "quick", item });
+          else toggle(item.id, e.shiftKey, e.ctrlKey || e.metaKey);
         }
       },
     };
@@ -523,7 +531,8 @@ export function useFileManager({
     function handle(e: KeyboardEvent) {
       if (!(e.target instanceof Element)) return;
       if (!globalShortcuts && !container.current?.contains(e.target)) return;
-      if (modal || e.isComposing) return;
+      if (modal || e.isComposing || e.keyCode === 229 || e.defaultPrevented)
+        return;
       const mod = e.ctrlKey || e.metaKey;
       if (e.key === "Escape") {
         if (wide) setWide(false);
@@ -537,13 +546,37 @@ export function useFileManager({
         else if (mode === "organize") switchMode("library");
         return;
       }
-      if (mod && e.key.toLowerCase() === "k") {
+      if (
+        e.target.closest("input,select,textarea,[contenteditable],video,audio")
+      )
+        return;
+      const shortcut = surfaceShortcut(e, false);
+      const targetId =
+        e.target.closest<HTMLElement>("[data-entry]")?.dataset.entry ??
+        selected.at(-1);
+      const item = targetId ? get(targetId) : undefined;
+      if (shortcut === "commands") {
+        e.preventDefault();
+        show({ type: "commands", item });
+        return;
+      }
+      if (
+        shortcut === "quick" &&
+        mode !== "preview" &&
+        item &&
+        !e.target.closest("button,a")
+      ) {
+        e.preventDefault();
+        if (!e.repeat) show({ type: "quick", item });
+        return;
+      }
+      if (shortcut === "search") {
         e.preventDefault();
         setWide(false);
         requestAnimationFrame(() => search.current?.select());
         return;
       }
-      if (e.target.closest("input,select,textarea,[contenteditable]")) return;
+
       if (
         mode !== "preview" &&
         selected.length &&
