@@ -1,6 +1,8 @@
 # Folio
 
-An English-first React file manager with a searchable library, image lightbox and bulk organizer. The example runs offline and includes Korean. All packages are private workspace packages.
+Folio is an English-first React UI library for browsing, previewing and organizing files. Korean is included. The playground runs offline. All packages are private workspace packages.
+
+Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. Folio does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/folio-react/issues) · [Milestones](https://github.com/kimhwanhoon/folio-react/milestones?state=all)
 

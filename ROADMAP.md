@@ -2,6 +2,10 @@
 
 Start with the [open issues](https://github.com/kimhwanhoon/folio-react/issues) and [milestone progress](https://github.com/kimhwanhoon/folio-react/milestones?state=all). GitHub tracks current status, ownership and the evidence for completed work. Versions below describe targets, not published packages.
 
+## Product scope
+
+Folio is a React UI library. The host supplies file metadata and optional preview sources. The library handles presentation, navigation, selection and local interactions. The host decides whether to persist changes. All examples must run with local data. Storage services, authentication, synchronization and direct filesystem management are outside the project.
+
 ## Working through a milestone
 
 1. Pick an open issue in the earliest active milestone. Check its acceptance criteria and record any blockers in the issue.
@@ -14,7 +18,7 @@ Start with the [open issues](https://github.com/kimhwanhoon/folio-react/issues) 
 | 1 | [v0.2.0 · Architecture](https://github.com/kimhwanhoon/folio-react/milestone/1) | Make Folio reusable in another React app and keep the offline playground working. |
 | 2 | [v0.3.0 · File management](https://github.com/kimhwanhoon/folio-react/milestone/2) | Support nested folders and safe, keyboard-friendly file operations. |
 | 3 | [v0.4.0 · Preview and interaction](https://github.com/kimhwanhoon/folio-react/milestone/3) | Improve navigation and media review across desktop and touch devices. |
-| 4 | [v0.5.0 · Data providers](https://github.com/kimhwanhoon/folio-react/milestone/4) | Connect the UI to interchangeable storage backends. |
+| 4 | [v0.5.0 · React component API](https://github.com/kimhwanhoon/folio-react/milestone/4) | Let React hosts control entries, handle user actions and customize UI components. |
 | 5 | [v0.9.0 · Production readiness](https://github.com/kimhwanhoon/folio-react/milestone/5) | Validate reliability, accessibility, performance and integration boundaries. |
 | 6 | [v1.0.0 · Release](https://github.com/kimhwanhoon/folio-react/milestone/6) | Prepare versioned packages, documentation and an explicitly approved release. |
 
@@ -47,21 +51,21 @@ Start with the [open issues](https://github.com/kimhwanhoon/folio-react/issues) 
 
 **Exit criteria** — Keyboard, touch and pointer users can navigate, preview and personalize the workspace across supported media types.
 
-## Phase 4 · Data providers
+## Phase 4 · React component API
 
-- [#15 Define provider contracts and memory adapter](https://github.com/kimhwanhoon/folio-react/issues/15)
-- [#16 Implement REST integration and conflict recovery](https://github.com/kimhwanhoon/folio-react/issues/16)
-- [#17 Provide an S3 adapter example](https://github.com/kimhwanhoon/folio-react/issues/17)
-- [#18 Provide a Supabase Storage example](https://github.com/kimhwanhoon/folio-react/issues/18)
-- [#19 Support local filesystem access](https://github.com/kimhwanhoon/folio-react/issues/19)
+- [#15 Support controlled file lists alongside initialFiles](https://github.com/kimhwanhoon/folio-react/issues/15)
+- [#16 Expose typed file action callbacks](https://github.com/kimhwanhoon/folio-react/issues/16)
+- [#17 Customize toolbars and item menus](https://github.com/kimhwanhoon/folio-react/issues/17)
+- [#18 Customize empty, loading and error states](https://github.com/kimhwanhoon/folio-react/issues/18)
+- [#19 Demonstrate controlled and standalone React usage](https://github.com/kimhwanhoon/folio-react/issues/19)
 
-**Exit criteria** — The same UI works against interchangeable providers. Each adapter exercises cancellation, access boundaries and failure cases.
+**Exit criteria** — Standalone and controlled examples run offline. A React host can own entries, handle actions and customize menus and status views using props and callbacks.
 
 ## Phase 5 · Production readiness
 
 - [#20 Profile and virtualize large collections](https://github.com/kimhwanhoon/folio-react/issues/20)
-- [#21 Manage uploads and partial failures](https://github.com/kimhwanhoon/folio-react/issues/21)
-- [#22 Enforce read-only and workspace boundaries](https://github.com/kimhwanhoon/folio-react/issues/22)
+- [#21 Display host-supplied file progress and failures](https://github.com/kimhwanhoon/folio-react/issues/21)
+- [#22 Respect read-only UI and isolate manager instances](https://github.com/kimhwanhoon/folio-react/issues/22)
 - [#23 Audit accessibility and browser coverage](https://github.com/kimhwanhoon/folio-react/issues/23)
 - [#24 Verify bundle cost and consumer compatibility](https://github.com/kimhwanhoon/folio-react/issues/24)
 

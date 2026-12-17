@@ -75,7 +75,9 @@ Both Quick Look and Lightbox use the same renderer. Provide `mime` and byte `siz
 3. Copy and cut use an instance-local clipboard of stable IDs. Paste resolves live entries, collapses overlapping subtrees and rejects transfers into a selected branch. A copy remaps every active descendant ID. Moves preserve IDs. Existing names receive a numbered suffix. Trash groups descendants by deletion root and leaves earlier deletions independent. Restoration falls back to root when a parent is unavailable.
 4. Each instance retains up to 50 edit snapshots of entries, location and query. Commands share unchanged entry objects across snapshots. A batch produces a single step, including when some entries were skipped. No-op and rejected commands leave both stacks intact. A successful edit clears redo. Undo and redo exchange the current snapshot with the top of the opposite stack and clear the selection. Navigation history is independent. Reloading the playground resets file state and history.
 
-Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).
+The host owns data access, authorization and any durable storage. Folio provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
+
+[Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4) plans controlled entries, action callbacks, customizable controls and host-supplied status views. The table above documents the API available today.
 
 ## Styling and localization
 
