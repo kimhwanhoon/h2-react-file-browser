@@ -1,0 +1,125 @@
+import { type Entry, folderIndex, reserveName, usedNames } from "./entries.ts";
+
+// A selection can contain both an ancestor and its descendants after a search.
+function selectionRoots(items: readonly Entry[], ids: readonly string[]) {
+  const wanted = new Set(ids);
+  const tree = folderIndex(items);
+  return items.filter(
+    (item) =>
+      !item.deleted &&
+      wanted.has(item.id) &&
+      !tree.path(item.parent).some((parent) => wanted.has(parent.id)),
+  );
+}
+
+function subtreeOwners(items: readonly Entry[], roots: Entry[]) {
+  const children = new Map<string, string[]>();
+  for (const item of items) {
+    if (item.deleted) continue;
+    const group = children.get(item.parent) ?? [];
+    group.push(item.id);
+    children.set(item.parent, group);
+  }
+  const owners = new Map<string, string>();
+  for (const root of roots) {
+    const queue = [root.id];
+    for (const id of queue) {
+      if (owners.has(id)) continue;
+      owners.set(id, root.id);
+      for (const child of children.get(id) ?? []) queue.push(child);
+    }
+  }
+  return owners;
+}
+
+export function transferEntries(
+  items: readonly Entry[],
+  ids: readonly string[],
+  target: string,
+  copyId?: () => string,
+) {
+  const tree = folderIndex(items);
+  if (target !== "root" && !tree.byId.has(target))
+    throw new RangeError("Unknown destination");
+  const roots = selectionRoots(items, ids);
+  const destinationPath = new Set(tree.path(target).map((item) => item.id));
+  if (roots.some((item) => destinationPath.has(item.id)))
+    return { items: [...items], count: 0, blocked: true };
+  const used = usedNames(items, target);
+  const names = new Map<string, string>();
+  for (const root of roots) {
+    if (copyId || root.parent !== target)
+      names.set(root.id, reserveName(root.name, used));
+  }
+  if (!copyId) {
+    const next = items.map((item) => {
+      const name = names.get(item.id);
+      return name === undefined ? item : { ...item, parent: target, name };
+    });
+    return { items: next, count: names.size, blocked: false };
+  }
+  const owners = subtreeOwners(items, roots);
+  const copies = new Map<string, string>();
+  for (const id of owners.keys()) copies.set(id, copyId());
+  const next = [...items];
+  for (const item of items) {
+    const id = copies.get(item.id);
+    if (!id) continue;
+    const parent = copies.get(item.parent) ?? target;
+    next.push({ ...item, id, parent, name: names.get(item.id) ?? item.name });
+  }
+  return { items: next, count: names.size, blocked: false };
+}
+
+// Preserve the file-only entry point for callers that pass mixed IDs.
+export function moveFiles(
+  items: readonly Entry[],
+  ids: readonly string[],
+  target: string,
+) {
+  const files = new Set(
+    items.filter((entry) => !entry.folder).map((entry) => entry.id),
+  );
+  const { items: next, count } = transferEntries(
+    items,
+    ids.filter((id) => files.has(id)),
+    target,
+  );
+  return { items: next, count };
+}
+
+export function trashEntries(items: readonly Entry[], ids: readonly string[]) {
+  const owners = subtreeOwners(items, selectionRoots(items, ids));
+  return items.map((item) => {
+    const trashRoot = owners.get(item.id);
+    return trashRoot ? { ...item, deleted: true, trashRoot } : item;
+  });
+}
+
+export function restoreFiles(items: readonly Entry[], ids: readonly string[]) {
+  const selected = new Set(ids);
+  const restoring = (item: Entry) =>
+    item.deleted && selected.has(item.trashRoot ?? item.id);
+  const parents = new Set(
+    items
+      .filter((item) => item.folder && (!item.deleted || restoring(item)))
+      .map((item) => item.id),
+  );
+  const names = new Map<string, Set<string>>();
+  function scope(parent: string) {
+    let used = names.get(parent);
+    if (!used) {
+      used = new Set();
+      names.set(parent, used);
+    }
+    return used;
+  }
+  for (const item of items)
+    if (!item.deleted) scope(item.parent).add(item.name);
+  return items.map((item) => {
+    if (!restoring(item)) return item;
+    const parent = parents.has(item.parent) ? item.parent : "root";
+    const name = reserveName(item.name, scope(parent));
+    return { ...item, name, parent, deleted: false, trashRoot: undefined };
+  });
+}

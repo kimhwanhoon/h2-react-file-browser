@@ -1754,3 +1754,28 @@
     min-width: 0;
   }
 }
+.folio {
+  .clipboard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    margin: 0 0 16px;
+    background: var(--light);
+    color: var(--accent);
+    font-size: 13px;
+  }
+  .clipboard span {
+    margin-right: auto;
+  }
+  .clipboard button {
+    white-space: nowrap;
+  }
+  .selection {
+    max-width: calc(100% - 20px);
+    flex-wrap: wrap;
+    width: max-content;
+    justify-content: center;
+  }
+}

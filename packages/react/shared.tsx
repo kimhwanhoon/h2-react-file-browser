@@ -108,12 +108,16 @@ export function FolderCard({
   item: Entry;
   desk?: boolean;
 }) {
-  const { t, tree, items, open, destination, show, selected, move } =
+  const { t, tree, dragProps, items, open, destination, show, selected, move } =
     useDrive();
   const count = items.filter((x) => x.parent === item.id && !x.deleted).length;
   const target = desk && selected.length > 0;
   return (
-    <div className="folder-card" {...destination(item.id)}>
+    <div
+      className="folder-card"
+      {...(desk ? {} : dragProps(item))}
+      {...(item.deleted ? {} : destination(item.id))}
+    >
       <button onClick={() => (target ? move(selected, item.id) : open(item))}>
         <FolderArt item={item} />
         <div className="truncate">
@@ -130,9 +134,9 @@ export function FolderCard({
       </button>
       {!desk && (
         <Icon
-          label={t("renameItem", { name: item.name })}
+          label={t("itemMenu", { name: item.name })}
           icon={Ellipsis}
-          onClick={() => show({ type: "rename", item })}
+          onClick={() => show({ type: "actions", item })}
         />
       )}
     </div>

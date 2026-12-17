@@ -66,7 +66,7 @@ Use unique stable IDs. Reserve `root`, `recent`, `stars`, `trash` and `tag` foll
 
 1. The controller derives visible entries from the active location, query, sort and language. Search spans active folders. Trash remains isolated.
 2. Grid, rows and the organizer use selection IDs. Opening a preview saves the origin and scroll offset. Returning restores that view.
-3. Moves skip non-files, deleted entries and files already at the target. Each batch reserves names as it goes. Restores resolve conflicts within the original parent.
+3. Copy and cut use an instance-local clipboard of stable IDs. Paste resolves live entries, collapses overlapping subtrees and rejects transfers into a selected branch. A copy remaps every active descendant ID. Moves preserve IDs. Existing names receive a numbered suffix. Trash groups descendants by deletion root and leaves earlier deletions independent. Restoration falls back to root when a parent is unavailable.
 4. A command snapshots the previous items, location and query, applies the next array and notifies the host. One undo restores that snapshot. Reloading the playground resets file state.
 
 Multi-step edit history belongs to [Phase 2](https://github.com/kimhwanhoon/folio-react/milestone/2). Async providers, cancellation and server permissions belong to [Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4).

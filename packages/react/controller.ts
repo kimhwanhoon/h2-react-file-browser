@@ -15,7 +15,8 @@ import {
   nameError,
   normalizeTree,
   folderIndex,
-  moveFiles,
+  transferEntries,
+  trashEntries,
   restoreFiles,
   updateEntries,
   usedNames,
@@ -266,19 +267,52 @@ export function useFileManager({
       if (mode === "library") go(parent);
     }
   }
-  function move(ids: string[], target: string) {
-    const result = moveFiles(items, ids, target);
+  const [clipboard, setClipboard] = useState<{
+    ids: string[];
+    cut: boolean;
+  } | null>(null);
+  const clipIds =
+    clipboard?.ids.filter((id) =>
+      items.some((item) => item.id === id && !item.deleted),
+    ) ?? [];
+  const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
+  function stage(ids: string[], cut: boolean) {
+    if (!ids.length || place === "trash") return;
+    setClipboard({ ids, cut });
+    clear();
+    notify(t(cut ? "cutReady" : "copyReady", { count: ids.length }));
+    container.current?.focus({ preventScroll: true });
+  }
+  function trash(ids: string[]) {
+    const next = trashEntries(items, ids);
+    commit(next, t("trashed"));
+    if (next.some((x) => x.id === place && x.deleted)) go("root");
+  }
+  function paste(target = pasteTarget) {
+    if (!clipboard || !clipIds.length || !target) return;
+    const success = move(clipIds, target, !clipboard.cut);
+    if (success && clipboard.cut) setClipboard(null);
+    if (success && query) setQuery("");
+  }
+  function move(ids: string[], target: string, copy = false) {
+    const result = transferEntries(
+      items,
+      ids,
+      target,
+      copy ? () => crypto.randomUUID() : undefined,
+    );
     if (!result.count) {
-      notify(t("sameLocation"));
+      notify(t(result.blocked ? "invalidTarget" : "sameLocation"));
       return;
     }
     commit(
       result.items,
-      t("moved", {
+      t(copy ? "copiedItems" : "moved", {
         count: result.count,
         folder: get(target)?.name || places.root,
       }),
     );
+    return true;
   }
   function restore(ids: string[]) {
     commit(restoreFiles(items, ids), t("restored", { count: ids.length }));
@@ -306,6 +340,10 @@ export function useFileManager({
   }
   function open(item: Entry) {
     if (item.folder) {
+      if (item.deleted) {
+        show({ type: "actions", item });
+        return;
+      }
       go(item.id);
       return;
     }
@@ -322,7 +360,7 @@ export function useFileManager({
   }
   const draggingIds = useRef<string[]>([]);
   function dragProps(item: Entry) {
-    if (item.folder || item.deleted) return {};
+    if (item.deleted) return {};
     return {
       draggable: true,
       onDragEnd: () => {
@@ -403,6 +441,19 @@ export function useFileManager({
         navigate(e.key === "ArrowLeft");
         return;
       }
+      if (mod && mode !== "preview" && place !== "trash") {
+        const key = e.key.toLowerCase();
+        if ((key === "c" || key === "x") && selected.length) {
+          e.preventDefault();
+          stage(selected, key === "x");
+          return;
+        }
+        if (key === "v" && clipIds.length && pasteTarget) {
+          e.preventDefault();
+          paste();
+          return;
+        }
+      }
       if (mod && e.key.toLowerCase() === "z") {
         e.preventDefault();
         undo();
@@ -475,6 +526,13 @@ export function useFileManager({
     show,
     modal,
     move,
+    stage,
+    trash,
+    paste,
+    clipIds,
+    clipboard,
+    setClipboard,
+    pasteTarget,
     dragProps,
     destination,
     star,

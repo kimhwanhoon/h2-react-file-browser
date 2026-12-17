@@ -20,8 +20,8 @@
   "created": "Folder created",
   "sameLocation": "Already in this folder",
   "restored": {
-    "one": "Restored {count} file",
-    "other": "Restored {count} files"
+    "one": "Restored {count} item",
+    "other": "Restored {count} items"
   },
   "undo": "Undo",
   "close": "Close",
@@ -116,8 +116,8 @@
     "other": "Added {count} files to this tab"
   },
   "moved": {
-    "one": "Moved {count} file to {folder}",
-    "other": "Moved {count} files to {folder}"
+    "one": "Moved {count} item to {folder}",
+    "other": "Moved {count} items to {folder}"
   },
   "goBack": "Back",
   "goForward": "Forward",
@@ -126,5 +126,18 @@
   "itemCount": {
     "one": "{count} item",
     "other": "{count} items"
+  },
+  "copyItem": "Copy",
+  "cut": "Cut",
+  "paste": "Paste",
+  "pasteInto": "Paste here",
+  "openFolder": "Open folder",
+  "clearClipboard": "Clear clipboard",
+  "copyReady": "Ready to copy · {count}",
+  "cutReady": "Ready to move · {count}",
+  "invalidTarget": "Choose a folder outside the selected folders.",
+  "copiedItems": {
+    "one": "Copied {count} item to {folder}",
+    "other": "Copied {count} items to {folder}"
   }
 }

@@ -3,6 +3,9 @@ import {
   Folder,
   Star,
   Trash2,
+  Copy,
+  Scissors,
+  ClipboardPaste,
   X,
   Download,
   FolderInput,
@@ -21,6 +24,10 @@ export function Popup({ modal }: { modal: DialogState }) {
     show,
     rename,
     star,
+    stage,
+    trash,
+    clipIds,
+    paste,
     patch,
     open,
     folders,
@@ -68,6 +75,9 @@ export function Popup({ modal }: { modal: DialogState }) {
             {[
               [t("search"), "⌘ / Ctrl + K"],
               [t("selectFiles"), "⌘ / Ctrl + A"],
+              [t("copyItem"), "⌘ / Ctrl + C"],
+              [t("cut"), "⌘ / Ctrl + X"],
+              [t("paste"), "⌘ / Ctrl + V"],
               [t("undoLast"), "⌘ / Ctrl + Z"],
               [t("navigate"), "←   →"],
               [t("escape"), "Esc"],
@@ -106,14 +116,25 @@ export function Popup({ modal }: { modal: DialogState }) {
         <div className="menu">
           {type === "actions" && (
             <>
-              <button onClick={() => open(item)}>
-                <Eye />
-                {t("preview")}
-              </button>
-              <a href={item.url} download={item.name} onClick={close}>
-                <Download />
-                {t("download")}
-              </a>
+              {item.folder ? (
+                !item.deleted && (
+                  <button onClick={() => open(item)}>
+                    <Folder />
+                    {t("openFolder")}
+                  </button>
+                )
+              ) : (
+                <>
+                  <button onClick={() => open(item)}>
+                    <Eye />
+                    {t("preview")}
+                  </button>
+                  <a href={item.url} download={item.name} onClick={close}>
+                    <Download />
+                    {t("download")}
+                  </a>
+                </>
+              )}
               {item.deleted ? (
                 <button onClick={() => restore([item.id])}>
                   <ArchiveRestore />
@@ -121,14 +142,37 @@ export function Popup({ modal }: { modal: DialogState }) {
                 </button>
               ) : (
                 <>
-                  <button onClick={() => star(item)}>
-                    <Star />
-                    {item.star ? t("removeFavorite") : t("favorite")}
+                  <button onClick={() => stage([item.id], false)}>
+                    <Copy />
+                    {t("copyItem")}
                   </button>
-                  <button onClick={() => show({ type: "tag", item })}>
-                    <Tag />
-                    {t("editTag")}
+                  <button onClick={() => stage([item.id], true)}>
+                    <Scissors />
+                    {t("cut")}
                   </button>
+                  {item.folder && !!clipIds.length && (
+                    <button
+                      onClick={() => {
+                        paste(item.id);
+                        close();
+                      }}
+                    >
+                      <ClipboardPaste />
+                      {t("pasteInto")}
+                    </button>
+                  )}
+                  {!item.folder && (
+                    <>
+                      <button onClick={() => star(item)}>
+                        <Star />
+                        {item.star ? t("removeFavorite") : t("favorite")}
+                      </button>
+                      <button onClick={() => show({ type: "tag", item })}>
+                        <Tag />
+                        {t("editTag")}
+                      </button>
+                    </>
+                  )}
                   <button onClick={() => show({ type: "rename", item })}>
                     <Pencil />
                     {t("rename")}
@@ -137,12 +181,7 @@ export function Popup({ modal }: { modal: DialogState }) {
                     <FolderInput />
                     {t("move")}
                   </button>
-                  <button
-                    className="danger"
-                    onClick={() =>
-                      patch([item.id], { deleted: true }, t("trashed"))
-                    }
-                  >
+                  <button className="danger" onClick={() => trash([item.id])}>
                     <Trash2 />
                     {t("toTrash")}
                   </button>

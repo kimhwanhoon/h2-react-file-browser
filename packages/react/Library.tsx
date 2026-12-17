@@ -10,6 +10,9 @@ import {
   ChevronRight,
   X,
   FolderInput,
+  ClipboardPaste,
+  Copy,
+  Scissors,
   Pencil,
   HardDrive,
   ArchiveRestore,
@@ -149,6 +152,11 @@ export function Library() {
     title,
     tree,
     navigate,
+    clipIds,
+    paste,
+    pasteTarget,
+    setClipboard,
+    clipboard,
     canGoBack,
     canGoForward,
     folder,
@@ -224,6 +232,26 @@ export function Library() {
             </button>
           </div>
         </div>
+        {!!clipIds.length && (
+          <div className="clipboard">
+            <span>
+              {t(clipboard?.cut ? "cutReady" : "copyReady", {
+                count: clipIds.length,
+              })}
+            </span>
+            {pasteTarget && (
+              <button onClick={() => paste()}>
+                <ClipboardPaste />
+                {t("paste")}
+              </button>
+            )}
+            <Icon
+              label={t("clearClipboard")}
+              icon={X}
+              onClick={() => setClipboard(null)}
+            />
+          </div>
+        )}
         {dirs.length > 0 && (
           <section>
             <h3>
@@ -300,7 +328,8 @@ function Card({ item }: { item: Entry }) {
   );
 }
 function Selection() {
-  const { t, setSelected, selected, show, patch, place, restore } = useDrive();
+  const { t, setSelected, selected, show, stage, trash, place, restore } =
+    useDrive();
   return (
     <div className="selection">
       <Icon
@@ -316,13 +345,21 @@ function Selection() {
         </button>
       ) : (
         <>
+          <Icon
+            icon={Copy}
+            label={t("copyItem")}
+            onClick={() => stage(selected, false)}
+          />
+          <Icon
+            icon={Scissors}
+            label={t("cut")}
+            onClick={() => stage(selected, true)}
+          />
           <button onClick={() => show({ type: "move" })}>
             <FolderInput />
             {t("move")}
           </button>
-          <button
-            onClick={() => patch(selected, { deleted: true }, t("trashed"))}
-          >
+          <button onClick={() => trash(selected)}>
             <Trash2 />
             {t("delete")}
           </button>
