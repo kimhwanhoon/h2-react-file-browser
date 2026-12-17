@@ -53,7 +53,7 @@ export function FolderArt({ item }: { item: Entry }) {
 }
 export function Thumb({ item }: { item: Entry }) {
   const { fileIcon } = useDrive();
-  const [broken, setBroken] = useState(false);
+  const [broken, setBroken] = useState<string>();
   if (item.folder) return <FolderArt item={item} />;
   const custom = fileIcon?.(item);
   if (custom != null)
@@ -73,14 +73,14 @@ export function Thumb({ item }: { item: Entry }) {
     previewKind(item) === "image" &&
     !tooLarge(item, "image") &&
     item.url &&
-    !broken
+    item.url !== broken
   )
     return (
       <img
         src={item.url}
         alt=""
         draggable="false"
-        onError={() => setBroken(true)}
+        onError={() => setBroken(item.url)}
       />
     );
   return (

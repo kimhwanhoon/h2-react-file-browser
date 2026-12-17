@@ -172,15 +172,19 @@ function DocumentView({ item, pdf }: { item: Entry; pdf: boolean }) {
   );
 }
 
-export function Preview({
-  item,
-  onImage,
-  expand,
-}: {
+interface ContentProps {
   item: Entry;
   onImage?: (img: HTMLImageElement) => void;
   expand?: () => void;
-}) {
+}
+export function Preview(props: ContentProps) {
+  const { url, body } = props.item;
+  const [source, setSource] = useState({ url, body, revision: 0 });
+  if (source.url !== url || source.body !== body)
+    setSource({ url, body, revision: source.revision + 1 });
+  return <PreviewContent key={source.revision} {...props} />;
+}
+function PreviewContent({ item, onImage, expand }: ContentProps) {
   const { renderers } = useDrive();
   const [failed, setFailed] = useState(false);
   const kind = previewKind(item);

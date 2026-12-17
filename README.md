@@ -53,6 +53,20 @@ See the [component contract](ARCHITECTURE.md#host-integration) for events, data 
 }
 ```
 
+## Controlled entries
+
+Use `files` for current React state or `initialFiles` to seed a standalone manager. In controlled mode the host owns undo and redo. An ignored proposal leaves the current files unchanged.
+
+```tsx
+import { useState } from "react";
+import { FileManager, type Entry } from "@folio/react";
+
+export function ControlledLibrary({ seed }: { seed: Entry[] }) {
+  const [files, setFiles] = useState<readonly Entry[]>(seed);
+  return <FileManager files={files} onFilesChange={setFiles} />;
+}
+```
+
 ## Appearance
 
 Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.

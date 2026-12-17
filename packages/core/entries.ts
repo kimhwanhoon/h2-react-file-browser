@@ -212,3 +212,20 @@ export function columnEntries(
     };
   });
 }
+
+export function reconcileLocation(
+  place: string,
+  folderIds: ReadonlyMap<string, Entry>,
+) {
+  return folderIds.has(place) ||
+    ["root", "recent", "stars", "trash"].includes(place) ||
+    /^tag[0-2]$/.test(place)
+    ? place
+    : "root";
+}
+export function retainVisible(ids: string[], scope: readonly Entry[]) {
+  if (!ids.length) return ids;
+  const visible = new Set(scope.map((item) => item.id));
+  const next = ids.filter((id) => visible.has(id));
+  return next.length === ids.length ? ids : next;
+}

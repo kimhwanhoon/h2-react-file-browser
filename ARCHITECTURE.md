@@ -25,7 +25,7 @@ flowchart TD
 
 ## Host integration
 
-Import the stylesheet once. Values passed as initial data seed a manager instance. Give the component a new React key when switching between independent datasets.
+Import the stylesheet once. Choose one ownership model for each mounted manager. Replace controlled arrays immutably. Give the component a new React key when switching between independent datasets.
 
 ```tsx
 import { FileManager, type Entry } from "@folio/react";
@@ -51,12 +51,13 @@ export function Gallery() {
 
 | Prop | Behavior |
 | --- | --- |
+| `files` | Controlled entries. Takes precedence over `initialFiles`, including when empty. The host owns edits and undo/redo. |
 | `initialFiles` | Readonly entry array, initially empty by default. The manager owns subsequent edits. |
 | `defaultView` | Initial library layout, one of `grid` (default), `list` and `columns`. |
 | `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
 | `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. |
 | `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
-| `onFilesChange` | Receives the next snapshot once after a successful mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
+| `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
 | `defaultAppearance` | Initial `{ theme, reduceMotion }`. Both fields are optional. Theme defaults to `system` and follows device changes. Choose `light` or `dark` to override. Device motion reduction always applies. |
 | `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `folio.appearance` when storage is available. Embedded instances keep their own settings. |
 | `fileIcon` | Receives an entry and returns a decorative React node for the file thumbnail. Return null or undefined to retain the built-in thumbnail. |
@@ -73,7 +74,9 @@ Both Quick Look and Lightbox use the same renderer. Provide `mime` and byte `siz
 1. The controller derives visible entries from the active location, query, sort and language. Search spans active folders. Trash remains isolated.
 2. Grid and rows share a range anchor and the same filtered order with folders first. Columns keep selections on the visible branch and drop IDs that leave it. Search and smart locations use a single pane. The organizer uses files as sources and folders as targets. Right-click, Shift+F10 and the actions button resolve the same IDs. A selected item acts on the group, an unselected item acts alone. Quick Look and the command palette use native dialogs and return focus and scroll to the trigger. The palette uses Ctrl/⌘+K, file search uses /, and Space on a primary item opens Quick Look. Space on checkboxes still toggles selection. Opening a preview saves the origin and scroll offset. Returning restores that view.
 3. Copy and cut use an instance-local clipboard of stable IDs. Paste resolves live entries, collapses overlapping subtrees and rejects transfers into a selected branch. A copy remaps every active descendant ID. Moves preserve IDs. Existing names receive a numbered suffix. Trash groups descendants by deletion root and leaves earlier deletions independent. Restoration falls back to root when a parent is unavailable.
-4. Each instance retains up to 50 edit snapshots of entries, location and query. Commands share unchanged entry objects across snapshots. A batch produces a single step, including when some entries were skipped. No-op and rejected commands leave both stacks intact. A successful edit clears redo. Undo and redo exchange the current snapshot with the top of the opposite stack and clear the selection. Navigation history is independent. Reloading the playground resets file state and history.
+4. Each standalone instance retains up to 50 edit snapshots of entries, location and query. Commands share unchanged entry objects across snapshots. A batch produces a single step, including when some entries were skipped. No-op and rejected commands leave both stacks intact. A successful edit clears redo. Undo and redo exchange the current snapshot with the top of the opposite stack and clear the selection. Navigation history is independent. Reloading the playground resets file state and history.
+
+Controlled replacements preserve visible selection and navigation by ID. Missing locations return to root. Removed preview items and invalid action targets close. Built-in history and its shortcuts are inactive in controlled mode. Accept local imports synchronously in the change handler to retain their temporary URLs. Hosts that need durable or deferred imports must supply their own URLs.
 
 The host owns data access, authorization and any durable storage. Folio provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
 

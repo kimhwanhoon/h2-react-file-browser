@@ -22,6 +22,7 @@ export function Popup({ modal }: { modal: DialogState }) {
   const {
     t,
     showDemoInfo,
+    controlled,
     labels,
     show,
     rename,
@@ -123,8 +124,12 @@ export function Popup({ modal }: { modal: DialogState }) {
               [t("copyItem"), "⌘ / Ctrl + C"],
               [t("cut"), "⌘ / Ctrl + X"],
               [t("paste"), "⌘ / Ctrl + V"],
-              [t("undoLast"), "⌘ / Ctrl + Z"],
-              [t("redoLast"), "⌘ / Ctrl + Shift + Z"],
+              ...(controlled
+                ? []
+                : [
+                    [t("undoLast"), "⌘ / Ctrl + Z"],
+                    [t("redoLast"), "⌘ / Ctrl + Shift + Z"],
+                  ]),
               [t("navigate"), "←   →"],
               [t("escape"), "Esc"],
             ].map(([label, key]) => (

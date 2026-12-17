@@ -6,6 +6,8 @@ import {
   toggleSelection,
   rangeSelection,
   columnEntries,
+  retainVisible,
+  reconcileLocation,
   updateEntries,
   visibleEntries,
   reserveName,
@@ -141,4 +143,13 @@ test("columns keep sibling IDs and isolate search and trash", () => {
   assert.deepEqual(ids({}), [["f", "a"], ["deep"]]);
   assert.deepEqual(ids({ query: "art" }), [["a", "deep"]]);
   assert.deepEqual(ids({ place: "trash", query: "art" }), [["gone"]]);
+});
+test("host replacements retain visible IDs and recover removed folders", () => {
+  const ids = ["a", "f"];
+  const index = new Map([["f", folder]]);
+  assert.equal(reconcileLocation("f", index), "f");
+  assert.equal(reconcileLocation("f", new Map()), "root");
+  assert.equal(reconcileLocation("trash", index), "trash");
+  assert.equal(retainVisible(ids, [folder, { ...file, name: "new" }]), ids);
+  assert.deepEqual(retainVisible(ids, [file]), ["a"]);
 });

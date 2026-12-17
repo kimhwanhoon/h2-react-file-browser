@@ -1,7 +1,16 @@
 import { reserveName } from "@folio/core";
+// Embedded documents may lack the secure-context randomUUID API.
+export function newEntryId() {
+  return (
+    crypto.randomUUID?.() ??
+    Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("")
+  );
+}
 export function imported(files: FileList, parent: string, used: Set<string>) {
   return Array.from(files, (file) => ({
-    id: crypto.randomUUID(),
+    id: newEntryId(),
     parent,
     name: reserveName(file.name, used),
     date: Date.now(),

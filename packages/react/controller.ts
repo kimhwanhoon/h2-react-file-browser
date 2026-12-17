@@ -27,11 +27,13 @@ import {
   columnEntries,
   toggleSelection,
   rangeSelection,
+  retainVisible,
+  reconcileLocation,
 } from "@folio/core";
 import { catalogs, createI18n, type Catalogs } from "@folio/locales";
 import { surfaceShortcut } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
-import { imported } from "./browser";
+import { imported, newEntryId } from "./browser";
 
 import type { Appearance } from "./appearance";
 export interface FileManagerProps {
@@ -39,6 +41,7 @@ export interface FileManagerProps {
   onAppearanceChange?: (appearance: Appearance) => void;
   fileIcon?: (item: Entry) => React.ReactNode;
   renderers?: PreviewRenderers;
+  files?: readonly Entry[];
   initialFiles?: readonly Entry[];
   defaultView?: Layout;
   locale?: string;
@@ -69,6 +72,7 @@ type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
+  files: controlledFiles,
   defaultAppearance,
   onAppearanceChange,
   fileIcon,
@@ -106,11 +110,19 @@ export function useFileManager({
     onLocaleChange?.(next);
     setToast(null);
   }
-  const [items, setItems] = useState<readonly Entry[]>(() =>
+  const [localItems, setItems] = useState<readonly Entry[]>(() =>
     normalizeTree(initialFiles),
   );
+  const controlled = controlledFiles !== undefined;
+  const items = useMemo(
+    () =>
+      controlledFiles === undefined
+        ? localItems
+        : normalizeTree(controlledFiles),
+    [controlledFiles, localItems],
+  );
   const [mode, setMode] = useState<Mode>("library");
-  const [place, setPlace] = useState("root");
+  const [requestedPlace, setPlace] = useState("root");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
@@ -134,6 +146,7 @@ export function useFileManager({
 
   const tree = useMemo(() => folderIndex(items), [items]);
   const { folders } = tree;
+  const place = reconcileLocation(requestedPlace, tree.byId);
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const get = (id: string) => items.find((x) => x.id === id);
@@ -212,11 +225,7 @@ export function useFileManager({
     };
   }
   function visit(next: Visit) {
-    const valid =
-      tree.byId.has(next.place) ||
-      Object.hasOwn(places, next.place) ||
-      /^tag[0-2]$/.test(next.place);
-    const location = valid ? next.place : "root";
+    const location = reconcileLocation(next.place, tree.byId);
     const options = {
       place: location,
       query: next.query,
@@ -229,13 +238,13 @@ export function useFileManager({
             (c) => c.rows,
           )
         : visibleEntries(items, options);
-    const ids = new Set(scope.map((x) => x.id));
+
     clear();
     setPlace(location);
     setQuery(next.query);
     setSort(next.sort);
     changeLayout(next.layout);
-    setSelected(next.selected.filter((id) => ids.has(id)));
+    setSelected(retainVisible(next.selected, scope));
     setFocus(null);
     positions.current = { ...next.offsets };
     setVisitId((value) => value + 1);
@@ -287,6 +296,11 @@ export function useFileManager({
       return;
     }
     hadFocus.current = !!container.current?.contains(document.activeElement);
+    if (controlled) {
+      show(null);
+      onFilesChange?.(next);
+      return;
+    }
     setEdits(history);
     setItems(next);
     onFilesChange?.(next);
@@ -294,6 +308,7 @@ export function useFileManager({
     notify(message, true);
   }
   function replay(direction: keyof EditHistory) {
+    if (controlled) return;
     const step = stepEdit(edits, { items, place, query }, direction);
     if (!step) return;
     const { snapshot: next, history } = step;
@@ -340,7 +355,7 @@ export function useFileManager({
         [
           ...items,
           {
-            id: crypto.randomUUID(),
+            id: newEntryId(),
             parent,
             name,
             folder: true,
@@ -350,7 +365,7 @@ export function useFileManager({
         ],
         t("created"),
       );
-      if (mode === "library") go(parent);
+      if (!controlled && mode === "library") go(parent);
     }
   }
   const [clipboard, setClipboard] = useState<{
@@ -361,6 +376,39 @@ export function useFileManager({
     clipboard?.ids.filter((id) =>
       items.some((item) => item.id === id && !item.deleted),
     ) ?? [];
+  const previousItems = useRef(items);
+  useLayoutEffect(() => {
+    if (previousItems.current === items) return;
+    const previous = previousItems.current;
+    previousItems.current = items;
+    if (!controlled) return;
+    // Keep view state by ID, even when the host re-creates every object.
+    if (requestedPlace !== place) setPlace(place);
+    const kept = retainVisible(selected, selectable);
+    if (kept !== selected) setSelected(kept);
+    if (focus && !files.some((x) => x.id === focus)) {
+      setFocus(null);
+      if (mode === "preview") switchMode(previewOrigin);
+    }
+    if (modal?.item) {
+      const live = get(modal.item.id);
+      if (
+        !live ||
+        live.deleted !== modal.item.deleted ||
+        !selectable.includes(live)
+      )
+        show(null);
+      else if (live !== modal.item) show({ ...modal, item: live });
+    } else if (modal?.type === "move" && !kept.length) show(null);
+    if (clipboard) {
+      const priorParents = new Map(previous.map((x) => [x.id, x.parent]));
+      const ids = clipIds.filter(
+        (id) => !clipboard.cut || priorParents.get(id) === get(id)?.parent,
+      );
+      if (ids.length !== clipboard.ids.length)
+        setClipboard(ids.length ? { ...clipboard, ids } : null);
+    }
+  }, [items]);
   const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
   function stage(ids: string[], cut: boolean) {
     if (!ids.length || place === "trash") return;
@@ -372,11 +420,13 @@ export function useFileManager({
   function trash(ids: string[]) {
     const next = trashEntries(items, ids);
     commit(next, t("trashed"));
-    if (next.some((x) => x.id === place && x.deleted)) go("root");
+    if (!controlled && next.some((x) => x.id === place && x.deleted))
+      go("root");
   }
   function paste(target = pasteTarget) {
     if (!clipboard || !clipIds.length || !target) return;
     const success = move(clipIds, target, !clipboard.cut);
+    if (controlled) return;
     if (success && clipboard.cut) setClipboard(null);
     if (success && query) setQuery("");
   }
@@ -385,7 +435,7 @@ export function useFileManager({
       items,
       ids,
       target,
-      copy ? () => crypto.randomUUID() : undefined,
+      copy ? newEntryId : undefined,
     );
     if (!result.count) {
       notify(t(result.blocked ? "invalidTarget" : "sameLocation"));
@@ -403,6 +453,7 @@ export function useFileManager({
   function restore(ids: string[]) {
     commit(restoreFiles(items, ids), t("restored", { count: ids.length }));
   }
+  const [importRevision, setImportRevision] = useState(0);
   const objectUrls = useRef(new Set<string>());
   useEffect(() => {
     const owned = objectUrls.current;
@@ -424,13 +475,17 @@ export function useFileManager({
       URL.revokeObjectURL(url);
       owned.delete(url);
     }
-  }, [items, edits]);
+  }, [items, edits, importRevision]);
   function upload(incoming: FileList | null) {
     if (!incoming?.length || modal) return;
     const parent = folder?.id || "root";
     const added = imported(incoming, parent, usedNames(items, parent));
     for (const entry of added) objectUrls.current.add(entry.url);
     commit([...added, ...items], t("added", { count: added.length }));
+    if (controlled) {
+      setImportRevision((n) => n + 1);
+      return;
+    }
     go(parent);
     setSort(0);
     setFocus(added[0].id);
@@ -642,6 +697,7 @@ export function useFileManager({
         }
       }
       if (
+        !controlled &&
         mod &&
         (e.key.toLowerCase() === "z" ||
           (e.ctrlKey && e.key.toLowerCase() === "y"))
@@ -748,8 +804,9 @@ export function useFileManager({
     notify,
     undo,
     redo,
-    canUndo: !!edits.undo.length,
-    canRedo: !!edits.redo.length,
+    controlled,
+    canUndo: !controlled && !!edits.undo.length,
+    canRedo: !controlled && !!edits.redo.length,
     scrolling,
   };
   return drive;
