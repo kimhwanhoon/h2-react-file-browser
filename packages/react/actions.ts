@@ -2,6 +2,7 @@ import type { Entry } from "@h2-internal/core";
 
 export type ActionDetails =
   | { type: "create"; parentId: string; name: string }
+  | { type: "bulkRename"; names: ReadonlyMap<string, string> }
   | { type: "rename"; previousName: string; name: string }
   | { type: "move"; targetId: string }
   | { type: "copy"; targetId: string; copies: ReadonlyMap<string, string> }

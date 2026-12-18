@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect } from "react";
 import { Folder, X } from "lucide-react";
 import { ItemActions } from "./ActionButtons";
 import { useDrive, type DialogState } from "./controller";
+import { BulkRename } from "./BulkRename";
 import { FiltersPanel } from "./FiltersPanel";
 import { AppearancePanel } from "./AppearancePanel";
 import { QuickLook, Commands } from "./Surfaces";
@@ -95,6 +96,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     };
   }, [point]);
   const titles = {
+    bulkRename: t("bulkRename"),
     filters: t("filters"),
     appearance: settingsTitle,
     quick: item?.name,
@@ -144,6 +146,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           <bdi>{titles[type]}</bdi>
           <Icon label={t("close")} icon={X} onClick={close} />
         </h3>
+        {type === "bulkRename" && <BulkRename />}
         {type === "filters" && <FiltersPanel />}
         {type === "appearance" && <AppearancePanel />}
         {type === "commands" && <Commands item={item} />}

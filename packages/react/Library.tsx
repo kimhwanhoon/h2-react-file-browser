@@ -298,6 +298,7 @@ function Selection() {
   const {
     t,
     canEdit,
+    bulkRename,
     setSelected,
     selected,
     show,
@@ -326,6 +327,13 @@ function Selection() {
         </button>
       ) : (
         <>
+          {bulkRename && selected.length > 1 && (
+            <Icon
+              icon={Pencil}
+              label={t("bulkRename")}
+              onClick={() => show({ type: "bulkRename" })}
+            />
+          )}
           <Icon
             disabled={!canBatch(selected, "copy")}
             icon={Copy}

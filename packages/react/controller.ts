@@ -103,6 +103,7 @@ export interface FolderCardContext {
 }
 export interface FileBrowserProps extends ProgressProps {
   theme?: BrowserTheme | ThemePreset;
+  bulkRename?: boolean;
   filters?: boolean | FilterOptions;
   filterValue?: FileFilters;
   onFilterChange?: (value: FileFilters) => void;
@@ -174,7 +175,8 @@ export interface FileBrowserProps extends ProgressProps {
 export type DialogState =
   | { type: "create"; parent?: string; item?: undefined }
   | {
-      type: "filters" | "help" | "move" | "commands" | "appearance";
+      type:
+        "bulkRename" | "filters" | "help" | "move" | "commands" | "appearance";
       item?: Entry;
     }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
@@ -206,6 +208,7 @@ function useBoundValue<T>(
   return [current, change] as const;
 }
 export function useFileBrowser({
+  bulkRename,
   filters: filterOptions,
   filterValue: controlledFilter,
   onFilterChange,
@@ -1386,12 +1389,26 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    bulkRename,
     rtl,
     keys,
     filters,
     filterValue,
     customFilters,
     applyFilters,
+    applyNames(names: ReadonlyMap<string, string>) {
+      if (!bulkRename || !canEdit || place === "trash" || !names.size) return;
+      const date = Date.now();
+      commit(
+        items.map((item) =>
+          names.has(item.id)
+            ? { ...item, name: names.get(item.id)!, date }
+            : item,
+        ),
+        t("renamed"),
+        { type: "bulkRename", names },
+      );
+    },
     handle,
     allowed,
     canBatch,

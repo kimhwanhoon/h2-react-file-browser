@@ -84,6 +84,7 @@ export function Gallery() {
 | preferences | Opt-in synchronous Storage adapter and panel key. A key change remounts the instance. Save versioned display preferences only. Reset from settings or the ref. |
 | itemMenu.groups, itemMenu.placement | Ordered action groups after permissions and hidden items. Pointer anchoring is optional. Ellipsis keeps the centered dialog. |
 | direction | Set rtl for logical panel placement, preview navigation, splitters and keyboard traversal. File names use bidi isolation. Locale remains independent. |
+| bulkRename | Enable the multi-selection rename preview. Literal replacements and optional numbering preserve extensions by default. Reject conflicts and denied entries before one undoable edit or bulkRename action with a names map. |
 | `settings` | Omit for the original Appearance dialog, pass `false` to remove it or `SettingsOptions` for ordered controls, custom React sections or a replacement body. `SettingsContext` exposes per-instance values, setters and `close()`. The host owns persistence. |
 | `sidebar` | `false` removes navigation, the splitter and drawer trigger. A React element replaces sidebar content. `SidebarOptions` selects sections, links, initial width, collapsing, host content, storage usage and the active custom ID. Visibility is independent of file capabilities. |
 | `branding` | Optional `Branding`. Pass `{ logo, name }`, a React element, or `false`. A logo can be a URL or React element. Omission keeps the corresponding default. Use `null` to remove one part. |
