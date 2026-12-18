@@ -189,6 +189,10 @@ try {
  const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
  const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
  const alternatives: FileBrowserProps[]=[
+ {mode:"picker",multiple:true,accept:["image/*"],onConfirm:rows=>rows.map(f=>f.id),onCancel:()=>{}},
+ {ref:handle=>{handle?.clearSelection()},view:"list",currentFolderId:"root",selectedIds:[],sort:"size",searchQuery:"",
+  getPermissions:item=>({rename:!item.star}),uploadOptions:{maxFiles:1},onUploadRejected:errors=>errors.map(e=>e.reason),
+  columns:[{key:"name"},{key:"owner",render:f=>String(f.metadata)}],renderFileBadge:item=>item.name,renderFolderCard:({folder})=>folder.name},
  {sidebar:false,settings:false},
  {sidebar:{collapsible:true,sections:["navigation",{id:"s",label:"Team",items:[{id:"a",label:"A",onClick:id=>id.toUpperCase()}]}]},
   settings:{items:["theme",{id:"custom",label:"Custom",render:({close})=><button onClick={close}>Close</button>}]}},
