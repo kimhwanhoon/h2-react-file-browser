@@ -355,3 +355,4 @@
 .advanced-example { max-width:1200px; }
 .advanced-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 @media (max-width:760px) { .advanced-grid { grid-template-columns:minmax(0,1fr); } }
+.language-panel { max-width:1200px; }
