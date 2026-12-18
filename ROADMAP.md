@@ -20,7 +20,7 @@ Folio is a React UI library. The host supplies file metadata and optional previe
 | 3 | [v0.4.0 · Preview and interaction](https://github.com/kimhwanhoon/folio-react/milestone/3) | Improve navigation and media review across desktop and touch devices. |
 | 4 | [v0.5.0 · React component API](https://github.com/kimhwanhoon/folio-react/milestone/4) | Let React hosts control entries, handle user actions and customize UI components. |
 | 5 | [v0.9.0 · Production readiness](https://github.com/kimhwanhoon/folio-react/milestone/5) | Validate reliability, accessibility, performance and integration boundaries. |
-| 6 | [v1.0.0 · Release](https://github.com/kimhwanhoon/folio-react/milestone/6) | Prepare versioned packages, documentation and an explicitly approved release. |
+| 6 | [v1.0.0 · Release](https://github.com/kimhwanhoon/folio-react/milestone/6) | Make file features configurable, document usage and prepare public MIT distribution on npm. |
 
 ## Phase 1 · Architecture
 
@@ -73,9 +73,10 @@ Folio is a React UI library. The host supplies file metadata and optional previe
 
 ## Phase 6 · Release
 
+- [#29 Configure stars, tags, colors and trash/restore through React props](https://github.com/kimhwanhoon/folio-react/issues/29)
 - [#25 Publishable package metadata and licensing](https://github.com/kimhwanhoon/folio-react/issues/25)
 - [#26 Build documentation and interactive examples](https://github.com/kimhwanhoon/folio-react/issues/26)
 - [#27 Automate verification and release preparation](https://github.com/kimhwanhoon/folio-react/issues/27)
 - [#28 Coordinate the first stable release](https://github.com/kimhwanhoon/folio-react/issues/28)
 
-**Exit criteria** — The approved distribution has documented installation, examples, tested artifacts and a verified release process.
+**Exit criteria** — Hosts can hide unsupported features independently. Examples cover these switches and the existing [read-only mode](https://github.com/kimhwanhoon/folio-react/issues/22). Confirm ownership and third-party rights, add the MIT LICENSE and prepare the public repository. Complete the implementation, documentation and release checks before publishing to npm. Verify anonymous GitHub access and a clean install from the registry as part of [#28](https://github.com/kimhwanhoon/folio-react/issues/28).
