@@ -10,6 +10,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     t,
     showDemoInfo,
     settingsTitle,
+    allowed,
     controls,
     controlled,
     canEdit,
@@ -97,7 +98,9 @@ export function Popup({ modal }: { modal: DialogState }) {
         </h3>
         {type === "appearance" && <AppearancePanel />}
         {type === "commands" && <Commands item={item} />}
-        {type === "quick" && <QuickLook item={item} />}
+        {type === "quick" && allowed(item, "preview") && (
+          <QuickLook item={item} />
+        )}
         {type === "help" && (
           <>
             {showDemoInfo && <p>{t("helpText")}</p>}

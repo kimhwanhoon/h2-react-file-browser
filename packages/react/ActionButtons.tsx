@@ -56,6 +56,8 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     star,
     stage,
     trash,
+    allowed,
+    canBatch,
     clipIds,
     paste,
     open,
@@ -177,6 +179,21 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("toTrash")}
       </button>,
     );
+  }
+  if (!allowed(item, "preview")) {
+    buttons.delete("preview");
+    buttons.delete("quick");
+  }
+  if (!allowed(item, "download")) buttons.delete("download");
+  if (!allowed(item, "rename")) buttons.delete("rename");
+  if (!canBatch(ids, "delete")) {
+    buttons.delete("trash");
+    buttons.delete("restore");
+  }
+  if (!canBatch(ids, "copy")) buttons.delete("copy");
+  if (!canBatch(ids, "move")) {
+    buttons.delete("move");
+    buttons.delete("cut");
   }
   if (!features.favorites) buttons.delete("favorite");
   if (!features.tags) buttons.delete("tag");

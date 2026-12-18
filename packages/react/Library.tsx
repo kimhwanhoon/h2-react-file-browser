@@ -37,6 +37,7 @@ export function Library() {
     number,
     title,
     controls,
+    allowed,
     tree,
     navigate,
     clipIds,
@@ -109,13 +110,15 @@ export function Library() {
           {canEdit ? (
             <div className="buttons">
               <CustomButtons ids={selected} />
-              {folder && !toolbar?.hidden?.includes("rename") && (
-                <Icon
-                  label={t("renameFolder")}
-                  icon={Pencil}
-                  onClick={() => show({ type: "rename", item: folder })}
-                />
-              )}
+              {folder &&
+                allowed(folder, "rename") &&
+                !toolbar?.hidden?.includes("rename") && (
+                  <Icon
+                    label={t("renameFolder")}
+                    icon={Pencil}
+                    onClick={() => show({ type: "rename", item: folder })}
+                  />
+                )}
               {!toolbar?.hidden?.includes("create") && (
                 <button
                   type="button"
@@ -292,6 +295,7 @@ function Selection() {
     setSelected,
     selected,
     show,
+    canBatch,
     stage,
     features,
     trash,
@@ -307,27 +311,35 @@ function Selection() {
       />
       {t("selected", { count: selected.length })}
       {!canEdit ? null : place === "trash" ? (
-        <button onClick={() => restore(selected)}>
+        <button
+          disabled={!canBatch(selected, "delete")}
+          onClick={() => restore(selected)}
+        >
           <ArchiveRestore />
           {t("restore")}
         </button>
       ) : (
         <>
           <Icon
+            disabled={!canBatch(selected, "copy")}
             icon={Copy}
             label={t("copyItem")}
             onClick={() => stage(selected, false)}
           />
           <Icon
+            disabled={!canBatch(selected, "move")}
             icon={Scissors}
             label={t("cut")}
             onClick={() => stage(selected, true)}
           />
-          <button onClick={() => show({ type: "move" })}>
+          <button
+            disabled={!canBatch(selected, "move")}
+            onClick={() => show({ type: "move" })}
+          >
             <FolderInput />
             {t("move")}
           </button>
-          {features.trash && (
+          {features.trash && canBatch(selected, "delete") && (
             <button onClick={() => trash(selected)}>
               <Trash2 />
               {t("delete")}

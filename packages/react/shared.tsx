@@ -60,7 +60,7 @@ export function FolderArt({ item }: { item: Entry }) {
   );
 }
 export function Thumb({ item }: { item: Entry }) {
-  const { fileIcon } = useDrive();
+  const { fileIcon, allowed } = useDrive();
   const [broken, setBroken] = useState<string>();
   if (item.folder) return <FolderArt item={item} />;
   const custom = fileIcon?.(item);
@@ -78,6 +78,7 @@ export function Thumb({ item }: { item: Entry }) {
     image: FileText,
   }[previewKind(item) ?? "image"];
   if (
+    allowed(item, "preview") &&
     previewKind(item) === "image" &&
     !tooLarge(item, "image") &&
     item.url &&
@@ -186,6 +187,7 @@ export function FolderCard({
     counts,
     open,
     destination,
+    canBatch,
     show,
     selected,
     move,
@@ -201,6 +203,7 @@ export function FolderCard({
       {...(item.deleted ? {} : destination(item.id))}
     >
       <button
+        disabled={target && !canBatch(selected, "move")}
         aria-label={!desk && renderFolderCard ? item.name : undefined}
         onClick={(e) =>
           desk

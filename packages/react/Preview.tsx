@@ -25,13 +25,13 @@ export type PreviewRenderers = Partial<
 >;
 type Reason = "previewFailed" | "previewLarge" | "unsupported";
 function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
-  const { t } = useDrive();
+  const { t, allowed } = useDrive();
   return (
     <div className="paper" role="status">
       <FileWarning />
       <h2>{item.name}</h2>
       <p>{t(reason)}</p>
-      {item.url && (
+      {item.url && allowed(item, "download") && (
         <a className="outline" href={item.url} download={item.name}>
           <Download />
           {t("download")}
@@ -53,6 +53,7 @@ class RendererBoundary extends Component<{
   }
 }
 function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
+  const { allowed } = useDrive();
   const node = useRef<HTMLMediaElement | null>(null);
   useEffect(() => {
     const el = node.current;
@@ -67,6 +68,7 @@ function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
   const props = {
     src: item.url,
     controls: true,
+    controlsList: allowed(item, "download") ? undefined : "nodownload",
     preload: "metadata",
     onError,
     "aria-label": item.name,

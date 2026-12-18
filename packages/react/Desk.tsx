@@ -20,6 +20,7 @@ export function Desk() {
     show,
     query,
     restore,
+    canBatch,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files);
   const selectedIds = new Set(selected);
@@ -108,7 +109,7 @@ export function Desk() {
             {place === "trash" ? (
               <button
                 className="primary"
-                disabled={!selected.length}
+                disabled={!selected.length || !canBatch(selected, "delete")}
                 onClick={() => restore(selected)}
               >
                 <ArchiveRestore />

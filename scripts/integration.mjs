@@ -182,7 +182,7 @@ await scenario(
     ]);
     await button("Owner").click();
     assert.equal(
-      await root.locator(".row-name").first().innerText(),
+      await root.locator(".row-name strong").first().innerText(),
       "Beta.png",
     );
     const resize = root.getByRole("separator", { name: "Resize Owner column" });
@@ -201,5 +201,44 @@ await scenario(
       await root.locator(".viewer-bar strong").innerText(),
       "Beta.png",
     );
+  },
+);
+await scenario(
+  "entry permissions",
+  `import {createRef} from "react";
+const ref=createRef();window.api=ref;window.actions=[];
+root.render(<FileBrowser ref={ref} initialFiles={files.map(f=>({...f,url:"data:text/plain,abc"}))} getPermissions={item=>item.id==="b"||item.id==="c"?{preview:false,rename:false,download:false,copy:false,move:false,delete:false}:{download:false}} onFileAction={a=>window.actions.push(a.type)}/>);`,
+  async (page, root, button) => {
+    const denied = root.locator('[data-entry="b"]');
+    await denied.locator(".card").click();
+    assert.equal(await root.locator(".viewer-bar").count(), 0);
+    assert.equal(
+      await page.evaluate(() => window.api.current.openPreview("b")),
+      false,
+    );
+    await denied.locator(".card").press("Space");
+    assert.equal(await root.locator("dialog").count(), 0);
+    await button("Actions for Beta.png").click();
+    assert.doesNotMatch(
+      await root.locator("dialog").innerText(),
+      /Rename|Download|Move|Copy|Preview|Quick|Trash/,
+    );
+    await page.keyboard.press("Escape");
+    await root.locator('[data-entry="a"] .card').click();
+    await root.locator(".viewer-bar").waitFor();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(
+      await root.locator(".viewer-bar strong").innerText(),
+      "Alpha.txt",
+    );
+    assert.equal(await root.locator("a[download]").count(), 0);
+    await page.keyboard.press("Escape");
+    await root.locator('[data-entry="folder"] .check').press("Enter");
+    await page.keyboard.press("Delete");
+    await root.locator('[data-entry="folder"]').waitFor();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Delete");
+    assert.deepEqual(await page.evaluate(() => window.actions), []);
+    assert.equal(await root.locator(".card").count(), 2);
   },
 );

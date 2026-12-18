@@ -32,7 +32,9 @@ export function Lightbox() {
     previewOrigin,
     container,
     current: item,
-    files,
+    allowed,
+    canBatch,
+    previews: files,
     step,
     setFocus,
     wide,
@@ -227,14 +229,18 @@ export function Lightbox() {
             </div>
           )}
           <div className="actions">
-            {item.url && (
+            {item.url && allowed(item, "download") && (
               <a href={item.url} download={item.name} className="primary">
                 <Download />
                 {t("download")}
               </a>
             )}
             {!canEdit ? null : item.deleted ? (
-              <button className="outline" onClick={() => restore([item.id])}>
+              <button
+                disabled={!canBatch([item.id], "delete")}
+                className="outline"
+                onClick={() => restore([item.id])}
+              >
                 <ArchiveRestore />
                 {t("restore")}
               </button>

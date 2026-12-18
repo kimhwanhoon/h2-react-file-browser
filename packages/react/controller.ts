@@ -47,6 +47,7 @@ import {
   type UploadRejection,
 } from "./intake";
 import { useListColumns, type FileColumn } from "./listColumns";
+import { permissionChecks, type PermissionResolver } from "./permissions";
 import type { SettingsOptions } from "./AppearancePanel";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
@@ -87,6 +88,7 @@ export interface FolderCardContext {
   count: number;
 }
 export interface FileBrowserProps extends ProgressProps {
+  getPermissions?: PermissionResolver;
   columns?: readonly FileColumn[];
   renderFileCard?: (context: FileCardContext) => React.ReactNode;
   renderFolderCard?: (context: FolderCardContext) => React.ReactNode;
@@ -178,6 +180,7 @@ function useBoundValue<T>(
   return [current, change] as const;
 }
 export function useFileBrowser({
+  getPermissions,
   columns: customColumns,
   mode: variant,
   selectionMode = "file",
@@ -271,13 +274,13 @@ export function useFileBrowser({
     trash: !picker && (options?.trash ?? true),
   };
   const labels = features.tags ? i18n.labels : [];
-  function allowed(id: string) {
+  function validPlace(id: string) {
     if (id === "stars") return features.favorites;
     if (id === "trash") return features.trash;
     return features.tags || !/^tag\d+$/.test(id);
   }
   const places = Object.fromEntries(
-    Object.entries(i18n.places).filter(([id]) => allowed(id)),
+    Object.entries(i18n.places).filter(([id]) => validPlace(id)),
   );
   function changeLanguage(next: string) {
     setLanguage(next);
@@ -294,6 +297,10 @@ export function useFileBrowser({
         ? localItems
         : normalizeTree(controlledFiles),
     [controlledFiles, localItems],
+  );
+  const { allowed, canBatch, canRestoreSnapshot } = useMemo(
+    () => permissionChecks(items, getPermissions),
+    [items, getPermissions],
   );
   const [mode, setMode] = useState<Mode>("library");
   const [requestedPlace, setPlace] = useBoundValue(
@@ -355,11 +362,11 @@ export function useFileBrowser({
     return map;
   }, [items]);
   function resolvePlace(id: string) {
-    return allowed(id) ? reconcileLocation(id, tree.byId) : "root";
+    return validPlace(id) ? reconcileLocation(id, tree.byId) : "root";
   }
   const place = resolvePlace(requestedPlace);
   useLayoutEffect(() => {
-    if (!allowed(requestedPlace)) {
+    if (!validPlace(requestedPlace)) {
       setPlace("root");
       setQuery("");
       setFocus(null);
@@ -458,9 +465,32 @@ export function useFileBrowser({
     changeLayout(next);
   }
   const anchor = useRef<string | null>(null);
-  const current = files.find((x) => x.id === focus) || files[0];
+  const previews = getPermissions
+    ? files.filter((item) => allowed(item, "preview"))
+    : files;
+  const current = previews.find((x) => x.id === focus) || previews[0];
   const [previewOrigin, setPreviewOrigin] =
     useState<Exclude<Mode, "preview">>("library");
+  useLayoutEffect(() => {
+    if (mode === "preview" && !previews.some((x) => x.id === focus))
+      switchMode(previewOrigin);
+    if (
+      modal?.type === "quick" &&
+      !allowed(get(modal.item.id) ?? modal.item, "preview")
+    )
+      show(null);
+    if (
+      modal?.type === "rename" &&
+      modal.item &&
+      !allowed(modal.item, "rename")
+    )
+      show(null);
+    if (
+      modal?.type === "move" &&
+      !canBatch(modal.item ? [modal.item.id] : selected, "move")
+    )
+      show(null);
+  });
   // A host can remove a control while the corresponding view is active.
   useLayoutEffect(() => {
     if (!controls.search && filter) {
@@ -648,6 +678,7 @@ export function useFileBrowser({
       canEdit &&
       !controlled &&
       !!target &&
+      canRestoreSnapshot(target.items) &&
       (!target.feature || features[target.feature])
     );
   }
@@ -692,6 +723,7 @@ export function useFileBrowser({
     );
   }
   function rename(item: Entry | undefined, name: string) {
+    if (item && !allowed(item, "rename")) return;
     const parent =
       item?.parent ??
       (modal?.type === "create" ? modal.parent : undefined) ??
@@ -779,12 +811,14 @@ export function useFileBrowser({
   const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
   function stage(ids: string[], cut: boolean) {
     if (!canEdit || !ids.length || place === "trash") return;
+    if (!canBatch(ids, cut ? "move" : "copy")) return;
     setClipboard({ ids, cut });
     clear();
     notify(t(cut ? "cutReady" : "copyReady", { count: ids.length }));
     container.current?.focus({ preventScroll: true });
   }
   function trash(ids: string[]) {
+    if (!canBatch(ids, "delete")) return;
     const next = trashEntries(items, ids);
     commit(next, t("trashed"), { type: "trash" });
     if (!controlled && next.some((x) => x.id === place && x.deleted))
@@ -798,6 +832,7 @@ export function useFileBrowser({
     if (success && query) setQuery("");
   }
   function move(ids: string[], target: string, copy = false) {
+    if (!canBatch(ids, copy ? "copy" : "move")) return;
     const result = transferEntries(
       items,
       ids,
@@ -821,6 +856,7 @@ export function useFileBrowser({
     return true;
   }
   function restore(ids: string[]) {
+    if (!canBatch(ids, "delete")) return;
     commit(restoreFiles(items, ids), t("restored", { count: ids.length }), {
       type: "restore",
     });
@@ -947,9 +983,9 @@ export function useFileBrowser({
             !picker &&
             surfaceShortcut(e.nativeEvent, false) === "quick" &&
             !e.target.closest(".check")
-          )
-            show({ type: "quick", item });
-          else toggle(item.id, e.shiftKey, e.ctrlKey || e.metaKey);
+          ) {
+            if (allowed(item, "preview")) show({ type: "quick", item });
+          } else toggle(item.id, e.shiftKey, e.ctrlKey || e.metaKey);
         }
       },
     };
@@ -967,6 +1003,7 @@ export function useFileBrowser({
       previewTrigger.current = item.id;
       setPreviewOrigin(mode);
     }
+    if (!allowed(item, "preview")) return;
     onFileOpen?.(item);
     setFocus(item.id);
     switchMode("preview");
@@ -976,16 +1013,18 @@ export function useFileBrowser({
     mode === "preview" ? current?.id : undefined,
     () => switchMode(previewOrigin),
     (id) => {
-      const item = files.find((entry) => entry.id === id);
+      const item = previews.find((entry) => entry.id === id);
       if (!item || disabled || status !== "ready" || modal) return false;
       open(item);
       return true;
     },
   );
   function step(delta: number) {
-    if (!files.length) return;
+    if (!previews.length) return;
     setFocus(
-      files[(files.indexOf(current) + delta + files.length) % files.length].id,
+      previews[
+        (previews.indexOf(current) + delta + previews.length) % previews.length
+      ].id,
     );
   }
   const draggingIds = useRef<string[]>([]);
@@ -1007,7 +1046,7 @@ export function useFileBrowser({
     if (mode === "preview" || mode === "organize") setMode("library");
   }, [status, canEdit, disabled]);
   function dragProps(item: Entry) {
-    if (!canEdit || item.deleted) return {};
+    if (!canEdit || item.deleted || !allowed(item, "move")) return {};
     return {
       draggable: true,
       onDragEnd: () => {
@@ -1015,6 +1054,10 @@ export function useFileBrowser({
       },
       onDragStart: (e: DragEvent<HTMLElement>) => {
         const ids = selected.includes(item.id) ? selected : [item.id];
+        if (!canBatch(ids, "move")) {
+          e.preventDefault();
+          return;
+        }
         e.dataTransfer.setData("application/x-h2fb", "files");
         draggingIds.current = ids;
         e.dataTransfer.effectAllowed = "move";
@@ -1107,7 +1150,8 @@ export function useFileBrowser({
         !e.target.closest("button,a")
       ) {
         e.preventDefault();
-        if (!e.repeat) show({ type: "quick", item });
+        if (!e.repeat && allowed(item, "preview"))
+          show({ type: "quick", item });
         return;
       }
       if (shortcut === "search" && controls.search) {
@@ -1203,7 +1247,7 @@ export function useFileBrowser({
       return true;
     },
     openPreview(id) {
-      const item = files.find((x) => x.id === id);
+      const item = previews.find((x) => x.id === id);
       if (!ready || !item) return false;
       open(item);
       return true;
@@ -1227,6 +1271,9 @@ export function useFileBrowser({
   };
   const drive = {
     handle,
+    allowed,
+    canBatch,
+    previews,
     picker,
     eligible,
     confirm,

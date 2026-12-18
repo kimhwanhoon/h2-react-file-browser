@@ -12,7 +12,17 @@ import { Preview } from "./Preview";
 import { Icon, Thumb } from "./shared";
 
 export function QuickLook({ item }: { item: Entry }) {
-  const { t, stamp, bytes, open, selectable, items, show } = useDrive();
+  const {
+    t,
+    stamp,
+    bytes,
+    open,
+    selectable: scope,
+    items,
+    show,
+    allowed,
+  } = useDrive();
+  const selectable = scope.filter((x) => allowed(x, "preview"));
   function step(n: number) {
     const index = selectable.indexOf(item);
     show({
@@ -95,6 +105,8 @@ export function Commands({ item }: { item?: Entry }) {
     search,
     settingsTitle,
     controls,
+    allowed,
+    canBatch,
     selected,
     stage,
     place,
@@ -112,11 +124,12 @@ export function Commands({ item }: { item?: Entry }) {
     actions.push({ label, run, hint });
   }
   if (item && mode !== "preview") {
-    add(
-      t("quick") + " · " + item.name,
-      () => show({ type: "quick", item }),
-      "Space",
-    );
+    if (allowed(item, "preview"))
+      add(
+        t("quick") + " · " + item.name,
+        () => show({ type: "quick", item }),
+        "Space",
+      );
     add(
       t("contextActions") + " · " + item.name,
       () => show({ type: "actions", item }),
@@ -136,9 +149,12 @@ export function Commands({ item }: { item?: Entry }) {
     if (place !== "trash") {
       add(t("newFolder"), () => show({ type: "create" }));
       if (selected.length) {
-        add(t("copyItem"), () => stage(selected, false));
-        add(t("cut"), () => stage(selected, true));
-        add(t("move"), () => show({ type: "move" }));
+        if (canBatch(selected, "copy"))
+          add(t("copyItem"), () => stage(selected, false));
+        if (canBatch(selected, "move"))
+          add(t("cut"), () => stage(selected, true));
+        if (canBatch(selected, "move"))
+          add(t("move"), () => show({ type: "move" }));
       }
       if (pasteTarget && clipIds.length) add(t("paste"), () => paste());
     }
