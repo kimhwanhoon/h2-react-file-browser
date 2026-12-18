@@ -16,7 +16,7 @@ export function FileWindow({
   grid?: boolean;
   children: (file: Entry, index: number) => ReactNode;
 }) {
-  const { files, scrolling, thumbnail } = useDrive();
+  const { files, scrolling, thumbnail, rtl } = useDrive();
   const wrap = useRef<HTMLDivElement>(null);
   const virtual = files.length > 200;
   const [size, setSize] = useState({
@@ -93,7 +93,16 @@ export function FileWindow({
     const index = Number(
       e.target.closest<HTMLElement>("[data-index]")?.dataset.index,
     );
-    const next = keyboardIndex(e.key, index, files.length, size.columns);
+    const next = keyboardIndex(
+      rtl && e.key === "ArrowLeft"
+        ? "ArrowRight"
+        : rtl && e.key === "ArrowRight"
+          ? "ArrowLeft"
+          : e.key,
+      index,
+      files.length,
+      size.columns,
+    );
     const area = scrolling.current;
     if (next === undefined || !area) return;
     e.preventDefault();

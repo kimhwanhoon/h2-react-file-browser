@@ -22,6 +22,7 @@ import { palette } from "./browser";
 import { Icon, Dot, Thumb } from "./shared";
 export function Lightbox() {
   const {
+    rtl,
     t,
     bytes,
     stamp,
@@ -90,7 +91,7 @@ export function Lightbox() {
             onClick={() => switchMode(previewOrigin)}
           />
           <strong aria-live="polite" aria-atomic="true">
-            {item.name}
+            <bdi>{item.name}</bdi>
           </strong>
           <span>
             {number(num)} / {number(files.length)}
@@ -121,7 +122,8 @@ export function Lightbox() {
               e.target.closest("video,audio,object,pre")
             )
               return;
-            const delta = touch.current - e.changedTouches[0].clientX;
+            const delta =
+              (rtl ? -1 : 1) * (touch.current - e.changedTouches[0].clientX);
             if (Math.abs(delta) > 60) step(Math.sign(delta));
           }}
         >
@@ -167,7 +169,9 @@ export function Lightbox() {
           </h3>
           <div className="info-title">
             {item.image ? <ImageIcon /> : <FileText />}
-            <strong>{item.name}</strong>
+            <strong>
+              <bdi>{item.name}</bdi>
+            </strong>
             {canEdit && features.favorites && !item.deleted && (
               <Icon
                 label={t("toggleFavorite")}

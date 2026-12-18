@@ -322,7 +322,7 @@
     background: var(--tint);
     border: 1px solid var(--line);
     border-radius: 11px;
-    padding: 0 9px 0 12px;
+    padding-block: 0; padding-inline: 12px 9px;
     gap: 8px;
     color: var(--muted);
     height: 37px;
@@ -363,7 +363,7 @@
   }
   aside {
     background: var(--tint);
-    border-right: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
     width: var(--side);
     padding: 26px 15px 20px;
     display: flex;
@@ -377,7 +377,7 @@
     border-top: 1px solid var(--line);
   }
   aside h4 {
-    padding: 0 4px 0 14px;
+    padding-block: 0; padding-inline: 14px 4px;
     margin-bottom: 4px;
   }
   aside h4 svg {
@@ -420,7 +420,7 @@
     height: auto;
     min-height: 64px;
     padding-top: 26px;
-    text-align: left;
+    text-align: start;
     font-size: 13px;
   }
   .local small {
@@ -503,13 +503,13 @@
   .folder-card > button:first-child {
     width: 100%;
     justify-content: flex-start;
-    padding: 21px 34px 21px 17px;
-    text-align: left;
+    padding-block: 21px; padding-inline: 17px 34px;
+    text-align: start;
     gap: 15px;
   }
   .folder-card > .icon {
     position: absolute;
-    right: 5px;
+    inset-inline-end: 5px;
     top: 8px;
   }
   .folder-card small {
@@ -553,7 +553,7 @@
   .folder-art:before {
     content: "";
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: -5px;
     width: 44%;
     height: 13px;
@@ -567,8 +567,8 @@
   .folder-art span {
     position: absolute;
     border-radius: 4px;
-    left: 7%;
-    right: 7%;
+    inset-inline-start: 7%;
+    inset-inline-end: 7%;
     top: 3px;
     background: #ffffffb0;
     height: 80%;
@@ -583,8 +583,8 @@
   .folder-art span {
     top: 8px;
     bottom: 0;
-    left: -2%;
-    right: -2%;
+    inset-inline-start: -2%;
+    inset-inline-end: -2%;
     height: auto;
     background: linear-gradient(
       165deg,
@@ -641,7 +641,7 @@
   .card {
     width: 100%;
     display: block;
-    text-align: left;
+    text-align: start;
   }
   .cover {
     aspect-ratio: 1.57;
@@ -672,7 +672,7 @@
   .star {
     position: absolute;
     top: 10px;
-    right: 10px;
+    inset-inline-end: 10px;
     border-radius: 50%;
     background: #10101054;
     backdrop-filter: blur(8px);
@@ -696,7 +696,7 @@
   }
   article > .icon {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 10px;
   }
   .check {
@@ -739,7 +739,7 @@
   article > .check {
     position: absolute;
     top: 12px;
-    left: 12px;
+    inset-inline-start: 12px;
     opacity: 0;
   }
   article:hover .check,
@@ -799,7 +799,7 @@
   .toast {
     bottom: 94px;
     z-index: 8;
-    padding-left: 18px;
+    padding-inline-start: 18px;
     max-width: 95%;
     white-space: normal;
   }
@@ -900,15 +900,15 @@
     }
     .folder-card > button:first-child {
       gap: 10px;
-      padding-left: 12px;
-      padding-right: 24px;
+      padding-inline-start: 12px;
+      padding-inline-end: 24px;
     }
     .folder-art {
       width: 40px;
       height: 31px;
     }
     .folder-card > .icon {
-      right: 1px;
+      inset-inline-end: 1px;
       top: 1px;
     }
   }
@@ -917,11 +917,11 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .folder-card > button:first-child {
-      padding: 14px 26px 14px 15px;
+      padding-block: 14px; padding-inline: 15px 26px;
     }
     .folder-card > .icon {
       top: auto;
-      right: 6px;
+      inset-inline-end: 6px;
     }
     .row {
       grid-template-columns: 20px minmax(0, 1fr) 78px 30px;
@@ -946,13 +946,13 @@
       white-space: nowrap;
     }
     .caption {
-      margin-right: 0;
+      margin-inline-end: 0;
     }
     .caption strong {
-      padding-right: 25px;
+      padding-inline-end: 25px;
     }
     .folder-card > button:first-child {
-      padding-left: 10px;
+      padding-inline-start: 10px;
     }
     .folder-art {
       width: 32px;
@@ -963,7 +963,7 @@
     }
     .folder-card > .icon {
       width: 22px;
-      right: 3px;
+      inset-inline-end: 3px;
     }
   }
 
@@ -1076,10 +1076,10 @@
     opacity: 1;
   }
   .strip button:first-child {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .strip button:last-child {
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .strip button[aria-pressed="true"] {
     outline: 2px solid var(--accent);
@@ -1093,7 +1093,7 @@
   .info {
     width: 300px;
     padding: 18px 24px 28px;
-    border-left: 1px solid var(--line);
+    border-inline-start: 1px solid var(--line);
     overflow: auto;
     display: flex;
     flex-direction: column;
@@ -1107,7 +1107,7 @@
     color: var(--muted);
   }
   .info-title .icon {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .info-title .icon svg {
     fill: inherit;
@@ -1124,7 +1124,7 @@
     color: var(--muted);
   }
   dd {
-    text-align: right;
+    text-align: end;
     overflow-wrap: anywhere;
   }
   dd button {
@@ -1252,7 +1252,7 @@
     text-overflow: ellipsis;
   }
   .board-top .controls {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .board .row {
     padding-inline: 22px;
@@ -1268,7 +1268,7 @@
     gap: 16px;
   }
   .targets .folder-card svg {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--muted);
   }
   .targets .folder-art {
@@ -1286,18 +1286,18 @@
     min-height: 84px;
   }
   .stack {
-    padding-left: 12px;
+    padding-inline-start: 12px;
   }
   .stack > svg {
     width: 24px;
     height: 24px;
-    margin-left: -12px;
+    margin-inline-start: -12px;
   }
   .stack img,
   .stack .doc {
     height: 42px;
     width: 42px;
-    margin-left: -12px;
+    margin-inline-start: -12px;
     border: 2px solid white;
     border-radius: 9px;
     transform: rotate(-7deg);
@@ -1307,7 +1307,7 @@
     transform: rotate(5deg);
   }
   .summary .icon {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--accent);
   }
   dialog {
@@ -1344,7 +1344,7 @@
     gap: 14px;
     border-radius: 8px;
     overflow-wrap: anywhere;
-    text-align: left;
+    text-align: start;
   }
   .menu .menu-heading {
     display: block;
@@ -1439,7 +1439,7 @@
     }
     .library aside.shown {
       position: absolute;
-      inset: 0 auto 0 0;
+      inset-block: 0; inset-inline: 0 auto;
       z-index: 6;
       display: flex;
       width: 240px;
@@ -1543,7 +1543,7 @@
     }
     .star {
       top: 7px;
-      right: 7px;
+      inset-inline-end: 7px;
       width: 20px;
       height: 20px;
     }
@@ -1574,7 +1574,7 @@
     }
     .info {
       position: absolute;
-      right: 0;
+      inset-inline-end: 0;
       top: 0;
       bottom: 0;
       background: var(--bg);
@@ -1590,13 +1590,13 @@
     .stage .icon {
       position: absolute;
       z-index: 1;
-      left: 15px;
+      inset-inline-start: 15px;
       background: #101113bf;
       color: white;
     }
     .stage .icon:last-child {
-      right: 15px;
-      left: auto;
+      inset-inline-end: 15px;
+      inset-inline-start: auto;
     }
     .desk {
       padding: 16px 12px;
@@ -1686,7 +1686,7 @@
       width: 28px;
       height: 28px;
       top: 8px;
-      left: 8px;
+      inset-inline-start: 8px;
     }
   }
   &[data-motion="reduced"] * {
@@ -1832,9 +1832,9 @@
 }
 .h2fb {
   .folder-tree .folder-tree {
-    margin-left: 14px;
-    border-left: 1px solid var(--line);
-    padding-left: 4px;
+    margin-inline-start: 14px;
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 4px;
   }
   .tree-line {
     position: relative;
@@ -1842,8 +1842,8 @@
     align-items: center;
   }
   aside .tree-line button:not(.icon) {
-    padding-left: 21px;
-    padding-right: 6px;
+    padding-inline-start: 21px;
+    padding-inline-end: 6px;
     gap: 8px;
   }
   .tree-line .icon {
@@ -1871,7 +1871,7 @@
     max-width: 100%;
     overflow-wrap: anywhere;
     white-space: normal;
-    text-align: left;
+    text-align: start;
   }
   .heading {
     flex-wrap: wrap;
@@ -1896,7 +1896,7 @@
     font-size: 13px;
   }
   .clipboard span {
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .clipboard button {
     white-space: nowrap;
@@ -1928,7 +1928,7 @@
   .folder-card > .check {
     position: absolute;
     top: 6px;
-    left: 6px;
+    inset-inline-start: 6px;
     opacity: 0;
   }
   .folder-card:is(:hover, :focus-within, .picked) > .check {
@@ -2027,7 +2027,7 @@
     position: relative;
     flex: none;
     max-width: calc(100% - 10px);
-    border-right: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
   }
   .pane h4 {
     margin: 0;
@@ -2040,7 +2040,7 @@
   }
   .pane .splitter {
     position: absolute;
-    inset: 0 -5px 0 auto;
+    inset-block: 0; inset-inline: auto -5px;
   }
   .branch {
     overflow: auto;
@@ -2055,7 +2055,7 @@
     font-size: 13px;
   }
   .branch-row {
-    padding: 4px 2px 4px 6px;
+    padding-block: 4px; padding-inline: 6px 2px;
     border-radius: 8px;
   }
   .branch-row:hover {
@@ -2079,7 +2079,7 @@
   }
   .branch-name > span {
     flex: 1;
-    text-align: left;
+    text-align: start;
   }
   .branch-name :is(.folder-art, img, .doc) {
     width: 27px;
@@ -2419,7 +2419,7 @@
     justify-content: flex-start;
   }
   .shortcut-link svg:last-child {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .theme-options {
     display: grid;
@@ -2582,7 +2582,7 @@
   .library aside.shown {
     display: flex;
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0; inset-inline: 0 auto;
     z-index: 6;
     width: 240px;
     max-width: 85%;
@@ -2644,11 +2644,11 @@
     border-radius: 10px;
   }
   .folder-card > button:first-child {
-    padding: 10px 32px 10px 10px;
+    padding-block: 10px; padding-inline: 10px 32px;
     gap: 7px;
   }
   .folder-card > .icon {
-    right: 2px;
+    inset-inline-end: 2px;
     top: auto;
   }
   .folder-art {
@@ -2744,7 +2744,7 @@
     transform: rotate(90deg);
   }
   .side-badge {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 2px 6px;
     border-radius: 6px;
     background: var(--light);
@@ -2798,7 +2798,7 @@
     padding:12px clamp(10px, 3cqw, 28px);
     background:var(--bg);
   }
-  .picker-footer strong { margin-right:auto; font-size:13px; }
+  .picker-footer strong { margin-inline-end:auto; font-size:13px; }
   .picker-footer button:disabled { opacity:.45; cursor:not-allowed; }
   .check { opacity:1; }
   .check:disabled { opacity:.25; cursor:not-allowed; }
@@ -2887,4 +2887,11 @@
   .filter-panel input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--accent); }
   .filter-panel > div:last-child { margin-top:6px; flex-wrap:wrap; }
   .filter-panel button { flex:1; }
+}
+
+.h2fb[dir="rtl"] :is(.lucide-chevron-left, .lucide-chevron-right,
+  .lucide-arrow-left, .lucide-arrow-right, .lucide-panel-right,
+  .lucide-panel-left-open, .lucide-panel-left-close,
+  .lucide-undo-2,.lucide-redo-2) {
+  scale: -1 1;
 }

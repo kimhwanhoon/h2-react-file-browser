@@ -95,7 +95,9 @@ export function useMarquee(
         i++
       ) {
         const x =
-          left + (i % cols) * (width + (parseFloat(style.columnGap) || 0));
+          left +
+          (style.direction === "rtl" ? cols - 1 - (i % cols) : i % cols) *
+            (width + (parseFloat(style.columnGap) || 0));
         if (
           x <= rect.left + rect.width &&
           x + width >= rect.left &&

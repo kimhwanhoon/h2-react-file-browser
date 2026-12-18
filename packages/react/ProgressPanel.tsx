@@ -42,7 +42,9 @@ export function ProgressPanel({
         <ul>
           {rows.map(({ item, update, percent }) => (
             <li key={item.id}>
-              <strong title={item.name}>{item.name}</strong>
+              <strong title={item.name}>
+                <bdi>{item.name}</bdi>
+              </strong>
               {update.status === "active" ? (
                 <>
                   <progress aria-label={item.name} value={percent} max={100} />

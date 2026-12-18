@@ -29,7 +29,9 @@ function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
   return (
     <div className="paper" role="status">
       <FileWarning />
-      <h2>{item.name}</h2>
+      <h2>
+        <bdi>{item.name}</bdi>
+      </h2>
       <p>{t(reason)}</p>
       {item.url && allowed(item, "download") && (
         <a className="outline" href={item.url} download={item.name}>
@@ -81,7 +83,9 @@ function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
   ) : (
     <div className="audio-player">
       <Headphones />
-      <strong>{item.name}</strong>
+      <strong>
+        <bdi>{item.name}</bdi>
+      </strong>
       <audio {...props} />
     </div>
   );

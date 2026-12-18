@@ -13,7 +13,10 @@ export interface FileColumn {
 
 const clamp = (width: number) => Math.max(80, Math.min(800, Math.round(width)));
 
-export function useListColumns(columns: readonly FileColumn[] | undefined) {
+export function useListColumns(
+  columns: readonly FileColumn[] | undefined,
+  rtl = false,
+) {
   const [order, setOrder] = useState<string[]>([]);
   const [widths, setWidths] = useState<Map<string, number>>(new Map());
   const [sort, setSort] = useState<{ key: string; direction: 1 | -1 }>();
@@ -32,7 +35,12 @@ export function useListColumns(columns: readonly FileColumn[] | undefined) {
       widths.get(col.key) ??
       clamp(col.width ?? (col.key === "name" ? 260 : 156));
     const style: CSSProperties = col.pinned
-      ? { position: "sticky", left: offset, zIndex: 1, background: "inherit" }
+      ? {
+          position: "sticky",
+          insetInlineStart: offset,
+          zIndex: 1,
+          background: "inherit",
+        }
       : {};
     if (col.pinned) offset += width;
     return { ...col, width, style };
@@ -51,6 +59,7 @@ export function useListColumns(columns: readonly FileColumn[] | undefined) {
     setWidths((prev) => new Map(prev).set(key, clamp(width)));
   }
   return {
+    sign: rtl ? -1 : 1,
     cells,
     resize,
     move,
@@ -114,7 +123,10 @@ export function ColumnHeading({
         onKeyDown={(e) => {
           if (e.altKey && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
             e.preventDefault();
-            model.move(col.key, index + (e.key === "ArrowLeft" ? -1 : 1));
+            model.move(
+              col.key,
+              index + model.sign * (e.key === "ArrowLeft" ? -1 : 1),
+            );
           }
         }}
         onClick={() => {
@@ -138,19 +150,19 @@ export function ColumnHeading({
         aria-valuemax={800}
         aria-valuenow={col.width}
         onPointerDown={(e) => {
-          start.current = col.width - e.clientX;
+          start.current = col.width - model.sign * e.clientX;
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
           if (e.currentTarget.hasPointerCapture(e.pointerId))
-            model.resize(col.key, start.current + e.clientX);
+            model.resize(col.key, start.current + model.sign * e.clientX);
         }}
         onKeyDown={(e) => {
           if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
             e.preventDefault();
             model.resize(
               col.key,
-              col.width + (e.key === "ArrowLeft" ? -12 : 12),
+              col.width + model.sign * (e.key === "ArrowLeft" ? -12 : 12),
             );
           }
         }}

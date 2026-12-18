@@ -208,3 +208,49 @@ await scenario(
     assert.equal(await dialog.getAttribute("data-pointer"), null);
   },
 );
+await scenario(
+  "RTL navigation and compact drawer",
+  `files[1].name="مشروع 12 한글.txt";root.render(<><FileBrowser initialFiles={files} direction="rtl" height={570}/><div style={{width:360}}><FileBrowser compact direction="rtl" initialFiles={files}/></div></>);`,
+  async (page, root, button) => {
+    const card = root.locator('[data-entry="a"] .card');
+    await card.waitFor();
+    assert((await root.locator("aside").boundingBox()).x > 700);
+    assert.equal(
+      await card.locator("bdi").evaluate((e) => getComputedStyle(e).direction),
+      "rtl",
+    );
+    assert.equal(
+      await root
+        .locator(".nav-steps svg")
+        .first()
+        .evaluate((e) => getComputedStyle(e).scale),
+      "-1 1",
+    );
+    await card.focus();
+    await page.keyboard.press("Space");
+    await root.locator("dialog").waitFor();
+    await page.keyboard.press("ArrowLeft");
+    await root.getByRole("dialog", { name: "Beta.png" }).waitFor();
+    await page.keyboard.press("Escape");
+    await button("Column view").click();
+    const folder = root.locator('[data-entry="folder"] .branch-name');
+    await folder.focus();
+    await page.keyboard.press("ArrowLeft");
+    await root.locator('[data-entry="c"]').waitFor();
+    await page.keyboard.press("ArrowRight");
+    assert(await folder.evaluate((e) => document.activeElement === e));
+    const small = page.locator(".h2fb").last();
+    await small.getByRole("button", { name: "Open menu" }).click();
+    const drawer = small.locator("aside.shown");
+    await drawer.waitFor();
+    assert(
+      await small.evaluate(
+        (el) =>
+          Math.abs(
+            el.getBoundingClientRect().right -
+              el.querySelector("aside.shown").getBoundingClientRect().right,
+          ) < 4,
+      ),
+    );
+  },
+);

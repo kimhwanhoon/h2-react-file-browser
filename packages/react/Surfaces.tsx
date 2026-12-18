@@ -20,6 +20,7 @@ export function QuickLook({ item }: { item: Entry }) {
     selectable: scope,
     items,
     show,
+    rtl,
     allowed,
   } = useDrive();
   const selectable = scope.filter((x) => allowed(x, "preview"));
@@ -45,8 +46,8 @@ export function QuickLook({ item }: { item: Entry }) {
           )
         )
           return;
-        if (e.key === "ArrowLeft") step(-1);
-        if (e.key === "ArrowRight") step(1);
+        if (e.key === "ArrowLeft") step(rtl ? 1 : -1);
+        if (e.key === "ArrowRight") step(rtl ? -1 : 1);
         if (e.key === " " && e.target === area.current) {
           e.preventDefault();
           show(null);

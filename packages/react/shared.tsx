@@ -224,7 +224,9 @@ export function FolderCard({
             <FolderArt item={item} />
             <div className="truncate">
               <strong>
-                {desk && item.id !== "root" ? tree.label(item.id) : item.name}
+                <bdi>
+                  {desk && item.id !== "root" ? tree.label(item.id) : item.name}
+                </bdi>
               </strong>
               <small>
                 {t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
@@ -354,7 +356,9 @@ export function Rows() {
                 ) : name ? (
                   <>
                     <Thumb item={item} />
-                    <strong>{item.name}</strong>
+                    <strong>
+                      <bdi>{item.name}</bdi>
+                    </strong>
                     {features.favorites && item.star && (
                       <Star className="gold" fill="currentColor" />
                     )}
@@ -385,7 +389,9 @@ export function Rows() {
                 {" "}
                 <button className="row-name" onClick={(e) => activate(item, e)}>
                   <Thumb item={item} />
-                  <strong>{item.name}</strong>
+                  <strong>
+                    <bdi>{item.name}</bdi>
+                  </strong>
                   {features.favorites && item.star && (
                     <Star className="gold" fill="currentColor" />
                   )}

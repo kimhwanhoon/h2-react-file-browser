@@ -110,7 +110,9 @@ function FolderTree({ parent }: { parent: string }) {
                   }
                   fill="currentColor"
                 />
-                <span className="side-label">{item.name}</span>
+                <span className="side-label">
+                  <bdi>{item.name}</bdi>
+                </span>
               </button>
             </div>
             {branch && !sideCollapsed && open && (

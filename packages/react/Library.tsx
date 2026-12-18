@@ -100,13 +100,15 @@ export function Library() {
                   .slice(0, -1)
                   .map((ancestor) => (
                     <button key={ancestor.id} onClick={() => go(ancestor.id)}>
-                      {ancestor.name}
+                      <bdi>{ancestor.name}</bdi>
                       <ChevronRight />
                     </button>
                   ))}
               </>
             )}
-            <h1>{query ? t("results") : title}</h1>
+            <h1>
+              <bdi>{query ? t("results") : title}</bdi>
+            </h1>
           </div>
           {canEdit ? (
             <div className="buttons">
@@ -271,7 +273,9 @@ function Card({
               )}
             </div>
             <div className="caption">
-              <strong>{item.name}</strong>
+              <strong>
+                <bdi>{item.name}</bdi>
+              </strong>
               <small>
                 {bytes(item.size)}
                 <span>·</span>

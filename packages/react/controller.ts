@@ -162,6 +162,7 @@ export interface FileBrowserProps extends ProgressProps {
   onFilesChange?: (items: readonly Entry[]) => void;
   previewHistory?: boolean;
   shortcuts?: Shortcuts;
+  direction?: "ltr" | "rtl";
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
   className?: string;
@@ -261,9 +262,11 @@ export function useFileBrowser({
   onFileOpen,
   previewHistory = false,
   shortcuts,
+  direction = "ltr",
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileBrowserProps) {
+  const rtl = direction === "rtl";
   const keys = useMemo(() => shortcutMap(shortcuts), [shortcuts]);
   const replacement = isValidElement(navigation) ? navigation : null;
   const side: SidebarOptions =
@@ -359,7 +362,7 @@ export function useFileBrowser({
     onSortChange,
   );
   const sort = sortOrder.indexOf(ordering);
-  const list = useListColumns(customColumns);
+  const list = useListColumns(customColumns, rtl);
   const setSort = (index: number) => {
     list.setSort(undefined);
     setOrdering(sortOrder[index]);
@@ -1335,8 +1338,8 @@ export function useFileBrowser({
           }
           return;
         }
-        if (e.key === "ArrowRight") step(1);
-        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(rtl ? -1 : 1);
+        if (e.key === "ArrowLeft") step(rtl ? 1 : -1);
         if (e.key === " " && e.target.tagName !== "BUTTON") {
           e.preventDefault();
           setWide((w) => !w);
@@ -1383,6 +1386,7 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    rtl,
     keys,
     filters,
     filterValue,

@@ -141,7 +141,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     >
       <div className="popup">
         <h3>
-          {titles[type]}
+          <bdi>{titles[type]}</bdi>
           <Icon label={t("close")} icon={X} onClick={close} />
         </h3>
         {type === "filters" && <FiltersPanel />}
@@ -175,8 +175,8 @@ export function Popup({ modal }: { modal: DialogState }) {
                     [t("redoLast"), keys.hint("redo")],
                   ]),
               [t("shortcuts"), keys.hint("help")],
-              [t("goBackKey"), keys.hint("back")],
-              [t("goForwardKey"), keys.hint("forward")],
+              [t("goBack"), keys.hint("back")],
+              [t("goForward"), keys.hint("forward")],
               ...(canEdit && features.trash
                 ? [[t("toTrash"), keys.hint("trash")]]
                 : []),
@@ -207,6 +207,7 @@ export function Popup({ modal }: { modal: DialogState }) {
               aria-label={t("name")}
               maxLength={120}
               required
+              dir="auto"
               defaultValue={item?.name}
               placeholder={item ? t("name") : t("folderName")}
             />

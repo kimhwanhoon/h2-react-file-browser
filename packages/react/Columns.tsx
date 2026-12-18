@@ -16,6 +16,7 @@ export function Splitter({
   sidebar?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const sign = useDrive().rtl ? -1 : 1;
   const start = useRef({ x: 0, width: 0 });
   const [limit, setLimit] = useState(380);
   const min = sidebar ? 176 : 212;
@@ -58,14 +59,14 @@ export function Splitter({
       }}
       onPointerMove={(e) => {
         if (e.currentTarget.hasPointerCapture(e.pointerId))
-          resize(start.current.width + e.clientX - start.current.x);
+          resize(start.current.width + sign * (e.clientX - start.current.x));
       }}
       onDoubleClick={() => resize(sidebar ? 222 : 262)}
       onKeyDown={(e) => {
         if (e.altKey) return;
         const target = {
-          ArrowLeft: actual - 12,
-          ArrowRight: actual + 12,
+          ArrowLeft: actual - sign * 12,
+          ArrowRight: actual + sign * 12,
           Home: min,
           End: limit,
         }[e.key];
@@ -80,6 +81,7 @@ export function Splitter({
 
 export function Columns() {
   const {
+    rtl,
     columns,
     selectable,
     bytes,
@@ -118,12 +120,12 @@ export function Columns() {
   }
   useLayoutEffect(() => {
     const area = wrap.current;
-    if (area) area.scrollLeft = area.scrollWidth;
+    if (area) area.scrollLeft = (rtl ? -1 : 1) * area.scrollWidth;
     if (follow.current) {
       follow.current = false;
       focusLast();
     }
-  }, [place, query]);
+  }, [place, query, rtl]);
   return (
     <div className="panes" ref={wrap}>
       {columns.map(({ parent, rows }, index) => {
@@ -157,13 +159,13 @@ export function Columns() {
                 ),
               );
               const row = buttons.findIndex((b) => b === e.target);
-              if (e.key === "ArrowLeft" && index > 0) {
+              if (e.key === (rtl ? "ArrowRight" : "ArrowLeft") && index > 0) {
                 e.preventDefault();
                 up();
               }
               if (row < 0) return;
               if (
-                e.key === "ArrowRight" &&
+                e.key === (rtl ? "ArrowLeft" : "ArrowRight") &&
                 rows[row].folder &&
                 !rows[row].deleted
               ) {
@@ -214,7 +216,9 @@ export function Columns() {
                     }}
                   >
                     <Thumb item={item} />
-                    <span>{item.name}</span>
+                    <span>
+                      <bdi>{item.name}</bdi>
+                    </span>
                     {item.folder && <ChevronRight />}
                   </button>
                   <More item={item} />
@@ -239,7 +243,9 @@ export function Columns() {
         {active && (
           <div className="inspect-card">
             <Thumb key={active.id} item={active} />
-            <strong>{active.name}</strong>
+            <strong>
+              <bdi>{active.name}</bdi>
+            </strong>
             <small>
               {!active.folder && bytes(active.size) + " · "}
               {stamp(active.date)}

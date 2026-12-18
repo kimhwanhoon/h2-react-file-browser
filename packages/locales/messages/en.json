@@ -26,8 +26,6 @@
   "removeFilter": "Remove {name} filter",
   "resetFilters": "Clear filters",
   "applyFilters": "Apply filters",
-  "goBackKey": "Go back",
-  "goForwardKey": "Go forward",
   "resetPreferences": "Reset preferences",
   "language": "Language",
   "languageName": "English",
