@@ -30,6 +30,8 @@ export type { BrowserTheme, ThemeColors, ThemePreset } from "./theme";
 export type { Shortcuts, ShortcutCommand } from "./shortcuts";
 export type { LazyFolders } from "./lazy";
 export type { Pagination, PageRequest } from "./Pagination";
+export type { FileVersion, VersionHistory } from "./Versions";
+export type { IntentResult } from "./useIntent";
 export type { FileFilters, FilterOptions, CustomFilter } from "./filters";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";

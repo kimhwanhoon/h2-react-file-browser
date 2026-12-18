@@ -3,6 +3,7 @@ import type { Entry } from "@h2-internal/core";
 
 export type ToolbarAction = "create" | "rename" | "upload";
 export type ItemMenuAction =
+  | "versions"
   | "quick"
   | "open"
   | "preview"

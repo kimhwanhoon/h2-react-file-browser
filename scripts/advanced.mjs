@@ -120,3 +120,32 @@ root.render(<Host/>);`,
     );
   },
 );
+await scenario(
+  "host versions, restrictions and retry",
+  `function App(){
+ const [step,set]=useState(0);window.step=set;
+ return <FileBrowser files={files} readOnly={step===2} getPermissions={()=>({download:false})} versionHistory={file=>({versions:step?[{id:"V1",date:1,size:100,author:"Jo",metadata:<em>Original</em>}]:[],error:step===1?"Offline":undefined,onRetry:()=>set(2),onPreview:v=>{window.preview=v.id},onRestore:async()=>"Locked",onDownload:()=>{}})}/>}
+root.render(<App/>);`,
+  async (page, root, button) => {
+    await root.locator('[data-entry="a"] .card').click({ button: "right" });
+    await button("Version history").click();
+    const d = root.locator("dialog");
+    await d.getByText("No versions yet").waitFor();
+    await page.evaluate(() => window.step(1));
+    await button("Try again").click();
+    await d.waitFor({ state: "detached" });
+    await root.locator('[data-entry="a"] .card').click({ button: "right" });
+    await button("Version history").click();
+    await d.getByText("Original").waitFor();
+    assert.equal(await d.getByRole("button", { name: "Download" }).count(), 0);
+    assert.equal(
+      await d.getByRole("button", { name: "Restore version" }).count(),
+      0,
+    );
+    await button("Preview").click();
+    assert.equal(await page.evaluate(() => window.preview), "V1");
+    await page.evaluate(() => window.step(3));
+    await button("Restore version").click();
+    await d.getByText("Locked").waitFor();
+  },
+);

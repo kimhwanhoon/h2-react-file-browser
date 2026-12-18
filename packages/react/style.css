@@ -2910,3 +2910,11 @@
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
   gap:14px; padding:24px 0; color:var(--muted); font-size:13px;
 }
+.h2fb {
+  :is(.versions-dialog, .sharing-dialog) { width:min(480px,94vw); }
+  .advanced-panel { display:grid; gap:14px; font-size:14px; overflow-wrap:anywhere; }
+  .advanced-panel .advanced-rows { max-height:min(50dvh, 500px); }
+  .intent-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .advanced-panel .outline { padding:7px 10px; height:auto; font-size:13px; }
+  .advanced-panel .advanced-rows li { gap:9px; }
+}

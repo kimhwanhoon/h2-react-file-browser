@@ -35,6 +35,7 @@ import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
 import { useLazyFolders, type LazyFolders } from "./lazy";
+import type { VersionHistory } from "./Versions";
 import type { Pagination } from "./Pagination";
 import { shortcutMap, type Shortcuts } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
@@ -108,6 +109,7 @@ export interface FileBrowserProps extends ProgressProps {
   bulkRename?: boolean;
   lazyFolders?: LazyFolders;
   pagination?: Pagination;
+  versionHistory?: (file: Entry) => VersionHistory | undefined;
   filters?: boolean | FilterOptions;
   filterValue?: FileFilters;
   onFilterChange?: (value: FileFilters) => void;
@@ -184,7 +186,7 @@ export type DialogState =
       item?: Entry;
     }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
-  | { type: "rename" | "tag" | "quick"; item: Entry };
+  | { type: "versions" | "rename" | "tag" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
 interface Visit {
@@ -215,6 +217,7 @@ export function useFileBrowser({
   bulkRename,
   lazyFolders,
   pagination,
+  versionHistory,
   filters: filterOptions,
   filterValue: controlledFilter,
   onFilterChange,
@@ -1399,6 +1402,7 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    versionHistory,
     pagination,
     ordering,
     lazyFolders: !disabled && status === "ready" ? lazyFolders : undefined,

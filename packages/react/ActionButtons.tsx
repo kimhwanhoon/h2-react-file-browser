@@ -11,6 +11,7 @@ import {
   Pencil,
   Tag,
   Eye,
+  History,
   ArchiveRestore,
 } from "lucide-react";
 import type { Entry } from "@h2-internal/core";
@@ -62,6 +63,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     paste,
     open,
     restore,
+    versionHistory,
     itemMenu,
     features,
     canEdit,
@@ -180,6 +182,20 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       </button>,
     );
   }
+  if (
+    single &&
+    !item.folder &&
+    !item.deleted &&
+    allowed(item, "versions") &&
+    versionHistory?.(item)
+  )
+    buttons.set(
+      "versions",
+      <button onClick={() => show({ type: "versions", item })}>
+        <History />
+        {t("versions")}
+      </button>,
+    );
   if (!allowed(item, "preview")) {
     buttons.delete("preview");
     buttons.delete("quick");

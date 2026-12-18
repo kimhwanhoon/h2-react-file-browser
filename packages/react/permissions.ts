@@ -2,7 +2,14 @@ import type { Entry } from "@h2-internal/core";
 
 export type FilePermissions = Partial<
   Record<
-    "preview" | "download" | "rename" | "delete" | "move" | "copy",
+    | "versions"
+    | "restoreVersion"
+    | "preview"
+    | "download"
+    | "rename"
+    | "delete"
+    | "move"
+    | "copy",
     boolean
   >
 >;
