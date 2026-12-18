@@ -11,17 +11,36 @@ export type Catalog = Partial<Record<MessageKey, string | PluralForms>> & {
 export type Catalogs = Record<string, Catalog>;
 export const catalogs: Catalogs = { en, ko };
 
+export function localeDirection(code: string): "ltr" | "rtl" {
+  const script = new Intl.Locale(code).maximize().script;
+  return script &&
+    [
+      "Arab",
+      "Hebr",
+      "Syrc",
+      "Thaa",
+      "Nkoo",
+      "Adlm",
+      "Rohg",
+      "Samr",
+      "Mand",
+      "Yezi",
+    ].includes(script)
+    ? "rtl"
+    : "ltr";
+}
 export function createI18n(requested: string, available: Catalogs = catalogs) {
   const language = Object.hasOwn(available, requested) ? requested : "en";
   const messages: Catalog = available[language] ?? en;
   const plural = new Intl.PluralRules(language);
   const englishPlural = new Intl.PluralRules("en");
-  const number = new Intl.NumberFormat(language).format;
-  const sizes = new Intl.NumberFormat(language, {
+  const formatLocale = language === "ar" ? "ar-u-nu-arab" : language;
+  const number = new Intl.NumberFormat(formatLocale).format;
+  const sizes = new Intl.NumberFormat(formatLocale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const dates = new Intl.DateTimeFormat(language, {
+  const dates = new Intl.DateTimeFormat(formatLocale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -48,7 +67,7 @@ export function createI18n(requested: string, available: Catalogs = catalogs) {
       ? null
       : ["byte", "kilobyte", "megabyte"].map(
           (unit, index) =>
-            new Intl.NumberFormat(language, {
+            new Intl.NumberFormat(formatLocale, {
               style: "unit",
               unit,
               unitDisplay: "short",

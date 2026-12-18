@@ -5,6 +5,7 @@ import "h2-react-file-browser/style.css";
 import {
   catalogs,
   createI18n,
+  localeDirection,
   type Catalogs,
 } from "h2-react-file-browser/locales";
 import { initial } from "./sample";
@@ -49,6 +50,7 @@ function Playground() {
   const [language, setLanguage] = useState(initialLanguage);
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.dir = localeDirection(language);
     document.title = createI18n(language, languages).t("pageTitle");
   }, [language]);
   function changeLanguage(code: string) {
@@ -64,6 +66,7 @@ function Playground() {
       initialFiles={initial}
       defaultAppearance={appearance}
       onAppearanceChange={saveAppearance}
+      direction="auto"
       translations={languages}
       locale={language}
       onLocaleChange={changeLanguage}

@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catalogs, createI18n } from "../packages/locales/index.ts";
+import {
+  catalogs,
+  createI18n,
+  localeDirection,
+} from "../packages/locales/index.ts";
 import { readdirSync, readFileSync } from "node:fs";
 
 const directory = new URL("../packages/locales/messages/", import.meta.url);
@@ -16,7 +20,9 @@ for (const file of readdirSync(directory).filter((name) =>
     Intl.getCanonicalLocales(file.slice(0, -5));
     const messages = JSON.parse(readFileSync(new URL(file, directory), "utf8"));
     assert.ok(messages.languageName);
-    if (["ko", "ja", "zh-CN", "es", "fr", "de"].includes(file.slice(0, -5)))
+    if (
+      ["ko", "ja", "zh-CN", "es", "fr", "de", "ar"].includes(file.slice(0, -5))
+    )
       assert.deepEqual(
         Object.keys(messages).sort(),
         Object.keys(catalogs.en).sort(),
@@ -24,11 +30,17 @@ for (const file of readdirSync(directory).filter((name) =>
     for (const [key, message] of Object.entries(messages)) {
       assert.ok(Object.hasOwn(catalogs.en, key), key);
       if (typeof message !== "string") assert.ok(message.other, key);
-      for (const form of forms(message)) {
+      for (const [category, form] of Object.entries(
+        typeof message === "string" ? { other: message } : message,
+      )) {
+        const implicitCount =
+          file === "ar.json" && ["zero", "one", "two"].includes(category);
         assert.ok(form.trim(), key);
         assert.deepEqual(
           variables(form),
-          variables(forms(catalogs.en[key])[0]),
+          variables(forms(catalogs.en[key])[0]).filter(
+            (v) => !implicitCount || v !== "count",
+          ),
           key,
         );
       }
@@ -83,4 +95,22 @@ test("optional languages preserve file names and format counts, dates and sizes"
         api.t("fileCount", { count: 2 }).replace("2", ""),
       );
   }
+});
+test("Arabic covers all six plural categories and formats numbers and dates", () => {
+  const ar = JSON.parse(readFileSync(new URL("ar.json", directory), "utf8"));
+  const api = createI18n("ar", { ar });
+  assert.deepEqual(
+    [0, 1, 2, 3, 11, 100].map((count) => api.t("fileCount", { count })),
+    ["لا توجد ملفات", "ملف واحد", "ملفان", "٣ ملفات", "١١ ملفًا", "١٠٠ ملف"],
+  );
+  assert.match(
+    api.t("moved", { count: 2, folder: "Archive" }),
+    /عنصرين.*Archive/,
+  );
+  assert.match(api.stamp(Date.UTC(2026, 1, 15)), /٢٠٢٦/);
+  assert.match(api.bytes(1536), /١٫٥/);
+  assert.deepEqual(
+    ["ar", "ar-EG", "en", "ar-Latn", "fa", "he"].map(localeDirection),
+    ["rtl", "rtl", "ltr", "ltr", "rtl", "rtl"],
+  );
 });

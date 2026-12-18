@@ -31,7 +31,12 @@ import {
   retainVisible,
   reconcileLocation,
 } from "@h2-internal/core";
-import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
+import {
+  catalogs,
+  localeDirection,
+  createI18n,
+  type Catalogs,
+} from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
 import { useLazyFolders, type LazyFolders } from "./lazy";
@@ -173,7 +178,7 @@ export interface FileBrowserProps extends ProgressProps {
   onFilesChange?: (items: readonly Entry[]) => void;
   previewHistory?: boolean;
   shortcuts?: Shortcuts;
-  direction?: "ltr" | "rtl";
+  direction?: "ltr" | "rtl" | "auto";
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
   className?: string;
@@ -284,7 +289,6 @@ export function useFileBrowser({
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileBrowserProps) {
-  const rtl = direction === "rtl";
   const keys = useMemo(() => shortcutMap(shortcuts), [shortcuts]);
   const replacement = isValidElement(navigation) ? navigation : null;
   const side: SidebarOptions =
@@ -331,6 +335,8 @@ export function useFileBrowser({
     [locale, localLanguage, available],
   );
   const { language, t } = i18n;
+  const rtl =
+    (direction === "auto" ? localeDirection(language) : direction) === "rtl";
   const features = {
     favorites: options?.favorites ?? true,
     tags: options?.tags ?? true,

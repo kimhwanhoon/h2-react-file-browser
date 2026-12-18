@@ -113,7 +113,7 @@ function BrowserInstance(props: FileBrowserProps) {
               typeof height === "number" ? height + "px" : height,
           } as CSSProperties & Record<`--${string}`, string | undefined>
         }
-        dir={props.direction ?? "ltr"}
+        dir={drive.rtl ? "rtl" : "ltr"}
         lang={language}
         className={["h2fb", "h2fb-" + mode, wide ? "wide" : "", props.className]
           .filter(Boolean)

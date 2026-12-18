@@ -55,7 +55,7 @@ export function Gallery() {
 | `initialFiles` | Readonly entry array, initially empty by default. The manager owns subsequent edits. |
 | `defaultView` | Initial library layout, one of `grid` (default), `list` and `columns`. |
 | `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
-| `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. Import the default export of a locales/ja, locales/zh-CN, locales/es, locales/fr or locales/de subpath for a complete optional catalog. The package builds each module separately. |
+| `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. Import the default export of a locales/ja, locales/zh-CN, locales/es, locales/fr, locales/ar or locales/de subpath for a complete optional catalog. The package builds each module separately. |
 | `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
 | `onFileAction` | Receives one typed proposed action per effective command, followed by `onFilesChange` with the same snapshot. No events for no-ops, blocked transfers or staging the clipboard. |
 | `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
@@ -83,7 +83,7 @@ export function Gallery() {
 | shortcuts | Per-instance command bindings. Explicit chords override defaults, false disables a command. Keep focus traversal, dialog and selection keys available. |
 | preferences | Opt-in synchronous Storage adapter and panel key. A key change remounts the instance. Save versioned display preferences only. Reset from settings or the ref. |
 | itemMenu.groups, itemMenu.placement | Ordered action groups after permissions and hidden items. Pointer anchoring is optional. Ellipsis keeps the centered dialog. |
-| direction | Set rtl for logical panel placement, preview navigation, splitters and keyboard traversal. File names use bidi isolation. Locale remains independent. |
+| direction | Default ltr. Set rtl to force mirrored controls or auto to derive direction from the resolved locale script. File names use bidi isolation. localeDirection is available from the locales entry. |
 | bulkRename | Enable the multi-selection rename preview. Literal replacements and optional numbering preserve extensions by default. Reject conflicts and denied entries before one undoable edit or bulkRename action with a names map. |
 | lazyFolders | For controlled files, canLoad marks lazy folders. Opening or expanding calls load(folder, signal) once. Merge direct children into files in onLoaded. Invalidate cached results with datasetKey. Removed folders and unmounted panels discard pending results. |
 | pagination | Controlled one-based page, nextCursor, hasMore, loading and optional error. The host replaces files for pages or appends for infinite mode. A scoped onRequest reset starts at page 1. Update page or cursor to acknowledge requests and ignore stale host responses. |
