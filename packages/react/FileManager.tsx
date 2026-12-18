@@ -7,6 +7,7 @@ import { Lightbox } from "./Lightbox";
 import { Desk } from "./Desk";
 import { useAppearance } from "./AppearancePanel";
 import { StatusView } from "./StatusView";
+import { ProgressPanel } from "./ProgressPanel";
 import { Popup } from "./Popup";
 export function FileManager(props: FileManagerProps) {
   const drive = useFileManager(props);
@@ -72,6 +73,13 @@ export function FileManager(props: FileManagerProps) {
               }}
             />
             {!wide && <Header />}
+            {!wide && !!props.fileProgress?.length && (
+              <ProgressPanel
+                fileProgress={props.fileProgress}
+                onRetryFiles={props.onRetryFiles}
+                onCancelFiles={props.onCancelFiles}
+              />
+            )}
             {mode === "library" ? (
               <Library />
             ) : mode === "preview" ? (

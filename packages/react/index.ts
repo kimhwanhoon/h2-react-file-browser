@@ -5,6 +5,7 @@ export type {
   ItemMenuAction,
   CustomAction,
 } from "./extensions";
+export type { FileProgress, ProgressProps } from "./progress";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export { FileManager } from "./FileManager";

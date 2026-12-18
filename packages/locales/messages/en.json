@@ -166,5 +166,14 @@
   "motionHint": "Device settings that reduce motion always apply.",
   "loadingFiles": "Loading files…",
   "loadError": "Couldn’t load files.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "activity": "File activity",
+  "activitySummary": "{completed} of {total} complete · {failed} failed",
+  "retryFailed": "Retry failed",
+  "inProgress": "In progress",
+  "cancelFile": "Cancel {name}",
+  "retryFile": "Retry {name}",
+  "complete": "Complete",
+  "cancelled": "Cancelled",
+  "failed": "Failed"
 }

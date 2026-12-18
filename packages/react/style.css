@@ -2391,3 +2391,53 @@
     color: var(--danger, #b81d39);
   }
 }
+.folio {
+  .progress-panel {
+    background: var(--tint);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    overflow: auto;
+    max-height: 30%;
+    flex-shrink: 0;
+  }
+  .progress-head,
+  .progress-panel li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 16px;
+    min-height: 36px;
+  }
+  .progress-head {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    color: var(--accent);
+    position: sticky;
+    top: 0;
+    background: var(--tint);
+    z-index: 1;
+  }
+  .progress-head [aria-expanded="false"] svg {
+    transform: rotate(-90deg);
+  }
+  .progress-panel ul {
+    margin: 0;
+    padding: 0 0 6px;
+  }
+  .progress-panel li strong {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .progress-panel progress {
+    width: min(27%, 220px);
+    accent-color: var(--accent);
+  }
+  .progress-error {
+    color: var(--danger, #b81d39);
+    max-width: 45%;
+    overflow-wrap: anywhere;
+  }
+}

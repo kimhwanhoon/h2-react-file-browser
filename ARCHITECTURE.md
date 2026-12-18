@@ -65,6 +65,7 @@ export function Gallery() {
 | `renderers` | Optional React components keyed by `image`, `pdf`, `video`, `audio` or `code`. Each receives `{ item, onError }` and unmounts on file changes. |
 | `toolbar`, `itemMenu` | Each accepts a typed `hidden` list and an `actions(context)` factory. The library toolbar receives selected IDs. The menu receives the active group or just its target. Hiding a button affects that surface only. |
 | `status`, `statusContent`, `onRetry` | The default `ready` view derives empty states from visible entries. Host-supplied `loading` and `error` replace file controls and suspend shortcuts and drops. Retry calls the host once per activation. |
+| `fileProgress`, `onCancelFiles`, `onRetryFiles` | Optional host-owned per-file updates. Actions report ID arrays. Removed, trashed and unknown files are excluded. The latest supplied update for each ID wins. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |
 

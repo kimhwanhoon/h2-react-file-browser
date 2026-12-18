@@ -94,6 +94,12 @@ Import the `FileAction` type from `@folio/react`. Every event includes the next 
 
 See [exampleActions](apps/playground/exampleActions.ts) for a shared action with English and Korean labels. Pass the result as `<FileManager initialFiles={files} {...exampleActions(ids => console.log(ids))} />`. Each factory receives `{ ids, entries, language, place }` and returns buttons with a stable `id`, a text `label`, optional `icon` and `disabled`, and an `onSelect(context)` callback. Use `hidden` to omit named built-ins on that surface. Keyboard shortcuts and other surfaces remain available.
 
+### File progress
+
+Try **Simulate progress** in the controlled example. It uses local React state for ten files. Two fail and one is in progress. Retry failed emits only the failed IDs. Cancel sends only the chosen active ID. The example marks retries complete immediately.
+
+Pass `fileProgress` as a list of `FileProgress` objects. For example, `[{ id: "a", status: "active", percent: 56 }, { id: "b", status: "failed" }]`. Leave out percent for indeterminate progress. Other states are `complete` and `cancelled`. Provide `onCancelFiles(ids)` and `onRetryFiles(ids)` to display those controls. Update or remove the records in your host. Progress never starts a transfer or allocates preview URLs.
+
 ### Host-driven status
 
 ```tsx

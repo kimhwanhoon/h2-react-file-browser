@@ -39,7 +39,8 @@ import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
-export interface FileManagerProps {
+import type { ProgressProps } from "./progress";
+export interface FileManagerProps extends ProgressProps {
   status?: ManagerStatus;
   statusContent?: StatusContent;
   onRetry?: () => void;

@@ -4,6 +4,7 @@ import {
   FileManager,
   type Entry,
   type FileAction,
+  type FileProgress,
   type ManagerStatus,
 } from "@folio/react";
 
@@ -23,6 +24,9 @@ export const copy = {
     reset: "Reset both",
     accept: "Apply edits",
     state: "View state",
+    batch: "Simulate progress",
+    retry: "Retry",
+    cancel: "Cancel",
     ready: "Ready",
     loading: "Loading",
     error: "Error",
@@ -41,6 +45,9 @@ export const copy = {
     reset: "모두 초기화",
     accept: "변경 반영",
     state: "화면 상태",
+    batch: "진행률 예제",
+    retry: "재시도",
+    cancel: "취소",
     ready: "준비",
     loading: "로딩",
     error: "오류",
@@ -70,14 +77,25 @@ export function Standalone({ language }: { language: Language }) {
 
 export function Controlled({ language }: { language: Language }) {
   const [files, setFiles] = useState<readonly Entry[]>(seed);
+  const [progress, setProgress] = useState<FileProgress[]>([]);
   const [accept, setAccept] = useState(true);
   const [status, setStatus] = useState<ManagerStatus>("ready");
   const [last, setLast] = useState<{
-    label: "accepted" | "declined" | "inspect";
+    label: "accepted" | "declined" | "inspect" | "retry" | "cancel";
     ids: readonly string[];
     type?: FileAction["type"];
   }>();
   const text = copy[language];
+  function handleProgress(ids: readonly string[], label: "retry" | "cancel") {
+    setProgress((old) =>
+      old.map((x) =>
+        ids.includes(x.id)
+          ? { id: x.id, status: label === "retry" ? "complete" : "cancelled" }
+          : x,
+      ),
+    );
+    setLast({ label, ids });
+  }
   function handleAction(action: FileAction) {
     setLast({
       label: accept ? "accepted" : "declined",
@@ -102,6 +120,29 @@ export function Controlled({ language }: { language: Language }) {
           />
           {text.accept}
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!progress.length}
+            onChange={(e) =>
+              setProgress(
+                e.target.checked
+                  ? files
+                      .filter((x) => !x.folder && !x.deleted)
+                      .slice(0, 10)
+                      .map(({ id }, i) =>
+                        i < 2
+                          ? { id, status: "failed" }
+                          : i === 2
+                            ? { id, status: "active", percent: 56 }
+                            : { id, status: "complete" },
+                      )
+                  : [],
+              )
+            }
+          />
+          {text.batch}
+        </label>
         <select
           aria-label={text.state}
           value={status}
@@ -120,6 +161,9 @@ export function Controlled({ language }: { language: Language }) {
         defaultView="list"
         locale={language}
         status={status}
+        fileProgress={progress}
+        onRetryFiles={(ids) => handleProgress(ids, "retry")}
+        onCancelFiles={(ids) => handleProgress(ids, "cancel")}
         onRetry={() => setStatus("ready")}
         {...exampleActions((ids) => setLast({ label: "inspect", ids }))}
       />

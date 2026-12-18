@@ -148,5 +148,14 @@
   "motionHint": "기기에서 동작 줄이기를 켜면 항상 적용됩니다.",
   "loadingFiles": "파일을 불러오는 중…",
   "loadError": "파일을 불러오지 못했습니다.",
-  "retry": "다시 시도"
+  "retry": "다시 시도",
+  "activity": "파일 작업",
+  "activitySummary": "전체 {total}개 중 {completed}개 완료 · {failed}개 실패",
+  "retryFailed": "실패 항목 재시도",
+  "inProgress": "진행 중",
+  "cancelFile": "{name} 취소",
+  "retryFile": "{name} 재시도",
+  "complete": "완료",
+  "cancelled": "취소됨",
+  "failed": "실패"
 }
