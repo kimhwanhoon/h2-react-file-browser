@@ -18,6 +18,7 @@ export type {
   SettingsSection,
   BuiltInSetting,
 } from "./AppearancePanel";
+export type { Preferences } from "./preferences";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export type { UploadOptions, UploadRejection } from "./intake";

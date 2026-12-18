@@ -57,6 +57,11 @@ import {
   type CustomFilter,
 } from "./filters";
 import type { SettingsOptions } from "./AppearancePanel";
+import {
+  readPreferences,
+  useSavePreferences,
+  type Preferences,
+} from "./preferences";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
@@ -84,6 +89,7 @@ export interface FileBrowserHandle {
   openPreview: (id: string) => boolean;
   selectAll: () => boolean;
   clearSelection: () => boolean;
+  resetPreferences: () => boolean;
   focusSearch: () => boolean;
 }
 export interface FileCardContext {
@@ -140,6 +146,7 @@ export interface FileBrowserProps extends ProgressProps {
   toolbar?: ActionGroup<ToolbarAction>;
   itemMenu?: ActionGroup<ItemMenuAction>;
   settings?: false | SettingsOptions;
+  preferences?: Preferences;
   defaultAppearance?: Partial<Appearance>;
   onAppearanceChange?: (appearance: Appearance) => void;
   fileIcon?: (item: Entry) => React.ReactNode;
@@ -235,6 +242,7 @@ export function useFileBrowser({
   onRetry,
   toolbar,
   itemMenu,
+  preferences,
   defaultAppearance,
   onAppearanceChange,
   renderFileCard,
@@ -271,16 +279,27 @@ export function useFileBrowser({
   const picker = variant === "picker";
   const readOnly = locked || picker;
   const canEdit = !readOnly && !disabled && status === "ready";
-  const [appearance, setAppearance] = useState<Appearance>({
+  const [saved] = useState(() => readPreferences(preferences));
+  const defaults: Appearance = {
     theme: defaultAppearance?.theme ?? "system",
     reduceMotion: defaultAppearance?.reduceMotion ?? false,
+  };
+  const [appearance, setAppearance] = useState<Appearance>({
+    theme: saved.theme ?? defaults.theme,
+    reduceMotion: saved.reduceMotion ?? defaults.reduceMotion,
   });
   function changeAppearance(next: Appearance) {
     setAppearance(next);
     onAppearanceChange?.(next);
   }
   const container = useRef<HTMLDivElement>(null);
-  const [localLanguage, setLanguage] = useState("en");
+  const [localLanguage, setLanguage] = useState(
+    saved.locale &&
+      (Object.hasOwn(catalogs, saved.locale) ||
+        Object.hasOwn(translations ?? {}, saved.locale))
+      ? saved.locale
+      : "en",
+  );
   const available = useMemo(
     () => ({ ...catalogs, ...translations }),
     [translations],
@@ -335,7 +354,7 @@ export function useFileBrowser({
   const query = controls.search ? filter : "";
   const [ordering, setOrdering] = useBoundValue<Sort>(
     hostSort,
-    "newest",
+    saved.sort ?? "newest",
     onSortChange,
   );
   const sort = sortOrder.indexOf(ordering);
@@ -353,16 +372,45 @@ export function useFileBrowser({
   } | null>(null);
   const [layout, changeLayout] = useBoundValue<Layout>(
     view,
-    defaultView,
+    saved.view ?? defaultView,
     onViewChange,
   );
-  const [thumbnail, setThumbnail] = useState<number>();
+  const [thumbnail, setThumbnail] = useState<number | undefined>(
+    saved.thumbnail,
+  );
   const width = Number.isFinite(side.width)
     ? Math.min(380, Math.max(176, side.width!))
     : 222;
-  const [sidebar, setSidebar] = useState(width);
-  const [collapsed, setCollapsed] = useState(!!side.defaultCollapsed);
-  useLayoutEffect(() => setSidebar(width), [width]);
+  const [sidebar, setSidebar] = useState(saved.width ?? width);
+  const [collapsed, setCollapsed] = useState(
+    saved.collapsed ?? !!side.defaultCollapsed,
+  );
+  const previousWidth = useRef(width);
+  useLayoutEffect(() => {
+    if (previousWidth.current !== width) setSidebar(width);
+    previousWidth.current = width;
+  }, [width]);
+  const clearPreferences = useSavePreferences(preferences, {
+    theme: appearance.theme,
+    reduceMotion: appearance.reduceMotion,
+    locale: locale === undefined ? localLanguage : undefined,
+    sort: hostSort === undefined ? ordering : undefined,
+    view: view === undefined ? layout : undefined,
+    thumbnail,
+    collapsed,
+    width: sidebar,
+  });
+  function resetPreferences() {
+    if (!clearPreferences()) return false;
+    changeAppearance({ ...defaults });
+    if (locale === undefined && localLanguage !== "en") changeLanguage("en");
+    if (hostSort === undefined) setSort(0);
+    if (view === undefined) setLayout(defaultView);
+    setThumbnail(undefined);
+    setCollapsed(!!side.defaultCollapsed);
+    setSidebar(width);
+    return true;
+  }
   const [pane, setPane] = useState<number[]>([]);
   const [wide, setWide] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -1291,6 +1339,7 @@ export function useFileBrowser({
   });
   const ready = !disabled && status === "ready" && !modal;
   const handle: FileBrowserHandle = {
+    resetPreferences,
     navigateTo(id) {
       if (!ready || resolvePlace(id) !== id) return false;
       if (mode !== "library") switchMode("library");
@@ -1349,6 +1398,7 @@ export function useFileBrowser({
     onRetry,
     toolbar,
     itemMenu,
+    resetPreferences: preferences?.key ? resetPreferences : undefined,
     settings: settings || undefined,
     settingsTitle: settings ? t("settings") : t("appearance"),
     appearance,

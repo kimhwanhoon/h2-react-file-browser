@@ -28,6 +28,7 @@
   "applyFilters": "Apply filters",
   "goBackKey": "Go back",
   "goForwardKey": "Go forward",
+  "resetPreferences": "Reset preferences",
   "language": "Language",
   "languageName": "English",
   "pageTitle": "H2 React File Browser",

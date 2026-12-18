@@ -28,6 +28,7 @@
   "applyFilters": "필터 적용",
   "goBackKey": "뒤로 가기",
   "goForwardKey": "앞으로 가기",
+  "resetPreferences": "환경설정 초기화",
   "language": "언어",
   "languageName": "한국어",
   "pageTitle": "H2 React File Browser · 파일 탐색기",

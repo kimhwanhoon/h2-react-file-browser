@@ -34,6 +34,7 @@ export interface SettingsContext {
   locale: string;
   setLocale?: (code: string) => void;
   readOnly: boolean;
+  resetPreferences?: () => boolean;
   close: () => void;
 }
 export interface SettingsSection {
@@ -69,6 +70,7 @@ export function AppearancePanel() {
     changeAppearance,
     show,
     showDemoInfo,
+    resetPreferences,
     settings,
     layout,
     setLayout,
@@ -96,6 +98,7 @@ export function AppearancePanel() {
     setLocale:
       controls.language && canSwitchLocale ? changeLanguage : undefined,
     readOnly,
+    resetPreferences,
     close: () => show(null),
   };
   if (settings?.render) return <>{settings.render(context)}</>;
@@ -230,6 +233,11 @@ export function AppearancePanel() {
             );
         }
       })}
+      {resetPreferences && (
+        <button className="shortcut-link" onClick={resetPreferences}>
+          {t("resetPreferences")}
+        </button>
+      )}
     </div>
   );
 }

@@ -20,7 +20,12 @@ import { StatusView } from "./StatusView";
 import { ProgressPanel } from "./ProgressPanel";
 import { Popup } from "./Popup";
 export function FileBrowser(props: FileBrowserProps) {
-  return <BrowserInstance key={props.datasetKey} {...props} />;
+  return (
+    <BrowserInstance
+      key={JSON.stringify([props.datasetKey, props.preferences?.key])}
+      {...props}
+    />
+  );
 }
 function BrowserInstance(props: FileBrowserProps) {
   const drive = useFileBrowser(props);

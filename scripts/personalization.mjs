@@ -136,3 +136,41 @@ await scenario(
     assert.equal(await page.locator("dialog").count(), 0);
   },
 );
+await scenario(
+  "isolated preference storage and reset",
+  `const db=window.db={a:'{"version":1,"theme":"dark","view":"unknown","width":900}',b:'{"version":0,"theme":"dark"}'};
+const storage={getItem:k=>db[k],setItem:(k,v)=>db[k]=v,removeItem:k=>delete db[k]};
+const bad={getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}};
+const ref={current:null};window.reset=()=>ref.current.resetPreferences();
+function App(){const [n,set]=useState(0);window.reloadPanels=()=>set(n+1);return <div key={n}>{["a","b","c"].map(key=><FileBrowser key={key} initialFiles={files} height={540} ref={key==="a"?ref:null} preferences={{key,storage:key==="c"?bad:storage}} defaultAppearance={{theme:"light"}}/>)}</div>};root.render(<App/>);`,
+  async (page, root, button) => {
+    assert.equal(await root.getAttribute("data-theme"), "dark");
+    assert.equal(
+      await page.locator(".h2fb").nth(1).getAttribute("data-theme"),
+      "light",
+    );
+    await root.getByPlaceholder("Search files").fill("Alpha");
+    await button("List view").click();
+    await page.waitForFunction(() => JSON.parse(window.db.a).view === "list");
+    assert.doesNotMatch(
+      await page.evaluate(() => window.db.a),
+      /Alpha|Photos|900|query|files/,
+    );
+    assert.equal(await page.evaluate(() => JSON.parse(window.db.b).version), 0);
+    const before = await root.elementHandle();
+    await page.evaluate(() => window.reloadPanels());
+    await page.waitForFunction((e) => !e.isConnected, before);
+    await root.locator('[data-entry="a"]').first().waitFor();
+    await root.locator(".rows").waitFor();
+    assert.equal(await root.getByPlaceholder("Search files").inputValue(), "");
+    await page.evaluate(() => window.reset());
+    await root.locator(".card").first().waitFor();
+    assert.equal(await root.getAttribute("data-theme"), "light");
+    assert.equal(await page.evaluate(() => window.db.a), undefined);
+    await page
+      .locator(".h2fb")
+      .last()
+      .getByRole("button", { name: "List view" })
+      .click();
+  },
+);

@@ -1,0 +1,77 @@
+import { useEffect, useRef } from "react";
+import type { Sort } from "@h2-internal/core";
+import type { Appearance } from "./appearance";
+import type { Layout } from "./controller";
+
+export interface Preferences {
+  key: string;
+  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+}
+interface Values extends Partial<Appearance> {
+  locale?: string;
+  view?: Layout;
+  sort?: Sort;
+  thumbnail?: number;
+  collapsed?: boolean;
+  width?: number;
+}
+export function readPreferences(adapter?: Preferences): Values {
+  if (!adapter?.key) return {};
+  try {
+    const data = JSON.parse(adapter.storage.getItem(adapter.key) ?? "null");
+    if (data?.version !== 1) return {};
+    const result: Values = {};
+    if (["dark", "light", "system"].includes(data.theme))
+      result.theme = data.theme;
+    if (typeof data.reduceMotion === "boolean")
+      result.reduceMotion = data.reduceMotion;
+    if (typeof data.collapsed === "boolean") result.collapsed = data.collapsed;
+    if (typeof data.locale === "string") result.locale = data.locale;
+    if (["list", "grid", "columns"].includes(data.view))
+      result.view = data.view;
+    if (["name", "size", "newest"].includes(data.sort)) result.sort = data.sort;
+    if (
+      Number.isFinite(data.thumbnail) &&
+      data.thumbnail >= 112 &&
+      data.thumbnail <= 340
+    )
+      result.thumbnail = data.thumbnail;
+    if (Number.isFinite(data.width) && data.width >= 176 && data.width <= 380)
+      result.width = data.width;
+    return result;
+  } catch {
+    return {};
+  }
+}
+export function useSavePreferences(
+  adapter: Preferences | undefined,
+  values: Values,
+) {
+  const snapshot = JSON.stringify({ version: 1, ...values });
+  const last = useRef(snapshot);
+  const reset = useRef(false);
+  useEffect(() => {
+    const changed = last.current !== snapshot;
+    last.current = snapshot;
+    if (reset.current) {
+      reset.current = false;
+      return;
+    }
+    if (!adapter?.key || !changed) return;
+    try {
+      adapter.storage.setItem(adapter.key, snapshot);
+    } catch {
+      /* Storage is optional. */
+    }
+  });
+  return () => {
+    if (!adapter?.key) return false;
+    reset.current = true;
+    try {
+      adapter.storage.removeItem(adapter.key);
+    } catch {
+      /* Still restore the in-memory defaults. */
+    }
+    return true;
+  };
+}
