@@ -152,3 +152,19 @@ await scenario(
     assert.equal(await page.evaluate(() => window.cancelled), true);
   },
 );
+await scenario(
+  "card slots",
+  `root.render(<FileBrowser initialFiles={files} renderFileCard={({file,selected})=><span>{file.name} {selected?"picked":"idle"}</span>} renderFolderCard={({folder,count})=><span>{folder.name} ({count})</span>} renderFileBadge={file=><i>{file.id}</i>} renderFileFooter={file=><small>{file.mime}</small>}/>);`,
+  async (page, root, button) => {
+    await root.getByText("Photos (1)").waitFor();
+    assert.equal(await root.locator(".file-badge").count(), 2);
+    await root.locator('[data-entry="a"] .check').press("Enter");
+    await root.getByText("Alpha.txt picked").waitFor();
+    await button("Alpha.txt").press("Enter");
+    await root.locator(".viewer-bar").waitFor();
+    await page.keyboard.press("Escape");
+    await root.locator(".card:focus").waitFor();
+    await root.getByText("Photos (1)").click();
+    await root.getByText("Child.jpg idle").waitFor();
+  },
+);

@@ -76,7 +76,20 @@ export interface FileBrowserHandle {
   clearSelection: () => boolean;
   focusSearch: () => boolean;
 }
+export interface FileCardContext {
+  file: Entry;
+  selected: boolean;
+}
+export interface FolderCardContext {
+  folder: Entry;
+  selected: boolean;
+  count: number;
+}
 export interface FileBrowserProps extends ProgressProps {
+  renderFileCard?: (context: FileCardContext) => React.ReactNode;
+  renderFolderCard?: (context: FolderCardContext) => React.ReactNode;
+  renderFileBadge?: (file: Entry) => React.ReactNode;
+  renderFileFooter?: (file: Entry) => React.ReactNode;
   ref?: React.Ref<FileBrowserHandle>;
   mode?: "browser" | "picker";
   selectionMode?: "file" | "folder" | "both";
@@ -197,6 +210,10 @@ export function useFileBrowser({
   itemMenu,
   defaultAppearance,
   onAppearanceChange,
+  renderFileCard,
+  renderFolderCard,
+  renderFileBadge,
+  renderFileFooter,
   fileIcon,
   renderers,
   defaultView = "grid",
@@ -1224,6 +1241,10 @@ export function useFileBrowser({
     settingsTitle: settings ? t("settings") : t("appearance"),
     appearance,
     changeAppearance,
+    renderFileCard,
+    renderFolderCard,
+    renderFileBadge,
+    renderFileFooter,
     fileIcon,
     renderers,
     available,

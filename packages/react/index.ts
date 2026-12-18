@@ -26,6 +26,8 @@ export type { FileAction } from "./actions";
 export type {
   Layout,
   FileBrowserHandle,
+  FileCardContext,
+  FolderCardContext,
   FileBrowserProps,
   FileFeatures,
   Branding,

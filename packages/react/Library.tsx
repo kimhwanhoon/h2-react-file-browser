@@ -228,7 +228,17 @@ function Card({
   index: number;
   count: number;
 }) {
-  const { bytes, stamp, activate, selected, entryProps, features } = useDrive();
+  const {
+    renderFileCard,
+    renderFileBadge,
+    renderFileFooter,
+    bytes,
+    stamp,
+    activate,
+    selected,
+    entryProps,
+    features,
+  } = useDrive();
   return (
     <article
       role="listitem"
@@ -238,23 +248,37 @@ function Card({
       className={selected.includes(item.id) ? "picked" : ""}
       {...entryProps(item)}
     >
-      <button className="card" onClick={(e) => activate(item, e)}>
-        <div className="cover">
-          <Thumb item={item} />
-          {features.favorites && item.star && (
-            <span className="star">
-              <Star fill="currentColor" />
-            </span>
-          )}
-        </div>
-        <div className="caption">
-          <strong>{item.name}</strong>
-          <small>
-            {bytes(item.size)}
-            <span>·</span>
-            {stamp(item.date)}
-          </small>
-        </div>
+      <button
+        className="card"
+        aria-label={renderFileCard ? item.name : undefined}
+        onClick={(e) => activate(item, e)}
+      >
+        {renderFileCard ? (
+          renderFileCard({ file: item, selected: selected.includes(item.id) })
+        ) : (
+          <>
+            <div className="cover">
+              <Thumb item={item} />
+              {features.favorites && item.star && (
+                <span className="star">
+                  <Star fill="currentColor" />
+                </span>
+              )}
+            </div>
+            <div className="caption">
+              <strong>{item.name}</strong>
+              <small>
+                {bytes(item.size)}
+                <span>·</span>
+                {stamp(item.date)}
+              </small>
+            </div>
+          </>
+        )}
+        {renderFileBadge && (
+          <span className="file-badge">{renderFileBadge(item)}</span>
+        )}
+        {renderFileFooter?.(item)}
       </button>
       <Select item={item} />
       <More item={item} />

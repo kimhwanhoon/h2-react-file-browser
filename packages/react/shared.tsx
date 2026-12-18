@@ -167,6 +167,7 @@ export function FolderCard({
     tree,
     entryProps,
     activate,
+    renderFolderCard,
     counts,
     open,
     destination,
@@ -185,6 +186,7 @@ export function FolderCard({
       {...(item.deleted ? {} : destination(item.id))}
     >
       <button
+        aria-label={!desk && renderFolderCard ? item.name : undefined}
         onClick={(e) =>
           desk
             ? target
@@ -193,18 +195,28 @@ export function FolderCard({
             : activate(item, e)
         }
       >
-        <FolderArt item={item} />
-        <div className="truncate">
-          <strong>
-            {desk && item.id !== "root" ? tree.label(item.id) : item.name}
-          </strong>
-          <small>
-            {t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
-              count,
-            })}
-          </small>
-        </div>
-        {desk && <ChevronRight />}
+        {!desk && renderFolderCard ? (
+          renderFolderCard({
+            folder: item,
+            selected: selected.includes(item.id),
+            count,
+          })
+        ) : (
+          <>
+            <FolderArt item={item} />
+            <div className="truncate">
+              <strong>
+                {desk && item.id !== "root" ? tree.label(item.id) : item.name}
+              </strong>
+              <small>
+                {t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
+                  count,
+                })}
+              </small>
+            </div>
+            {desk && <ChevronRight />}
+          </>
+        )}
       </button>
       {!desk && <Select item={item} />}
       {!desk && (

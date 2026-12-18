@@ -2781,3 +2781,21 @@
   [data-entry]:has(> .check:disabled) :is(.card,.row-name) { opacity:.5; cursor:not-allowed; }
   .toast { bottom:76px; }
 }
+
+.h2fb .file-badge {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 42px;
+  pointer-events: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--light);
+}
+.h2fb .file-badge:empty { display: none; }
+.h2fb article.picked .card:not(:has(.cover)) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
