@@ -31,6 +31,10 @@ const collections: string[][] = [
   ],
   ["Shared", "green", "Handoff", "Send the images marked Approved."],
 ];
+// Vite serves file URLs during Storybook development. Offline builds embed data URLs.
+const sizes = [
+  119377, 54480, 103585, 49524, 55707, 104209, 51325, 98938, 74595,
+];
 const pictures: [string, string, number][] = [
   ["Highlands", hills, 1],
   ["Casa Sol", arch, 2],
@@ -75,7 +79,7 @@ export const initial: Entry[] = [
     url,
     tag,
     star: [0, 3, 7].includes(i),
-    size: atob(url.split(",")[1]).length,
+    size: url.startsWith("data:") ? atob(url.split(",")[1]).length : sizes[i],
   })),
 ].map((item, i) => ({
   parent: "root",

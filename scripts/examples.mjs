@@ -1,0 +1,117 @@
+import { browsers } from "./browser.mjs";
+import { build } from "esbuild";
+import assert from "node:assert/strict";
+import { resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+
+const reader = await build({
+  stdin: {
+    resolveDir: resolve("apps/playground"),
+    contents:
+      'import {virtual} from "@guidepup/virtual-screen-reader"; window.reader=virtual',
+  },
+  bundle: true,
+  write: false,
+});
+const browser = await browsers.chromium.launch();
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 940 },
+    hasTouch: true,
+  });
+  const errors = [];
+  page.on("pageerror", (err) => {
+    errors.push(err.message);
+    console.error(err.message);
+  });
+  page.setDefaultTimeout(5000);
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const local = resolve("dist/storybook");
+  await page.route(/^https?:/, (route) => {
+    const url = new URL(route.request().url());
+    const path = resolve(local, "." + url.pathname);
+    if (url.origin !== "http://folio.test" || !path.startsWith(local + sep)) {
+      errors.push(url.origin);
+      return route.abort();
+    }
+    return route.fulfill({ path });
+  });
+  await page.goto(pathToFileURL(resolve("dist/Folio-Examples.html")).href);
+  await button("Configure").press("Enter");
+  await page.locator(".feature-lab .card").first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: "dist/configure.png" });
+  await page.addScriptTag({ content: reader.outputFiles[0].text });
+  const read = () =>
+    page.evaluate(async () => {
+      const r = window.reader;
+      await r.start({ container: document.querySelector(".lab-controls") });
+      const result = [];
+      for (let i = 0; i < 30; i++) {
+        const phrase = await r.lastSpokenPhrase();
+        if (phrase === "end of document" || phrase === result[0]) break;
+        result.push(phrase);
+        await r.next();
+      }
+      await r.stop();
+      return result
+        .filter((x) => /^(switch|combobox|heading)/.test(x))
+        .join(" | ");
+    });
+  const english = await read();
+  console.log(english);
+  assert.match(english, /switch, Trash and restore, checked/);
+  await page.getByRole("switch", { name: "Trash and restore" }).press("Space");
+  assert.equal(await button("Trash").count(), 0);
+  await page
+    .getByRole("combobox", { name: "Access", exact: true })
+    .selectOption("read");
+  await page.locator(".card").first().press("Control+Space");
+  await page.keyboard.press("Delete");
+  assert.equal(await page.locator(".card").count(), 9);
+  await page.locator(".card").first().press("Enter");
+  await page.locator(".viewer-bar").waitFor();
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("combobox", { name: "Collection", exact: true })
+    .selectOption("photos");
+  assert.equal(await page.locator(".selection,.folders").count(), 0);
+  await page
+    .getByRole("combobox", { name: "Access", exact: true })
+    .selectOption("off");
+  await page.locator(".folio[inert]").waitFor();
+  await button("한국어").tap();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("switch", { name: "태그" }).tap();
+  assert.equal(await page.getByRole("switch", { checked: false }).count(), 2);
+  const korean = await read();
+  console.log(korean);
+  assert.match(korean, /switch, 태그, not checked/);
+  assert.match(korean, /switch, 휴지통과 복원, not checked/);
+  await page
+    .getByRole("combobox", { name: "사용 모드", exact: true })
+    .selectOption("edit");
+  await page.screenshot({ path: "dist/configure-mobile.png" });
+  await page.locator(".card").first().tap();
+  await page.locator(".viewer-bar").waitFor();
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.setViewportSize({ width: 1300, height: 880 });
+  const stories = Object.keys(
+    JSON.parse(readFileSync(resolve(local, "index.json"))).entries,
+  );
+  assert.equal(stories.length, 6);
+  for (const id of stories) {
+    await page.goto("http://folio.test/iframe.html?viewMode=story&id=" + id);
+    await page.locator(".folio").waitFor();
+    await page.locator(".card,.row-name,.branch-name").first().waitFor();
+    console.log(id);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

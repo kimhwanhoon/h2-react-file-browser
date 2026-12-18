@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import "@folio/react/style.css";
 import "./examples.css";
 import { Standalone, Controlled, copy, type Language } from "./examplePanels";
+import { FeatureLab } from "./FeatureLab";
 function Examples() {
   const [language, setLanguage] = useState<Language>("en");
   const [revision, reset] = useState(0);
+  const [lab, setLab] = useState(false);
   const text = copy[language];
   useEffect(() => {
     document.documentElement.lang = language;
@@ -17,6 +19,14 @@ function Examples() {
         <h1>
           Folio <span>/</span> {text.title}
         </h1>
+        <div className="example-actions">
+          <button aria-pressed={!lab} onClick={() => setLab(false)}>
+            {language === "en" ? "Compare" : "비교"}
+          </button>
+          <button aria-pressed={lab} onClick={() => setLab(true)}>
+            {language === "en" ? "Configure" : "기능 설정"}
+          </button>
+        </div>
         <div className="example-actions">
           <button
             lang="en"
@@ -32,13 +42,19 @@ function Examples() {
           >
             한국어
           </button>
-          <button onClick={() => reset((x) => x + 1)}>{text.reset}</button>
+          <button onClick={() => reset((x) => x + 1)}>
+            {lab ? (language === "en" ? "Reset" : "초기화") : text.reset}
+          </button>
         </div>
       </div>
-      <div className="example-grid" key={revision}>
-        <Standalone language={language} />
-        <Controlled language={language} />
-      </div>
+      {lab ? (
+        <FeatureLab key={revision} language={language} />
+      ) : (
+        <div className="example-grid" key={revision}>
+          <Standalone language={language} />
+          <Controlled language={language} />
+        </div>
+      )}
     </div>
   );
 }

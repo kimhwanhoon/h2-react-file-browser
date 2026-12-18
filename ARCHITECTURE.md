@@ -88,7 +88,7 @@ Controlled replacements preserve visible selection and navigation by ID. Missing
 
 The host owns data access, authorization and any durable storage. Folio provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
 
-[Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4) adds controlled entries, typed callbacks, customizable controls and host-supplied status views. [The example panels](apps/playground/examplePanels.tsx) share a seed and locale while each instance owns its navigation and selection. The host can decline a proposal without changing the displayed files.
+[Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4) adds controlled entries, typed callbacks, customizable controls and host-supplied status views. [The example panels](apps/playground/examplePanels.tsx) share a seed and locale while each instance owns its navigation and selection. The host can decline a proposal without changing the displayed files. [Configure](apps/playground/FeatureLab.tsx) demonstrates runtime changes to feature visibility, access modes and dataset identity. The same panel is available in Storybook.
 
 ## Styling and localization
 

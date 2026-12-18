@@ -6,6 +6,26 @@ Pass entries through `initialFiles` and observe edits with `onFilesChange`. The 
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/folio-react/issues) · [Milestones](https://github.com/kimhwanhoon/folio-react/milestones?state=all)
 
+## Install in another React 19 app
+
+Run `pnpm check:packages` in this repository. Copy all three local release archives from `dist/packages` to a `vendor` folder in the host. Until the packages are on npm, merge these fields into the host package.json and run `pnpm install`.
+
+```json
+{
+  "dependencies": {
+    "@folio/react": "file:vendor/folio-react-1.0.0.tgz"
+  },
+  "pnpm": {
+    "overrides": {
+      "@folio/core": "file:vendor/folio-core-1.0.0.tgz",
+      "@folio/locales": "file:vendor/folio-locales-1.0.0.tgz"
+    }
+  }
+}
+```
+
+Use an ESM-aware bundler and import the component and CSS as in [the package example](packages/react/README.md). React 19 is a peer dependency. The host supplies React DOM.
+
 ## Run locally
 
 Use Node 22.18.0 and pnpm 10.29.1. From the repository root, run
@@ -32,6 +52,20 @@ Open [the playground](http://127.0.0.1:4173) or [compare the two React examples]
 2. On the right, turn off **Apply edits** and create a folder. The event log shows the declined proposal. Turn the switch on and repeat to accept it.
 3. Select two files and use **Inspect selection** to see their IDs. Try **Loading**, **Error** and **Try again**.
 4. Switch to Korean. Both panels keep their independent file lists. **Reset both** restores the sample.
+
+Choose **Configure** to try [the feature switches](apps/playground/FeatureLab.tsx). Disable Trash, select an item and press Delete. Choose Read only and preview it. Disabled suspends all manager interactions. Switching collections changes `datasetKey` and resets selection and history. Enforce access in the host before passing files to the component.
+
+## Storybook and contributions
+
+Run `pnpm storybook` and open [Storybook](http://localhost:6006). The [six stories](apps/playground/FileManager.stories.tsx) cover the default library, read-only view, Korean list, dark columns, host-owned data and live configuration. All file data is local. Build with `pnpm build-storybook` and serve `dist/storybook` over local HTTP.
+
+To contribute, pick an issue, branch from main and follow [the working agreements](AGENTS.md). Keep new interface strings in both catalogs, include focused regression coverage and update [the API guide](ARCHITECTURE.md) for prop changes. Run `pnpm check`, `pnpm build-storybook`, `pnpm check:packages` and `git diff --check`. With Playwright installed, run `node scripts/examples.mjs` to mount each built story and exercise the configuration panel. Include the issue link, test results and relevant screenshots in the pull request.
+
+### Screen reader review
+
+In **Configure**, check that each switch announces its name, role and state. Use Space to turn off Trash and check the sidebar and item menu. In Korean, turn off Tags and verify both switches announce the off state. Check that the collection and access selectors announce their selected values. In read-only mode open a file, change the preview and return to the same button. Repeat with VoiceOver in Safari or NVDA in Firefox and record versions and findings in the issue.
+
+The virtual reader initially announced checked for two switches that were off. Explicit switch state corrected both transcripts. The automated test reads the configuration panel with Guidepup and checks browser roles. It cannot verify spoken output on a physical device.
 
 ## Embed in a workspace app
 
