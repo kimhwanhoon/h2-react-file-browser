@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
+- Configure the sidebar with ordered sections, custom actions, an icon rail, host-provided storage usage and optional top and bottom content. Hide it with `sidebar={false}` or pass a React element.
+- Choose built-in settings, add React sections or render a custom settings body. Try the **Workspace** sidebar in **Configure** to toggle storage usage in the Settings dialog.
+- No migration is required. Omitting `sidebar` and `settings` preserves the existing sidebar and Appearance panel.
 - Enable `previewHistory` on a standalone page to close a file preview with browser Back. The playground opts in. Existing embedded instances keep their host history.
 - Use `npm ci` and `npm run dev` for local development.
 

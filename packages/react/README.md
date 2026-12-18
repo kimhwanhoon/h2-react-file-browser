@@ -61,6 +61,98 @@ Hiding search clears the active filter. Hidden actions also disappear from the c
 
 Try **Configure → Branding** and **Header controls** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest/download/H2-Examples.html) after downloading it.
 
+## Customize the sidebar
+
+Pass `sidebar={false}` to reclaim the full width, including the splitter and mobile menu button. Pass a React element such as `sidebar={<MyNavigation />}` to replace the contents. Leave the prop out for the original folder tree.
+
+![Studio Drive with a Photos collection, a badge showing nine images and a storage meter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a5619ec2a5f3bf7af962567301dd1922bd9fcc6b/docs/screenshots/sidebar.jpg)
+
+The same panel can mix host collections and built-in links. This example filters the supplied files locally. Changing `datasetKey` resets the file browser when the collection changes.
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry, type SidebarOptions } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function Workspace({ files }: { files: Entry[] }) {
+  const [imagesOnly, setImagesOnly] = useState(false);
+  const photos = files.filter(file => file.image);
+  const sidebar: SidebarOptions = {
+    width: 240,
+    collapsible: true,
+    collapsibleSections: true,
+    order: ["allFiles", "recent", "favorites", "trash"],
+    activeId: imagesOnly ? "photos" : undefined,
+    sections: [
+      {
+        id: "collections",
+        label: "Collections",
+        items: [
+          { id: "studio", label: "Studio", onClick: () => setImagesOnly(false) },
+          { id: "photos", label: "Photos", badge: photos.length,
+            onClick: () => setImagesOnly(true) },
+        ],
+      },
+      "navigation", "folders", "tags",
+    ],
+    storage: { used: 18 * 1024 ** 2, total: 50 * 1024 ** 2 },
+  };
+  return <FileBrowser sidebar={sidebar} datasetKey={imagesOnly ? "photos" : "studio"}
+    initialFiles={imagesOnly ? photos : files} />;
+}
+```
+
+- Set `allFiles`, `recent`, `favorites`, `trash`, `folders` or `tags` to `false` to hide a navigation entry. For example, `sidebar={{ favorites: false }}` keeps stars on cards. Use `features={{ favorites: false }}` to turn stars off everywhere.
+- `order` lists the built-in links to show. `sections` sets the group order. Custom items take a unique `id`, a label, optional React `icon` and `badge`, and `onClick(id)`. Set `activeId` to mark a custom item. Use `onNavigate(id)` to clear it when a built-in destination is chosen.
+- Set `collapsible` and `defaultCollapsed` to start with icons. The expanded width is limited to 176–380 px and the available panel space. Compact and narrow panels use a drawer, even with `header={false}`.
+- `top` and `bottom` accept React content outside the scrolling menu. Storage values are bytes supplied by your app. Omit `total` for a text-only reading. Your app handles custom actions and permissions, including in read-only mode.
+
+## Configure settings
+
+Use `settings={{}}` for all built-in preferences. Omit the prop to keep the original Appearance dialog. Use `settings={false}`, `header={{ appearance: false }}` or `header={false}` to hide the entry and its command.
+
+![Settings with theme, motion, file view, thumbnail size, language and a custom Show storage usage switch](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a5619ec2a5f3bf7af962567301dd1922bd9fcc6b/docs/screenshots/settings.jpg)
+
+Choose the items in display order. A custom section can render any React component. Here the host stores the checkbox value and passes it back to the sidebar.
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+
+export function Preferences({ files }: { files: Entry[] }) {
+  const [showUsage, setShowUsage] = useState(true);
+  return (
+    <FileBrowser
+      initialFiles={files}
+      sidebar={{ storage: showUsage ? { used: 2048, total: 8192 } : undefined }}
+      settings={{
+        items: [
+          "theme", "reduceMotion", "view", "thumbnailSize", "language",
+          {
+            id: "workspace",
+            label: "Workspace settings",
+            render: () => (
+              <label>
+                <input type="checkbox" checked={showUsage}
+                  onChange={event => setShowUsage(event.target.checked)} />
+                Show storage usage
+              </label>
+            ),
+          },
+          "shortcuts",
+        ],
+      }}
+    />
+  );
+}
+```
+
+To replace the dialog body, use `settings={{ render: context => <MySettings {...context} /> }}`. Both render callbacks receive a typed `SettingsContext` with `appearance`, `view`, `thumbnailSize`, `locale`, their setters, `readOnly` and `close()`. The dialog retains its title, close button, Escape handling and focus return. The host supplies translated custom labels and decides which values to persist.
+
+View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
+
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.2.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+
 ## Embed a small panel
 
 Use `compact` to move the folder tree into a drawer and leave more room for files. In this 720px-wide panel, the menu on the left opens the tree and the button on the right expands just the browser.

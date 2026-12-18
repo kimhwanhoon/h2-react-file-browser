@@ -8,7 +8,7 @@ Browse, preview and organize files in a React 19 app. Bring your own file data a
 
 Use the slider above the photos to resize thumbnails, or switch to list or column view. Press `/` to search by name.
 
-[Install](#install-in-another-react-19-app) · [Branding](#customize-the-header) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
+[Install](#install-in-another-react-19-app) · [Branding](#customize-the-header) · [Sidebar](#customize-the-sidebar) · [Settings](#configure-settings) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/h2-react-file-browser/issues) · [Milestones](https://github.com/kimhwanhoon/h2-react-file-browser/milestones?state=all)
 
@@ -22,7 +22,7 @@ npm install h2-react-file-browser
 
 The [latest release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.1.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.1.0.tgz`. Use the same imports for either installation.
+To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.2.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.2.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -72,6 +72,98 @@ Omitted fields keep their defaults. Set either `logo` or `name` to `null` to rem
 Hiding search clears the active filter. Hidden actions also disappear from the command palette. Hiding the header removes the fullscreen button, but narrow panels still have a folder menu beside the path. Compact mode hides branding until fullscreen. To restrict edits, use `readOnly`.
 
 Try **Configure → Branding** and **Header controls** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest/download/H2-Examples.html) after downloading it.
+
+## Customize the sidebar
+
+Pass `sidebar={false}` to reclaim the full width, including the splitter and mobile menu button. Pass a React element such as `sidebar={<MyNavigation />}` to replace the contents. Leave the prop out for the original folder tree.
+
+![Studio Drive with a Photos collection, a badge showing nine images and a storage meter](docs/screenshots/sidebar.jpg)
+
+The same panel can mix host collections and built-in links. This example filters the supplied files locally. Changing `datasetKey` resets the file browser when the collection changes.
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry, type SidebarOptions } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function Workspace({ files }: { files: Entry[] }) {
+  const [imagesOnly, setImagesOnly] = useState(false);
+  const photos = files.filter(file => file.image);
+  const sidebar: SidebarOptions = {
+    width: 240,
+    collapsible: true,
+    collapsibleSections: true,
+    order: ["allFiles", "recent", "favorites", "trash"],
+    activeId: imagesOnly ? "photos" : undefined,
+    sections: [
+      {
+        id: "collections",
+        label: "Collections",
+        items: [
+          { id: "studio", label: "Studio", onClick: () => setImagesOnly(false) },
+          { id: "photos", label: "Photos", badge: photos.length,
+            onClick: () => setImagesOnly(true) },
+        ],
+      },
+      "navigation", "folders", "tags",
+    ],
+    storage: { used: 18 * 1024 ** 2, total: 50 * 1024 ** 2 },
+  };
+  return <FileBrowser sidebar={sidebar} datasetKey={imagesOnly ? "photos" : "studio"}
+    initialFiles={imagesOnly ? photos : files} />;
+}
+```
+
+- Set `allFiles`, `recent`, `favorites`, `trash`, `folders` or `tags` to `false` to hide a navigation entry. For example, `sidebar={{ favorites: false }}` keeps stars on cards. Use `features={{ favorites: false }}` to turn stars off everywhere.
+- `order` lists the built-in links to show. `sections` sets the group order. Custom items take a unique `id`, a label, optional React `icon` and `badge`, and `onClick(id)`. Set `activeId` to mark a custom item. Use `onNavigate(id)` to clear it when a built-in destination is chosen.
+- Set `collapsible` and `defaultCollapsed` to start with icons. The expanded width is limited to 176–380 px and the available panel space. Compact and narrow panels use a drawer, even with `header={false}`.
+- `top` and `bottom` accept React content outside the scrolling menu. Storage values are bytes supplied by your app. Omit `total` for a text-only reading. Your app handles custom actions and permissions, including in read-only mode.
+
+## Configure settings
+
+Use `settings={{}}` for all built-in preferences. Omit the prop to keep the original Appearance dialog. Use `settings={false}`, `header={{ appearance: false }}` or `header={false}` to hide the entry and its command.
+
+![Settings with theme, motion, file view, thumbnail size, language and a custom Show storage usage switch](docs/screenshots/settings.jpg)
+
+Choose the items in display order. A custom section can render any React component. Here the host stores the checkbox value and passes it back to the sidebar.
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+
+export function Preferences({ files }: { files: Entry[] }) {
+  const [showUsage, setShowUsage] = useState(true);
+  return (
+    <FileBrowser
+      initialFiles={files}
+      sidebar={{ storage: showUsage ? { used: 2048, total: 8192 } : undefined }}
+      settings={{
+        items: [
+          "theme", "reduceMotion", "view", "thumbnailSize", "language",
+          {
+            id: "workspace",
+            label: "Workspace settings",
+            render: () => (
+              <label>
+                <input type="checkbox" checked={showUsage}
+                  onChange={event => setShowUsage(event.target.checked)} />
+                Show storage usage
+              </label>
+            ),
+          },
+          "shortcuts",
+        ],
+      }}
+    />
+  );
+}
+```
+
+To replace the dialog body, use `settings={{ render: context => <MySettings {...context} /> }}`. Both render callbacks receive a typed `SettingsContext` with `appearance`, `view`, `thumbnailSize`, `locale`, their setters, `readOnly` and `close()`. The dialog retains its title, close button, Escape handling and focus return. The host supplies translated custom labels and decides which values to persist.
+
+View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
+
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.2.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 
@@ -283,7 +375,7 @@ Choose **Organize**, select files on the left, then choose a folder under **Move
 
 ![Three photos selected in the organizer with a selection summary above the destination folders](docs/screenshots/organize.png)
 
-The standalone playground enables `previewHistory` (unreleased). Browser Back returns from a file preview to its original view and Forward reopens the most recently viewed file if it is still available. Comparing files adds no extra steps. The URL stays the same.
+The standalone playground enables `previewHistory`. Browser Back returns from a file preview to its original view and Forward reopens the most recently viewed file if it is still available. Comparing files adds no extra steps. The URL stays the same.
 
 Embedded panels leave browser history alone by default. Keep this default in apps with a router or multiple panels. Only use `<FileBrowser initialFiles={files} previewHistory />` for one standalone instance that owns page navigation. The preview is local to the mounted instance and cannot be restored from a shared URL.
 
@@ -351,9 +443,9 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | Entry | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
 | `h2-react-file-browser/core` | 5,744 | 2,494 |
-| `h2-react-file-browser/locales` | 13,714 | 4,640 |
-| `h2-react-file-browser` | 100,018 | 34,273 |
-| `h2-react-file-browser/style.css` | 106,312 | 62,809 |
+| `h2-react-file-browser/locales` | 14,250 | 4,760 |
+| `h2-react-file-browser` | 105,989 | 36,080 |
+| `h2-react-file-browser/style.css` | 107,917 | 63,120 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
 

@@ -6,7 +6,7 @@ Start with the [open issues](https://github.com/kimhwanhoon/h2-react-file-browse
 
 H2 React File Browser is a React UI library. The host supplies file metadata and optional preview sources. The library handles presentation, navigation, selection and local interactions. The host decides whether to persist changes. All examples must run with local data. Storage services, authentication, synchronization and direct filesystem management are outside the project.
 
-## Follow-up work
+## [v1.2.0 · Sidebar, settings and preview navigation](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/8)
 
 - [#34 Sidebar customization](https://github.com/kimhwanhoon/h2-react-file-browser/issues/34)
 - [#35 Built-in preferences and custom settings sections](https://github.com/kimhwanhoon/h2-react-file-browser/issues/35)
