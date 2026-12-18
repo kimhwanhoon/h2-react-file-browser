@@ -56,6 +56,14 @@ root.render(<><FileBrowser initialFiles={files} translations={{ar}} direction="a
         await el.locator("bdi").evaluate((n) => getComputedStyle(n).direction),
         dir,
       );
+    assert.equal(
+      await a.locator('.bidi-name [dir="ltr"]').textContent(),
+      ".pdf",
+    );
+    assert.equal(
+      await a.locator(".bidi-name").textContent(),
+      "تقرير Q3 2026.pdf",
+    );
     await a.focus();
     await page.keyboard.press("Control+Space");
     await root
@@ -65,6 +73,14 @@ root.render(<><FileBrowser initialFiles={files} translations={{ar}} direction="a
     await a.click({ button: "right" });
     await root.locator("dialog[data-pointer]").waitFor();
     await page.keyboard.press("Escape");
+    assert.equal(
+      await a.locator('.bidi-name [dir="ltr"]').textContent(),
+      ".pdf",
+    );
+    assert.equal(
+      await a.locator(".bidi-name").textContent(),
+      "تقرير Q3 2026.pdf",
+    );
     await a.focus();
     await page.keyboard.press("Space");
     await root.locator("dialog").waitFor();

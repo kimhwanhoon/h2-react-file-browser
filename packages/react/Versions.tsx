@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import type { ReactNode } from "react";
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
@@ -35,7 +36,7 @@ export function Versions({ item }: { item: Entry }) {
   return (
     <section className="advanced-panel" aria-busy={pending || !!data.loading}>
       <strong>
-        <bdi>{file.name}</bdi>
+        <FileName name={file.name} />
       </strong>
       {message && <span role="alert">{message}</span>}
       {data.loading ? (

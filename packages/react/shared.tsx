@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { ColumnHeading } from "./listColumns";
 import { FileWindow } from "./FileWindow";
@@ -357,7 +358,7 @@ export function Rows() {
                   <>
                     <Thumb item={item} />
                     <strong>
-                      <bdi>{item.name}</bdi>
+                      <FileName name={item.name} />
                     </strong>
                     {features.favorites && item.star && (
                       <Star className="gold" fill="currentColor" />
@@ -390,7 +391,7 @@ export function Rows() {
                 <button className="row-name" onClick={(e) => activate(item, e)}>
                   <Thumb item={item} />
                   <strong>
-                    <bdi>{item.name}</bdi>
+                    <FileName name={item.name} />
                   </strong>
                   {features.favorites && item.star && (
                     <Star className="gold" fill="currentColor" />

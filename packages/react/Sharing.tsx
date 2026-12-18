@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { useState } from "react";
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
@@ -59,7 +60,7 @@ export function Sharing({ item }: { item: Entry }) {
   return (
     <section className="advanced-panel share-panel" aria-busy={pending}>
       <strong>
-        <bdi>{file.name}</bdi>
+        <FileName name={file.name} />
       </strong>
       {permit("invite") && role && (
         <form

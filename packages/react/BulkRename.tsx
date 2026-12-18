@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { useState } from "react";
 import { planRename, type RenamePattern } from "@h2-internal/core";
 import { useDrive } from "./controller";
@@ -82,10 +83,10 @@ export function BulkRename() {
         {rows.map(({ item, name, reason }) => (
           <li key={item.id}>
             <small>
-              <bdi>{item.name}</bdi>
+              <FileName name={item.name} />
             </small>
             <strong>
-              <bdi>{name}</bdi>
+              <FileName name={name} />
             </strong>
             {reason && <span role="alert">{t(reason)}</span>}
           </li>

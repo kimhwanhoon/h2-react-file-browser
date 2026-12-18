@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import {
   Component,
   useState,
@@ -30,7 +31,7 @@ function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
     <div className="paper" role="status">
       <FileWarning />
       <h2>
-        <bdi>{item.name}</bdi>
+        <FileName name={item.name} />
       </h2>
       <p>{t(reason)}</p>
       {item.url && allowed(item, "download") && (
@@ -84,7 +85,7 @@ function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
     <div className="audio-player">
       <Headphones />
       <strong>
-        <bdi>{item.name}</bdi>
+        <FileName name={item.name} />
       </strong>
       <audio {...props} />
     </div>

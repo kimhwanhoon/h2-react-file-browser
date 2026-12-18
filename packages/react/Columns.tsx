@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
@@ -217,7 +218,7 @@ export function Columns() {
                   >
                     <Thumb item={item} />
                     <span>
-                      <bdi>{item.name}</bdi>
+                      <FileName name={item.name} />
                     </span>
                     {item.folder && <ChevronRight />}
                   </button>
@@ -244,7 +245,7 @@ export function Columns() {
           <div className="inspect-card">
             <Thumb key={active.id} item={active} />
             <strong>
-              <bdi>{active.name}</bdi>
+              <FileName name={active.name} />
             </strong>
             <small>
               {!active.folder && bytes(active.size) + " · "}

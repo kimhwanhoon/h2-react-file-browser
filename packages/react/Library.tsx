@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { FolderFeedback } from "./FolderFeedback";
 import { PageControls } from "./Pagination";
 import { FilterBar } from "./FiltersPanel";
@@ -286,7 +287,7 @@ function Card({
             </div>
             <div className="caption">
               <strong>
-                <bdi>{item.name}</bdi>
+                <FileName name={item.name} />
               </strong>
               <small>
                 {bytes(item.size)}

@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { useState } from "react";
 import { ChevronDown, RotateCw, X } from "lucide-react";
 import { liveProgress, type ProgressProps } from "./progress";
@@ -43,7 +44,7 @@ export function ProgressPanel({
           {rows.map(({ item, update, percent }) => (
             <li key={item.id}>
               <strong title={item.name}>
-                <bdi>{item.name}</bdi>
+                <FileName name={item.name} />
               </strong>
               {update.status === "active" ? (
                 <>

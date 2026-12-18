@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -91,7 +92,7 @@ export function Lightbox() {
             onClick={() => switchMode(previewOrigin)}
           />
           <strong aria-live="polite" aria-atomic="true">
-            <bdi>{item.name}</bdi>
+            <FileName name={item.name} />
           </strong>
           <span>
             {number(num)} / {number(files.length)}
@@ -170,7 +171,7 @@ export function Lightbox() {
           <div className="info-title">
             {item.image ? <ImageIcon /> : <FileText />}
             <strong>
-              <bdi>{item.name}</bdi>
+              <FileName name={item.name} />
             </strong>
             {canEdit && features.favorites && !item.deleted && (
               <Icon

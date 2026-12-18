@@ -1,3 +1,4 @@
+import { FileName } from "./FileName";
 import { useState, useRef, useLayoutEffect } from "react";
 import { Folder, X } from "lucide-react";
 import { ItemActions } from "./ActionButtons";
@@ -147,7 +148,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     >
       <div className="popup">
         <h3>
-          <bdi>{titles[type]}</bdi>
+          {titles[type] && <FileName name={titles[type]} />}
           <Icon label={t("close")} icon={X} onClick={close} />
         </h3>
         {type === "sharing" && <Sharing item={item} />}
