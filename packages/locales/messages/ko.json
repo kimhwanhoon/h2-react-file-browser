@@ -37,6 +37,7 @@
   "noNumber": "번호 없음",
   "renameDenied": "이름 변경 권한이 없습니다",
   "applyNames": "{count}개 이름 변경",
+  "loadFailed": "폴더를 불러올 수 없습니다.",
   "language": "언어",
   "languageName": "한국어",
   "pageTitle": "H2 React File Browser · 파일 탐색기",

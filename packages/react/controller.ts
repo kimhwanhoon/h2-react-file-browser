@@ -34,6 +34,7 @@ import {
 import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
+import { useLazyFolders, type LazyFolders } from "./lazy";
 import { shortcutMap, type Shortcuts } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
@@ -104,6 +105,7 @@ export interface FolderCardContext {
 export interface FileBrowserProps extends ProgressProps {
   theme?: BrowserTheme | ThemePreset;
   bulkRename?: boolean;
+  lazyFolders?: LazyFolders;
   filters?: boolean | FilterOptions;
   filterValue?: FileFilters;
   onFilterChange?: (value: FileFilters) => void;
@@ -209,6 +211,7 @@ function useBoundValue<T>(
 }
 export function useFileBrowser({
   bulkRename,
+  lazyFolders,
   filters: filterOptions,
   filterValue: controlledFilter,
   onFilterChange,
@@ -433,6 +436,10 @@ export function useFileBrowser({
 
   const tree = useMemo(() => folderIndex(items), [items]);
   const { folders } = tree;
+  const lazy = useLazyFolders(
+    !disabled && status === "ready" ? lazyFolders : undefined,
+    tree.byId,
+  );
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items)
@@ -1389,6 +1396,8 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    lazyFolders: !disabled && status === "ready" ? lazyFolders : undefined,
+    lazy,
     bulkRename,
     rtl,
     keys,

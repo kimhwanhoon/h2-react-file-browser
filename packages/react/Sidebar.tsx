@@ -1,3 +1,4 @@
+import { FolderFeedback } from "./FolderFeedback";
 import {
   useState,
   useLayoutEffect,
@@ -59,8 +60,17 @@ const links = {
   trash: ["trash", Trash2],
 } as const;
 function FolderTree({ parent }: { parent: string }) {
-  const { tree, place, go, t, destination, features, side, sideCollapsed } =
-    useDrive();
+  const {
+    lazyFolders,
+    tree,
+    place,
+    go,
+    t,
+    destination,
+    features,
+    side,
+    sideCollapsed,
+  } = useDrive();
   const [expanded, setExpanded] = useState<string[]>([]);
   useEffect(() => {
     const ancestor = tree
@@ -75,7 +85,8 @@ function FolderTree({ parent }: { parent: string }) {
     <div className="folder-tree">
       {tree.children.get(parent)?.map((item) => {
         const open = expanded.includes(item.id);
-        const branch = tree.children.has(item.id);
+        const lazy = lazyFolders?.canLoad(item);
+        const branch = lazy || tree.children.has(item.id);
         return (
           <div key={item.id}>
             <div className="tree-line" {...destination(item.id)}>
@@ -116,7 +127,10 @@ function FolderTree({ parent }: { parent: string }) {
               </button>
             </div>
             {branch && !sideCollapsed && open && (
-              <FolderTree parent={item.id} />
+              <>
+                {lazy && <FolderFeedback folder={item} />}
+                <FolderTree parent={item.id} />
+              </>
             )}
           </div>
         );

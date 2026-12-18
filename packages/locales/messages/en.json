@@ -37,6 +37,7 @@
   "noNumber": "No numbering",
   "renameDenied": "Rename permission required",
   "applyNames": "Rename {count} items",
+  "loadFailed": "Could not load this folder.",
   "language": "Language",
   "languageName": "English",
   "pageTitle": "H2 React File Browser",

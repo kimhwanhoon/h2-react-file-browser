@@ -2902,3 +2902,7 @@
   .advanced-rows small { color:var(--muted); font-size:12px; }
   .selection:has(.icon:nth-child(4)) { max-width:calc(100% - 16px); flex-wrap:wrap; }
 }
+.h2fb .folder-feedback {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+  padding:12px; color:var(--muted); font-size:13px;
+}

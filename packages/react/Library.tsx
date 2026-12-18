@@ -1,3 +1,4 @@
+import { FolderFeedback } from "./FolderFeedback";
 import { FilterBar } from "./FiltersPanel";
 import { FolderMenu } from "./Header";
 import { FileWindow } from "./FileWindow";
@@ -35,6 +36,8 @@ import {
 export function Library() {
   const {
     t,
+    lazyFolders,
+    lazy,
     number,
     title,
     controls,
@@ -66,6 +69,10 @@ export function Library() {
     setSelected,
     picker,
   } = useDrive();
+  const waiting =
+    folder &&
+    lazyFolders?.canLoad(folder) &&
+    lazy.states.get(folder.id) !== "ready";
   const marquee = useMarquee(selected, setSelected, files);
   return (
     <div className="library">
@@ -160,6 +167,7 @@ export function Library() {
           )}
         </div>
         <FilterBar />
+        {waiting && <FolderFeedback folder={folder} />}
         {!!clipIds.length && (
           <div className="clipboard">
             <span>
@@ -219,7 +227,7 @@ export function Library() {
             </FileWindow>
           )
         ) : (
-          !dirs.length && <Empty />
+          !waiting && !dirs.length && <Empty />
         )}
       </main>
       {!picker && selected.length > 0 && <Selection />}

@@ -26,3 +26,37 @@ await scenario(
     );
   },
 );
+await scenario(
+  "lazy children, retry, deduplication and cancellation",
+  `window.calls=[];window.loaded=0;
+function App(){
+ const [n,setN]=useState(0);window.reset=()=>{set(files.slice(0,3));setN(n+1)};
+ const [entries,set]=useState(files.slice(0,3));
+ return <FileBrowser files={entries} datasetKey={n} lazyFolders={{canLoad:()=>true,load:(folder,signal)=>new Promise((resolve,reject)=>window.calls.push({signal,resolve,reject})),onLoaded:(folder,children)=>{window.loaded++;set(old=>[...old,...children])}}}/>
+}root.render(<App/>);window.child=files[3];`,
+  async (page, root, button) => {
+    await button("Expand Photos").click();
+    await root.locator("aside").getByText("Loading files…").waitFor();
+    await button("Photos").click();
+    await root.locator("main .folder-feedback").waitFor();
+    assert.equal(await page.evaluate(() => window.calls.length), 1);
+    await page.evaluate(() => window.calls[0].reject());
+    await root.locator("main").getByText("Try again").click();
+    await page.evaluate(() => window.calls[1].resolve([window.child]));
+    await root.getByText("Child.jpg").waitFor();
+    await page.evaluate(() => window.reset());
+    await button("Expand Photos").click();
+    await page.waitForFunction(() => window.calls.length === 3);
+    await page.evaluate(() => window.reset());
+    await page.waitForFunction(() => window.calls[2].signal.aborted);
+    await page.evaluate(() => window.calls[2].resolve([]));
+    assert.equal(await page.evaluate(() => window.loaded), 1);
+    await button("Photos").click();
+    await page.waitForFunction(() => window.calls.length === 4);
+    await page.evaluate(() => window.calls[3].resolve([]));
+    await root
+      .locator("main .folder-feedback")
+      .filter({ hasText: "No files to display" })
+      .waitFor();
+  },
+);
