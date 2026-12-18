@@ -3,11 +3,14 @@ import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
 import "./examples.css";
 import { Standalone, Controlled, copy, type Language } from "./examplePanels";
+import { IntegrationLab } from "./IntegrationLab";
 import { FeatureLab } from "./FeatureLab";
 function Examples() {
   const [language, setLanguage] = useState<Language>("en");
   const [revision, reset] = useState(0);
-  const [lab, setLab] = useState(false);
+  const [lab, setLab] = useState<"compare" | "configure" | "picker" | "list">(
+    "compare",
+  );
   const text = copy[language];
   useEffect(() => {
     document.documentElement.lang = language;
@@ -21,11 +24,26 @@ function Examples() {
           Browser <span>/</span> {text.title}
         </h1>
         <div className="example-actions">
-          <button aria-pressed={!lab} onClick={() => setLab(false)}>
+          <button
+            aria-pressed={lab === "compare"}
+            onClick={() => setLab("compare")}
+          >
             {language === "en" ? "Compare" : "비교"}
           </button>
-          <button aria-pressed={lab} onClick={() => setLab(true)}>
+          <button
+            aria-pressed={lab === "configure"}
+            onClick={() => setLab("configure")}
+          >
             {language === "en" ? "Configure" : "기능 설정"}
+          </button>
+          <button
+            aria-pressed={lab === "picker"}
+            onClick={() => setLab("picker")}
+          >
+            {language === "en" ? "Picker" : "선택기"}
+          </button>
+          <button aria-pressed={lab === "list"} onClick={() => setLab("list")}>
+            {language === "en" ? "Team files" : "팀 파일"}
           </button>
         </div>
         <div className="example-actions">
@@ -44,11 +62,21 @@ function Examples() {
             한국어
           </button>
           <button onClick={() => reset((x) => x + 1)}>
-            {lab ? (language === "en" ? "Reset" : "초기화") : text.reset}
+            {lab !== "compare"
+              ? language === "en"
+                ? "Reset"
+                : "초기화"
+              : text.reset}
           </button>
         </div>
       </div>
-      {lab ? (
+      {lab === "picker" || lab === "list" ? (
+        <IntegrationLab
+          key={lab + revision}
+          picker={lab === "picker"}
+          language={language}
+        />
+      ) : lab === "configure" ? (
         <FeatureLab
           key={revision}
           language={language}

@@ -335,3 +335,11 @@
     width: 100%;
   }
 }
+
+.integration-panel { max-width:1020px; margin:24px auto; }
+.integration-panel .explanation { margin:4px 0 16px; }
+.integration-panel .event-log { display:block; overflow-wrap:anywhere; }
+.integration-panel .example-owner { display:flex; align-items:center; gap:9px; color:var(--ink); }
+.example-owner b { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; color:#5447a0; background:#edeaff; font-size:12px; }
+.example-access { padding:4px 10px; color:#08745a; background:#dbf8ed; border-radius:20px; font-size:12px; font-weight:550; }
+.example-access[data-locked="true"] { color:#81431d; background:#fff1d9; }
