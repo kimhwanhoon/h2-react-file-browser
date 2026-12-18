@@ -17,12 +17,12 @@ Use the slider above the photos to resize thumbnails, or switch to list or colum
 Install [h2-react-file-browser from npm](https://www.npmjs.com/package/h2-react-file-browser) in a React 19 app.
 
 ```sh
-pnpm add h2-react-file-browser
+npm install h2-react-file-browser
 ```
 
 The [latest release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.1.0.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.1.0.tgz`. Use the same imports for either installation.
+To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.1.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.1.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -89,21 +89,21 @@ Try **Configure → Compact panel** in the offline examples. Run `node scripts/e
 
 ## Run locally
 
-Use Node 22.18.0 and pnpm 10.29.1. From the repository root, run
+Use Node 22.18.0 and npm 11. From the repository root, run
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm dev
+npm ci
+npm run dev
 ```
 
 Open [the playground](http://127.0.0.1:4173) or [compare the two React examples](http://127.0.0.1:4173/examples). Refresh after editing source files to rebuild the page. Stop the local server with Ctrl+C.
 
 | Command | Result |
 | --- | --- |
-| `pnpm check-types` | Check all packages and the playground in strict TypeScript mode. |
-| `pnpm test` | Run Node tests for core operations and translations. |
-| `pnpm build` | Open `H2-React-File-Browser.html` or `dist/H2-Examples.html` directly in a browser after the build. Both are self-contained. |
-| `pnpm check` | Run the three checks above in order. |
+| `npm run check-types` | Check all packages and the playground in strict TypeScript mode. |
+| `npm test` | Run Node tests for core operations and translations. |
+| `npm run build` | Open `H2-React-File-Browser.html` or `dist/H2-Examples.html` directly in a browser after the build. Both are self-contained. |
+| `npm run check` | Run the three checks above in order. |
 
 ## Compare the examples
 
@@ -118,9 +118,9 @@ Choose **Configure** to try [the feature switches](apps/playground/FeatureLab.ts
 
 ## Storybook and contributions
 
-Run `pnpm storybook` and open [Storybook](http://localhost:6006). The [six stories](apps/playground/FileBrowser.stories.tsx) cover the default library, read-only view, Korean list, dark columns, host-owned data and live configuration. All file data is local. Build with `pnpm build-storybook` and serve `dist/storybook` over local HTTP.
+Run `npm run storybook` and open [Storybook](http://localhost:6006). The [six stories](apps/playground/FileBrowser.stories.tsx) cover the default library, read-only view, Korean list, dark columns, host-owned data and live configuration. All file data is local. Build with `npm run build-storybook` and serve `dist/storybook` over local HTTP.
 
-To contribute, pick an issue, branch from main and follow [the working agreements](AGENTS.md). Keep new interface strings in both catalogs, include focused regression coverage and update [the API guide](ARCHITECTURE.md) for prop changes. Run `pnpm check`, `pnpm build-storybook`, `pnpm check:packages` and `git diff --check`. With Playwright installed, run `node scripts/examples.mjs` to mount each built story and exercise the configuration panel. Include the issue link, test results and relevant screenshots in the pull request.
+To contribute, pick an issue, branch from main and follow [the working agreements](AGENTS.md). Keep new interface strings in both catalogs, include focused regression coverage and update [the API guide](ARCHITECTURE.md) for prop changes. Run `npm run check`, `npm run build-storybook`, `npm run check:packages` and `git diff --check`. With Playwright installed, run `node scripts/examples.mjs` to mount each built story and exercise the configuration panel. Include the issue link, test results and relevant screenshots in the pull request.
 
 ### Screen reader review
 
@@ -130,7 +130,7 @@ The virtual reader initially announced checked for two switches that were off. E
 
 ## Embed in a workspace app
 
-Use a React 19 host with a TypeScript-aware bundler. Add `"h2-react-file-browser": "workspace:*"` to its dependencies and run `pnpm install` at the root.
+Use a React 19 host with a TypeScript-aware bundler. Add `"h2-react-file-browser": "*"` to its dependencies and run `npm install` at the root.
 
 ```tsx
 import { FileBrowser, type Entry } from "h2-react-file-browser";
@@ -163,7 +163,7 @@ English is the default. Set `locale="ko"` for Korean labels and formatting. File
 
 1. Copy [en.json](packages/locales/messages/en.json) to a BCP 47 filename such as `packages/locales/messages/fr.json`. Set `languageName` to the native name.
 2. Translate the values, preserving placeholders. Omit unfinished keys to fall back to English. A plural message needs an `other` form and can include `one`, `few` or other locale categories.
-3. Run `pnpm check`. The playground discovers added JSON files at build time. An embedded host can provide the same JSON via `translations={{ fr }}`.
+3. Run `npm run check`. The playground discovers added JSON files at build time. An embedded host can provide the same JSON via `translations={{ fr }}`.
 
 ```json
 {
@@ -293,7 +293,7 @@ Press Space on a focused item for Quick Look. Arrow keys step through items. Esc
 
 Above 200 files, grid and list views mount a window of rows plus five rows of overscan in each direction. The organizer shares the list implementation. Folder cards and column panes still render their full contents. Use Home, End and arrow keys on a mounted file button to cross window boundaries. Thumbnails load lazily. Selection and sorting still operate on the full array.
 
-To reproduce the measurement, install the browser binaries with `pnpm exec playwright install chromium firefox webkit`. Playwright 1.63.0 is a development dependency. Run `node scripts/benchmark.mjs --verify` from the workspace root. To measure the baseline use the same scripts with the source at `9401262` and omit `--verify`.
+To reproduce the measurement, install the browser binaries with `npx playwright install chromium firefox webkit`. Playwright 1.63.0 is a development dependency. Run `node scripts/benchmark.mjs --verify` from the workspace root. To measure the baseline use the same scripts with the source at `9401262` and omit `--verify`.
 
 | Headless Chromium 153, 10,000 text files, 1280 × 800 | Before | Windowed |
 | --- | ---: | ---: |
@@ -330,7 +330,7 @@ The built-in palettes were checked in Chrome with reduced motion enabled. Each v
 
 ### Phase 5 browser audit
 
-Run `pnpm check` first. With the Playwright setup described under Large file collections, run `node scripts/accessibility.mjs`, `node scripts/isolation.mjs` and `node scripts/progress.mjs`. The latter two use Chromium.
+Run `npm run check` first. With the Playwright setup described under Large file collections, run `node scripts/accessibility.mjs`, `node scripts/isolation.mjs` and `node scripts/progress.mjs`. The latter two use Chromium.
 
 Chromium 153, Firefox 155 and WebKit 26.6 passed keyboard search, Quick Look, preview navigation and focus return, rename and undo, range selection, command-driven view switching and a batch move with undo. The same engines passed touch emulation at 390 × 844 for preview, navigation, selection, Korean labels and list view. No HTTP requests were observed.
 
@@ -340,7 +340,7 @@ The test checks accessible names, roles and states in all three engines and insp
 
 ## Packed consumer and bundle sizes
 
-Run `pnpm check:packages` after installing the workspace dependencies. It builds and inspects a single archive in `dist/packages`, then installs it in a temporary React host outside the workspace without overrides. Installation uses the local pnpm cache. CI can fetch missing third-party dependencies. This check never publishes.
+Run `npm run check:packages` after installing the workspace dependencies. It builds and inspects a single archive in `dist/packages`, then installs it in a temporary React host outside the workspace without overrides. Installation prefers the local npm cache and fetches missing third-party dependencies as needed. This check never publishes.
 
 The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler mode. It resolves a single React 19.2.8 runtime, renders a read-only manager with React DOM and checks the packed CSS and fonts.
 
@@ -355,7 +355,7 @@ Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minifi
 
 ## Release checks
 
-Run `pnpm release:check` with the three Playwright browsers installed. It builds and tests the UI, examples and the archive before an offline npm dry run. See the [release checklist](RELEASING.md) and [changelog](CHANGELOG.md).
+Run `npm run release:check` with the three Playwright browsers installed. It builds and tests the UI, examples and the archive before an offline npm dry run. See the [release checklist](RELEASING.md) and [changelog](CHANGELOG.md).
 
 ## Credits
 

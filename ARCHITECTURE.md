@@ -1,6 +1,6 @@
 # H2 React File Browser architecture
 
-H2 React File Browser is a pnpm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. The workspace packages export TypeScript source and are marked private. The release build bundles the core, locale catalogs and imported icons into one MIT-licensed ESM package. The public exports include FileBrowser, FileBrowserProps and style.css. The optional core and locales subpaths share code with the component. Type declarations resolve inside the archive, and React 19 is the only peer dependency.
+H2 React File Browser is an npm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. The workspace packages export TypeScript source and are marked private. The release build bundles the core, locale catalogs and imported icons into one MIT-licensed ESM package. The public exports include FileBrowser, FileBrowserProps and style.css. The optional core and locales subpaths share code with the component. Type declarations resolve inside the archive, and React 19 is the only peer dependency.
 
 ```mermaid
 flowchart TD

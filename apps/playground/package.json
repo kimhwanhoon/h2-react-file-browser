@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "h2-react-file-browser": "workspace:*",
+    "h2-react-file-browser": "*",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },

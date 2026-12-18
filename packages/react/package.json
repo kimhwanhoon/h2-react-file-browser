@@ -11,8 +11,8 @@
     "./logo.svg": "./assets/h2.svg"
   },
   "dependencies": {
-    "@h2-internal/core": "workspace:*",
-    "@h2-internal/locales": "workspace:*"
+    "@h2-internal/core": "*",
+    "@h2-internal/locales": "*"
   },
   "peerDependencies": {
     "react": "^19.0.0"

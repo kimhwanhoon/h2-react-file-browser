@@ -35,7 +35,6 @@ try {
   mkdirSync(app);
   writeJSON(join(temp, "package.json"), {
     private: true,
-    packageManager: manifest(".").packageManager,
   });
   mkdirSync(packs, { recursive: true });
   writeJSON(join(temp, "tsconfig.json"), {
@@ -102,7 +101,7 @@ try {
   }
   writeJSON(join(stage, "package.json"), pkg);
   const file = join(packs, pkg.name + "-" + pkg.version + ".tgz");
-  run("pnpm", ["pack", "--pack-destination", packs, "--silent"], stage);
+  run("npm", ["pack", "--pack-destination", packs, "--silent"], stage);
   const contents = execFileSync("tar", ["-tzf", file], { encoding: "utf8" })
     .trim()
     .split("\n");
@@ -157,12 +156,13 @@ try {
     },
   });
   run(
-    "pnpm",
+    "npm",
     [
       "install",
-      process.env.CI ? "--prefer-offline" : "--offline",
+      "--prefer-offline",
       "--ignore-scripts",
-      "--reporter=append-only",
+      "--no-audit",
+      "--no-fund",
     ],
     app,
   );

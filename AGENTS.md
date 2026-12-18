@@ -3,7 +3,7 @@
 ## Start here
 
 - Use [ROADMAP.md](ROADMAP.md) to find the relevant GitHub issue and milestone. Read its acceptance criteria and [ARCHITECTURE.md](ARCHITECTURE.md) before changing an interface.
-- Use Node 22.18.0 and pnpm 10.29.1 at the workspace root. Install with `pnpm install --frozen-lockfile`. Start the playground with `pnpm dev`.
+- Use Node 22.18.0 and npm 11 at the workspace root. Install with `npm ci`. Start the playground with `npm run dev`.
 - Check the current branch and working tree. Keep edits scoped to the issue and preserve unrelated work.
 
 ## Implementation
@@ -18,7 +18,7 @@
 
 ## Verification and tracking
 
-- Run `pnpm check` and `git diff --check`. For UI changes, exercise the [browser checklist](README.md#browser-checks) and record actual results.
+- Run `npm run check` and `git diff --check`. For UI changes, exercise the [browser checklist](README.md#browser-checks) and record actual results.
 - Link the relevant issue in the commit or pull request. Record blockers on the issue and close it after its acceptance checks pass on main.
 - Update the architecture guide when the public contract changes. Use GitHub for live state and keep roadmap links aligned with scope.
 - Release visibility and package publication are owner decisions tracked in the release milestone.

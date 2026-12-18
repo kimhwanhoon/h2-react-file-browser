@@ -8,12 +8,12 @@
     "dev": "node build.mjs --dev",
     "check-types": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check": "pnpm check-types && pnpm test && pnpm build",
+    "check": "npm run check-types && npm test && npm run build",
     "check:packages": "node scripts/check-packages.mjs",
-    "storybook": "pnpm --filter @h2-internal/playground run storybook",
-    "build-storybook": "pnpm --filter @h2-internal/playground run build-storybook",
+    "storybook": "npm run storybook --workspace @h2-internal/playground",
+    "build-storybook": "npm run build-storybook --workspace @h2-internal/playground",
     "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/embed.mjs && node scripts/branding.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
-    "release:check": "pnpm check && pnpm build-storybook && pnpm test:browser && pnpm check:packages && node scripts/release-check.mjs"
+    "release:check": "npm run check && npm run build-storybook && npm run test:browser && npm run check:packages && node scripts/release-check.mjs"
   },
   "devDependencies": {
     "@types/react": "19.2.18",
@@ -22,6 +22,9 @@
     "playwright": "1.63.0",
     "typescript": "5.9.3"
   },
-  "packageManager": "pnpm@10.29.1",
-  "license": "MIT"
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

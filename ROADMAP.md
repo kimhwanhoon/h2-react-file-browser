@@ -6,6 +6,13 @@ Start with the [open issues](https://github.com/kimhwanhoon/h2-react-file-browse
 
 H2 React File Browser is a React UI library. The host supplies file metadata and optional preview sources. The library handles presentation, navigation, selection and local interactions. The host decides whether to persist changes. All examples must run with local data. Storage services, authentication, synchronization and direct filesystem management are outside the project.
 
+## Follow-up work
+
+- [#34 Sidebar customization](https://github.com/kimhwanhoon/h2-react-file-browser/issues/34)
+- [#35 Built-in preferences and custom settings sections](https://github.com/kimhwanhoon/h2-react-file-browser/issues/35)
+- [#36 Back navigation from file preview](https://github.com/kimhwanhoon/h2-react-file-browser/issues/36)
+- [#37 npm workspaces and verification](https://github.com/kimhwanhoon/h2-react-file-browser/issues/37)
+
 ## Working through a milestone
 
 1. Pick an open issue in the earliest active milestone. Check its acceptance criteria and record any blockers in the issue.
@@ -28,7 +35,7 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 
 ## Phase 1 · Architecture
 
-- [#1 Set up the pnpm workspace and strict TypeScript](https://github.com/kimhwanhoon/h2-react-file-browser/issues/1)
+- [#1 Set up the original workspace and strict TypeScript](https://github.com/kimhwanhoon/h2-react-file-browser/issues/1)
 - [#2 Extract headless file operations and selectors](https://github.com/kimhwanhoon/h2-react-file-browser/issues/2)
 - [#3 Expose FileBrowser and split the React views](https://github.com/kimhwanhoon/h2-react-file-browser/issues/3)
 - [#4 Package English and Korean localization](https://github.com/kimhwanhoon/h2-react-file-browser/issues/4)

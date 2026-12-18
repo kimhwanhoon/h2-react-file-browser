@@ -3,7 +3,7 @@
 ## Prepare a candidate
 
 1. Keep the root, playground, core, locales and React versions in sync. Use semantic versioning. Record the version and migration instructions in [CHANGELOG.md](CHANGELOG.md). Update the local archive name in the README.
-2. Use Node from .nvmrc, enable Corepack and run `pnpm install --frozen-lockfile`. Run `pnpm exec playwright install chromium firefox webkit` and `pnpm release:check`.
+2. Use Node from .nvmrc, then run `npm ci`. Run `npx playwright install chromium firefox webkit` and `npm run release:check`.
 3. Review the browser output, manual screen reader review in [README.md](README.md#screen-reader-review), the package contents and the size report. The verification workflow runs on main, pull requests and manual dispatch. Every check must pass for that commit before its artifacts can be used. No job has registry credentials or publishes a package.
 4. Use only the single archive named in `dist/packages/SHA256SUMS`. In that directory run `shasum -a 256 -c SHA256SUMS`. Ignore stale files from other versions. The workspace manifests are intentionally private.
 5. Check the owner decision in the release issue ([#33](https://github.com/kimhwanhoon/h2-react-file-browser/issues/33) for 1.1.0), resolve earlier milestone items, and verify repository history, MIT ownership, third-party notices and demo asset rights. After approval, make the repository public and check anonymous access to the repository, LICENSE, docs and examples.
