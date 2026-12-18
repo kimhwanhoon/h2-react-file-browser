@@ -2658,3 +2658,80 @@
     justify-content: center;
   }
 }
+
+.h2fb {
+  .side-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 3px;
+    margin: -3px;
+    scrollbar-width: thin;
+  }
+  .side-scroll > section:first-child {
+    margin-top: 0;
+    border: 0;
+    padding-top: 0;
+  }
+  aside .side-toggle {
+    align-self: flex-end;
+    margin-bottom: 10px;
+  }
+  aside h4 button.side-group:not(.icon) {
+    padding: 0;
+    height: 28px;
+    color: var(--muted);
+    font-weight: 650;
+    min-width: 0;
+    flex: 1;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .side-group[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  .side-badge {
+    margin-left: auto;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--light);
+    color: var(--accent);
+  }
+  .side-storage {
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding: 14px 10px 4px;
+    font-size: 13px;
+  }
+  .side-storage strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .side-storage progress {
+    display: block;
+    accent-color: var(--accent);
+    width: 100%;
+    height: 8px;
+    margin-block: 10px 6px;
+  }
+  .library aside[data-rail] {
+    padding-inline: 9px;
+  }
+  aside[data-rail] .side-toggle {
+    align-self: center;
+  }
+  aside[data-rail] button:not(.icon) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  aside[data-rail] .side-label,
+  aside[data-rail] .side-badge {
+    display: none;
+  }
+  aside[data-rail] section {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}

@@ -1,4 +1,5 @@
 import {
+  isValidElement,
   useState,
   useEffect,
   useLayoutEffect,
@@ -31,6 +32,7 @@ import {
   reconcileLocation,
 } from "@h2-internal/core";
 import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
+import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
 import { surfaceShortcut } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
@@ -61,6 +63,7 @@ export interface HeaderOptions {
   organize?: boolean;
 }
 export interface FileBrowserProps extends ProgressProps {
+  sidebar?: false | SidebarOptions | React.ReactElement;
   branding?: Branding;
   header?: false | HeaderOptions;
   features?: FileFeatures;
@@ -112,6 +115,7 @@ type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileBrowser({
   initialFiles = [],
+  sidebar: navigation,
   features: options,
   header,
   readOnly = false,
@@ -137,7 +141,11 @@ export function useFileBrowser({
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileBrowserProps) {
+  const replacement = isValidElement(navigation) ? navigation : null;
+  const side: SidebarOptions =
+    navigation && !isValidElement(navigation) ? navigation : {};
   const controls = {
+    sidebar: navigation !== false,
     visible: header !== false,
     search: header !== false && header?.search !== false,
     language: header !== false && header?.language !== false,
@@ -208,10 +216,18 @@ export function useFileBrowser({
   } | null>(null);
   const [layout, changeLayout] = useState<Layout>(defaultView);
   const [thumbnail, setThumbnail] = useState<number>();
-  const [sidebar, setSidebar] = useState(222);
+  const width = Number.isFinite(side.width)
+    ? Math.min(380, Math.max(176, side.width!))
+    : 222;
+  const [sidebar, setSidebar] = useState(width);
+  const [collapsed, setCollapsed] = useState(!!side.defaultCollapsed);
+  useLayoutEffect(() => setSidebar(width), [width]);
   const [pane, setPane] = useState<number[]>([]);
   const [wide, setWide] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  useLayoutEffect(() => {
+    if (!controls.sidebar || disabled || status !== "ready") setDrawer(false);
+  }, [controls.sidebar, disabled, status]);
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -392,6 +408,8 @@ export function useFileBrowser({
     setVisitId((value) => value + 1);
   }
   function go(next: string, retain = false) {
+    side.onNavigate?.(next);
+    setDrawer(false);
     if (next === place && !query) {
       if (retain) return;
       clear();
@@ -855,13 +873,14 @@ export function useFileBrowser({
         return;
       const mod = e.ctrlKey || e.metaKey;
       if (e.key === "Escape") {
-        if (wide) setWide(false);
+        if (drawer) setDrawer(false);
+        else if (wide) setWide(false);
         else if (e.target === search.current) {
           setQuery("");
           setSelected([]);
           search.current?.blur();
         } else if (mode === "preview") switchMode(previewOrigin);
-        else if (drawer || selected.length) clear();
+        else if (selected.length) clear();
         else if (query) setQuery("");
         else if (mode === "organize") switchMode("library");
         return;
@@ -1030,6 +1049,10 @@ export function useFileBrowser({
     columns,
     thumbnail,
     setThumbnail,
+    side,
+    replacement,
+    sideCollapsed: !!side.collapsible && collapsed && !drawer,
+    setCollapsed,
     sidebar,
     setSidebar,
     pane,

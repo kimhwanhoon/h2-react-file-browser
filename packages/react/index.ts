@@ -6,6 +6,12 @@ export type {
   CustomAction,
 } from "./extensions";
 export type { FileProgress, ProgressProps } from "./progress";
+export type {
+  SidebarOptions,
+  SidebarSection,
+  SidebarItem,
+  SidebarLink,
+} from "./Sidebar";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export { FileBrowser } from "./FileBrowser";

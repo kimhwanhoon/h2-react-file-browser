@@ -8,6 +8,10 @@ import { initial } from "./sample";
 import type { Language } from "./examplePanels";
 const labels = {
   en: {
+    sidebar: "Sidebar",
+    workspace: "Workspace",
+    hidden: "Hidden",
+    collections: "Collections",
     features: "File features",
     brand: "Branding",
     standard: "Default",
@@ -35,6 +39,10 @@ const labels = {
     hint: "Access settings affect the interface. Your app controls which files it supplies.",
   },
   ko: {
+    sidebar: "사이드바",
+    workspace: "작업 공간",
+    hidden: "숨김",
+    collections: "컬렉션 메뉴",
     features: "파일 기능",
     brand: "브랜딩",
     standard: "기본",
@@ -92,6 +100,8 @@ export function FeatureLab({
   language: Language;
   onLanguage?: (language: Language) => void;
 }) {
+  const [active, setActive] = useState<string>();
+  const [side, setSide] = useState("standard");
   const [brand, setBrand] = useState("standard");
   const [header, setHeader] = useState<HeaderOptions>({});
   const [visible, setVisible] = useState(true);
@@ -140,7 +150,13 @@ export function FeatureLab({
         </label>
         <label>
           {text.data}
-          <select value={data} onChange={(e) => setData(e.target.value)}>
+          <select
+            value={data}
+            onChange={(e) => {
+              setActive(undefined);
+              setData(e.target.value);
+            }}
+          >
             <option value="studio">{text.studio}</option>
             <option value="photos">{text.photos}</option>
           </select>
@@ -163,6 +179,16 @@ export function FeatureLab({
                 </option>
               ),
             )}
+          </select>
+        </label>
+        <label>
+          {text.sidebar}
+          <select value={side} onChange={(e) => setSide(e.target.value)}>
+            {(["standard", "workspace", "hidden"] as const).map((key) => (
+              <option key={key} value={key}>
+                {text[key]}
+              </option>
+            ))}
           </select>
         </label>
         <details className="lab-header">
@@ -193,6 +219,11 @@ export function FeatureLab({
         <pre dir="ltr">
           {[
             "<FileBrowser",
+            side === "workspace"
+              ? "  sidebar={workspaceSidebar}"
+              : side === "hidden"
+                ? "  sidebar={false}"
+                : "",
             visible ? "  allowFullscreen" : "",
             brand === "studioBrand"
               ? '  branding={{ logo: <StudioMark />, name: "Studio Drive" }}'
@@ -230,6 +261,49 @@ export function FeatureLab({
         </pre>
       </div>
       <FileBrowser
+        sidebar={
+          side === "hidden"
+            ? false
+            : side === "workspace"
+              ? {
+                  collapsible: true,
+                  collapsibleSections: true,
+                  activeId: active,
+                  onNavigate: () => setActive(undefined),
+                  sections: [
+                    {
+                      id: "sets",
+                      label: text.collections,
+                      items: [
+                        {
+                          id: "studio",
+                          label: text.studio,
+                          icon: <span aria-hidden>◈</span>,
+                          onClick: (id) => {
+                            setData(id);
+                            setActive(id);
+                          },
+                        },
+                        {
+                          id: "photos",
+                          label: text.photos,
+                          icon: <span aria-hidden>▧</span>,
+                          badge: photos.length,
+                          onClick: (id) => {
+                            setData(id);
+                            setActive(id);
+                          },
+                        },
+                      ],
+                    },
+                    "navigation",
+                    "folders",
+                    "tags",
+                  ],
+                  storage: { used: 18 * 1024 ** 2, total: 50 * 1024 ** 2 },
+                }
+              : undefined
+        }
         allowFullscreen={visible}
         branding={branding}
         header={visible ? header : false}

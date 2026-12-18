@@ -70,6 +70,7 @@ export function Gallery() {
 | `readOnly` | Keep navigation, search, preview, download and selection. Suspend built-in edits, history, file drops, progress actions and custom action buttons. |
 | `disabled` | Make the manager inert and suspend keyboard listeners. |
 | `datasetKey` | Change this stable string or number to reset the entire instance when replacing a dataset, including when IDs overlap. |
+| `sidebar` | `false` removes navigation, the splitter and drawer trigger. A React element replaces sidebar content. `SidebarOptions` selects sections, links, initial width, collapsing, host content, storage usage and the active custom ID. Visibility is independent of file capabilities. |
 | `branding` | Optional `Branding`. Pass `{ logo, name }`, a React element, or `false`. A logo can be a URL or React element. Omission keeps the corresponding default. Use `null` to remove one part. |
 | `header` | Optional `HeaderOptions` or `false`. Set `search`, `language`, `appearance` or `organize` to false independently. The whole-header switch also hides the fullscreen toggle and keeps the narrow-screen menu beside the path. |
 | `height` | Panel height in pixels for a number or a CSS length such as `"60vh"` or `"100%"`. Percentage heights need a sized parent. |

@@ -44,7 +44,8 @@ function Brand({ branding }: { branding?: Branding }) {
 }
 
 export function FolderMenu() {
-  const { t, setDrawer, drawer } = useDrive();
+  const { t, setDrawer, drawer, controls } = useDrive();
+  if (!controls.sidebar) return null;
   return (
     <Icon
       className="icon folder-menu"

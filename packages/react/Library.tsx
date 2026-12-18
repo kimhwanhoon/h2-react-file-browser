@@ -1,10 +1,8 @@
 import { FolderMenu } from "./Header";
 import { FileWindow } from "./FileWindow";
-import { useState, useEffect, type ReactNode } from "react";
+import { Sidebar } from "./Sidebar";
 import {
-  Folder,
   Star,
-  Clock3,
   Trash2,
   FolderPlus,
   Upload,
@@ -16,19 +14,15 @@ import {
   Copy,
   Scissors,
   Pencil,
-  HardDrive,
   ArchiveRestore,
-  Plus,
-  Files,
 } from "lucide-react";
 import { type Entry } from "@h2-internal/core";
-import { Columns, Splitter } from "./Columns";
+import { Columns } from "./Columns";
 import { CustomButtons } from "./ActionButtons";
 import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
 import {
   Icon,
-  Dot,
   Thumb,
   Controls,
   FolderCard,
@@ -37,131 +31,6 @@ import {
   Rows,
   Empty,
 } from "./shared";
-const navIcons = { root: Files, recent: Clock3, stars: Star, trash: Trash2 };
-function FolderTree({ parent }: { parent: string }) {
-  const { tree, place, go, t, destination, features } = useDrive();
-  const [expanded, setExpanded] = useState<string[]>([]);
-  useEffect(() => {
-    const ancestor = tree
-      .path(place)
-      .find((x) => x.parent === parent && x.id !== place);
-    if (ancestor)
-      setExpanded((ids) =>
-        ids.includes(ancestor.id) ? ids : [...ids, ancestor.id],
-      );
-  }, [place, parent, tree]);
-  return (
-    <div className="folder-tree">
-      {tree.children.get(parent)?.map((item) => {
-        const open = expanded.includes(item.id);
-        const branch = tree.children.has(item.id);
-        return (
-          <div key={item.id}>
-            <div className="tree-line" {...destination(item.id)}>
-              {branch && (
-                <Icon
-                  icon={ChevronRight}
-                  aria-expanded={open}
-                  label={t(open ? "collapseFolder" : "expandFolder", {
-                    name: item.name,
-                  })}
-                  onClick={() =>
-                    setExpanded(
-                      open
-                        ? expanded.filter((id) => id !== item.id)
-                        : [...expanded, item.id],
-                    )
-                  }
-                />
-              )}
-              <button
-                className={place === item.id ? "active" : ""}
-                aria-current={place === item.id ? "location" : undefined}
-                title={tree.label(item.id)}
-                onClick={() => go(item.id)}
-              >
-                <Folder
-                  className={
-                    features.colors ? (item.color ?? "blue") : "neutral"
-                  }
-                  fill="currentColor"
-                />
-                <span>{item.name}</span>
-              </button>
-            </div>
-            {branch && open && <FolderTree parent={item.id} />}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-function Sidebar() {
-  const {
-    t,
-    showDemoInfo,
-    canEdit,
-    places,
-    labels,
-    go,
-    place,
-    drawer,
-    setDrawer,
-    show,
-  } = useDrive();
-  const nav = (id: string, icon: ReactNode, label: string) => (
-    <button
-      key={id}
-      className={place === id ? "active" : ""}
-      aria-current={place === id ? "location" : undefined}
-      onClick={() => go(id)}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-  return (
-    <>
-      {drawer && <div className="shade" onClick={() => setDrawer(false)} />}
-      <aside className={drawer ? "shown" : ""}>
-        <nav>
-          {Object.entries(places).map(([id, label]) => {
-            const Symbol = navIcons[id as keyof typeof navIcons];
-            return nav(id, <Symbol />, label);
-          })}
-        </nav>
-        <section>
-          <h4>
-            {t("myFolders")}
-            {canEdit && (
-              <Icon
-                icon={Plus}
-                label={t("addRootFolder")}
-                onClick={() => show({ type: "create", parent: "root" })}
-              />
-            )}
-          </h4>
-          <FolderTree parent="root" />
-        </section>
-        {labels.length > 0 && (
-          <section>
-            <h4>{t("tags")}</h4>
-            {labels.map((label, i) => nav("tag" + i, <Dot tag={i} />, label))}
-          </section>
-        )}
-        {showDemoInfo && (
-          <button className="local" onClick={() => show({ type: "help" })}>
-            <HardDrive />
-            <div>
-              {t("demo")}
-              <small>{t("reset")}</small>
-            </div>
-          </button>
-        )}
-      </aside>
-    </>
-  );
-}
 export function Library() {
   const {
     t,
@@ -188,25 +57,14 @@ export function Library() {
     files,
     selected,
     layout,
-    sidebar,
-    setSidebar,
     selectable,
     scrolling,
     setSelected,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files);
   return (
-    <div
-      className="library"
-      style={{ "--side": sidebar + "px" } as React.CSSProperties}
-    >
-      <Sidebar />
-      <Splitter
-        value={sidebar}
-        change={setSidebar}
-        label={t("resizeSidebar")}
-        sidebar
-      />
+    <div className="library">
+      {controls.sidebar && <Sidebar />}
       <main ref={scrolling} {...marquee.handlers}>
         {marquee.overlay}
         <div className="heading">

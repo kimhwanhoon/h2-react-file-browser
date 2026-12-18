@@ -1,4 +1,10 @@
 {
+  "collapseSidebar": "Collapse sidebar",
+  "expandSidebar": "Expand sidebar",
+  "navigation": "Navigation",
+  "storage": "Storage",
+  "storageUsage": "{used} of {total} used",
+  "storageUsed": "{used} used",
   "language": "Language",
   "languageName": "English",
   "pageTitle": "H2 React File Browser",
