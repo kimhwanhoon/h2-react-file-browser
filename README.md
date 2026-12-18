@@ -208,7 +208,7 @@ Press Space on a focused item for Quick Look. Arrow keys step through items. Esc
 
 Above 200 files, grid and list views mount a window of rows plus five rows of overscan in each direction. The organizer shares the list implementation. Folder cards and column panes still render their full contents. Use Home, End and arrow keys on a mounted file button to cross window boundaries. Thumbnails load lazily. Selection and sorting still operate on the full array.
 
-To reproduce the measurement, make Playwright 1.63.0 and its Chromium binary available outside the workspace. Set `FOLIO_BROWSER_TOOLS` to the directory containing its `node_modules`. Run `node scripts/benchmark.mjs --verify` from the workspace root. To measure the baseline use the same scripts with the source at `9401262` and omit `--verify`.
+To reproduce the measurement, install the browser binaries with `pnpm exec playwright install chromium firefox webkit`. Playwright 1.63.0 is a development dependency. Run `node scripts/benchmark.mjs --verify` from the workspace root. To measure the baseline use the same scripts with the source at `9401262` and omit `--verify`.
 
 | Headless Chromium 153, 10,000 text files, 1280 × 800 | Before | Windowed |
 | --- | ---: | ---: |
@@ -255,7 +255,7 @@ The test checks accessible names, roles and states in all three engines and insp
 
 ## Packed consumer and bundle sizes
 
-Run `pnpm check:packages` after the frozen workspace install has populated the local pnpm store. This stages ESM files and declarations, packs three release tarballs in `dist/packages`, and installs those archives in a temporary app outside the workspace with `pnpm install --offline --ignore-scripts`. Local overrides resolve both internal dependencies. The command leaves the source package manifests unchanged and never publishes.
+Run `pnpm check:packages` after the frozen workspace install has populated the local pnpm store. This stages ESM files and declarations, packs three release tarballs in `dist/packages`, and installs those archives in a temporary app outside the workspace with `pnpm install --offline --ignore-scripts`. Local overrides resolve both internal dependencies. On a clean CI runner, pnpm may fetch missing third-party metadata and dependencies with `--prefer-offline`. The command leaves the source package manifests unchanged and never publishes.
 
 The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler mode. It resolves a single React 19.2.8 runtime, renders a read-only manager with React DOM and checks the packed CSS and fonts.
 
@@ -267,6 +267,10 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | `@folio/react/style.css` | 102,992 | 61,758 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines all four Geist fonts. The demo and sample images are excluded.
+
+## Release checks
+
+Run `pnpm release:check` with the three Playwright browsers installed. It builds and tests the UI, examples and tarballs before an offline npm dry run. See the [release checklist](RELEASING.md) and [changelog](CHANGELOG.md).
 
 ## Credits
 

@@ -155,7 +155,12 @@ try {
   });
   run(
     "pnpm",
-    ["install", "--offline", "--ignore-scripts", "--reporter=append-only"],
+    [
+      "install",
+      process.env.CI ? "--prefer-offline" : "--offline",
+      "--ignore-scripts",
+      "--reporter=append-only",
+    ],
     app,
   );
   const entry = join(app, "index.tsx");
