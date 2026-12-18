@@ -209,6 +209,21 @@ WebKit lost focus when Quick Look attempted to focus its contents before opening
 
 The test checks accessible names, roles and states in all three engines and inspects checked state and live announcements in Chromium’s accessibility tree. Physical devices and spoken output with VoiceOver or NVDA still need manual review. These checks cover specific journeys and do not certify WCAG conformance.
 
+## Packed consumer and bundle sizes
+
+Run `pnpm check:packages` after the frozen workspace install has populated the local pnpm store. This stages ESM files and declarations, packs three private tarballs in `dist/packages`, and installs those archives in a temporary app outside the workspace with `pnpm install --offline --ignore-scripts`. Local overrides resolve both internal dependencies. The command leaves the source package manifests unchanged and never publishes.
+
+The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler mode. It resolves a single React 19.2.8 runtime, renders a read-only manager with React DOM and checks the packed CSS and fonts.
+
+| Entry | Minified bytes | Gzip bytes |
+| --- | ---: | ---: |
+| `@folio/core` | 5,744 | 2,495 |
+| `@folio/locales` | 13,340 | 4,557 |
+| `@folio/react` | 94,299 | 32,179 |
+| `@folio/react/style.css` | 102,932 | 61,727 |
+
+Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines all four Geist fonts. The demo and sample images are excluded.
+
 ## Credits
 
 The interaction model draws on [SVAR React File Manager](https://github.com/svar-widgets/react-filemanager). The playground includes generated sample photos. Dependency and font notices are in [notices.txt](notices.txt) and the [Geist license](packages/react/assets/Geist-LICENSE.txt).
