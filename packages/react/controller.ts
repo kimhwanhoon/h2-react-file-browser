@@ -48,6 +48,7 @@ import {
 } from "./intake";
 import { useListColumns, type FileColumn } from "./listColumns";
 import { permissionChecks, type PermissionResolver } from "./permissions";
+import type { BrowserTheme } from "./theme";
 import type { SettingsOptions } from "./AppearancePanel";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
@@ -88,6 +89,7 @@ export interface FolderCardContext {
   count: number;
 }
 export interface FileBrowserProps extends ProgressProps {
+  theme?: BrowserTheme;
   getPermissions?: PermissionResolver;
   columns?: readonly FileColumn[];
   renderFileCard?: (context: FileCardContext) => React.ReactNode;

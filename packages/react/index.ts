@@ -23,6 +23,7 @@ export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export type { UploadOptions, UploadRejection } from "./intake";
 export type { FileColumn } from "./listColumns";
 export type { FilePermissions, PermissionResolver } from "./permissions";
+export type { BrowserTheme, ThemeColors } from "./theme";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
 export type {

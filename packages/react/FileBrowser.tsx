@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { themeStyle } from "./theme";
 import { collectDrop } from "./intake";
 import { Upload, Check, X, Undo2 } from "lucide-react";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
@@ -83,6 +84,7 @@ function BrowserInstance(props: FileBrowserProps) {
     }
   }
   const compact = props.compact && !(enabled && fullscreen);
+  const theme = props.theme;
   const height = props.height ?? (props.compact ? 420 : undefined);
   return (
     <Context.Provider value={drive}>
@@ -92,16 +94,18 @@ function BrowserInstance(props: FileBrowserProps) {
         aria-disabled={disabled || undefined}
         data-picker={drive.picker || undefined}
         data-theme={resolved.theme}
+        data-density={theme?.density}
+        data-icons={theme?.iconStyle}
+        data-radius={theme?.borderRadius !== undefined || undefined}
         data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
         data-compact={compact || undefined}
         style={
-          height === undefined
-            ? undefined
-            : ({
-                "--h2fb-height":
-                  typeof height === "number" ? height + "px" : height,
-              } as CSSProperties)
+          {
+            ...themeStyle(theme, resolved.theme),
+            "--h2fb-height":
+              typeof height === "number" ? height + "px" : height,
+          } as CSSProperties & Record<`--${string}`, string | undefined>
         }
         lang={language}
         className={["h2fb", "h2fb-" + mode, wide ? "wide" : "", props.className]
