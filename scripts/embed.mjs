@@ -22,8 +22,22 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 800 },
     });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(15000);
     await mount(page);
+    await page.evaluate(() => document.fonts.ready);
+    // Verify hit targets directly even where headless WebKit throttles frames.
+    async function activate(control) {
+      await control.waitFor();
+      const hit = await control.evaluate((el) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(left + width / 2, top + height / 2),
+        );
+      });
+      assert(hit, engine + " control is obscured");
+      if (engine === "webkit") await control.press("Enter");
+      else await control.click();
+    }
     const panel = page.locator(".h2fb").first();
     const other = page.locator(".h2fb").last();
     const search = panel.locator(".search input");
@@ -34,7 +48,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
       await other.getByRole("button", { name: "전체 화면 보기" }).count(),
       0,
     );
-    for (const width of [320, 390, 600, 660, 960]) {
+    for (const width of [960, 660, 600, 390, 320]) {
       await panel.evaluate(
         (node, w) => (node.parentElement.style.width = w + "px"),
         width,
@@ -58,32 +72,34 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
         engine + " " + width + "px " + JSON.stringify(overflow),
       );
     }
-    await panel.evaluate((node) => (node.parentElement.style.width = "320px"));
-    await panel.locator(".brand button").click();
+    assert.equal((await panel.boundingBox()).width, 320);
+    await activate(panel.locator(".brand button"));
     await panel.locator("aside.shown").waitFor();
-    await panel.locator("aside nav button").first().click();
+    await activate(panel.locator("aside nav button").first());
     await search.fill("Notes");
     await other.locator(".card").first().press("Enter");
+    await page.locator(".viewer-bar").waitFor();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Escape");
     await other.locator('[data-entry="1"] .card:focus').waitFor();
     await panel.locator(".card").first().press("Enter");
+    await page.locator(".viewer-bar").waitFor();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Escape");
     await panel.locator('[data-entry="1"] .card:focus').waitFor();
     if (await page.evaluate(() => document.fullscreenEnabled)) {
-      await button("Enter fullscreen").click();
+      await activate(button("Enter fullscreen"));
       await button("Exit fullscreen").waitFor();
       assert(
         await panel.evaluate((node) => document.fullscreenElement === node),
       );
-      await button("Exit fullscreen").click();
+      await activate(button("Exit fullscreen"));
       await panel.locator("header").waitFor();
       await button("Enter fullscreen").waitFor();
       assert.equal((await panel.boundingBox()).height, 360);
       assert.equal(await search.inputValue(), "Notes");
       assert.equal(await other.locator(".search input").inputValue(), "");
-      await button("Enter fullscreen").click();
+      await activate(button("Enter fullscreen"));
       await button("Exit fullscreen").waitFor();
       await page.evaluate(() => document.exitFullscreen());
       await button("Enter fullscreen").waitFor();
