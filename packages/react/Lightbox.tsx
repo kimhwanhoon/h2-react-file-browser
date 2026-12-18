@@ -43,6 +43,7 @@ export function Lightbox() {
     go,
     notify,
     restore,
+    canEdit,
   } = useDrive();
   const [info, setInfo] = useState(
     () => (container.current?.clientWidth ?? window.innerWidth) > 740,
@@ -160,7 +161,7 @@ export function Lightbox() {
           <div className="info-title">
             {item.image ? <ImageIcon /> : <FileText />}
             <strong>{item.name}</strong>
-            {!item.deleted && (
+            {canEdit && !item.deleted && (
               <Icon
                 label={t("toggleFavorite")}
                 icon={Star}
@@ -190,7 +191,7 @@ export function Lightbox() {
             <dd>{stamp(item.date)}</dd>
             <dt>{t("tags")}</dt>
             <dd>
-              {item.deleted ? (
+              {!canEdit || item.deleted ? (
                 labels[item.tag ?? -1] || t("none")
               ) : (
                 <button onClick={() => show({ type: "tag", item })}>
@@ -223,7 +224,7 @@ export function Lightbox() {
                 {t("download")}
               </a>
             )}
-            {item.deleted ? (
+            {!canEdit ? null : item.deleted ? (
               <button className="outline" onClick={() => restore([item.id])}>
                 <ArchiveRestore />
                 {t("restore")}

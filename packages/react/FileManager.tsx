@@ -10,12 +10,17 @@ import { StatusView } from "./StatusView";
 import { ProgressPanel } from "./ProgressPanel";
 import { Popup } from "./Popup";
 export function FileManager(props: FileManagerProps) {
+  return <ManagerInstance key={props.datasetKey} {...props} />;
+}
+function ManagerInstance(props: FileManagerProps) {
   const drive = useFileManager(props);
   const resolved = useAppearance(drive.appearance);
   const {
     t,
     language,
     status,
+    canEdit,
+    disabled,
     mode,
     wide,
     container,
@@ -32,6 +37,8 @@ export function FileManager(props: FileManagerProps) {
     <Context.Provider value={drive}>
       <div
         tabIndex={-1}
+        inert={disabled}
+        aria-disabled={disabled || undefined}
         data-theme={resolved.theme}
         data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
@@ -46,7 +53,7 @@ export function FileManager(props: FileManagerProps) {
           .join(" ")}
         onDragOver={(e) => {
           e.preventDefault();
-          if (status === "ready" && e.dataTransfer.types.includes("Files"))
+          if (canEdit && e.dataTransfer.types.includes("Files"))
             setDragging(true);
         }}
         onDragLeave={(e) => {
@@ -62,22 +69,24 @@ export function FileManager(props: FileManagerProps) {
           <StatusView status={status} />
         ) : (
           <>
-            <input
-              hidden
-              ref={input}
-              multiple
-              type="file"
-              onChange={(e) => {
-                upload(e.target.files);
-                e.target.value = "";
-              }}
-            />
+            {canEdit && (
+              <input
+                hidden
+                ref={input}
+                multiple
+                type="file"
+                onChange={(e) => {
+                  upload(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            )}
             {!wide && <Header />}
             {!wide && !!props.fileProgress?.length && (
               <ProgressPanel
                 fileProgress={props.fileProgress}
-                onRetryFiles={props.onRetryFiles}
-                onCancelFiles={props.onCancelFiles}
+                onRetryFiles={canEdit ? props.onRetryFiles : undefined}
+                onCancelFiles={canEdit ? props.onCancelFiles : undefined}
               />
             )}
             {mode === "library" ? (
@@ -87,7 +96,7 @@ export function FileManager(props: FileManagerProps) {
             ) : (
               <Desk />
             )}
-            {modal && <Popup key={modal.type} modal={modal} />}
+            {!disabled && modal && <Popup key={modal.type} modal={modal} />}
             {toast && (
               <div className="toast" role="status">
                 <Check />

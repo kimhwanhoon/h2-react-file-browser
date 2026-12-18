@@ -10,6 +10,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     t,
     showDemoInfo,
     controlled,
+    canEdit,
     labels,
     show,
     rename,
@@ -22,6 +23,7 @@ export function Popup({ modal }: { modal: DialogState }) {
   } = useDrive();
   const { type, item } = modal;
   const bulk =
+    canEdit &&
     type === "actions" &&
     mode !== "preview" &&
     selected.length > 1 &&
@@ -105,10 +107,14 @@ export function Popup({ modal }: { modal: DialogState }) {
               [t("rangeSelect"), "Shift + Space"],
               [t("contextActions"), "Shift + F10"],
               [t("selectFiles"), "⌘ / Ctrl + A"],
-              [t("copyItem"), "⌘ / Ctrl + C"],
-              [t("cut"), "⌘ / Ctrl + X"],
-              [t("paste"), "⌘ / Ctrl + V"],
-              ...(controlled
+              ...(canEdit
+                ? [
+                    [t("copyItem"), "⌘ / Ctrl + C"],
+                    [t("cut"), "⌘ / Ctrl + X"],
+                    [t("paste"), "⌘ / Ctrl + V"],
+                  ]
+                : []),
+              ...(!canEdit || controlled
                 ? []
                 : [
                     [t("undoLast"), "⌘ / Ctrl + Z"],

@@ -41,6 +41,9 @@ import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
 export interface FileManagerProps extends ProgressProps {
+  datasetKey?: string | number;
+  readOnly?: boolean;
+  disabled?: boolean;
   status?: ManagerStatus;
   statusContent?: StatusContent;
   onRetry?: () => void;
@@ -82,6 +85,8 @@ type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
+  readOnly = false,
+  disabled = false,
   files: controlledFiles,
   status = "ready",
   statusContent,
@@ -102,6 +107,7 @@ export function useFileManager({
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileManagerProps) {
+  const canEdit = !readOnly && !disabled && status === "ready";
   const [appearance, setAppearance] = useState<Appearance>({
     theme: defaultAppearance?.theme ?? "system",
     reduceMotion: defaultAppearance?.reduceMotion ?? false,
@@ -316,6 +322,7 @@ export function useFileManager({
     onFilesChange?.(next);
   }
   function commit(next: Entry[], message: string, details: ActionDetails) {
+    if (!canEdit) return;
     const history = recordEdit(edits, { items, place, query }, next);
     if (history === edits) {
       show(null);
@@ -333,7 +340,7 @@ export function useFileManager({
     notify(message, true);
   }
   function replay(direction: keyof EditHistory) {
-    if (controlled) return;
+    if (controlled || !canEdit) return;
     const step = stepEdit(edits, { items, place, query }, direction);
     if (!step) return;
     const { snapshot: next, history } = step;
@@ -451,7 +458,7 @@ export function useFileManager({
   }, [items]);
   const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
   function stage(ids: string[], cut: boolean) {
-    if (!ids.length || place === "trash") return;
+    if (!canEdit || !ids.length || place === "trash") return;
     setClipboard({ ids, cut });
     clear();
     notify(t(cut ? "cutReady" : "copyReady", { count: ids.length }));
@@ -522,7 +529,7 @@ export function useFileManager({
     }
   }, [items, edits, importRevision]);
   function upload(incoming: FileList | null) {
-    if (status !== "ready" || !incoming?.length || modal) return;
+    if (!canEdit || !incoming?.length || modal) return;
     const parent = folder?.id || "root";
     const added = imported(incoming, parent, usedNames(items, parent));
     for (const entry of added) objectUrls.current.add(entry.url);
@@ -616,7 +623,7 @@ export function useFileManager({
   }
   const draggingIds = useRef<string[]>([]);
   useLayoutEffect(() => {
-    if (status === "ready") return;
+    if (canEdit) return;
     // Pending targets must not survive the host switching data states.
     draggingIds.current = [];
     anchor.current = null;
@@ -626,10 +633,10 @@ export function useFileManager({
     setDragging(false);
     setWide(false);
     setFocus(null);
-    if (mode === "preview") setMode(previewOrigin);
-  }, [status]);
+    if (mode === "preview" || mode === "organize") setMode("library");
+  }, [status, canEdit, disabled]);
   function dragProps(item: Entry) {
-    if (item.deleted) return {};
+    if (!canEdit || item.deleted) return {};
     return {
       draggable: true,
       onDragEnd: () => {
@@ -645,6 +652,7 @@ export function useFileManager({
     };
   }
   function destination(id: string) {
+    if (!canEdit) return {};
     return {
       onDragOver: (e: DragEvent<HTMLElement>) => {
         if (e.dataTransfer.types.includes("application/x-folio")) {
@@ -677,10 +685,17 @@ export function useFileManager({
     return () => clearTimeout(timer);
   }, [toast]);
   useEffect(() => {
-    if (status !== "ready") return;
+    if (status !== "ready" || disabled) return;
     function handle(e: KeyboardEvent) {
       if (!(e.target instanceof Element)) return;
-      if (!globalShortcuts && !container.current?.contains(e.target)) return;
+      const owner = e.target.closest(".folio");
+      if (
+        owner !== container.current &&
+        (owner ||
+          !globalShortcuts ||
+          document.querySelectorAll(".folio").length !== 1)
+      )
+        return;
       if (modal || e.isComposing || e.keyCode === 229 || e.defaultPrevented)
         return;
       const mod = e.ctrlKey || e.metaKey;
@@ -728,6 +743,7 @@ export function useFileManager({
       }
 
       if (
+        canEdit &&
         mode !== "preview" &&
         selected.length &&
         place !== "trash" &&
@@ -746,7 +762,7 @@ export function useFileManager({
         navigate(e.key === "ArrowLeft");
         return;
       }
-      if (mod && mode !== "preview" && place !== "trash") {
+      if (canEdit && mod && mode !== "preview" && place !== "trash") {
         const key = e.key.toLowerCase();
         if ((key === "c" || key === "x") && selected.length) {
           e.preventDefault();
@@ -760,6 +776,7 @@ export function useFileManager({
         }
       }
       if (
+        canEdit &&
         !controlled &&
         mod &&
         (e.key.toLowerCase() === "z" ||
@@ -789,6 +806,9 @@ export function useFileManager({
   });
   const drive = {
     ...i18n,
+    canEdit,
+    readOnly,
+    disabled,
     status,
     statusContent,
     onRetry,
@@ -874,8 +894,8 @@ export function useFileManager({
     undo,
     redo,
     controlled,
-    canUndo: !controlled && !!edits.undo.length,
-    canRedo: !controlled && !!edits.redo.length,
+    canUndo: canEdit && !controlled && !!edits.undo.length,
+    canRedo: canEdit && !controlled && !!edits.redo.length,
     scrolling,
   };
   return drive;

@@ -61,6 +61,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     open,
     restore,
     itemMenu,
+    canEdit,
   } = useDrive();
   const single = ids.length === 1;
   const buttons = new Map<ItemMenuAction, React.ReactNode>();
@@ -99,7 +100,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         );
     }
   }
-  if (item.deleted) {
+  if (canEdit && item.deleted) {
     buttons.set(
       "restore",
       <button onClick={() => restore(ids)}>
@@ -107,7 +108,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("restore")}
       </button>,
     );
-  } else {
+  } else if (canEdit) {
     buttons.set(
       "copy",
       <button onClick={() => stage(ids, false)}>
@@ -178,7 +179,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   }
   return (
     <>
-      <CustomButtons ids={ids} menu />
+      {canEdit && <CustomButtons ids={ids} menu />}
       {Array.from(buttons, ([key, node]) =>
         itemMenu?.hidden?.includes(key) ? null : (
           <Fragment key={key}>{node}</Fragment>

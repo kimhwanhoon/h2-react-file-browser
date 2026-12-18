@@ -31,6 +31,7 @@ export function Header() {
     undo,
     redo,
     canUndo,
+    canEdit,
     canRedo,
     setSelected,
     setDrawer,
@@ -122,7 +123,7 @@ export function Header() {
           label={t("appearance")}
           onClick={() => show({ type: "appearance" })}
         />
-        {mode !== "preview" && (
+        {canEdit && mode !== "preview" && (
           <button
             className={mode === "organize" ? "primary" : "outline"}
             onClick={() =>

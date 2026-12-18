@@ -157,5 +157,6 @@
   "retryFile": "{name} 재시도",
   "complete": "완료",
   "cancelled": "취소됨",
-  "failed": "실패"
+  "failed": "실패",
+  "readOnly": "읽기 전용"
 }

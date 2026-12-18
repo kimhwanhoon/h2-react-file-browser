@@ -175,5 +175,6 @@
   "retryFile": "Retry {name}",
   "complete": "Complete",
   "cancelled": "Cancelled",
-  "failed": "Failed"
+  "failed": "Failed",
+  "readOnly": "Read only"
 }

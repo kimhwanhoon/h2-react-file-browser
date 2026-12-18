@@ -93,6 +93,7 @@ export function Commands({ item }: { item?: Entry }) {
     undo,
     redo,
     canUndo,
+    canEdit,
     canRedo,
     search,
     selected,
@@ -131,7 +132,7 @@ export function Commands({ item }: { item?: Entry }) {
     },
     "/",
   );
-  if (mode !== "preview") {
+  if (canEdit && mode !== "preview") {
     if (place !== "trash") {
       add(t("newFolder"), () => show({ type: "create" }));
       if (selected.length) {

@@ -117,6 +117,12 @@ Pass `fileProgress` as a list of `FileProgress` objects. For example, `[{ id: "a
 
 Set `status` to `"ready"`, `"loading"` or `"error"`. Slots accept React nodes or functions of `{ language, place, query }`. Omitted content uses localized defaults. Empty lists keep navigation available. Loading and error states remove pending menus and disable manager shortcuts and drops. Retry appears on error when supplied. The host chooses the next state.
 
+### Isolate datasets
+
+Set `readOnly` to allow browsing without file mutations. Set `disabled` to suspend interaction completely. These are UI settings. Enforce data access permissions in the host before supplying entries or URLs. A custom renderer is host code and must follow the same policy.
+
+Pass a stable `datasetKey` when switching between independent datasets. A new key resets navigation, selection, clipboard, dialogs, file progress UI, history and temporary URLs. Replace host-owned props, including progress, at the same time. Keep the key unchanged when updating a single collection. With several managers on a page, keyboard shortcuts apply only inside the focused instance.
+
 ## Appearance
 
 Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.

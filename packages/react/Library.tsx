@@ -93,6 +93,7 @@ function Sidebar() {
   const {
     t,
     showDemoInfo,
+    canEdit,
     places,
     labels,
     go,
@@ -124,11 +125,13 @@ function Sidebar() {
         <section>
           <h4>
             {t("myFolders")}
-            <Icon
-              icon={Plus}
-              label={t("addRootFolder")}
-              onClick={() => show({ type: "create", parent: "root" })}
-            />
+            {canEdit && (
+              <Icon
+                icon={Plus}
+                label={t("addRootFolder")}
+                onClick={() => show({ type: "create", parent: "root" })}
+              />
+            )}
           </h4>
           <FolderTree parent="root" />
         </section>
@@ -163,6 +166,7 @@ export function Library() {
     clipboard,
     canGoBack,
     toolbar,
+    canEdit,
     canGoForward,
     folder,
     query,
@@ -229,34 +233,38 @@ export function Library() {
             )}
             <h1>{query ? t("results") : title}</h1>
           </div>
-          <div className="buttons">
-            <CustomButtons ids={selected} />
-            {folder && !toolbar?.hidden?.includes("rename") && (
-              <Icon
-                label={t("renameFolder")}
-                icon={Pencil}
-                onClick={() => show({ type: "rename", item: folder })}
-              />
-            )}
-            {!toolbar?.hidden?.includes("create") && (
-              <button
-                className="outline"
-                onClick={() => show({ type: "create" })}
-              >
-                <FolderPlus />
-                {t("newFolder")}
-              </button>
-            )}
-            {!toolbar?.hidden?.includes("upload") && (
-              <button
-                className="primary"
-                onClick={() => input.current?.click()}
-              >
-                <Upload />
-                {t("upload")}
-              </button>
-            )}
-          </div>
+          {canEdit ? (
+            <div className="buttons">
+              <CustomButtons ids={selected} />
+              {folder && !toolbar?.hidden?.includes("rename") && (
+                <Icon
+                  label={t("renameFolder")}
+                  icon={Pencil}
+                  onClick={() => show({ type: "rename", item: folder })}
+                />
+              )}
+              {!toolbar?.hidden?.includes("create") && (
+                <button
+                  className="outline"
+                  onClick={() => show({ type: "create" })}
+                >
+                  <FolderPlus />
+                  {t("newFolder")}
+                </button>
+              )}
+              {!toolbar?.hidden?.includes("upload") && (
+                <button
+                  className="primary"
+                  onClick={() => input.current?.click()}
+                >
+                  <Upload />
+                  {t("upload")}
+                </button>
+              )}
+            </div>
+          ) : (
+            <small className="read-only">{t("readOnly")}</small>
+          )}
         </div>
         {!!clipIds.length && (
           <div className="clipboard">
@@ -367,8 +375,17 @@ function Card({
   );
 }
 function Selection() {
-  const { t, setSelected, selected, show, stage, trash, place, restore } =
-    useDrive();
+  const {
+    t,
+    canEdit,
+    setSelected,
+    selected,
+    show,
+    stage,
+    trash,
+    place,
+    restore,
+  } = useDrive();
   return (
     <div className="selection">
       <Icon
@@ -377,7 +394,7 @@ function Selection() {
         onClick={() => setSelected([])}
       />
       {t("selected", { count: selected.length })}
-      {place === "trash" ? (
+      {!canEdit ? null : place === "trash" ? (
         <button onClick={() => restore(selected)}>
           <ArchiveRestore />
           {t("restore")}
