@@ -40,6 +40,7 @@ import { imported, newEntryId } from "./browser";
 
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
+import type { SettingsOptions } from "./AppearancePanel";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
@@ -75,6 +76,7 @@ export interface FileBrowserProps extends ProgressProps {
   onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
   itemMenu?: ActionGroup<ItemMenuAction>;
+  settings?: false | SettingsOptions;
   defaultAppearance?: Partial<Appearance>;
   onAppearanceChange?: (appearance: Appearance) => void;
   fileIcon?: (item: Entry) => React.ReactNode;
@@ -118,6 +120,7 @@ export function useFileBrowser({
   sidebar: navigation,
   features: options,
   header,
+  settings,
   readOnly = false,
   disabled = false,
   files: controlledFiles,
@@ -149,7 +152,8 @@ export function useFileBrowser({
     visible: header !== false,
     search: header !== false && header?.search !== false,
     language: header !== false && header?.language !== false,
-    appearance: header !== false && header?.appearance !== false,
+    appearance:
+      settings !== false && header !== false && header?.appearance !== false,
     organize: header !== false && header?.organize !== false,
   };
   const canEdit = !readOnly && !disabled && status === "ready";
@@ -1007,6 +1011,8 @@ export function useFileBrowser({
     onRetry,
     toolbar,
     itemMenu,
+    settings: settings || undefined,
+    settingsTitle: settings ? t("settings") : t("appearance"),
     appearance,
     changeAppearance,
     fileIcon,

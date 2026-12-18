@@ -188,7 +188,11 @@ try {
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
  const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
  const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
- const alternatives: FileBrowserProps[]=[{previewHistory:true},{branding:<strong>Studio</strong>},{branding:false,header:false},{branding:{logo:"/brand.svg"}}];
+ const alternatives: FileBrowserProps[]=[
+ {sidebar:false,settings:false},
+ {sidebar:{collapsible:true,sections:["navigation",{id:"s",label:"Team",items:[{id:"a",label:"A",onClick:id=>id.toUpperCase()}]}]},
+  settings:{items:["theme",{id:"custom",label:"Custom",render:({close})=><button onClick={close}>Close</button>}]}},
+ {previewHistory:true},{branding:<strong>Studio</strong>},{branding:false,header:false},{branding:{logo:"/brand.svg"}}];
  // @ts-expect-error Header toggles have boolean values.
  const invalidHeader: FileBrowserProps = {header:{search:"hidden"}};
  const props: FileBrowserProps={branding:brand,header,files:visibleEntries(files,{place:"root",query:"",sort:"name",language:"en"}),

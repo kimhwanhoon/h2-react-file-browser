@@ -8,6 +8,8 @@ import { initial } from "./sample";
 import type { Language } from "./examplePanels";
 const labels = {
   en: {
+    settings: "Workspace settings",
+    showStorage: "Show storage usage",
     sidebar: "Sidebar",
     workspace: "Workspace",
     hidden: "Hidden",
@@ -39,6 +41,8 @@ const labels = {
     hint: "Access settings affect the interface. Your app controls which files it supplies.",
   },
   ko: {
+    settings: "작업 공간 설정",
+    showStorage: "저장 공간 사용량 표시",
     sidebar: "사이드바",
     workspace: "작업 공간",
     hidden: "숨김",
@@ -100,6 +104,7 @@ export function FeatureLab({
   language: Language;
   onLanguage?: (language: Language) => void;
 }) {
+  const [storage, setStorage] = useState(true);
   const [active, setActive] = useState<string>();
   const [side, setSide] = useState("standard");
   const [brand, setBrand] = useState("standard");
@@ -220,7 +225,7 @@ export function FeatureLab({
           {[
             "<FileBrowser",
             side === "workspace"
-              ? "  sidebar={workspaceSidebar}"
+              ? "  sidebar={workspaceSidebar} settings={workspaceSettings}"
               : side === "hidden"
                 ? "  sidebar={false}"
                 : "",
@@ -300,9 +305,39 @@ export function FeatureLab({
                     "folders",
                     "tags",
                   ],
-                  storage: { used: 18 * 1024 ** 2, total: 50 * 1024 ** 2 },
+                  storage: storage
+                    ? { used: 18 * 1024 ** 2, total: 50 * 1024 ** 2 }
+                    : undefined,
                 }
               : undefined
+        }
+        settings={
+          side === "workspace"
+            ? {
+                items: [
+                  "theme",
+                  "reduceMotion",
+                  "view",
+                  "thumbnailSize",
+                  "language",
+                  {
+                    id: "workspace",
+                    label: text.settings,
+                    render: () => (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={storage}
+                          onChange={(event) => setStorage(event.target.checked)}
+                        />
+                        {text.showStorage}
+                      </label>
+                    ),
+                  },
+                  "shortcuts",
+                ],
+              }
+            : undefined
         }
         allowFullscreen={visible}
         branding={branding}

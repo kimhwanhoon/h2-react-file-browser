@@ -146,6 +146,8 @@
   "previewLarge": "미리보기 용량 제한을 초과한 파일입니다.",
   "previewLoading": "미리보기 불러오는 중…",
   "theme": "테마",
+  "settings": "설정",
+  "fileView": "파일 보기",
   "appearance": "화면 설정",
   "light": "라이트",
   "dark": "다크",

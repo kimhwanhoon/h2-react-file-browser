@@ -93,6 +93,7 @@ export function Commands({ item }: { item?: Entry }) {
     canEdit,
     canRedo,
     search,
+    settingsTitle,
     controls,
     selected,
     stage,
@@ -159,7 +160,7 @@ export function Commands({ item }: { item?: Entry }) {
   if (canUndo) add(t("undoLast"), undo);
   if (canRedo) add(t("redoLast"), redo);
   if (controls.appearance)
-    add(t("appearance"), () => show({ type: "appearance" }));
+    add(settingsTitle, () => show({ type: "appearance" }));
   add(t("shortcuts"), () => show({ type: "help" }), "?");
   const results = actions.filter((a) =>
     a.label

@@ -2351,13 +2351,41 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .preferences input {
+  .preferences input[type="checkbox"] {
     width: 18px;
     height: 18px;
     accent-color: var(--accent);
     margin: 0;
   }
-  .preferences p {
+  .settings-section {
+    border-top: 1px solid var(--line);
+    padding-block: 8px 4px;
+  }
+  .settings-section h4 {
+    margin-bottom: 4px;
+  }
+  .preferences .setting-row {
+    justify-content: space-between;
+    min-height: 34px;
+  }
+  .setting-row select, .setting-row input[type="range"] {
+    width: 48%;
+    accent-color: var(--accent);
+    min-width: 0;
+  }
+  .setting-row select {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 8px;
+    font: inherit;
+    padding: 7px;
+  }
+  .motion-option {
+    display: grid;
+    gap: 14px;
+  }
+  .preferences .motion-option p {
     font-size: 12px;
     margin: -8px 0 0 28px;
   }

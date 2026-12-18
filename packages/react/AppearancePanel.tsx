@@ -24,41 +24,212 @@ export function useAppearance(settings: Appearance) {
   );
 }
 
+export interface SettingsContext {
+  appearance: Appearance;
+  setAppearance: (value: Appearance) => void;
+  view: "grid" | "list" | "columns";
+  setView: (value: SettingsContext["view"]) => void;
+  thumbnailSize: number;
+  setThumbnailSize: (pixels: number) => void;
+  locale: string;
+  setLocale?: (code: string) => void;
+  readOnly: boolean;
+  close: () => void;
+}
+export interface SettingsSection {
+  id: string;
+  label: string;
+  render: (context: SettingsContext) => React.ReactNode;
+}
+export type BuiltInSetting =
+  | "theme"
+  | "reduceMotion"
+  | "view"
+  | "thumbnailSize"
+  | "language"
+  | "shortcuts";
+export interface SettingsOptions {
+  items?: readonly (BuiltInSetting | SettingsSection)[];
+  render?: (context: SettingsContext) => React.ReactNode;
+}
+const classic: BuiltInSetting[] = ["theme", "reduceMotion", "shortcuts"];
+const defaults: BuiltInSetting[] = [
+  "theme",
+  "reduceMotion",
+  "view",
+  "thumbnailSize",
+  "language",
+  "shortcuts",
+];
+
 export function AppearancePanel() {
-  const { t, appearance, changeAppearance, show, showDemoInfo } = useDrive();
+  const {
+    t,
+    appearance,
+    changeAppearance,
+    show,
+    showDemoInfo,
+    settings,
+    layout,
+    setLayout,
+    thumbnail,
+    setThumbnail,
+    language,
+    available,
+    changeLanguage,
+    canSwitchLocale,
+    controls,
+    readOnly,
+    mode,
+  } = useDrive();
+  const context: SettingsContext = {
+    appearance,
+    setAppearance: changeAppearance,
+    view: layout,
+    setView: setLayout,
+    thumbnailSize: thumbnail ?? 204,
+    setThumbnailSize: (pixels) => {
+      if (Number.isFinite(pixels))
+        setThumbnail(Math.min(340, Math.max(112, Math.round(pixels / 4) * 4)));
+    },
+    locale: language,
+    setLocale:
+      controls.language && canSwitchLocale ? changeLanguage : undefined,
+    readOnly,
+    close: () => show(null),
+  };
+  if (settings?.render) return <>{settings.render(context)}</>;
+  const items = settings?.items ?? (settings ? defaults : classic);
   return (
     <div className="preferences">
-      <div role="group" aria-label={t("theme")} className="theme-options">
-        {(["system", "light", "dark"] as const).map((theme) => {
-          const Symbol = { system: Monitor, light: Sun, dark: Moon }[theme];
+      {items.map((item) => {
+        if (typeof item !== "string")
           return (
-            <button
-              key={theme}
-              aria-pressed={appearance.theme === theme}
-              onClick={() => changeAppearance({ ...appearance, theme })}
+            <section
+              className="settings-section"
+              aria-label={item.label}
+              key={"section-" + item.id}
             >
-              <Symbol />
-              {t(theme)}
-            </button>
+              <h4>{item.label}</h4>
+              {item.render(context)}
+            </section>
           );
-        })}
-      </div>
-      <label>
-        <input
-          type="checkbox"
-          checked={appearance.reduceMotion}
-          onChange={(e) =>
-            changeAppearance({ ...appearance, reduceMotion: e.target.checked })
-          }
-        />
-        {t("reduceMotion")}
-      </label>
-      <p>{t("motionHint")}</p>
-      <button className="shortcut-link" onClick={() => show({ type: "help" })}>
-        <Keyboard />
-        {t(showDemoInfo ? "help" : "shortcuts")}
-        <ArrowRight />
-      </button>
+        switch (item) {
+          case "theme":
+            return (
+              <div
+                key={item}
+                role="group"
+                aria-label={t("theme")}
+                className="theme-options"
+              >
+                {(["system", "light", "dark"] as const).map((theme) => {
+                  const Symbol = { system: Monitor, light: Sun, dark: Moon }[
+                    theme
+                  ];
+                  return (
+                    <button
+                      key={theme}
+                      aria-pressed={appearance.theme === theme}
+                      onClick={() => changeAppearance({ ...appearance, theme })}
+                    >
+                      <Symbol />
+                      {t(theme)}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          case "reduceMotion":
+            return (
+              <div key={item} className="motion-option">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={appearance.reduceMotion}
+                    onChange={(e) =>
+                      changeAppearance({
+                        ...appearance,
+                        reduceMotion: e.target.checked,
+                      })
+                    }
+                  />
+                  {t("reduceMotion")}
+                </label>
+                <p>{t("motionHint")}</p>
+              </div>
+            );
+          case "view":
+            return (
+              mode === "library" && (
+                <label key={item} className="setting-row">
+                  {t("fileView")}
+                  <select
+                    value={layout}
+                    onChange={(e) =>
+                      setLayout(e.target.value as SettingsContext["view"])
+                    }
+                  >
+                    {(["grid", "list", "columns"] as const).map((view) => (
+                      <option key={view} value={view}>
+                        {t(view)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )
+            );
+          case "thumbnailSize":
+            return (
+              mode === "library" &&
+              layout === "grid" && (
+                <label className="setting-row" key={item}>
+                  {t("thumbnailSize")}
+                  <input
+                    type="range"
+                    min={112}
+                    max={340}
+                    step={4}
+                    value={context.thumbnailSize}
+                    onChange={(e) =>
+                      context.setThumbnailSize(e.target.valueAsNumber)
+                    }
+                  />
+                </label>
+              )
+            );
+          case "language":
+            return (
+              context.setLocale && (
+                <label className="setting-row" key={item}>
+                  {t("language")}
+                  <select
+                    value={language}
+                    onChange={(e) => changeLanguage(e.target.value)}
+                  >
+                    {Object.entries(available).map(([code, messages]) => (
+                      <option key={code} value={code} lang={code}>
+                        {messages.languageName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )
+            );
+          case "shortcuts":
+            return (
+              <button
+                key={item}
+                className="shortcut-link"
+                onClick={() => show({ type: "help" })}
+              >
+                <Keyboard />
+                {t(showDemoInfo ? "help" : "shortcuts")}
+                <ArrowRight />
+              </button>
+            );
+        }
+      })}
     </div>
   );
 }

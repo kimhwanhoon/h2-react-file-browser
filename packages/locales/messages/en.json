@@ -164,6 +164,8 @@
   "previewLarge": "This file exceeds the preview size limit.",
   "previewLoading": "Loading preview…",
   "theme": "Theme",
+  "settings": "Settings",
+  "fileView": "File view",
   "appearance": "Appearance",
   "light": "Light",
   "dark": "Dark",

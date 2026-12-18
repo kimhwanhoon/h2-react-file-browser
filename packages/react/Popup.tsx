@@ -9,6 +9,7 @@ export function Popup({ modal }: { modal: DialogState }) {
   const {
     t,
     showDemoInfo,
+    settingsTitle,
     controls,
     controlled,
     canEdit,
@@ -69,7 +70,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     };
   }, []);
   const titles = {
-    appearance: t("appearance"),
+    appearance: settingsTitle,
     quick: item?.name,
     commands: t("commands"),
     help: t(showDemoInfo ? "help" : "shortcuts"),

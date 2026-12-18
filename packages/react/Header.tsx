@@ -68,6 +68,7 @@ export function Header({
 }) {
   const {
     t,
+    settingsTitle,
     controls,
     language,
     available,
@@ -164,7 +165,7 @@ export function Header({
         {controls.appearance && (
           <Icon
             icon={Settings2}
-            label={t("appearance")}
+            label={settingsTitle}
             onClick={() => show({ type: "appearance" })}
           />
         )}

@@ -12,6 +12,12 @@ export type {
   SidebarItem,
   SidebarLink,
 } from "./Sidebar";
+export type {
+  SettingsOptions,
+  SettingsContext,
+  SettingsSection,
+  BuiltInSetting,
+} from "./AppearancePanel";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export { FileBrowser } from "./FileBrowser";
