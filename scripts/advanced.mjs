@@ -176,3 +176,46 @@ await scenario(
     assert(await d.getByLabel("Link access").isDisabled());
   },
 );
+await scenario(
+  "panel transfers by pointer, keyboard, rejection and cancellation",
+  `import {createDropChannel} from "h2-react-file-browser";const channel=createDropChannel();window.received=[];const deliver=t=>window.received.push(t);
+root.render(<><FileBrowser files={files} selectedIds={["a"]} transfers={{channel,panelId:"source"}} height={390}/><FileBrowser files={[]} height={390} transfers={{channel,panelId:"target",targets:[{id:"no",label:"Locked",canDrop:()=>false,onDrop:deliver},{id:"yes",label:"Inbox",canDrop:t=>t.sourcePanel==="source",onDrop:deliver}]}}/></>);`,
+  async (page, root, button) => {
+    const send = button("Send to"),
+      target = page.getByRole("button", { name: "Inbox", exact: true });
+    await send.press("Enter");
+    await target.waitFor();
+    await page.waitForFunction(
+      () => document.activeElement?.textContent === "Inbox",
+    );
+    await page.keyboard.press("Escape");
+    await target.waitFor({ state: "detached" });
+    assert(await send.evaluate((e) => document.activeElement === e));
+    await send.press("Enter");
+    await target.press("Enter");
+    const expected = {
+      ids: ["a"],
+      sourcePanel: "source",
+      targetPanel: "target",
+      targetId: "yes",
+    };
+    assert.deepEqual(await page.evaluate(() => window.received), [expected]);
+    const source = root.locator('[data-entry="a"] .card'),
+      dataTransfer = await page.evaluateHandle(() => new DataTransfer());
+    await source.dispatchEvent("dragstart", { dataTransfer });
+    const denied = page.locator('[data-drop="rejected"]');
+    await denied.dispatchEvent("dragover", { dataTransfer });
+    await denied.dispatchEvent("drop", { dataTransfer });
+    await source.dispatchEvent("dragend", { dataTransfer });
+    await target.waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => window.received.length), 1);
+    await source.dispatchEvent("dragstart", { dataTransfer });
+    await target.dispatchEvent("dragover", { dataTransfer });
+    await target.dispatchEvent("drop", { dataTransfer });
+    await source.dispatchEvent("dragend", { dataTransfer });
+    assert.deepEqual(await page.evaluate(() => window.received), [
+      expected,
+      expected,
+    ]);
+  },
+);

@@ -35,6 +35,7 @@ import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
 import { useLazyFolders, type LazyFolders } from "./lazy";
+import type { Transfers } from "./transfers";
 import type { SharingOptions } from "./Sharing";
 import type { VersionHistory } from "./Versions";
 import type { Pagination } from "./Pagination";
@@ -112,6 +113,7 @@ export interface FileBrowserProps extends ProgressProps {
   pagination?: Pagination;
   versionHistory?: (file: Entry) => VersionHistory | undefined;
   sharing?: (file: Entry) => SharingOptions | undefined;
+  transfers?: Transfers;
   filters?: boolean | FilterOptions;
   filterValue?: FileFilters;
   onFilterChange?: (value: FileFilters) => void;
@@ -221,6 +223,7 @@ export function useFileBrowser({
   pagination,
   versionHistory,
   sharing,
+  transfers,
   filters: filterOptions,
   filterValue: controlledFilter,
   onFilterChange,
@@ -1162,6 +1165,14 @@ export function useFileBrowser({
     );
   }
   const draggingIds = useRef<string[]>([]);
+  const channel = transfers?.channel;
+  useLayoutEffect(
+    () =>
+      channel?.subscribe(() => {
+        if (!channel.snapshot()) draggingIds.current = [];
+      }),
+    [channel],
+  );
   useLayoutEffect(() => {
     if (canEdit) return;
     // Pending targets must not survive the host switching data states.
@@ -1184,6 +1195,7 @@ export function useFileBrowser({
     return {
       draggable: true,
       onDragEnd: () => {
+        transfers?.channel.finish(transfers.panelId);
         draggingIds.current = [];
       },
       onDragStart: (e: DragEvent<HTMLElement>) => {
@@ -1194,6 +1206,7 @@ export function useFileBrowser({
         }
         e.dataTransfer.setData("application/x-h2fb", "files");
         draggingIds.current = ids;
+        transfers?.channel.begin(transfers.panelId, ids);
         e.dataTransfer.effectAllowed = "move";
         setSelected(ids);
       },
@@ -1203,7 +1216,10 @@ export function useFileBrowser({
     if (!canEdit) return {};
     return {
       onDragOver: (e: DragEvent<HTMLElement>) => {
-        if (e.dataTransfer.types.includes("application/x-h2fb")) {
+        if (
+          draggingIds.current.length &&
+          e.dataTransfer.types.includes("application/x-h2fb")
+        ) {
           e.preventDefault();
           e.currentTarget.classList.add("over");
         }
@@ -1405,6 +1421,7 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    transfers,
     sharing,
     versionHistory,
     pagination,

@@ -38,6 +38,8 @@ export type {
   SharingIntent,
   SharingOptions,
 } from "./Sharing";
+export { createDropChannel } from "./transfers";
+export type { Transfer, Transfers, DropTarget } from "./transfers";
 export type { FileFilters, FilterOptions, CustomFilter } from "./filters";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";

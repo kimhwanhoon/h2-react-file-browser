@@ -18,6 +18,7 @@ import { Desk } from "./Desk";
 import { useAppearance } from "./AppearancePanel";
 import { StatusView } from "./StatusView";
 import { ProgressPanel } from "./ProgressPanel";
+import { DropBar } from "./DropBar";
 import { Popup } from "./Popup";
 export function FileBrowser(props: FileBrowserProps) {
   return (
@@ -194,6 +195,9 @@ function BrowserInstance(props: FileBrowserProps) {
               <Lightbox />
             ) : (
               <Desk />
+            )}
+            {props.transfers && canEdit && mode === "library" && (
+              <DropBar config={props.transfers} />
             )}
             {drive.picker && mode === "library" && (
               <div className="picker-footer">

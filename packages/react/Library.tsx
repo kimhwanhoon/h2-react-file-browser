@@ -16,6 +16,7 @@ import {
   ClipboardPaste,
   Copy,
   Scissors,
+  Send,
   Pencil,
   ArchiveRestore,
 } from "lucide-react";
@@ -309,6 +310,7 @@ function Selection() {
   const {
     t,
     canEdit,
+    transfers,
     bulkRename,
     setSelected,
     selected,
@@ -338,6 +340,20 @@ function Selection() {
         </button>
       ) : (
         <>
+          {transfers && (
+            <Icon
+              icon={Send}
+              label={t("sendTo")}
+              disabled={!canBatch(selected, "move")}
+              onClick={(e) =>
+                transfers.channel.begin(
+                  transfers.panelId,
+                  selected,
+                  e.currentTarget,
+                )
+              }
+            />
+          )}
           {bulkRename && selected.length > 1 && (
             <Icon
               icon={Pencil}
