@@ -256,7 +256,7 @@ export function Rows() {
           role="checkbox"
           className="check"
           aria-label={t("selectAll")}
-          aria-checked={all}
+          aria-checked={all || (selected.length ? "mixed" : false)}
           onClick={() => setSelected(all ? [] : selectable.map((x) => x.id))}
         >
           <Check />

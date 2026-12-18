@@ -199,6 +199,16 @@ The built-in palettes were checked in Chrome with reduced motion enabled. Each v
 | Lightbox | 6.07:1 | 8.89:1 |
 | Organize | 5.69:1 | 7.24:1 |
 
+### Phase 5 browser audit
+
+Run `pnpm check` first. With the Playwright setup described under Large file collections, run `node scripts/accessibility.mjs`, `node scripts/isolation.mjs` and `node scripts/progress.mjs`. The latter two use Chromium.
+
+Chromium 153, Firefox 155 and WebKit 26.6 passed keyboard search, Quick Look, preview navigation and focus return, rename and undo, range selection, command-driven view switching and a batch move with undo. The same engines passed touch emulation at 390 × 844 for preview, navigation, selection, Korean labels and list view. No HTTP requests were observed.
+
+WebKit lost focus when Quick Look attempted to focus its contents before opening the dialog. Focus now moves after opening. Full preview restores the original file button, including after scrolling a virtual list. Selection counts and preview names have live regions. The list exposes partial selection and the sidebar marks the active location.
+
+The test checks accessible names, roles and states in all three engines and inspects checked state and live announcements in Chromium’s accessibility tree. Physical devices and spoken output with VoiceOver or NVDA still need manual review. These checks cover specific journeys and do not certify WCAG conformance.
+
 ## Credits
 
 The interaction model draws on [SVAR React File Manager](https://github.com/svar-widgets/react-filemanager). The playground includes generated sample photos. Dependency and font notices are in [notices.txt](notices.txt) and the [Geist license](packages/react/assets/Geist-LICENSE.txt).

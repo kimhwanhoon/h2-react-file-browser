@@ -75,6 +75,7 @@ function FolderTree({ parent }: { parent: string }) {
               )}
               <button
                 className={place === item.id ? "active" : ""}
+                aria-current={place === item.id ? "location" : undefined}
                 title={tree.label(item.id)}
                 onClick={() => go(item.id)}
               >
@@ -106,6 +107,7 @@ function Sidebar() {
     <button
       key={id}
       className={place === id ? "active" : ""}
+      aria-current={place === id ? "location" : undefined}
       onClick={() => go(id)}
     >
       {icon}

@@ -221,11 +221,39 @@ export function useFileManager({
   const [past, setPast] = useState<Visit[]>([]);
   const [future, setFuture] = useState<Visit[]>([]);
   const [visitId, setVisitId] = useState(0);
+  const previewTrigger = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (mode === "preview") container.current?.focus({ preventScroll: true });
     if (scrolling.current)
       scrolling.current.scrollTop =
         mode === "library" ? positions.current.library : positions.current.desk;
+    const root = container.current;
+    const id = previewTrigger.current;
+    if (!root || mode === "preview" || id === null) return;
+    previewTrigger.current = null;
+    const restore = () => {
+      const row = Array.from(
+        root.querySelectorAll<HTMLElement>("[data-entry]"),
+      ).find((node) => node.dataset.entry === id);
+      const target = row?.querySelector<HTMLElement>(
+        ".card,.row-name,.branch-name",
+      );
+      target?.focus({ preventScroll: true });
+      return !!target;
+    };
+    if (restore()) return;
+    // The virtual window can mount the original row after the scroll event.
+    root.focus({ preventScroll: true });
+    const observer = new MutationObserver(() => {
+      if (document.activeElement !== root || restore()) observer.disconnect();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    const stop = () => observer.disconnect();
+    root.addEventListener("blur", stop, { once: true });
+    return () => {
+      stop();
+      root.removeEventListener("blur", stop);
+    };
   }, [mode, visitId]);
   function captureScroll() {
     if (!scrolling.current) return;
@@ -610,7 +638,10 @@ export function useFileManager({
       go(item.id);
       return;
     }
-    if (mode !== "preview") setPreviewOrigin(mode);
+    if (mode !== "preview") {
+      previewTrigger.current = item.id;
+      setPreviewOrigin(mode);
+    }
     onFileOpen?.(item);
     setFocus(item.id);
     switchMode("preview");

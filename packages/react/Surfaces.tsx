@@ -21,9 +21,6 @@ export function QuickLook({ item }: { item: Entry }) {
     });
   }
   const area = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    area.current?.focus({ preventScroll: true });
-  }, []);
   return (
     <div
       ref={area}

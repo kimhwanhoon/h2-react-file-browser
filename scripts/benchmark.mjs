@@ -61,7 +61,7 @@ try {
       await page.keyboard.press("Enter");
       await page.locator(".viewer-bar").waitFor();
       await page.keyboard.press("Escape");
-      await row.waitFor();
+      await page.locator('[data-entry="9999"] .row-name:focus').waitFor();
       assert.equal(await offset(), prev);
       assert.ok((await page.locator(".row-name").count()) < 100);
       await page.getByRole("button", { name: "Grid view" }).click();

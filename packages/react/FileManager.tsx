@@ -22,6 +22,7 @@ function ManagerInstance(props: FileManagerProps) {
     canEdit,
     disabled,
     mode,
+    selected,
     wide,
     container,
     modal,
@@ -81,6 +82,9 @@ function ManagerInstance(props: FileManagerProps) {
                 }}
               />
             )}
+            <span className="selection-status" role="status" aria-atomic="true">
+              {selected.length ? t("selected", { count: selected.length }) : ""}
+            </span>
             {!wide && <Header />}
             {!wide && !!props.fileProgress?.length && (
               <ProgressPanel

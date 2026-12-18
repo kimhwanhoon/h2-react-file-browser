@@ -674,6 +674,25 @@
     width: 13px;
     stroke-width: 3;
   }
+  .selection-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .check[aria-checked="mixed"] {
+    svg {
+      display: none;
+    }
+    &::before {
+      content: "";
+      width: 9px;
+      height: 2px;
+      background: var(--accent);
+    }
+  }
   .check[aria-checked="true"] {
     background: var(--accent);
     color: var(--on-accent);
@@ -1600,8 +1619,8 @@
   @media (hover: none) {
     article > .check {
       opacity: 0.9;
-      width: 19px;
-      height: 19px;
+      width: 28px;
+      height: 28px;
       top: 8px;
       left: 8px;
     }

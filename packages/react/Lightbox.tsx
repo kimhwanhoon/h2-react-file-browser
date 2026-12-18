@@ -86,7 +86,9 @@ export function Lightbox() {
             label={t(previewOrigin === "organize" ? "backDesk" : "back")}
             onClick={() => switchMode(previewOrigin)}
           />
-          <strong>{item.name}</strong>
+          <strong aria-live="polite" aria-atomic="true">
+            {item.name}
+          </strong>
           <span>
             {number(num)} / {number(files.length)}
           </span>
