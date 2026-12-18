@@ -778,7 +778,8 @@ export function useFileBrowser({
     const timer = setTimeout(() => setToast(null), 5500);
     return () => clearTimeout(timer);
   }, [toast]);
-  useEffect(() => {
+  // Shortcuts must be ready as soon as the first interactive frame appears.
+  useLayoutEffect(() => {
     if (status !== "ready" || disabled) return;
     function handle(e: KeyboardEvent) {
       if (!(e.target instanceof Element)) return;
@@ -831,8 +832,14 @@ export function useFileBrowser({
       }
       if (shortcut === "search") {
         e.preventDefault();
-        setWide(false);
-        requestAnimationFrame(() => search.current?.select());
+        const focusSearch = () => {
+          search.current?.focus({ preventScroll: true });
+          search.current?.select();
+        };
+        if (wide) {
+          setWide(false);
+          requestAnimationFrame(focusSearch);
+        } else focusSearch();
         return;
       }
 

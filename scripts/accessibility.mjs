@@ -32,10 +32,31 @@ async function audit(engine) {
       await p.locator("aside [aria-current]").innerText(),
       "All files",
     );
+    // Exercise global shortcuts with no focused manager control.
     await key("/");
     await p.locator(".search input:focus").waitFor();
     await p.keyboard.type("Casa");
     assert.equal(await cards.count(), 1);
+    await key("Escape");
+    // Run before passive React effects can attach late listeners.
+    await p.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        if (!document.querySelector(".card")) return;
+        observer.disconnect();
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "/",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        window.searchOnMount = document.activeElement?.matches(".search input");
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
+    await p.reload();
+    await first.waitFor();
+    assert.equal(await p.evaluate(() => window.searchOnMount), true);
     await key("Escape");
     await first.press("Space");
     await p.getByRole("dialog", { name, exact: true }).waitFor();

@@ -265,7 +265,7 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | --- | ---: | ---: |
 | `h2-react-file-browser/core` | 5,744 | 2,494 |
 | `h2-react-file-browser/locales` | 13,354 | 4,558 |
-| `h2-react-file-browser` | 95,463 | 32,816 |
+| `h2-react-file-browser` | 95,523 | 32,837 |
 | `h2-react-file-browser/style.css` | 103,764 | 62,285 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
