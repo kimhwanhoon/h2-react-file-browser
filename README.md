@@ -1,30 +1,32 @@
-# Folio
+<img src="packages/react/assets/h2.svg" width="68" alt="H2">
 
-Folio is an English-first React UI library for browsing, previewing and organizing files. Korean is included. The playground runs offline. The [MIT license](LICENSE) covers Folio. Source workspaces stay private to prevent accidental publication. Only the compiled archives are intended for distribution.
+# H2 React File Browser
 
-Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. Folio does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
+H2 React File Browser is an English-first React UI library for browsing, previewing and organizing files. Korean is included. The playground runs offline. The [MIT license](LICENSE) covers H2 React File Browser. Source workspaces stay private to prevent accidental publication. The release build produces one package, `h2-react-file-browser`.
 
-[Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/folio-react/issues) · [Milestones](https://github.com/kimhwanhoon/folio-react/milestones?state=all)
+Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
+
+[Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/h2-react-file-browser/issues) · [Milestones](https://github.com/kimhwanhoon/h2-react-file-browser/milestones?state=all)
 
 ## Install in another React 19 app
 
-Run `pnpm check:packages` in this repository. Copy all three local release archives from `dist/packages` to a `vendor` folder in the host. Until the packages are on npm, merge these fields into the host package.json and run `pnpm install`.
+The release candidate is available as a local archive. Run `pnpm check:packages` in this repository and copy `dist/packages/h2-react-file-browser-1.0.0.tgz` into your app. Install it with `pnpm add ./h2-react-file-browser-1.0.0.tgz`. After npm publication the registry command will be `pnpm add h2-react-file-browser`.
 
-```json
-{
-  "dependencies": {
-    "@folio/react": "file:vendor/folio-react-1.0.0.tgz"
-  },
-  "pnpm": {
-    "overrides": {
-      "@folio/core": "file:vendor/folio-core-1.0.0.tgz",
-      "@folio/locales": "file:vendor/folio-locales-1.0.0.tgz"
-    }
-  }
+```tsx
+import { FileBrowser } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function Example() {
+  return (
+    <FileBrowser
+      initialFiles={[{ id: "1", name: "Notes.txt", parent: "root", date: 1, body: "Welcome" }]}
+      features={{ trash: false }}
+    />
+  );
 }
 ```
 
-Use an ESM-aware bundler and import the component and CSS as in [the package example](packages/react/README.md). React 19 is a peer dependency. The host supplies React DOM.
+Use a React 19 host with React DOM and an ESM-aware bundler. React is the only peer dependency. The package includes icons, styles, fonts, translations and types. Optional imports from `h2-react-file-browser/core` and `h2-react-file-browser/locales` come from the same package.
 
 ## Run locally
 
@@ -41,7 +43,7 @@ Open [the playground](http://127.0.0.1:4173) or [compare the two React examples]
 | --- | --- |
 | `pnpm check-types` | Check all packages and the playground in strict TypeScript mode. |
 | `pnpm test` | Run Node tests for core operations and translations. |
-| `pnpm build` | Open `Folio.html` or `dist/Folio-Examples.html` directly in a browser after the build. Both are self-contained. |
+| `pnpm build` | Open `H2-React-File-Browser.html` or `dist/H2-Examples.html` directly in a browser after the build. Both are self-contained. |
 | `pnpm check` | Run the three checks above in order. |
 
 ## Compare the examples
@@ -57,7 +59,7 @@ Choose **Configure** to try [the feature switches](apps/playground/FeatureLab.ts
 
 ## Storybook and contributions
 
-Run `pnpm storybook` and open [Storybook](http://localhost:6006). The [six stories](apps/playground/FileManager.stories.tsx) cover the default library, read-only view, Korean list, dark columns, host-owned data and live configuration. All file data is local. Build with `pnpm build-storybook` and serve `dist/storybook` over local HTTP.
+Run `pnpm storybook` and open [Storybook](http://localhost:6006). The [six stories](apps/playground/FileBrowser.stories.tsx) cover the default library, read-only view, Korean list, dark columns, host-owned data and live configuration. All file data is local. Build with `pnpm build-storybook` and serve `dist/storybook` over local HTTP.
 
 To contribute, pick an issue, branch from main and follow [the working agreements](AGENTS.md). Keep new interface strings in both catalogs, include focused regression coverage and update [the API guide](ARCHITECTURE.md) for prop changes. Run `pnpm check`, `pnpm build-storybook`, `pnpm check:packages` and `git diff --check`. With Playwright installed, run `node scripts/examples.mjs` to mount each built story and exercise the configuration panel. Include the issue link, test results and relevant screenshots in the pull request.
 
@@ -69,14 +71,14 @@ The virtual reader initially announced checked for two switches that were off. E
 
 ## Embed in a workspace app
 
-Use a React 19 host with a TypeScript-aware bundler. Add `"@folio/react": "workspace:*"` to its dependencies and run `pnpm install` at the root.
+Use a React 19 host with a TypeScript-aware bundler. Add `"h2-react-file-browser": "workspace:*"` to its dependencies and run `pnpm install` at the root.
 
 ```tsx
-import { FileManager, type Entry } from "@folio/react";
-import "@folio/react/style.css";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
 
 export function Library({ files }: { files: Entry[] }) {
-  return <FileManager initialFiles={files} defaultView="list" />;
+  return <FileBrowser initialFiles={files} defaultView="list" />;
 }
 ```
 
@@ -102,11 +104,11 @@ Use `files` for current React state or `initialFiles` to seed a standalone manag
 
 ```tsx
 import { useState } from "react";
-import { FileManager, type Entry } from "@folio/react";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
 
 export function ControlledLibrary({ seed }: { seed: Entry[] }) {
   const [files, setFiles] = useState<readonly Entry[]>(seed);
-  return <FileManager files={files} onFilesChange={setFiles} />;
+  return <FileBrowser files={files} onFilesChange={setFiles} />;
 }
 ```
 
@@ -122,11 +124,11 @@ function handleAction(action: FileAction) {
 }
 ```
 
-Import the `FileAction` type from `@folio/react`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files in the same order as the new IDs. File bytes stay in the browser.
+Import the `FileAction` type from `h2-react-file-browser`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files in the same order as the new IDs. File bytes stay in the browser.
 
 ### Extend the toolbar and item menu
 
-See [exampleActions](apps/playground/exampleActions.ts) for a shared action with English and Korean labels. Pass the result as `<FileManager initialFiles={files} {...exampleActions(ids => console.log(ids))} />`. Each factory receives `{ ids, entries, language, place }` and returns buttons with a stable `id`, a text `label`, optional `icon` and `disabled`, and an `onSelect(context)` callback. Use `hidden` to omit named built-ins on that surface. Keyboard shortcuts and other surfaces remain available.
+See [exampleActions](apps/playground/exampleActions.ts) for a shared action with English and Korean labels. Pass the result as `<FileBrowser initialFiles={files} {...exampleActions(ids => console.log(ids))} />`. Each factory receives `{ ids, entries, language, place }` and returns buttons with a stable `id`, a text `label`, optional `icon` and `disabled`, and an `onSelect(context)` callback. Use `hidden` to omit named built-ins on that surface. Keyboard shortcuts and other surfaces remain available.
 
 ### File progress
 
@@ -137,7 +139,7 @@ Pass `fileProgress` as a list of `FileProgress` objects. For example, `[{ id: "a
 ### Host-driven status
 
 ```tsx
-<FileManager
+<FileBrowser
   files={files}
   status={status}
   statusContent={{
@@ -154,7 +156,7 @@ Set `status` to `"ready"`, `"loading"` or `"error"`. Slots accept React nodes or
 ### Choose supported features
 
 ```tsx
-<FileManager initialFiles={files} features={{ favorites: true, tags: false, colors: false, trash: false }} />
+<FileBrowser initialFiles={files} features={{ favorites: true, tags: false, colors: false, trash: false }} />
 ```
 
 All four switches default to true. `favorites` controls star badges, actions and the favorites filter. `tags` controls tag labels, filters and editing. `colors` controls folder colors, tag dots and image palette sampling. Tags still work without dots. `trash` controls Trash, restore and Delete. Turning it off leaves deleted entries hidden and never permanently deletes data.
@@ -172,7 +174,7 @@ Pass a stable `datasetKey` when switching between independent datasets. A new ke
 Use the sliders icon in the header or search for Appearance in the command palette. Choose System, Light or Dark. Enable Reduce motion to disable transitions and thumbnail zoom. Device-level motion reduction takes precedence.
 
 ```tsx
-<FileManager
+<FileBrowser
   initialFiles={files}
   defaultAppearance={{ theme: "system", reduceMotion: false }}
   fileIcon={(item) => item.name.endsWith(".zip") ? <span>ZIP</span> : null}
@@ -185,13 +187,13 @@ Use the sliders icon in the header or search for Appearance in the command palet
 Supply a renderer for any supported type. This example replaces the built-in video player in both preview surfaces.
 
 ```tsx
-import type { PreviewProps } from "@folio/react";
+import type { PreviewProps } from "h2-react-file-browser";
 
 function Movie({ item, onError }: PreviewProps) {
   return <video controls playsInline src={item.url} onError={onError} />;
 }
 
-<FileManager initialFiles={files} renderers={{ video: Movie }} />
+<FileBrowser initialFiles={files} renderers={{ video: Movie }} />
 ```
 
 See the [preview limits and browser requirements](ARCHITECTURE.md#data-and-commands).
@@ -255,23 +257,23 @@ The test checks accessible names, roles and states in all three engines and insp
 
 ## Packed consumer and bundle sizes
 
-Run `pnpm check:packages` after the frozen workspace install has populated the local pnpm store. This stages ESM files and declarations, packs three release tarballs in `dist/packages`, and installs those archives in a temporary app outside the workspace with `pnpm install --offline --ignore-scripts`. Local overrides resolve both internal dependencies. On a clean CI runner, pnpm may fetch missing third-party metadata and dependencies with `--prefer-offline`. The command leaves the source package manifests unchanged and never publishes.
+Run `pnpm check:packages` after installing the workspace dependencies. It builds and inspects a single archive in `dist/packages`, then installs it in a temporary React host outside the workspace without overrides. Installation uses the local pnpm cache. CI can fetch missing third-party dependencies. This check never publishes.
 
 The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler mode. It resolves a single React 19.2.8 runtime, renders a read-only manager with React DOM and checks the packed CSS and fonts.
 
 | Entry | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
-| `@folio/core` | 5,744 | 2,495 |
-| `@folio/locales` | 13,340 | 4,557 |
-| `@folio/react` | 95,491 | 32,622 |
-| `@folio/react/style.css` | 102,992 | 61,758 |
+| `h2-react-file-browser/core` | 5,744 | 2,494 |
+| `h2-react-file-browser/locales` | 13,354 | 4,558 |
+| `h2-react-file-browser` | 95,463 | 32,816 |
+| `h2-react-file-browser/style.css` | 103,764 | 62,285 |
 
-Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines all four Geist fonts. The demo and sample images are excluded.
+Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
 
 ## Release checks
 
-Run `pnpm release:check` with the three Playwright browsers installed. It builds and tests the UI, examples and tarballs before an offline npm dry run. See the [release checklist](RELEASING.md) and [changelog](CHANGELOG.md).
+Run `pnpm release:check` with the three Playwright browsers installed. It builds and tests the UI, examples and the archive before an offline npm dry run. See the [release checklist](RELEASING.md) and [changelog](CHANGELOG.md).
 
 ## Credits
 
-The interaction model draws on [SVAR React File Manager](https://github.com/svar-widgets/react-filemanager). The playground includes nine generated sample photos for offline examples. Package archives exclude those images. Dependency and font notices are in [notices.txt](notices.txt) and the [Geist license](packages/react/assets/Geist-LICENSE.txt).
+The interaction model draws on [SVAR React File Manager](https://github.com/svar-widgets/react-filemanager). The playground includes nine generated sample photos for offline examples. The package excludes those images. Dependency and font notices are in [notices.txt](notices.txt) and the [Geist license](packages/react/assets/Geist-LICENSE.txt).

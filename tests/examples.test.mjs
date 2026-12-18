@@ -9,7 +9,7 @@ import { build } from "esbuild";
 // Exercise the actual consumer entry points and local fixtures with React's
 // static renderer. No DOM, storage service or browser permissions required.
 test("offline example panels render distinct controls in both languages", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "folio-examples-"));
+  const dir = await mkdtemp(join(tmpdir(), "h2fb-examples-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const outfile = join(dir, "examples.cjs");
   await build({
@@ -42,6 +42,8 @@ test("offline example panels render distinct controls in both languages", async 
     for (const html of [standalone, controlled]) {
       assert.ok(html.includes('lang="' + language + '"'));
       assert.ok(html.includes("Highlands.jpg"));
+      assert.match(html, /aria-label="H2"/);
+      assert.match(html, /React File Browser/);
       assert.doesNotMatch(html, /(?:src|href)="https?:/);
     }
   }

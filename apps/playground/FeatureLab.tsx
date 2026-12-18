@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileManager, type FileFeatures } from "@folio/react";
+import { FileBrowser, type FileFeatures } from "h2-react-file-browser";
 import { initial } from "./sample";
 import type { Language } from "./examplePanels";
 const labels = {
@@ -79,7 +79,7 @@ export function FeatureLab({ language }: { language: Language }) {
         <p>{text.hint}</p>
         <pre dir="ltr">
           {[
-            "<FileManager",
+            "<FileBrowser",
             "  initialFiles={" + data + "}",
             '  datasetKey="' + data + '"',
             '  locale="' + language + '"',
@@ -99,7 +99,7 @@ export function FeatureLab({ language }: { language: Language }) {
             .join("\n")}
         </pre>
       </div>
-      <FileManager
+      <FileBrowser
         initialFiles={data === "studio" ? initial : photos}
         datasetKey={data}
         locale={language}

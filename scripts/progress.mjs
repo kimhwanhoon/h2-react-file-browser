@@ -13,7 +13,7 @@ try {
     if (/^https?:/.test(r.url())) requests.push(r.url());
   });
   await page.context().setOffline(true);
-  await page.goto(pathToFileURL(resolve("dist/Folio-Examples.html")).href);
+  await page.goto(pathToFileURL(resolve("dist/H2-Examples.html")).href);
   const fixture = page.getByLabel("Simulate progress");
   await fixture.check();
   const panel = page.locator(".progress-panel");

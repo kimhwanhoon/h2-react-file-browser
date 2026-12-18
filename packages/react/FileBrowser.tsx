@@ -1,5 +1,5 @@
 import { Upload, Check, X, Undo2 } from "lucide-react";
-import { Context, useFileManager, type FileManagerProps } from "./controller";
+import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
 import { Icon } from "./shared";
 import { Library } from "./Library";
 import { Header } from "./Header";
@@ -9,11 +9,11 @@ import { useAppearance } from "./AppearancePanel";
 import { StatusView } from "./StatusView";
 import { ProgressPanel } from "./ProgressPanel";
 import { Popup } from "./Popup";
-export function FileManager(props: FileManagerProps) {
-  return <ManagerInstance key={props.datasetKey} {...props} />;
+export function FileBrowser(props: FileBrowserProps) {
+  return <BrowserInstance key={props.datasetKey} {...props} />;
 }
-function ManagerInstance(props: FileManagerProps) {
-  const drive = useFileManager(props);
+function BrowserInstance(props: FileBrowserProps) {
+  const drive = useFileBrowser(props);
   const resolved = useAppearance(drive.appearance);
   const {
     t,
@@ -44,12 +44,7 @@ function ManagerInstance(props: FileManagerProps) {
         data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
         lang={language}
-        className={[
-          "folio",
-          "folio-" + mode,
-          wide ? "wide" : "",
-          props.className,
-        ]
+        className={["h2fb", "h2fb-" + mode, wide ? "wide" : "", props.className]
           .filter(Boolean)
           .join(" ")}
         onDragOver={(e) => {

@@ -16,7 +16,7 @@ import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 
-const temp = mkdtempSync(join(tmpdir(), "folio-consumer-"));
+const temp = mkdtempSync(join(tmpdir(), "h2fb-consumer-"));
 const stage = join(temp, "stage"),
   app = join(temp, "app");
 const packs = resolve("dist/packages");
@@ -25,9 +25,9 @@ const manifest = (path) =>
 const writeJSON = (path, object) =>
   writeFileSync(path, JSON.stringify(object, null, 2));
 const tsc = resolve("node_modules/typescript/bin/tsc");
-const names = ["core", "locales", "react"];
-const packages = names.map((name) => manifest("packages/" + name));
-const versions = Object.fromEntries(packages.map((p) => [p.name, p.version]));
+const pkg = manifest("packages/react");
+assert.equal(pkg.name, "h2-react-file-browser");
+const declarations = join(stage, "types");
 const external = ["react", "react/*"];
 const run = (cmd, args, cwd) =>
   execFileSync(cmd, args, { cwd, stdio: "inherit" });
@@ -45,113 +45,116 @@ try {
       emitDeclarationOnly: true,
       declaration: true,
       rootDir: resolve("packages"),
-      outDir: stage,
+      outDir: declarations,
     },
     include: [resolve("packages/**/*.ts"), resolve("packages/**/*.tsx")],
   });
   run(process.execPath, [tsc, "-p", temp], temp);
-  const tarballs = {};
-  for (const [i, name] of names.entries()) {
-    const pkg = packages[i];
-    const dir = join(stage, name);
-    const source = "packages/" + name;
-    await build({
-      entryPoints: [source + "/index.ts"],
-      bundle: true,
-      format: "esm",
-      target: "es2022",
-      jsx: "automatic",
-      external: [...external, ...Object.keys(pkg.dependencies ?? {})],
-      outfile: join(dir, "index.js"),
-    });
-    // Resolve declaration imports against packaged types with no workspace sources.
+  // Preserve relative declaration imports inside the single distribution.
+  for (const name of ["core", "locales", "react"]) {
+    const dir = join(declarations, name);
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".d.ts"))) {
       const path = join(dir, file);
-      writeFileSync(
-        path,
-        readFileSync(path, "utf8").replace(
-          /"(\.\/[\w-]+)(?:\.ts)?"/g,
-          '"$1.js"',
-        ),
-      );
+      const source = readFileSync(path, "utf8")
+        .replace(/"(\.\/[\w-]+)(?:\.ts)?"/g, '"$1.js"')
+        .replace(/"@h2-internal\/(core|locales)"/g, '"../$1/index.js"');
+      assert.doesNotMatch(source, /@h2-internal|lucide-react|workspace:/);
+      writeFileSync(path, source);
     }
-    if (name === "locales")
-      cpSync(source + "/messages", join(dir, "messages"), { recursive: true });
-    if (name === "react") {
-      cpSync(source + "/style.css", join(dir, "style.css"));
-      cpSync(source + "/assets", join(dir, "assets"), { recursive: true });
-    }
-    cpSync("notices.txt", join(dir, "notices.txt"));
-    cpSync("LICENSE", join(dir, "LICENSE"));
-    cpSync(source + "/README.md", join(dir, "README.md"));
-    // Only the compiled distribution is publishable. Workspace sources stay private.
-    delete pkg.private;
-    delete pkg.devDependencies;
-    pkg.publishConfig = {
-      access: "public",
-      registry: "https://registry.npmjs.org/",
-    };
-    pkg.types = "./index.d.ts";
-    pkg.main = "./index.js";
-    for (const key in pkg.dependencies)
-      if (pkg.dependencies[key] === "workspace:*")
-        pkg.dependencies[key] = versions[key];
-    pkg.exports["."] = { types: "./index.d.ts", import: "./index.js" };
-    writeJSON(join(dir, "package.json"), pkg);
-    const file = join(
-      packs,
-      pkg.name.slice(1).replace("/", "-") + "-" + pkg.version + ".tgz",
-    );
-    run("pnpm", ["pack", "--pack-destination", packs, "--silent"], dir);
-    const contents = execFileSync("tar", ["-tzf", file], { encoding: "utf8" })
-      .trim()
-      .split("\n");
-    for (const required of [
-      "package.json",
-      "LICENSE",
-      "README.md",
-      "notices.txt",
-      "index.js",
-      "index.d.ts",
-    ]) {
-      assert(contents.includes("package/" + required), required);
-    }
-    const packed = JSON.parse(
-      execFileSync("tar", ["-xOf", file, "package/package.json"], {
-        encoding: "utf8",
-      }),
-    );
-    assert.equal(packed.license, "MIT");
-    assert.equal(packed.publishConfig.access, "public");
-    assert(!packed.private && !JSON.stringify(packed).includes("workspace:"));
-    assert.deepEqual(
-      execFileSync("tar", ["-xOf", file, "package/LICENSE"]),
-      readFileSync("LICENSE"),
-    );
-    assert(
-      contents.every((path) =>
-        /^package\/(?:[\w-]+\.d\.ts|LICENSE|README\.md|notices\.txt|package\.json|index\.js|style\.css|messages\/[\w-]+\.json|assets\/(?:geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
-          path,
-        ),
-      ),
-      "Unexpected distribution files",
-    );
-    tarballs[pkg.name] = "file:" + file;
   }
+  cpSync("packages/locales/messages", join(declarations, "locales/messages"), {
+    recursive: true,
+  });
+  await build({
+    entryPoints: {
+      index: "packages/react/index.ts",
+      core: "packages/react/core.ts",
+      locales: "packages/react/locales.ts",
+    },
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    jsx: "automatic",
+    target: "es2022",
+    external,
+    outdir: stage,
+    chunkNames: "chunks/[hash]",
+    banner: { js: '"use client";' },
+  });
+  for (const path of ["notices.txt", "LICENSE"])
+    cpSync(path, join(stage, path));
+  for (const path of ["README.md", "style.css", "assets"])
+    cpSync("packages/react/" + path, join(stage, path), { recursive: true });
+  delete pkg.private;
+  delete pkg.devDependencies;
+  delete pkg.dependencies;
+  pkg.publishConfig = {
+    access: "public",
+    registry: "https://registry.npmjs.org/",
+  };
+  pkg.types = "./types/react/index.d.ts";
+  pkg.main = "./index.js";
+  for (const entry of ["index", "core", "locales"]) {
+    pkg.exports[entry === "index" ? "." : "./" + entry] = {
+      types: "./types/react/" + entry + ".d.ts",
+      import: "./" + entry + ".js",
+    };
+  }
+  writeJSON(join(stage, "package.json"), pkg);
+  const file = join(packs, pkg.name + "-" + pkg.version + ".tgz");
+  run("pnpm", ["pack", "--pack-destination", packs, "--silent"], stage);
+  const contents = execFileSync("tar", ["-tzf", file], { encoding: "utf8" })
+    .trim()
+    .split("\n");
+  for (const required of [
+    "package.json",
+    "LICENSE",
+    "README.md",
+    "notices.txt",
+    "style.css",
+    "index.js",
+    "types/react/index.d.ts",
+    "assets/h2.svg",
+    "assets/Geist-LICENSE.txt",
+  ]) {
+    assert(contents.includes("package/" + required), required);
+  }
+  const packed = JSON.parse(
+    execFileSync("tar", ["-xOf", file, "package/package.json"], {
+      encoding: "utf8",
+    }),
+  );
+  assert.equal(packed.name, "h2-react-file-browser");
+  assert.equal(packed.license, "MIT");
+  assert.equal(packed.publishConfig.access, "public");
+  assert.deepEqual(packed.peerDependencies, { react: "^19.0.0" });
+  assert(!packed.private && !packed.dependencies && !packed.devDependencies);
+  assert.doesNotMatch(JSON.stringify(packed), /workspace:|@h2-internal/);
+  assert.deepEqual(
+    execFileSync("tar", ["-xOf", file, "package/LICENSE"]),
+    readFileSync("LICENSE"),
+  );
+  assert(
+    contents.every((path) =>
+      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
+        path,
+      ),
+    ),
+    "Unexpected distribution files",
+  );
   const host = manifest("apps/playground").dependencies;
   const types = manifest(".").devDependencies;
   writeJSON(join(app, "package.json"), {
-    name: "folio-pack-test",
+    name: "h2fb-pack-test",
     private: true,
     type: "module",
     dependencies: {
-      ...tarballs,
+      [pkg.name]: "file:" + file,
       react: host.react,
       "react-dom": host["react-dom"],
       "@types/react": types["@types/react"],
       "@types/react-dom": types["@types/react-dom"],
     },
-    pnpm: { overrides: tarballs },
   });
   run(
     "pnpm",
@@ -165,14 +168,13 @@ try {
   );
   const entry = join(app, "index.tsx");
   const hostRequire = createRequire(entry);
-  const folioRequire = createRequire(
-    realpathSync(join(app, "node_modules/@folio/react/index.js")),
+  const h2fbRequire = createRequire(
+    realpathSync(join(app, "node_modules/h2-react-file-browser/index.js")),
   );
   const runtime = realpathSync(hostRequire.resolve("react"));
   for (const from of [
-    folioRequire,
+    h2fbRequire,
     createRequire(hostRequire.resolve("react-dom")),
-    createRequire(folioRequire.resolve("lucide-react")),
   ]) {
     assert.equal(realpathSync(from.resolve("react")), runtime);
   }
@@ -180,15 +182,15 @@ try {
     entry,
     `
  import {renderToStaticMarkup} from "react-dom/server";
- import {FileManager,type FileManagerProps,type FileAction} from "@folio/react";
- import {type Entry,visibleEntries} from "@folio/core";
- import {createI18n} from "@folio/locales";
+ import {FileBrowser,type FileBrowserProps,type FileAction} from "h2-react-file-browser";
+ import {type Entry,visibleEntries} from "h2-react-file-browser/core";
+ import {createI18n} from "h2-react-file-browser/locales";
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
- const props: FileManagerProps={files:visibleEntries(files,{place:"root",query:"",sort:"name",language:"en"}),
+ const props: FileBrowserProps={files:visibleEntries(files,{place:"root",query:"",sort:"name",language:"en"}),
    onFileAction:(action:FileAction)=>action.nextFiles,locale:createI18n("en").language};
  // @ts-expect-error Invalid props must be caught by the published declaration shape.
- const invalid: FileManagerProps = {readOnly: "yes"};
- console.log(renderToStaticMarkup(<FileManager {...props} readOnly />));
+ const invalid: FileBrowserProps = {readOnly: "yes"};
+ console.log(renderToStaticMarkup(<FileBrowser {...props} readOnly />));
  `,
   );
   run(
@@ -207,6 +209,16 @@ try {
       "react-jsx",
       "--resolveJsonModule",
       entry,
+    ],
+    app,
+  );
+  // Verify native ESM resolution as well as a browser bundler.
+  run(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      'import { FileBrowser } from "h2-react-file-browser"; if (typeof FileBrowser !== "function") throw Error("missing FileBrowser");',
     ],
     app,
   );
@@ -238,7 +250,12 @@ try {
   );
   console.log("| Entry | Minified bytes | Gzip bytes |");
   console.log("| --- | ---: | ---: |");
-  for (const pkg of [...Object.keys(tarballs), "@folio/react/style.css"]) {
+  for (const pkg of [
+    "h2-react-file-browser/core",
+    "h2-react-file-browser/locales",
+    "h2-react-file-browser",
+    "h2-react-file-browser/style.css",
+  ]) {
     const css = pkg.endsWith(".css");
     const { outputFiles } = await build({
       stdin: {
@@ -254,7 +271,7 @@ try {
       minify: true,
       format: "esm",
       target: "es2022",
-      loader: { ".woff2": "dataurl" },
+      loader: { ".woff2": "dataurl", ".svg": "dataurl" },
     });
     const data = outputFiles[0].contents;
     assert.ok(data.length);

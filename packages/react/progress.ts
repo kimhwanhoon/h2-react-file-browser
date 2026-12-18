@@ -1,4 +1,4 @@
-import type { Entry } from "@folio/core";
+import type { Entry } from "@h2-internal/core";
 export type FileProgress = { id: string } & (
   | { status: "active"; percent?: number }
   | { status: "failed"; message?: string }

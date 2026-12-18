@@ -6,7 +6,7 @@ import {
   ArrowUpRight,
   CornerDownLeft,
 } from "lucide-react";
-import type { Entry } from "@folio/core";
+import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { Preview } from "./Preview";
 import { Icon, Thumb } from "./shared";

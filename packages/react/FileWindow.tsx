@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type KeyboardEvent,
 } from "react";
-import type { Entry } from "@folio/core";
+import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { fileWindow, keyboardIndex } from "./windowing";
 

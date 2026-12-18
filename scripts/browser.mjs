@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 // Keep browser tooling outside the shipped library and its runtime dependencies.
 const require = createRequire(
-  resolve(process.env.FOLIO_BROWSER_TOOLS || ".", "package.json"),
+  resolve(process.env.H2_BROWSER_TOOLS || ".", "package.json"),
 );
 export const browsers = require("playwright");
 
@@ -15,8 +15,8 @@ export async function fixture(code) {
       contents: `
  import {createRoot} from "react-dom/client";
  import {useState} from "react";
- import {FileManager} from "@folio/react";
- import "@folio/react/style.css";
+ import {FileBrowser} from "h2-react-file-browser";
+ import "h2-react-file-browser/style.css";
  const root=createRoot(document.getElementById("root"));
  ${code}`,
     },
@@ -25,7 +25,7 @@ export async function fixture(code) {
     jsx: "automatic",
     minify: true,
     outdir: "dist",
-    loader: { ".woff2": "dataurl" },
+    loader: { ".woff2": "dataurl", ".svg": "dataurl" },
   });
   return async (page) => {
     await page.setContent('<style>body{margin:0}</style><div id="root"></div>');
@@ -35,6 +35,6 @@ export async function fixture(code) {
     await page.addScriptTag({
       content: outputFiles.find((f) => f.path.endsWith(".js")).text,
     });
-    await page.waitForSelector(".folio", { timeout: 60000 });
+    await page.waitForSelector(".h2fb", { timeout: 60000 });
   };
 }

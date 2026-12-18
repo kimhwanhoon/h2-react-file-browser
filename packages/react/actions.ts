@@ -1,4 +1,4 @@
-import type { Entry } from "@folio/core";
+import type { Entry } from "@h2-internal/core";
 
 export type ActionDetails =
   | { type: "create"; parentId: string; name: string }

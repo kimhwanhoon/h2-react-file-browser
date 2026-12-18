@@ -1,12 +1,12 @@
-# Folio architecture
+# H2 React File Browser architecture
 
-Folio is a pnpm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. The workspace packages export TypeScript source and are marked private. The release build stages separate MIT-licensed ESM packages with TypeScript declarations, explicit exports and a React 19 peer dependency for the UI.
+H2 React File Browser is a pnpm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. The workspace packages export TypeScript source and are marked private. The release build bundles the core, locale catalogs and imported icons into one MIT-licensed ESM package. The public exports include FileBrowser, FileBrowserProps and style.css. The optional core and locales subpaths share code with the component. Type declarations resolve inside the archive, and React 19 is the only peer dependency.
 
 ```mermaid
 flowchart TD
-  Playground["apps/playground"] --> React["@folio/react"]
-  Playground --> Locale["@folio/locales"]
-  Playground --> Core["@folio/core"]
+  Playground["apps/playground"] --> React["h2-react-file-browser"]
+  Playground --> Locale["h2-react-file-browser/locales"]
+  Playground --> Core["h2-react-file-browser/core"]
   React --> Locale
   React --> Core
   React --> Views["Library · Lightbox · Desk"]
@@ -28,8 +28,8 @@ flowchart TD
 Import the stylesheet once. Choose one ownership model for each mounted manager. Replace controlled arrays immutably. Give the component a new React key when switching between independent datasets.
 
 ```tsx
-import { FileManager, type Entry } from "@folio/react";
-import "@folio/react/style.css";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
 
 const files: Entry[] = [
   { id: "art", parent: "root", name: "Artwork", folder: true, date: 1767225600000 },
@@ -39,7 +39,7 @@ const files: Entry[] = [
 
 export function Gallery() {
   return (
-    <FileManager
+    <FileBrowser
       initialFiles={files}
       defaultView="grid"
       className="gallery"
@@ -60,7 +60,7 @@ export function Gallery() {
 | `onFileAction` | Receives one typed proposed action per effective command, followed by `onFilesChange` with the same snapshot. No events for no-ops, blocked transfers or staging the clipboard. |
 | `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
 | `defaultAppearance` | Initial `{ theme, reduceMotion }`. Both fields are optional. Theme defaults to `system` and follows device changes. Choose `light` or `dark` to override. Device motion reduction always applies. |
-| `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `folio.appearance` when storage is available. Embedded instances keep their own settings. |
+| `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `h2fb.appearance` when storage is available. Embedded instances keep their own settings. |
 | `fileIcon` | Receives an entry and returns a decorative React node for the file thumbnail. Return null or undefined to retain the built-in thumbnail. |
 | `renderers` | Optional React components keyed by `image`, `pdf`, `video`, `audio` or `code`. Each receives `{ item, onError }` and unmounts on file changes. |
 | `toolbar`, `itemMenu` | Each accepts a typed `hidden` list and an `actions(context)` factory. The library toolbar receives selected IDs. The menu receives the active group or just its target. Hiding a button affects that surface only. |
@@ -86,20 +86,20 @@ Both Quick Look and Lightbox use the same renderer. Provide `mime` and byte `siz
 
 Controlled replacements preserve visible selection and navigation by ID. Missing locations return to root. Removed preview items and invalid action targets close. Built-in history and its shortcuts are inactive in controlled mode. Accept local imports synchronously in the change handler to retain their temporary URLs. Hosts that need durable or deferred imports must supply their own URLs.
 
-The host owns data access, authorization and any durable storage. Folio provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
+The host owns data access, authorization and any durable storage. H2 React File Browser provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
 
-[Phase 4](https://github.com/kimhwanhoon/folio-react/milestone/4) adds controlled entries, typed callbacks, customizable controls and host-supplied status views. [The example panels](apps/playground/examplePanels.tsx) share a seed and locale while each instance owns its navigation and selection. The host can decline a proposal without changing the displayed files. [Configure](apps/playground/FeatureLab.tsx) demonstrates runtime changes to feature visibility, access modes and dataset identity. The same panel is available in Storybook.
+[Phase 4](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/4) adds controlled entries, typed callbacks, customizable controls and host-supplied status views. [The example panels](apps/playground/examplePanels.tsx) share a seed and locale while each instance owns its navigation and selection. The host can decline a proposal without changing the displayed files. [Configure](apps/playground/FeatureLab.tsx) demonstrates runtime changes to feature visibility, access modes and dataset identity. The same panel is available in Storybook.
 
 ## Styling and localization
 
-The [stylesheet](packages/react/style.css) scopes element selectors to `.folio`. Library variables are `--folio-bg`, `--folio-ink`, `--folio-muted`, `--folio-line`, `--folio-tint`, `--folio-hover`, `--folio-accent`, `--folio-light` and `--folio-on-accent`. Lightbox and Organize use their own palettes. The height token applies across views. Each manager uses a named inline-size container so nested layout breakpoints follow the component width. The root exposes resolved `data-theme` and `data-motion` attributes. Check custom text, backgrounds and focus indicators together in both color schemes.
+The [stylesheet](packages/react/style.css) scopes element selectors to `.h2fb`. Library variables are `--h2fb-bg`, `--h2fb-ink`, `--h2fb-muted`, `--h2fb-line`, `--h2fb-tint`, `--h2fb-hover`, `--h2fb-accent`, `--h2fb-light` and `--h2fb-on-accent`. Lightbox and Organize use their own palettes. The height token applies across views. Each manager uses a named inline-size container so nested layout breakpoints follow the component width. The root exposes resolved `data-theme` and `data-motion` attributes. Check custom text, backgrounds and focus indicators together in both color schemes.
 
 ```css
 .gallery {
-  --folio-height: 75dvh;
-  --folio-bg: #f9fbff;
-  --folio-accent: #186e67;
-  --folio-light: #e4f6f0;
+  --h2fb-height: 75dvh;
+  --h2fb-bg: #f9fbff;
+  --h2fb-accent: #186e67;
+  --h2fb-light: #e4f6f0;
 }
 ```
 

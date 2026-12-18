@@ -12,8 +12,8 @@ const mount = await fixture(`
   const [props,set]=useState({});
   window.set=set;
   return <div style={{display:"grid",gridTemplateColumns:"1fr 1fr"}}>
-    <FileManager initialFiles={seed} {...props} onFileAction={e=>window.events.push(e.type)}/>
-    <FileManager files={seed} locale="ko" features={{favorites:false,tags:false,trash:false,colors:false}} onFileAction={e=>window.events.push(e.type)} />
+    <FileBrowser initialFiles={seed} {...props} onFileAction={e=>window.events.push(e.type)}/>
+    <FileBrowser files={seed} locale="ko" features={{favorites:false,tags:false,trash:false,colors:false}} onFileAction={e=>window.events.push(e.type)} />
   </div>
  }
  root.render(<App/>);
@@ -26,8 +26,8 @@ try {
   });
   page.setDefaultTimeout(4000);
   await mount(page);
-  const left = page.locator(".folio").first(),
-    right = page.locator(".folio").last();
+  const left = page.locator(".h2fb").first(),
+    right = page.locator(".h2fb").last();
   const set = async (props) =>
     page.evaluate(async (p) => {
       window.set(p);

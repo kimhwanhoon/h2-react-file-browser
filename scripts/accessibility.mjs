@@ -17,7 +17,7 @@ async function audit(engine) {
       p.on("request", (r) => {
         if (/^https?:/.test(r.url())) errors.push(r.url());
       });
-      await p.goto(pathToFileURL(resolve("Folio.html")).href);
+      await p.goto(pathToFileURL(resolve("H2-React-File-Browser.html")).href);
       await p.locator(".card").first().waitFor();
       return p;
     }

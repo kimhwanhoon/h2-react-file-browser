@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const mount = await fixture(`
  const files=Array.from({length:10000},(_,i)=>({id:String(i),parent:"root",name:"File "+i+".txt",body:"Sample",date:10000-i,size:1024}));
  window.start=performance.now();
- root.render(<FileManager initialFiles={files} defaultView="list"/>);
+ root.render(<FileBrowser initialFiles={files} defaultView="list"/>);
  const observer=new MutationObserver(()=>{
  if(!document.querySelector(".row-name"))return;
  observer.disconnect();

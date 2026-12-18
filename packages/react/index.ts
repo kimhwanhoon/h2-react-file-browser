@@ -8,8 +8,8 @@ export type {
 export type { FileProgress, ProgressProps } from "./progress";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
-export { FileManager } from "./FileManager";
+export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
-export type { FileManagerProps, FileFeatures } from "./controller";
+export type { FileBrowserProps, FileFeatures } from "./controller";
 export type { PreviewProps, PreviewRenderers } from "./Preview";
-export type { Entry, PreviewKind } from "@folio/core";
+export type { Entry, PreviewKind } from "@h2-internal/core";

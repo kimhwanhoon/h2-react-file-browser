@@ -20,7 +20,7 @@ import {
   Plus,
   Files,
 } from "lucide-react";
-import { type Entry } from "@folio/core";
+import { type Entry } from "@h2-internal/core";
 import { Columns, Splitter } from "./Columns";
 import { CustomButtons } from "./ActionButtons";
 import { useMarquee } from "./marquee";

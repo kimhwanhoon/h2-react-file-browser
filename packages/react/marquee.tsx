@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 
-import type { Entry } from "@folio/core";
+import type { Entry } from "@h2-internal/core";
 type Point = { x: number; y: number };
 function position(event: PointerEvent<HTMLElement>): Point {
   const area = event.currentTarget;
@@ -58,7 +58,7 @@ export function useMarquee(
       additive: e.ctrlKey || e.metaKey,
     };
     e.currentTarget
-      .closest<HTMLElement>(".folio")
+      .closest<HTMLElement>(".h2fb")
       ?.focus({ preventScroll: true });
     e.currentTarget.setPointerCapture(e.pointerId);
     e.preventDefault();

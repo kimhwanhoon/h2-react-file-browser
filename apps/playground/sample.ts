@@ -1,4 +1,4 @@
-import type { Entry } from "@folio/core";
+import type { Entry } from "h2-react-file-browser/core";
 import hills from "./assets/0.jpg";
 import arch from "./assets/1.jpg";
 import wave from "./assets/2.jpg";

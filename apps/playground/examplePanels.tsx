@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 import {
-  FileManager,
+  FileBrowser,
   type Entry,
   type FileAction,
   type FileProgress,
   type ManagerStatus,
-} from "@folio/react";
+} from "h2-react-file-browser";
 
 import { initial } from "./sample";
 import { exampleActions } from "./exampleActions";
@@ -19,7 +19,7 @@ export const copy = {
     title: "React examples",
     standalone: "Standalone",
     controlled: "Controlled",
-    first: "Folio keeps the file list and undo history.",
+    first: "H2 keeps the file list and undo history.",
     second: "Your app decides which changes to apply.",
     reset: "Reset both",
     accept: "Apply edits",
@@ -40,7 +40,7 @@ export const copy = {
     title: "React 예제",
     standalone: "독립형",
     controlled: "제어형",
-    first: "Folio가 목록과 실행 취소 기록을 관리합니다.",
+    first: "H2가 목록과 실행 취소 기록을 관리합니다.",
     second: "앱에서 반영할 변경 사항을 결정합니다.",
     reset: "모두 초기화",
     accept: "변경 반영",
@@ -70,7 +70,7 @@ export function Standalone({ language }: { language: Language }) {
       </div>
       <p className="explanation">{text.first}</p>
       <div className="host-bar">{text.local}</div>
-      <FileManager initialFiles={seed} locale={language} />
+      <FileBrowser initialFiles={seed} locale={language} />
     </section>
   );
 }
@@ -155,7 +155,7 @@ export function Controlled({ language }: { language: Language }) {
           ))}
         </select>
       </div>
-      <FileManager
+      <FileBrowser
         files={files}
         onFileAction={handleAction}
         defaultView="list"

@@ -46,12 +46,8 @@ export function Header() {
             onClick={() => setDrawer(true)}
           />
         )}
-        <span className="logo">
-          <i />
-          <i />
-          <i />
-        </span>
-        Folio
+        <span className="logo" role="img" aria-label="H2" />
+        <span className="product-name">React File Browser</span>
       </div>
       <div className="search-group">
         <label className="search">

@@ -1,6 +1,6 @@
 .examples {
   font:
-    14px FolioGeist,
+    14px H2BrowserGeist,
     system-ui,
     sans-serif;
   color: #1b2438;
@@ -8,7 +8,7 @@
   min-height: 100dvh;
   box-sizing: border-box;
   padding: 0 clamp(12px, 2.4vw, 48px) 28px;
-  --folio-height: clamp(580px, calc(100dvh - 268px), 890px);
+  --h2fb-height: clamp(580px, calc(100dvh - 268px), 890px);
 }
 .examples-top,
 .example-title,
@@ -41,7 +41,18 @@
   letter-spacing: -0.7px;
   font-weight: 650;
 }
-.examples-top h1 span {
+.examples-top h1 .h2-mark {
+ display:inline-block;
+ width:40px;height:35px;
+ background:url("h2-react-file-browser/logo.svg") center/contain no-repeat;
+ vertical-align:middle;
+ margin-right:4px;
+}
+@media (max-width: 580px) {
+ .examples-top h1 {font-size:16px;letter-spacing:-.6px}
+ .examples-top h1 .h2-mark {width:31px;height:28px}
+}
+.examples-top h1 span:not(.h2-mark) {
   margin: 0 6px;
   color: #8590a8;
   font-weight: 400;
@@ -55,7 +66,7 @@
   cursor: pointer;
   color: #344058;
   font:
-    500 13px FolioGeist,
+    500 13px H2BrowserGeist,
     sans-serif;
   background: transparent;
   border-radius: 8px;
@@ -90,7 +101,7 @@
 .example-panel {
   min-width: 0;
 }
-.example-panel > .folio {
+.example-panel > .h2fb {
   border: 1px solid #d5dbe6;
   box-shadow: 0 6px 26px #16296609;
   border-radius: 18px;
@@ -150,16 +161,16 @@
   max-width: 1760px;
   margin: 24px auto 0;
   gap: 24px;
-  --folio-height: clamp(650px, calc(100dvh - 138px), 1050px);
+  --h2fb-height: clamp(650px, calc(100dvh - 138px), 1050px);
 }
-.feature-lab > .folio,
+.feature-lab > .h2fb,
 .lab-controls {
   background: white;
   border: 1px solid #d5dbe6;
   border-radius: 17px;
   box-shadow: 0 6px 26px #16296609;
 }
-.feature-lab > .folio[aria-disabled] {
+.feature-lab > .h2fb[aria-disabled] {
   opacity: 0.56;
 }
 .lab-controls {

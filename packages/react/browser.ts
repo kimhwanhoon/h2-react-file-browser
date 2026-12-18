@@ -1,4 +1,4 @@
-import { reserveName } from "@folio/core";
+import { reserveName } from "@h2-internal/core";
 // Embedded documents may lack the secure-context randomUUID API.
 export function newEntryId() {
   return (

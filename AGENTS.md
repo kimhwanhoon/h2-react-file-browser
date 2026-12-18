@@ -1,4 +1,4 @@
-# Working on Folio
+# Working on H2 React File Browser
 
 ## Start here
 
@@ -8,12 +8,12 @@
 
 ## Implementation
 
-- Keep Folio usable as a standalone React UI library. Use props and callbacks for host integration. Keep examples offline. Leave authentication, storage adapters, uploads to services and filesystem synchronization to the host application.
+- Keep H2 React File Browser usable as a standalone React UI library. Use props and callbacks for host integration. Keep examples offline. Leave authentication, storage adapters, uploads to services and filesystem synchronization to the host application.
 - Keep strict TypeScript and named exports. Reuse the public workspace entry points across package boundaries.
 - Keep file operations deterministic in `packages/core`. Put browser effects in `packages/react` and example data and persistence preferences in `apps/playground`.
 - Preserve stable entry IDs, scoped search, collision handling and undo. Add a focused regression test for behavior changes.
 - English is the default. Add UI text and accessible labels in both built-in catalogs. Use named placeholders and locale-aware formatting. Keep user file names independent of translations.
-- Scope styles to the Folio root. Check a host with adjacent controls before changing global listeners or layout rules.
+- Scope styles to the H2 React File Browser root. Check a host with adjacent controls before changing global listeners or layout rules.
 - Keep generated HTML, credentials, local caches and dependency folders out of commits.
 
 ## Verification and tracking

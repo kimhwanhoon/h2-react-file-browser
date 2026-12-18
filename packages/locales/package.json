@@ -1,22 +1,22 @@
 {
-  "name": "@folio/locales",
+  "name": "@h2-internal/locales",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./index.ts"
   },
-  "description": "English and Korean catalogs and locale helpers for the Folio file manager.",
+  "description": "English and Korean catalogs and locale helpers for the H2 React File Browser.",
   "license": "MIT",
   "author": "kimhwanhoon",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kimhwanhoon/folio-react.git",
+    "url": "git+https://github.com/kimhwanhoon/h2-react-file-browser.git",
     "directory": "packages/locales"
   },
-  "homepage": "https://github.com/kimhwanhoon/folio-react#readme",
+  "homepage": "https://github.com/kimhwanhoon/h2-react-file-browser#readme",
   "bugs": {
-    "url": "https://github.com/kimhwanhoon/folio-react/issues"
+    "url": "https://github.com/kimhwanhoon/h2-react-file-browser/issues"
   },
   "sideEffects": false
 }

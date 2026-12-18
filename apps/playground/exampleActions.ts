@@ -1,12 +1,12 @@
 import type {
-  FileManagerProps,
+  FileBrowserProps,
   ActionContext,
   CustomAction,
-} from "@folio/react";
+} from "h2-react-file-browser";
 
 export function exampleActions(
   inspect: (ids: readonly string[]) => void,
-): Pick<FileManagerProps, "toolbar" | "itemMenu"> {
+): Pick<FileBrowserProps, "toolbar" | "itemMenu"> {
   const actions = ({ language, ids }: ActionContext): CustomAction[] => [
     {
       id: "inspect",

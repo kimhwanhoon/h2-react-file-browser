@@ -13,7 +13,7 @@ import {
   previewKind,
   previewLimits,
   tooLarge,
-} from "@folio/core";
+} from "@h2-internal/core";
 import { useDrive } from "./controller";
 
 export interface PreviewProps {

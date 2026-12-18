@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Entry } from "@folio/core";
+import type { Entry } from "@h2-internal/core";
 
 export type ToolbarAction = "create" | "rename" | "upload";
 export type ItemMenuAction =

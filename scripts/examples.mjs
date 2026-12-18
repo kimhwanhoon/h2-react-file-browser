@@ -31,13 +31,13 @@ try {
   await page.route(/^https?:/, (route) => {
     const url = new URL(route.request().url());
     const path = resolve(local, "." + url.pathname);
-    if (url.origin !== "http://folio.test" || !path.startsWith(local + sep)) {
+    if (url.origin !== "http://h2fb.test" || !path.startsWith(local + sep)) {
       errors.push(url.origin);
       return route.abort();
     }
     return route.fulfill({ path });
   });
-  await page.goto(pathToFileURL(resolve("dist/Folio-Examples.html")).href);
+  await page.goto(pathToFileURL(resolve("dist/H2-Examples.html")).href);
   await button("Configure").press("Enter");
   await page.locator(".feature-lab .card").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -80,7 +80,7 @@ try {
   await page
     .getByRole("combobox", { name: "Access", exact: true })
     .selectOption("off");
-  await page.locator(".folio[inert]").waitFor();
+  await page.locator(".h2fb[inert]").waitFor();
   await button("한국어").tap();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("switch", { name: "태그" }).tap();
@@ -106,8 +106,8 @@ try {
   );
   assert.equal(stories.length, 6);
   for (const id of stories) {
-    await page.goto("http://folio.test/iframe.html?viewMode=story&id=" + id);
-    await page.locator(".folio").waitFor();
+    await page.goto("http://h2fb.test/iframe.html?viewMode=story&id=" + id);
+    await page.locator(".h2fb").waitFor();
     await page.locator(".card,.row-name,.branch-name").first().waitFor();
     console.log(id);
   }

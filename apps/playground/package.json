@@ -1,12 +1,10 @@
 {
-  "name": "@folio/playground",
+  "name": "@h2-internal/playground",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@folio/core": "workspace:*",
-    "@folio/locales": "workspace:*",
-    "@folio/react": "workspace:*",
+    "h2-react-file-browser": "workspace:*",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },

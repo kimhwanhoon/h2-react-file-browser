@@ -1,6 +1,6 @@
 import { StatusMessage } from "./StatusView";
 import { FileWindow } from "./FileWindow";
-import { useState, type ButtonHTMLAttributes } from "react";
+import { useState, type ButtonHTMLAttributes, type ComponentType } from "react";
 import {
   LayoutGrid,
   Columns3,
@@ -15,16 +15,15 @@ import {
   Film,
   Music,
   FileType,
-  type LucideIcon,
 } from "lucide-react";
-import { type Entry, previewKind, tooLarge } from "@folio/core";
+import { type Entry, previewKind, tooLarge } from "@h2-internal/core";
 import { useDrive } from "./controller";
 export function Icon({
   icon: Symbol,
   label,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  icon: LucideIcon;
+  icon: ComponentType;
   label: string;
 }) {
   return (

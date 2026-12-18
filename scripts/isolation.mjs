@@ -9,8 +9,8 @@ const mount = await fixture(`
   Object.assign(window,{change,toggle});
   const record=()=>window.events.push("right");
   return <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",height:800}}>
-    <FileManager globalShortcuts datasetKey={version} initialFiles={seed(version?"new.txt":"left.txt")} onFilesChange={()=>window.events.push("left")} />
-    <FileManager globalShortcuts readOnly={mode==="read"} disabled={mode==="off"} initialFiles={seed("right.txt")}
+    <FileBrowser globalShortcuts datasetKey={version} initialFiles={seed(version?"new.txt":"left.txt")} onFilesChange={()=>window.events.push("left")} />
+    <FileBrowser globalShortcuts readOnly={mode==="read"} disabled={mode==="off"} initialFiles={seed("right.txt")}
       fileProgress={[{id:"shared",status:"failed"}]} onRetryFiles={record} onFileAction={record} onFilesChange={record} />
   </div>
  }
@@ -23,8 +23,8 @@ try {
   });
   page.setDefaultTimeout(4500);
   await mount(page);
-  const left = page.locator(".folio").first(),
-    right = page.locator(".folio").last();
+  const left = page.locator(".h2fb").first(),
+    right = page.locator(".h2fb").last();
   const button = (host, name) =>
     host.getByRole("button", { name, exact: true });
   const card = (host) => host.locator(".card");
@@ -68,7 +68,7 @@ try {
     /Rename|Move to|New folder|Organize|Retry failed|Upload/,
   );
   await button(right, "Preview").click();
-  await page.locator(".folio-preview").waitFor();
+  await page.locator(".h2fb-preview").waitFor();
   await key("Escape");
   await card(right).press("Control+k");
   await right.locator(".commands-dialog").waitFor();
@@ -84,7 +84,7 @@ try {
   await toggle("read");
   await right.locator("dialog").waitFor({ state: "detached" });
   await toggle("off");
-  await page.locator(".folio[inert]").waitFor();
+  await page.locator(".h2fb[inert]").waitFor();
   await drop(right);
   await card(right).evaluate((el) => el.focus());
   assert(!(await right.evaluate((el) => el.contains(document.activeElement))));

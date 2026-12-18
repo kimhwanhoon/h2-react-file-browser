@@ -1,17 +1,17 @@
-import { FileManager, type FileManagerProps } from "@folio/react";
-import "@folio/react/style.css";
+import { FileBrowser, type FileBrowserProps } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
 import "./examples.css";
 import { initial } from "./sample";
 import { Controlled } from "./examplePanels";
 import { FeatureLab } from "./FeatureLab";
 
 export default {
-  title: "Folio/FileManager",
-  component: FileManager,
+  title: "H2 React File Browser/FileBrowser",
+  component: FileBrowser,
   parameters: { layout: "fullscreen" },
 };
-const example = (props: FileManagerProps) => ({
-  render: () => <FileManager initialFiles={initial} {...props} />,
+const example = (props: FileBrowserProps) => ({
+  render: () => <FileBrowser initialFiles={initial} {...props} />,
 });
 export const Library = example({});
 export const ReadOnly = example({

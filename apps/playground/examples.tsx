@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import "@folio/react/style.css";
+import "h2-react-file-browser/style.css";
 import "./examples.css";
 import { Standalone, Controlled, copy, type Language } from "./examplePanels";
 import { FeatureLab } from "./FeatureLab";
@@ -11,13 +11,14 @@ function Examples() {
   const text = copy[language];
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = "Folio · " + text.title;
+    document.title = "H2 React File Browser · " + text.title;
   }, [language, text]);
   return (
     <div className="examples">
       <div className="examples-top">
         <h1>
-          Folio <span>/</span> {text.title}
+          <span className="h2-mark" role="img" aria-label="H2" /> React File
+          Browser <span>/</span> {text.title}
         </h1>
         <div className="example-actions">
           <button aria-pressed={!lab} onClick={() => setLab(false)}>

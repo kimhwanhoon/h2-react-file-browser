@@ -33,17 +33,18 @@ async function render(development, examples = false) {
         development ? "development" : "production",
       ),
     },
-    loader: { ".jpg": "dataurl", ".woff2": "dataurl" },
+    loader: { ".jpg": "dataurl", ".woff2": "dataurl", ".svg":"dataurl" },
     outdir: "dist",
   });
   const get = (extension) =>
     result.outputFiles.find((file) => file.path.endsWith(extension)).text;
+  const icon = readFileSync("packages/react/assets/h2.svg").toString("base64");
   const licenses =
     readFileSync("LICENSE", "utf8") + "\n" +
     readFileSync("notices.txt", "utf8") +
     "\n" +
     readFileSync("packages/react/assets/Geist-LICENSE.txt", "utf8");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folio · File manager</title><style>body{margin:0}${get(".css")}</style><body><div id="root"></div><script>${get(".js").replace(/<\/script/gi, "<\\/script")}</script><!--${licenses.replaceAll("--", "—")}--></body></html>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml;base64,${icon}"><title>H2 React File Browser</title><style>body{margin:0}${get(".css")}</style><body><div id="root"></div><script>${get(".js").replace(/<\/script/gi, "<\\/script")}</script><!--${licenses.replaceAll("--", "—")}--></body></html>`;
 }
 
 if (process.argv[2] === "--dev") {
@@ -65,12 +66,12 @@ if (process.argv[2] === "--dev") {
       res.writeHead(500).end("Build failed. See the terminal.");
     }
   }).listen(4173, "127.0.0.1", () =>
-    console.log("Folio playground at http://127.0.0.1:4173"),
+    console.log("H2 React File Browser playground at http://127.0.0.1:4173"),
   );
 } else {
-  writeFileSync(process.argv[2] || "Folio.html", await render(false));
+  writeFileSync(process.argv[2] || "H2-React-File-Browser.html", await render(false));
   if (!process.argv[2]) {
     mkdirSync("dist", { recursive: true });
-    writeFileSync("dist/Folio-Examples.html", await render(false, true));
+    writeFileSync("dist/H2-Examples.html", await render(false, true));
   }
 }

@@ -29,8 +29,8 @@ import {
   rangeSelection,
   retainVisible,
   reconcileLocation,
-} from "@folio/core";
-import { catalogs, createI18n, type Catalogs } from "@folio/locales";
+} from "@h2-internal/core";
+import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import { surfaceShortcut } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
@@ -46,7 +46,7 @@ export interface FileFeatures {
   colors?: boolean;
   trash?: boolean;
 }
-export interface FileManagerProps extends ProgressProps {
+export interface FileBrowserProps extends ProgressProps {
   features?: FileFeatures;
   datasetKey?: string | number;
   readOnly?: boolean;
@@ -90,7 +90,7 @@ interface Visit {
 }
 type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
-export function useFileManager({
+export function useFileBrowser({
   initialFiles = [],
   features: options,
   readOnly = false,
@@ -114,7 +114,7 @@ export function useFileManager({
   onFileOpen,
   globalShortcuts = false,
   showDemoInfo = false,
-}: FileManagerProps) {
+}: FileBrowserProps) {
   const canEdit = !readOnly && !disabled && status === "ready";
   const [appearance, setAppearance] = useState<Appearance>({
     theme: defaultAppearance?.theme ?? "system",
@@ -738,7 +738,7 @@ export function useFileManager({
       },
       onDragStart: (e: DragEvent<HTMLElement>) => {
         const ids = selected.includes(item.id) ? selected : [item.id];
-        e.dataTransfer.setData("application/x-folio", "files");
+        e.dataTransfer.setData("application/x-h2fb", "files");
         draggingIds.current = ids;
         e.dataTransfer.effectAllowed = "move";
         setSelected(ids);
@@ -749,7 +749,7 @@ export function useFileManager({
     if (!canEdit) return {};
     return {
       onDragOver: (e: DragEvent<HTMLElement>) => {
-        if (e.dataTransfer.types.includes("application/x-folio")) {
+        if (e.dataTransfer.types.includes("application/x-h2fb")) {
           e.preventDefault();
           e.currentTarget.classList.add("over");
         }
@@ -763,7 +763,7 @@ export function useFileManager({
       },
       onDrop: (e: DragEvent<HTMLElement>) => {
         e.currentTarget.classList.remove("over");
-        const data = e.dataTransfer.getData("application/x-folio");
+        const data = e.dataTransfer.getData("application/x-h2fb");
         if (data) {
           e.preventDefault();
           e.stopPropagation();
@@ -782,12 +782,12 @@ export function useFileManager({
     if (status !== "ready" || disabled) return;
     function handle(e: KeyboardEvent) {
       if (!(e.target instanceof Element)) return;
-      const owner = e.target.closest(".folio");
+      const owner = e.target.closest(".h2fb");
       if (
         owner !== container.current &&
         (owner ||
           !globalShortcuts ||
-          document.querySelectorAll(".folio").length !== 1)
+          document.querySelectorAll(".h2fb").length !== 1)
       )
         return;
       if (modal || e.isComposing || e.keyCode === 229 || e.defaultPrevented)
@@ -998,11 +998,11 @@ export function useFileManager({
   };
   return drive;
 }
-export const Context = createContext<ReturnType<typeof useFileManager> | null>(
+export const Context = createContext<ReturnType<typeof useFileBrowser> | null>(
   null,
 );
 export function useDrive() {
   const drive = useContext(Context);
-  if (!drive) throw new Error("Missing FileManager context");
+  if (!drive) throw new Error("Missing FileBrowser context");
   return drive;
 }

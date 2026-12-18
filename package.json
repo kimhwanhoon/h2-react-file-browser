@@ -1,5 +1,5 @@
 {
-  "name": "folio-react",
+  "name": "h2-react-file-browser-workspace",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check": "pnpm check-types && pnpm test && pnpm build",
     "check:packages": "node scripts/check-packages.mjs",
-    "storybook": "pnpm --filter @folio/playground run storybook",
-    "build-storybook": "pnpm --filter @folio/playground run build-storybook",
+    "storybook": "pnpm --filter @h2-internal/playground run storybook",
+    "build-storybook": "pnpm --filter @h2-internal/playground run build-storybook",
     "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
     "release:check": "pnpm check && pnpm build-storybook && pnpm test:browser && pnpm check:packages && node scripts/release-check.mjs"
   },

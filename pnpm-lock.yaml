@@ -26,13 +26,7 @@ importers:
 
   apps/playground:
     dependencies:
-      '@folio/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@folio/locales':
-        specifier: workspace:*
-        version: link:../../packages/locales
-      '@folio/react':
+      h2-react-file-browser:
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -61,16 +55,16 @@ importers:
 
   packages/react:
     dependencies:
-      '@folio/core':
+      '@h2-internal/core':
         specifier: workspace:*
         version: link:../core
-      '@folio/locales':
+      '@h2-internal/locales':
         specifier: workspace:*
         version: link:../locales
+    devDependencies:
       lucide-react:
         specifier: 1.52.0
         version: 1.52.0(@types/react@19.2.18)(react@19.2.8)
-    devDependencies:
       react:
         specifier: 19.2.8
         version: 19.2.8

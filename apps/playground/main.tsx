@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { FileManager, type Appearance } from "@folio/react";
-import "@folio/react/style.css";
-import { catalogs, createI18n, type Catalogs } from "@folio/locales";
+import { FileBrowser, type Appearance } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+import {
+  catalogs,
+  createI18n,
+  type Catalogs,
+} from "h2-react-file-browser/locales";
 import { initial } from "./sample";
 
 declare const EXTRA_CATALOGS: Catalogs;
 const languages = { ...catalogs, ...EXTRA_CATALOGS };
-const storageKey = "folio.locale";
+const storageKey = "h2fb.locale";
 
 function initialLanguage() {
   try {
@@ -21,9 +25,7 @@ function initialLanguage() {
 
 function readAppearance(): Appearance {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem("folio.appearance") ?? "null",
-    );
+    const saved = JSON.parse(localStorage.getItem("h2fb.appearance") ?? "null");
     if (
       saved &&
       ["light", "dark", "system"].includes(saved.theme) &&
@@ -37,7 +39,7 @@ function readAppearance(): Appearance {
 }
 function saveAppearance(next: Appearance) {
   try {
-    localStorage.setItem("folio.appearance", JSON.stringify(next));
+    localStorage.setItem("h2fb.appearance", JSON.stringify(next));
   } catch {
     /* Preferences still apply in this tab. */
   }
@@ -58,7 +60,7 @@ function Playground() {
     }
   }
   return (
-    <FileManager
+    <FileBrowser
       initialFiles={initial}
       defaultAppearance={appearance}
       onAppearanceChange={saveAppearance}
