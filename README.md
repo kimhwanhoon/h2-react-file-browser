@@ -10,9 +10,15 @@ Pass entries through `initialFiles` and observe edits with `onFilesChange`. The 
 
 ## Install in another React 19 app
 
-Check [#28](https://github.com/kimhwanhoon/h2-react-file-browser/issues/28) for the first release status. Once published on [npm](https://www.npmjs.com/package/h2-react-file-browser), install with `pnpm add h2-react-file-browser`.
+Install [h2-react-file-browser from npm](https://www.npmjs.com/package/h2-react-file-browser) in a React 19 app.
 
-To use the verified source before publication, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.0.0.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.0.0.tgz`. Use the same imports for either installation.
+```sh
+pnpm add h2-react-file-browser
+```
+
+The [v1.0.0 release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.0.0) includes the package archive, checksums and two offline demos.
+
+To build the package locally, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.0.0.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.0.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
