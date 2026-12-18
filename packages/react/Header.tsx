@@ -12,18 +12,62 @@ import {
   Maximize,
   Minimize,
 } from "lucide-react";
-import { useDrive } from "./controller";
+import { isValidElement } from "react";
+import { useDrive, type Branding } from "./controller";
 import { Icon } from "./shared";
+function Brand({ branding }: { branding?: Branding }) {
+  if (branding === false) return null;
+  if (isValidElement(branding))
+    return (
+      <div className="custom-brand" data-h2fb-brand="">
+        {branding}
+      </div>
+    );
+
+  const { logo, name = "React File Browser" } = branding ?? {};
+  return (
+    <>
+      {logo === undefined ? (
+        <span className="logo" role="img" aria-label="H2" />
+      ) : logo ? (
+        <span className="brand-logo" data-h2fb-brand="">
+          {typeof logo === "string" ? <img src={logo} alt="" /> : logo}
+        </span>
+      ) : null}
+      {name && (
+        <span className="product-name" title={name}>
+          {name}
+        </span>
+      )}
+    </>
+  );
+}
+
+export function FolderMenu() {
+  const { t, setDrawer, drawer } = useDrive();
+  return (
+    <Icon
+      className="icon folder-menu"
+      icon={Menu}
+      label={t("openMenu")}
+      aria-expanded={drawer}
+      onClick={() => setDrawer(!drawer)}
+    />
+  );
+}
+
 export function Header({
+  branding,
   fullscreen,
   toggleFullscreen,
 }: {
+  branding?: Branding;
   fullscreen: boolean;
   toggleFullscreen?: () => void;
 }) {
   const {
     t,
-
+    controls,
     language,
     available,
     canSwitchLocale,
@@ -42,47 +86,41 @@ export function Header({
     canEdit,
     canRedo,
     setSelected,
-    setDrawer,
   } = useDrive();
   return (
-    <header>
+    <header data-no-search={!controls.search || undefined}>
       <div className="brand">
-        {mode === "library" && (
-          <Icon
-            icon={Menu}
-            label={t("openMenu")}
-            onClick={() => setDrawer(true)}
-          />
-        )}
-        <span className="logo" role="img" aria-label="H2" />
-        <span className="product-name">React File Browser</span>
+        {mode === "library" && <FolderMenu />}
+        <Brand branding={branding} />
       </div>
       <div className="search-group">
-        <label className="search">
-          <Search />
-          <input
-            aria-label={t("search")}
-            placeholder={t("search")}
-            ref={search}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelected([]);
-            }}
-          />
-          {query ? (
-            <Icon
-              icon={X}
-              label={t("clearSearch")}
-              onClick={() => {
-                setQuery("");
+        {controls.search && (
+          <label className="search">
+            <Search />
+            <input
+              aria-label={t("search")}
+              placeholder={t("search")}
+              ref={search}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
                 setSelected([]);
               }}
             />
-          ) : (
-            <kbd>/</kbd>
-          )}
-        </label>
+            {query ? (
+              <Icon
+                icon={X}
+                label={t("clearSearch")}
+                onClick={() => {
+                  setQuery("");
+                  setSelected([]);
+                }}
+              />
+            ) : (
+              <kbd>/</kbd>
+            )}
+          </label>
+        )}
         <div className="edit-history">
           <Icon
             icon={Command}
@@ -106,7 +144,7 @@ export function Header({
         </div>
       </div>
       <div className="tools">
-        {canSwitchLocale && (
+        {controls.language && canSwitchLocale && (
           <label className="language">
             <Globe />
             <select
@@ -122,13 +160,16 @@ export function Header({
             </select>
           </label>
         )}
-        <Icon
-          icon={Settings2}
-          label={t("appearance")}
-          onClick={() => show({ type: "appearance" })}
-        />
-        {canEdit && mode !== "preview" && (
+        {controls.appearance && (
+          <Icon
+            icon={Settings2}
+            label={t("appearance")}
+            onClick={() => show({ type: "appearance" })}
+          />
+        )}
+        {controls.organize && canEdit && mode !== "preview" && (
           <button
+            type="button"
             className={mode === "organize" ? "primary" : "outline"}
             onClick={() =>
               switchMode(mode === "organize" ? "library" : "organize")

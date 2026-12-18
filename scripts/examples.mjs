@@ -42,6 +42,16 @@ try {
   await page.locator(".feature-lab .card").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: "dist/configure.png" });
+  const brand = page.getByRole("combobox", { name: "Branding", exact: true });
+  await brand.selectOption("studioBrand");
+  await page.locator(".brand-logo svg").waitFor();
+  assert.equal(
+    await page.locator(".product-name").textContent(),
+    "Studio Drive",
+  );
+  await brand.selectOption("custom");
+  await page.locator(".custom-brand").waitFor();
+  await brand.selectOption("standard");
   await page.addScriptTag({ content: reader.outputFiles[0].text });
   const read = () =>
     page.evaluate(async () => {

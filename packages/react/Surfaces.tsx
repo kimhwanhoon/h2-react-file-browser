@@ -93,6 +93,7 @@ export function Commands({ item }: { item?: Entry }) {
     canEdit,
     canRedo,
     search,
+    controls,
     selected,
     stage,
     place,
@@ -121,14 +122,15 @@ export function Commands({ item }: { item?: Entry }) {
       "⇧ F10",
     );
   }
-  add(
-    t("search"),
-    () => {
-      setWide(false);
-      requestAnimationFrame(() => search.current?.select());
-    },
-    "/",
-  );
+  if (controls.search)
+    add(
+      t("search"),
+      () => {
+        setWide(false);
+        requestAnimationFrame(() => search.current?.select());
+      },
+      "/",
+    );
   if (canEdit && mode !== "preview") {
     if (place !== "trash") {
       add(t("newFolder"), () => show({ type: "create" }));
@@ -139,9 +141,10 @@ export function Commands({ item }: { item?: Entry }) {
       }
       if (pasteTarget && clipIds.length) add(t("paste"), () => paste());
     }
-    add(t(mode === "library" ? "organize" : "back"), () =>
-      switchMode(mode === "library" ? "organize" : "library"),
-    );
+    if (controls.organize)
+      add(t(mode === "library" ? "organize" : "back"), () =>
+        switchMode(mode === "library" ? "organize" : "library"),
+      );
   }
   for (const view of ["grid", "list", "columns"] as const)
     add(t(view), () => {
@@ -155,7 +158,8 @@ export function Commands({ item }: { item?: Entry }) {
     });
   if (canUndo) add(t("undoLast"), undo);
   if (canRedo) add(t("redoLast"), redo);
-  add(t("appearance"), () => show({ type: "appearance" }));
+  if (controls.appearance)
+    add(t("appearance"), () => show({ type: "appearance" }));
   add(t("shortcuts"), () => show({ type: "help" }), "?");
   const results = actions.filter((a) =>
     a.label

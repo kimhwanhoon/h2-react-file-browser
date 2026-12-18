@@ -22,6 +22,10 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 | 5 | [v0.9.0 · Production readiness](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/5) | Validate reliability, accessibility, performance and integration boundaries. |
 | 6 | [v1.0.0 · Release](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/6) | Make file features configurable, document usage and prepare public MIT distribution on npm. |
 
+## After 1.0
+
+- [v1.1.0 · Branding and header customization](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/7) tracks [#33](https://github.com/kimhwanhoon/h2-react-file-browser/issues/33). Hosts can replace the logo and name, supply a React element, or hide individual controls and the entire header.
+
 ## Phase 1 · Architecture
 
 - [#1 Set up the pnpm workspace and strict TypeScript](https://github.com/kimhwanhoon/h2-react-file-browser/issues/1)

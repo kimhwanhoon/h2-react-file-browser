@@ -49,7 +49,11 @@ function Examples() {
         </div>
       </div>
       {lab ? (
-        <FeatureLab key={revision} language={language} />
+        <FeatureLab
+          key={revision}
+          language={language}
+          onLanguage={setLanguage}
+        />
       ) : (
         <div className="example-grid" key={revision}>
           <Standalone language={language} />

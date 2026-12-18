@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Set `branding` to replace the logo or title, render a custom React element, or hide branding. Omitted values keep their defaults.
+- Set `header` to hide search, language, appearance or Organize independently, or remove the header. Narrow panels keep their folder menu in the file list.
+- Try both options in the offline Configure example. Existing apps need no migration.
+
 ## 1.0.1
 
 The GitHub and npm guides now show the file grid, compact panel, dark preview, batch moves and Korean read-only list. Screenshots load from GitHub and stay outside the package archive. The runtime, styles and public API are unchanged.

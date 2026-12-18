@@ -10,6 +10,11 @@ export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
-export type { FileBrowserProps, FileFeatures } from "./controller";
+export type {
+  FileBrowserProps,
+  FileFeatures,
+  Branding,
+  HeaderOptions,
+} from "./controller";
 export type { PreviewProps, PreviewRenderers } from "./Preview";
 export type { Entry, PreviewKind } from "@h2-internal/core";

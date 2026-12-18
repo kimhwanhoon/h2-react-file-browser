@@ -1,6 +1,6 @@
 {
   "name": "h2-react-file-browser-workspace",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
     "check:packages": "node scripts/check-packages.mjs",
     "storybook": "pnpm --filter @h2-internal/playground run storybook",
     "build-storybook": "pnpm --filter @h2-internal/playground run build-storybook",
-    "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/embed.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
+    "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/embed.mjs && node scripts/branding.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
     "release:check": "pnpm check && pnpm build-storybook && pnpm test:browser && pnpm check:packages && node scripts/release-check.mjs"
   },
   "devDependencies": {

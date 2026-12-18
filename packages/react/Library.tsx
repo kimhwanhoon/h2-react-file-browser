@@ -1,3 +1,4 @@
+import { FolderMenu } from "./Header";
 import { FileWindow } from "./FileWindow";
 import { useState, useEffect, type ReactNode } from "react";
 import {
@@ -166,6 +167,7 @@ export function Library() {
     t,
     number,
     title,
+    controls,
     tree,
     navigate,
     clipIds,
@@ -209,6 +211,7 @@ export function Library() {
         {marquee.overlay}
         <div className="heading">
           <div className="path">
+            {!controls.visible && <FolderMenu />}
             <div className="nav-steps">
               <Icon
                 label={t("goBack")}

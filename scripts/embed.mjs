@@ -10,7 +10,7 @@ const entries = [
 root.render(<>
   <input aria-label="Host" />
   <section style={{width:320}}>
-    <FileBrowser compact height={360} allowFullscreen initialFiles={entries} />
+    <FileBrowser compact height={360} allowFullscreen branding={{name:"My Drive"}} initialFiles={entries} />
   </section>
   <FileBrowser height="25vh" locale="ko" initialFiles={entries} readOnly />
 </>);
@@ -44,6 +44,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     const button = (name) => panel.getByRole("button", { name, exact: true });
     assert.equal((await panel.boundingBox()).height, 360);
     assert.equal((await other.boundingBox()).height, 200);
+    assert.equal(await panel.locator(".product-name").count(), 0);
     assert.equal(
       await other.getByRole("button", { name: "전체 화면 보기" }).count(),
       0,
@@ -90,6 +91,10 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     if (await page.evaluate(() => document.fullscreenEnabled)) {
       await activate(button("Enter fullscreen"));
       await button("Exit fullscreen").waitFor();
+      assert.equal(
+        await panel.locator(".product-name").textContent(),
+        "My Drive",
+      );
       assert(
         await panel.evaluate((node) => document.fullscreenElement === node),
       );
@@ -99,6 +104,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
       assert.equal((await panel.boundingBox()).height, 360);
       assert.equal(await search.inputValue(), "Notes");
       assert.equal(await other.locator(".search input").inputValue(), "");
+      assert.equal(await panel.locator(".product-name").count(), 0);
       await activate(button("Enter fullscreen"));
       await button("Exit fullscreen").waitFor();
       await page.evaluate(() => document.exitFullscreen());

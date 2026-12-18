@@ -1,10 +1,25 @@
 import { useState } from "react";
-import { FileBrowser, type FileFeatures } from "h2-react-file-browser";
+import {
+  FileBrowser,
+  type FileFeatures,
+  type HeaderOptions,
+} from "h2-react-file-browser";
 import { initial } from "./sample";
 import type { Language } from "./examplePanels";
 const labels = {
   en: {
     features: "File features",
+    brand: "Branding",
+    standard: "Default",
+    studioBrand: "Studio Drive",
+    custom: "Custom element",
+    none: "No brand",
+    controls: "Header controls",
+    visible: "Show header",
+    search: "Search",
+    language: "Language",
+    appearance: "Appearance",
+    organize: "Organize",
     compact: "Compact panel",
     favorites: "Favorites",
     tags: "Tags",
@@ -21,6 +36,17 @@ const labels = {
   },
   ko: {
     features: "파일 기능",
+    brand: "브랜딩",
+    standard: "기본",
+    studioBrand: "Studio Drive",
+    custom: "사용자 컴포넌트",
+    none: "브랜드 숨기기",
+    controls: "헤더 설정",
+    visible: "헤더 표시",
+    search: "검색",
+    language: "언어",
+    appearance: "화면 설정",
+    organize: "정리하기",
     compact: "작은 패널",
     favorites: "즐겨찾기",
     tags: "태그",
@@ -38,7 +64,47 @@ const labels = {
 };
 const photos = initial.filter((x) => x.image);
 const switches = ["favorites", "tags", "colors", "trash"] as const;
-export function FeatureLab({ language }: { language: Language }) {
+const headerKeys = ["search", "language", "appearance", "organize"] as const;
+function StudioMark() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="12" fill="#114739" />
+      <path d="M8 28 18 10l10 18Z" fill="#aff7bc" />
+      <path d="m18 28 8-14 8 14Z" fill="#36c8a8" />
+      <circle cx="27" cy="10" r="3" fill="#fadb76" />
+    </svg>
+  );
+}
+
+function StudioBrand() {
+  return (
+    <span className="studio-brand">
+      <StudioMark />
+      Studio Drive
+    </span>
+  );
+}
+
+export function FeatureLab({
+  language,
+  onLanguage,
+}: {
+  language: Language;
+  onLanguage?: (language: Language) => void;
+}) {
+  const [brand, setBrand] = useState("standard");
+  const [header, setHeader] = useState<HeaderOptions>({});
+  const [visible, setVisible] = useState(true);
+  const hidden = headerKeys.filter((key) => header[key] === false);
+  const branding =
+    brand === "studioBrand" ? (
+      { logo: <StudioMark />, name: "Studio Drive" }
+    ) : brand === "custom" ? (
+      <StudioBrand />
+    ) : brand === "none" ? (
+      false
+    ) : undefined;
+
   const text = labels[language];
   const [features, configure] = useState<FileFeatures>({});
   const [compact, setCompact] = useState(false);
@@ -87,11 +153,62 @@ export function FeatureLab({ language }: { language: Language }) {
             onChange={(e) => setCompact(e.target.checked)}
           />
         </label>
+        <label>
+          {text.brand}
+          <select value={brand} onChange={(e) => setBrand(e.target.value)}>
+            {(["standard", "studioBrand", "custom", "none"] as const).map(
+              (key) => (
+                <option key={key} value={key}>
+                  {text[key]}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+        <details className="lab-header">
+          <summary>{text.controls}</summary>
+          <label>
+            {text.visible}
+            <input
+              type="checkbox"
+              checked={visible}
+              onChange={(e) => setVisible(e.target.checked)}
+            />
+          </label>
+          {headerKeys.map((key) => (
+            <label key={key}>
+              {text[key]}
+              <input
+                type="checkbox"
+                disabled={!visible || (key === "language" && !onLanguage)}
+                checked={header[key] ?? true}
+                onChange={(e) =>
+                  setHeader({ ...header, [key]: e.target.checked })
+                }
+              />
+            </label>
+          ))}
+        </details>
         <p>{text.hint}</p>
         <pre dir="ltr">
           {[
             "<FileBrowser",
-            "  allowFullscreen",
+            visible ? "  allowFullscreen" : "",
+            brand === "studioBrand"
+              ? '  branding={{ logo: <StudioMark />, name: "Studio Drive" }}'
+              : brand === "custom"
+                ? "  branding={<StudioBrand />}"
+                : brand === "none"
+                  ? "  branding={false}"
+                  : "",
+            !visible
+              ? "  header={false}"
+              : hidden.length
+                ? "  header={{ " +
+                  hidden.map((key) => key + ": false").join(", ") +
+                  " }}"
+                : "",
+            onLanguage ? "  onLocaleChange={changeLanguage}" : "",
             compact ? "  compact height={420}" : "",
             "  initialFiles={" + data + "}",
             '  datasetKey="' + data + '"',
@@ -113,7 +230,14 @@ export function FeatureLab({ language }: { language: Language }) {
         </pre>
       </div>
       <FileBrowser
-        allowFullscreen
+        allowFullscreen={visible}
+        branding={branding}
+        header={visible ? header : false}
+        onLocaleChange={
+          onLanguage
+            ? (code) => onLanguage(code === "ko" ? "ko" : "en")
+            : undefined
+        }
         compact={compact}
         height={compact ? 420 : undefined}
         initialFiles={data === "studio" ? initial : photos}

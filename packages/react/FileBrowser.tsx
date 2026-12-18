@@ -37,7 +37,11 @@ function BrowserInstance(props: FileBrowserProps) {
   } = drive;
   const [fullscreen, setFullscreen] = useState(false);
   const [supported, setSupported] = useState(false);
-  const enabled = !!props.allowFullscreen && !disabled && status === "ready";
+  const enabled =
+    !!props.allowFullscreen &&
+    drive.controls.visible &&
+    !disabled &&
+    status === "ready";
   useEffect(() => {
     const root = container.current;
     if (!root || !enabled) return;
@@ -122,8 +126,9 @@ function BrowserInstance(props: FileBrowserProps) {
             <span className="selection-status" role="status" aria-atomic="true">
               {selected.length ? t("selected", { count: selected.length }) : ""}
             </span>
-            {!wide && (
+            {!wide && drive.controls.visible && (
               <Header
+                branding={compact ? false : props.branding}
                 fullscreen={fullscreen}
                 toggleFullscreen={
                   enabled && supported ? toggleFullscreen : undefined

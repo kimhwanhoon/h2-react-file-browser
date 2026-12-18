@@ -30,6 +30,37 @@ export function Example() {
 
 Use `initialFiles` for local edits or `files` and `onFilesChange` to manage state in your app. Your app controls access to the files it supplies.
 
+## Customize the header
+
+Give each browser its own identity with `branding`. This example replaces the H2 logo and name, keeps search and fullscreen, and hides three controls.
+
+![Studio Drive with a green mountain logo, search, history and fullscreen above the file grid](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/108df5227f21dce1a5ce17a7ae5de2d668bb75ef/docs/screenshots/branding.jpg)
+
+```tsx
+<FileBrowser
+  initialFiles={entries}
+  branding={{ logo: "/studio.svg", name: "Studio Drive" }}
+  header={{ language: false, appearance: false, organize: false }}
+  allowFullscreen
+/>
+```
+
+| Goal | Prop |
+| --- | --- |
+| Keep the default logo and change the name | `branding={{ name: "My Drive" }}` |
+| Replace just the logo | `branding={{ logo: <img src="/mark.svg" alt="Acme" /> }}` |
+| Show a name without a logo | `branding={{ logo: null, name: "Documents" }}` |
+| Render your own component | `branding={<CompanyBrand />}` |
+| Hide the logo and name | `branding={false}` |
+| Hide search only | `header={{ search: false }}` |
+| Remove the entire header | `header={false}` |
+
+Omitted fields keep their defaults. Set either `logo` or `name` to `null` to remove it. A logo URL is decorative. For a logo that needs an accessible name, pass an image with alt text. TypeScript users can import `Branding` and `HeaderOptions` from the package root.
+
+Hiding search clears the active filter. Hidden actions also disappear from the command palette. Hiding the header removes the fullscreen button, but narrow panels still have a folder menu beside the path. Compact mode hides branding until fullscreen. To restrict edits, use `readOnly`.
+
+Try **Configure → Branding** and **Header controls** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest/download/H2-Examples.html) after downloading it.
+
 ## Embed a small panel
 
 Use `compact` to move the folder tree into a drawer and leave more room for files. In this 720px-wide panel, the menu on the left opens the tree and the button on the right expands just the browser.

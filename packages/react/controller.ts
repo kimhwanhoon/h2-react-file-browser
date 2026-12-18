@@ -46,7 +46,22 @@ export interface FileFeatures {
   colors?: boolean;
   trash?: boolean;
 }
+export type Branding =
+  | false
+  | React.ReactElement
+  | {
+      logo?: string | React.ReactElement | null;
+      name?: string | null;
+    };
+export interface HeaderOptions {
+  search?: boolean;
+  language?: boolean;
+  appearance?: boolean;
+  organize?: boolean;
+}
 export interface FileBrowserProps extends ProgressProps {
+  branding?: Branding;
+  header?: false | HeaderOptions;
   features?: FileFeatures;
   datasetKey?: string | number;
   readOnly?: boolean;
@@ -96,6 +111,7 @@ const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileBrowser({
   initialFiles = [],
   features: options,
+  header,
   readOnly = false,
   disabled = false,
   files: controlledFiles,
@@ -118,6 +134,13 @@ export function useFileBrowser({
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileBrowserProps) {
+  const controls = {
+    visible: header !== false,
+    search: header !== false && header?.search !== false,
+    language: header !== false && header?.language !== false,
+    appearance: header !== false && header?.appearance !== false,
+    organize: header !== false && header?.organize !== false,
+  };
   const canEdit = !readOnly && !disabled && status === "ready";
   const [appearance, setAppearance] = useState<Appearance>({
     theme: defaultAppearance?.theme ?? "system",
@@ -258,6 +281,18 @@ export function useFileBrowser({
   const current = files.find((x) => x.id === focus) || files[0];
   const [previewOrigin, setPreviewOrigin] =
     useState<Exclude<Mode, "preview">>("library");
+  // A host can remove a control while the corresponding view is active.
+  useLayoutEffect(() => {
+    if (!controls.search && query) {
+      setQuery("");
+      setSelected([]);
+    }
+    if (!controls.organize) {
+      if (mode === "organize") switchMode("library");
+      if (previewOrigin === "organize") setPreviewOrigin("library");
+    }
+    if (!controls.appearance && modal?.type === "appearance") show(null);
+  }, [controls.search, controls.organize, controls.appearance]);
   const positions = useRef({ library: 0, desk: 0 });
   const [past, setPast] = useState<Visit[]>([]);
   const [future, setFuture] = useState<Visit[]>([]);
@@ -332,7 +367,7 @@ export function useFileBrowser({
     const location = resolvePlace(next.place);
     const options = {
       place: location,
-      query: next.query,
+      query: controls.search ? next.query : "",
       language,
       sort: sortOrder[next.sort],
     };
@@ -345,7 +380,7 @@ export function useFileBrowser({
 
     clear();
     setPlace(location);
-    setQuery(next.query);
+    setQuery(controls.search ? next.query : "");
     setSort(next.sort);
     changeLayout(next.layout);
     setSelected(retainVisible(next.selected, scope));
@@ -443,7 +478,7 @@ export function useFileBrowser({
     setItems(next.items);
     clear();
     setPlace(resolvePlace(next.place));
-    setQuery(next.query);
+    setQuery(controls.search ? next.query : "");
     if (next.place !== place || next.query !== query) {
       positions.current = { library: 0, desk: 0 };
       setVisitId((n) => n + 1);
@@ -793,6 +828,7 @@ export function useFileBrowser({
     if (status !== "ready" || disabled) return;
     function handle(e: KeyboardEvent) {
       if (!(e.target instanceof Element)) return;
+      if (e.target.closest("[data-h2fb-brand]")) return;
       const owner = e.target.closest(".h2fb");
       if (
         owner !== container.current &&
@@ -840,7 +876,7 @@ export function useFileBrowser({
         if (!e.repeat) show({ type: "quick", item });
         return;
       }
-      if (shortcut === "search") {
+      if (shortcut === "search" && controls.search) {
         e.preventDefault();
         const focusSearch = () => {
           search.current?.focus({ preventScroll: true });
@@ -918,6 +954,7 @@ export function useFileBrowser({
   });
   const drive = {
     ...i18n,
+    controls,
     features,
     places,
     labels,

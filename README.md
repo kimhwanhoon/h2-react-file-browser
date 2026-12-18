@@ -8,7 +8,7 @@ Browse, preview and organize files in a React 19 app. Bring your own file data a
 
 Use the slider above the photos to resize thumbnails, or switch to list or column view. Press `/` to search by name.
 
-[Install](#install-in-another-react-19-app) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
+[Install](#install-in-another-react-19-app) · [Branding](#customize-the-header) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/h2-react-file-browser/issues) · [Milestones](https://github.com/kimhwanhoon/h2-react-file-browser/milestones?state=all)
 
@@ -20,9 +20,9 @@ Install [h2-react-file-browser from npm](https://www.npmjs.com/package/h2-react-
 pnpm add h2-react-file-browser
 ```
 
-The [v1.0.0 release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.0.0) includes the package archive, checksums and two offline demos.
+The [latest release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.0.1.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.0.1.tgz`. Use the same imports for either installation.
+To build the package locally, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.1.0.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.1.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -41,6 +41,37 @@ export function Example() {
 Use a React 19 host with React DOM and an ESM-aware bundler. React is the only peer dependency. The package includes icons, styles, fonts, translations and types. Optional imports from `h2-react-file-browser/core` and `h2-react-file-browser/locales` come from the same package.
 
 Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
+
+## Customize the header
+
+Give each browser its own identity with `branding`. This example replaces the H2 logo and name, keeps search and fullscreen, and hides three controls.
+
+![Studio Drive with a green mountain logo, search, history and fullscreen above the file grid](docs/screenshots/branding.jpg)
+
+```tsx
+<FileBrowser
+  initialFiles={entries}
+  branding={{ logo: "/studio.svg", name: "Studio Drive" }}
+  header={{ language: false, appearance: false, organize: false }}
+  allowFullscreen
+/>
+```
+
+| Goal | Prop |
+| --- | --- |
+| Keep the default logo and change the name | `branding={{ name: "My Drive" }}` |
+| Replace just the logo | `branding={{ logo: <img src="/mark.svg" alt="Acme" /> }}` |
+| Show a name without a logo | `branding={{ logo: null, name: "Documents" }}` |
+| Render your own component | `branding={<CompanyBrand />}` |
+| Hide the logo and name | `branding={false}` |
+| Hide search only | `header={{ search: false }}` |
+| Remove the entire header | `header={false}` |
+
+Omitted fields keep their defaults. Set either `logo` or `name` to `null` to remove it. A logo URL is decorative. For a logo that needs an accessible name, pass an image with alt text. TypeScript users can import `Branding` and `HeaderOptions` from the package root.
+
+Hiding search clears the active filter. Hidden actions also disappear from the command palette. Hiding the header removes the fullscreen button, but narrow panels still have a folder menu beside the path. Compact mode hides branding until fullscreen. To restrict edits, use `readOnly`.
+
+Try **Configure → Branding** and **Header controls** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest/download/H2-Examples.html) after downloading it.
 
 ## Embed a small panel
 
@@ -317,8 +348,8 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | --- | ---: | ---: |
 | `h2-react-file-browser/core` | 5,744 | 2,494 |
 | `h2-react-file-browser/locales` | 13,714 | 4,640 |
-| `h2-react-file-browser` | 97,719 | 33,474 |
-| `h2-react-file-browser/style.css` | 105,713 | 62,688 |
+| `h2-react-file-browser` | 99,002 | 33,912 |
+| `h2-react-file-browser/style.css` | 106,312 | 62,809 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
 

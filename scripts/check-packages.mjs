@@ -182,11 +182,16 @@ try {
     entry,
     `
  import {renderToStaticMarkup} from "react-dom/server";
- import {FileBrowser,type FileBrowserProps,type FileAction} from "h2-react-file-browser";
+ import {FileBrowser,type FileBrowserProps,type Branding,type HeaderOptions,type FileAction} from "h2-react-file-browser";
  import {type Entry,visibleEntries} from "h2-react-file-browser/core";
  import {createI18n} from "h2-react-file-browser/locales";
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
- const props: FileBrowserProps={files:visibleEntries(files,{place:"root",query:"",sort:"name",language:"en"}),
+ const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
+ const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
+ const alternatives: FileBrowserProps[]=[{branding:<strong>Studio</strong>},{branding:false,header:false},{branding:{logo:"/brand.svg"}}];
+ // @ts-expect-error Header toggles have boolean values.
+ const invalidHeader: FileBrowserProps = {header:{search:"hidden"}};
+ const props: FileBrowserProps={branding:brand,header,files:visibleEntries(files,{place:"root",query:"",sort:"name",language:"en"}),
    onFileAction:(action:FileAction)=>action.nextFiles,locale:createI18n("en").language};
  // @ts-expect-error Invalid props must be caught by the published declaration shape.
  const invalid: FileBrowserProps = {readOnly: "yes"};
@@ -245,6 +250,8 @@ try {
   });
   assert.match(html, /Sample\.txt/);
   assert.match(html, /Read only/);
+  assert.match(html, /Studio Drive/);
+  assert.doesNotMatch(html, /Search files|React File Browser/);
   console.log(
     "Packed consumer passed strict types, shared React and rendering",
   );

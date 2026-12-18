@@ -234,6 +234,36 @@
 .lab-switches [aria-checked="true"] span:before {
   transform: translateX(14px);
 }
+.lab-controls, .lab-controls select {
+  min-width: 0;
+}
+.lab-controls pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab-header {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.lab-header summary {
+  font-weight: 600;
+  color: #254fd5;
+  cursor: pointer;
+}
+.lab-header label {
+  margin-top: 8px;
+}
+.feature-lab .studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  vertical-align: middle;
+}
+.feature-lab .studio-brand svg {
+  width: 34px;
+  height: 34px;
+}
 .lab-controls select {
   background: #f7f8fb;
   color: #233153;

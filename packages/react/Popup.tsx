@@ -9,6 +9,7 @@ export function Popup({ modal }: { modal: DialogState }) {
   const {
     t,
     showDemoInfo,
+    controls,
     controlled,
     canEdit,
     labels,
@@ -101,7 +102,7 @@ export function Popup({ modal }: { modal: DialogState }) {
             {showDemoInfo && <p>{t("helpText")}</p>}
             {[
               [t("commands"), "⌘ / Ctrl + K"],
-              [t("search"), "/"],
+              ...(controls.search ? [[t("search"), "/"]] : []),
               [t("quick"), "Space"],
               [t("toggleItem"), "Ctrl + Space"],
               [t("rangeSelect"), "Shift + Space"],
