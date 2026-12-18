@@ -3,6 +3,7 @@ export type {
   ActionContext,
   ToolbarAction,
   ItemMenuAction,
+  ItemMenuOptions,
   CustomAction,
 } from "./extensions";
 export type { FileProgress, ProgressProps } from "./progress";

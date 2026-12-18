@@ -39,7 +39,7 @@ import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
 
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
-import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
+import type { ActionGroup, ToolbarAction, ItemMenuOptions } from "./extensions";
 import {
   accepts,
   validateFiles,
@@ -144,7 +144,7 @@ export interface FileBrowserProps extends ProgressProps {
   statusContent?: StatusContent;
   onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
-  itemMenu?: ActionGroup<ItemMenuAction>;
+  itemMenu?: ItemMenuOptions;
   settings?: false | SettingsOptions;
   preferences?: Preferences;
   defaultAppearance?: Partial<Appearance>;
@@ -176,7 +176,8 @@ export type DialogState =
       type: "filters" | "help" | "move" | "commands" | "appearance";
       item?: Entry;
     }
-  | { type: "actions" | "rename" | "tag" | "quick"; item: Entry };
+  | { type: "actions"; item: Entry; point?: { x: number; y: number } }
+  | { type: "rename" | "tag" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
 interface Visit {
@@ -1060,7 +1061,19 @@ export function useFileBrowser({
     function actions(e: React.SyntheticEvent) {
       e.preventDefault();
       e.stopPropagation();
-      show({ type: "actions", item });
+      const target = e.currentTarget;
+      let point;
+      if (itemMenu?.placement === "pointer" && target instanceof HTMLElement) {
+        const box = target.getBoundingClientRect();
+        const event = e.nativeEvent;
+        point =
+          event instanceof MouseEvent && (event.clientX || event.clientY)
+            ? { x: event.clientX, y: event.clientY }
+            : { x: box.left, y: box.bottom };
+        if (!target.contains(document.activeElement))
+          target.querySelector("button")?.focus({ preventScroll: true });
+      }
+      show({ type: "actions", item, point });
     }
     return {
       ...dragProps(item),

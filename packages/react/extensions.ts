@@ -45,3 +45,11 @@ export function actionContext(
   const entries = ids.flatMap((id) => byId.get(id) ?? []);
   return { place, language, entries, ids: entries.map((x) => x.id) };
 }
+export interface ItemMenuOptions extends ActionGroup<ItemMenuAction> {
+  placement?: "center" | "pointer";
+  /** Ordered allowlist. Prefix custom action IDs with "custom:". */
+  groups?: readonly {
+    label?: string;
+    items: readonly (ItemMenuAction | `custom:${string}`)[];
+  }[];
+}

@@ -73,6 +73,27 @@ export function Popup({ modal }: { modal: DialogState }) {
       }
     };
   }, []);
+  const point = modal.type === "actions" ? modal.point : undefined;
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!point || !dialog) return;
+    function place() {
+      if (!dialog || !point) return;
+      const box = dialog.getBoundingClientRect();
+      dialog.style.left =
+        Math.max(8, Math.min(point.x, innerWidth - box.width - 8)) + "px";
+      dialog.style.top =
+        Math.max(8, Math.min(point.y, innerHeight - box.height - 8)) + "px";
+    }
+    place();
+    window.addEventListener("resize", place);
+    const observer = new ResizeObserver(place);
+    observer.observe(dialog);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [point]);
   const titles = {
     filters: t("filters"),
     appearance: settingsTitle,
@@ -90,6 +111,29 @@ export function Popup({ modal }: { modal: DialogState }) {
       ref={ref}
       className={type + "-dialog"}
       aria-label={titles[type]}
+      data-pointer={point ? true : undefined}
+      onKeyDown={(e) => {
+        if (
+          type !== "actions" ||
+          !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
+        )
+          return;
+        const entries = Array.from(
+          e.currentTarget.querySelectorAll<HTMLElement>(
+            ".menu button:not(:disabled), .menu a[href]",
+          ),
+        );
+        if (!entries.length) return;
+        e.preventDefault();
+        const index = entries.indexOf(document.activeElement as HTMLElement);
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? entries.length - 1
+              : index + (e.key === "ArrowDown" ? 1 : -1);
+        entries[(next + entries.length) % entries.length]?.focus();
+      }}
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close();

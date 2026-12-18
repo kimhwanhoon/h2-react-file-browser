@@ -17,38 +17,38 @@ import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { actionContext, type ItemMenuAction } from "./extensions";
 
-export function CustomButtons({
-  ids,
-  menu = false,
-}: {
-  ids: readonly string[];
-  menu?: boolean;
-}) {
+function useCustomActions(
+  ids: readonly string[],
+  menu: boolean,
+  enabled: boolean,
+) {
   const { items, place, language, toolbar, itemMenu, show } = useDrive();
   const actions = (menu ? itemMenu : toolbar)?.actions;
-  if (!actions) return null;
+  const result = new Map<string, React.ReactNode>();
+  if (!enabled || !actions) return result;
   const context = actionContext(items, ids, place, language);
-  return (
-    <>
-      {actions(context).map((action) => (
-        <button
-          key={action.id}
-          type="button"
-          className={menu ? "custom-action" : "outline custom-action"}
-          disabled={action.disabled}
-          onClick={() => {
-            if (menu) show(null);
-            action.onSelect(context);
-          }}
-        >
-          {action.icon}
-          {action.label}
-        </button>
-      ))}
-    </>
-  );
+  for (const action of actions(context))
+    result.set(
+      "custom:" + action.id,
+      <button
+        key={action.id}
+        type="button"
+        className={menu ? "custom-action" : "outline custom-action"}
+        disabled={action.disabled}
+        onClick={() => {
+          if (menu) show(null);
+          action.onSelect(context);
+        }}
+      >
+        {action.icon}
+        {action.label}
+      </button>,
+    );
+  return result;
 }
-
+export function CustomButtons({ ids }: { ids: readonly string[] }) {
+  return <>{Array.from(useCustomActions(ids, false, true).values())}</>;
+}
 export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   const {
     t,
@@ -201,14 +201,28 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     buttons.delete("trash");
     buttons.delete("restore");
   }
+  const all = useCustomActions(ids, true, canEdit);
+  for (const [id, node] of buttons)
+    if (!itemMenu?.hidden?.includes(id)) all.set(id, node);
+  const groups = itemMenu?.groups ?? [
+    { label: undefined, items: [...all.keys()] },
+  ];
+  const used = new Set<string>();
   return (
     <>
-      {canEdit && <CustomButtons ids={ids} menu />}
-      {Array.from(buttons, ([key, node]) =>
-        itemMenu?.hidden?.includes(key) ? null : (
-          <Fragment key={key}>{node}</Fragment>
-        ),
-      )}
+      {groups.map(({ label, items }, index) => {
+        const nodes = items.flatMap((id) => {
+          if (used.has(id) || !all.has(id)) return [];
+          used.add(id);
+          return [<Fragment key={id}>{all.get(id)}</Fragment>];
+        });
+        return nodes.length ? (
+          <Fragment key={index}>
+            {label && <strong className="menu-heading">{label}</strong>}
+            {nodes}
+          </Fragment>
+        ) : null;
+      })}
     </>
   );
 }

@@ -174,3 +174,37 @@ function App(){const [n,set]=useState(0);window.reloadPanels=()=>set(n+1);return
       .click();
   },
 );
+await scenario(
+  "pointer and keyboard groups",
+  `root.render(<FileBrowser initialFiles={files} getPermissions={()=>({rename:false})} itemMenu={{placement:"pointer",hidden:["trash"],actions:()=>[{id:"share",label:"Send link",onSelect:c=>window.sent=c.ids}],groups:[{label:"Edit",items:["rename","trash"]},{label:"Share",items:["custom:share","copy","copy"]}]}}/>);`,
+  async (page, root, button) => {
+    const card = root.locator('[data-entry="a"] .card'),
+      dialog = root.locator("dialog");
+    await card.click({ button: "right" });
+    await dialog.waitFor();
+    assert.deepEqual(await dialog.locator(".menu > *").allTextContents(), [
+      "Share",
+      "Send link",
+      "Copy",
+    ]);
+    await page.setViewportSize({ width: 380, height: 350 });
+    await page.waitForFunction(() => {
+      const b = document.querySelector("dialog").getBoundingClientRect();
+      return b.right <= innerWidth && b.bottom <= innerHeight;
+    });
+    await page.keyboard.press("ArrowDown");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent),
+      "Copy",
+    );
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert(await card.evaluate((e) => document.activeElement === e));
+    await page.keyboard.press("Shift+F10");
+    await dialog.locator(".custom-action").click();
+    assert.deepEqual(await page.evaluate(() => window.sent), ["a"]);
+    await root.locator('[data-entry="a"] .icon').last().click();
+    await dialog.waitFor();
+    assert.equal(await dialog.getAttribute("data-pointer"), null);
+  },
+);
