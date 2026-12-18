@@ -82,7 +82,17 @@ try {
       cpSync(source + "/assets", join(dir, "assets"), { recursive: true });
     }
     cpSync("notices.txt", join(dir, "notices.txt"));
+    cpSync("LICENSE", join(dir, "LICENSE"));
+    cpSync(source + "/README.md", join(dir, "README.md"));
+    // Only the compiled distribution is publishable. Workspace sources stay private.
+    delete pkg.private;
     delete pkg.devDependencies;
+    pkg.publishConfig = {
+      access: "public",
+      registry: "https://registry.npmjs.org/",
+    };
+    pkg.types = "./index.d.ts";
+    pkg.main = "./index.js";
     for (const key in pkg.dependencies)
       if (pkg.dependencies[key] === "workspace:*")
         pkg.dependencies[key] = versions[key];
@@ -93,6 +103,39 @@ try {
       pkg.name.slice(1).replace("/", "-") + "-" + pkg.version + ".tgz",
     );
     run("pnpm", ["pack", "--pack-destination", packs, "--silent"], dir);
+    const contents = execFileSync("tar", ["-tzf", file], { encoding: "utf8" })
+      .trim()
+      .split("\n");
+    for (const required of [
+      "package.json",
+      "LICENSE",
+      "README.md",
+      "notices.txt",
+      "index.js",
+      "index.d.ts",
+    ]) {
+      assert(contents.includes("package/" + required), required);
+    }
+    const packed = JSON.parse(
+      execFileSync("tar", ["-xOf", file, "package/package.json"], {
+        encoding: "utf8",
+      }),
+    );
+    assert.equal(packed.license, "MIT");
+    assert.equal(packed.publishConfig.access, "public");
+    assert(!packed.private && !JSON.stringify(packed).includes("workspace:"));
+    assert.deepEqual(
+      execFileSync("tar", ["-xOf", file, "package/LICENSE"]),
+      readFileSync("LICENSE"),
+    );
+    assert(
+      contents.every((path) =>
+        /^package\/(?:[\w-]+\.d\.ts|LICENSE|README\.md|notices\.txt|package\.json|index\.js|style\.css|messages\/[\w-]+\.json|assets\/(?:geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
+          path,
+        ),
+      ),
+      "Unexpected distribution files",
+    );
     tarballs[pkg.name] = "file:" + file;
   }
   const host = manifest("apps/playground").dependencies;

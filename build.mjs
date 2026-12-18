@@ -39,6 +39,7 @@ async function render(development, examples = false) {
   const get = (extension) =>
     result.outputFiles.find((file) => file.path.endsWith(extension)).text;
   const licenses =
+    readFileSync("LICENSE", "utf8") + "\n" +
     readFileSync("notices.txt", "utf8") +
     "\n" +
     readFileSync("packages/react/assets/Geist-LICENSE.txt", "utf8");

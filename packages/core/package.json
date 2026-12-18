@@ -1,9 +1,22 @@
 {
   "name": "@folio/core",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./index.ts"
-  }
+  },
+  "description": "Pure TypeScript file operations, selection and history for Folio.",
+  "license": "MIT",
+  "author": "kimhwanhoon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimhwanhoon/folio-react.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/kimhwanhoon/folio-react#readme",
+  "bugs": {
+    "url": "https://github.com/kimhwanhoon/folio-react/issues"
+  },
+  "sideEffects": false
 }

@@ -1,9 +1,22 @@
 {
   "name": "@folio/locales",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./index.ts"
-  }
+  },
+  "description": "English and Korean catalogs and locale helpers for the Folio file manager.",
+  "license": "MIT",
+  "author": "kimhwanhoon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimhwanhoon/folio-react.git",
+    "directory": "packages/locales"
+  },
+  "homepage": "https://github.com/kimhwanhoon/folio-react#readme",
+  "bugs": {
+    "url": "https://github.com/kimhwanhoon/folio-react/issues"
+  },
+  "sideEffects": false
 }

@@ -1,6 +1,6 @@
 # Folio architecture
 
-Folio is a pnpm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. All packages are private and export TypeScript source for a bundler.
+Folio is a pnpm workspace. The playground consumes the same source entry points that an embedded React 19 host uses. The workspace packages export TypeScript source and are marked private. The release build stages separate MIT-licensed ESM packages with TypeScript declarations, explicit exports and a React 19 peer dependency for the UI.
 
 ```mermaid
 flowchart TD

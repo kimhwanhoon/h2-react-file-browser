@@ -1,6 +1,6 @@
 {
   "name": "@folio/react",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -17,5 +17,20 @@
   },
   "devDependencies": {
     "react": "19.2.8"
-  }
+  },
+  "description": "An English-first React file manager with controlled and standalone modes, keyboard navigation and previews.",
+  "license": "MIT",
+  "author": "kimhwanhoon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimhwanhoon/folio-react.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/kimhwanhoon/folio-react#readme",
+  "bugs": {
+    "url": "https://github.com/kimhwanhoon/folio-react/issues"
+  },
+  "sideEffects": [
+    "./style.css"
+  ]
 }

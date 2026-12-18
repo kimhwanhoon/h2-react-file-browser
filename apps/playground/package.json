@@ -1,6 +1,6 @@
 {
   "name": "@folio/playground",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -9,5 +9,6 @@
     "@folio/core": "workspace:*",
     "@folio/react": "workspace:*",
     "@folio/locales": "workspace:*"
-  }
+  },
+  "license": "MIT"
 }
