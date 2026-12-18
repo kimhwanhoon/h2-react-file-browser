@@ -8,7 +8,7 @@ Browse, preview and organize files in a React 19 app. Bring your own file data a
 
 Use the slider above the photos to resize thumbnails, or switch to list or column view. Press `/` to search by name.
 
-[Install](#install-in-another-react-19-app) · [Branding](#customize-the-header) · [Sidebar](#customize-the-sidebar) · [Settings](#configure-settings) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
+[Install](#install-in-another-react-19-app) · [Picker](#pick-files-or-folders) · [Navigation](#control-state-and-navigation) · [Columns](#customize-lists-and-cards) · [Branding](#customize-the-header) · [Sidebar](#customize-the-sidebar) · [Settings](#configure-settings) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/h2-react-file-browser/issues) · [Milestones](https://github.com/kimhwanhoon/h2-react-file-browser/milestones?state=all)
 
@@ -22,7 +22,7 @@ npm install h2-react-file-browser
 
 The [latest release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.2.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.2.0.tgz`. Use the same imports for either installation.
+To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.3.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.3.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -41,6 +41,116 @@ export function Example() {
 Use a React 19 host with React DOM and an ESM-aware bundler. React is the only peer dependency. The package includes icons, styles, fonts, translations and types. Optional imports from `h2-react-file-browser/core` and `h2-react-file-browser/locales` come from the same package.
 
 Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
+
+## Pick files or folders
+
+Use the picker inside your own page or dialog. Clicking a file toggles selection. Click a folder name to navigate or its checkbox to choose it. The host decides what to do on confirmation and when to close the panel.
+
+![Image picker with two photos selected and a confirmation bar](docs/screenshots/picker.jpg)
+
+```tsx
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function ImagePicker({ files, attach, close }: {
+  files: Entry[];
+  attach: (files: Entry[]) => void;
+  close: () => void;
+}) {
+  return (
+    <FileBrowser
+      mode="picker"
+      files={files}
+      selectionMode="file"
+      accept={["image/*", ".heic"]}
+      multiple
+      maxSelection={3}
+      onConfirm={attach}
+      onCancel={close}
+      height={520}
+      sidebar={false}
+    />
+  );
+}
+```
+
+The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Escape dismisses an open overlay first and cancels from the list.
+
+## Control state and navigation
+
+Bind only the values your app owns. A controlled prop changes when its parent supplies a new value. The matching callback reports a user request. Other values stay local.
+
+| Value | Change callback | Accepted values |
+| --- | --- | --- |
+| `currentFolderId` | `onFolderChange` | Folder ID, `root` or a built-in location such as `recent` |
+| `selectedIds` | `onSelectionChange` | Array of entry IDs |
+| `view` | `onViewChange` | `grid`, `list`, `columns` |
+| `searchQuery` | `onSearchChange` | Search string |
+| `sort` | `onSortChange` | `newest`, `name`, `size` |
+
+```tsx
+import { useRef, useState } from "react";
+import { FileBrowser, type Entry, type FileBrowserHandle } from "h2-react-file-browser";
+
+export function LinkedBrowser({ files }: { files: Entry[] }) {
+  const ref = useRef<FileBrowserHandle>(null);
+  const [folder, setFolder] = useState("root");
+  const [ids, setIds] = useState<string[]>([]);
+  return (
+    <>
+      <button onClick={() => ref.current?.navigateTo("root")}>Home</button>
+      <button onClick={() => ref.current?.focusSearch()}>Find files</button>
+      <FileBrowser ref={ref} files={files} currentFolderId={folder}
+        onFolderChange={setFolder} selectedIds={ids} onSelectionChange={setIds} />
+    </>
+  );
+}
+```
+
+The same ref offers `openPreview(id)` for a visible file, `selectAll()` and `clearSelection()`. Commands return a boolean indicating whether the request was accepted. Bind folder changes to your router if needed. Embedded instances leave browser history alone by default.
+
+## Customize lists and cards
+
+![Team library showing file thumbnails, a sortable owner column and access badges](docs/screenshots/team.jpg)
+
+```tsx
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+
+function owner(file: Entry) {
+  const data = file.metadata;
+  return data && typeof data === "object" && "owner" in data
+    ? String(data.owner) : "Unassigned";
+}
+
+export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
+  return (
+    <FileBrowser
+      initialFiles={files}
+      defaultView="list"
+      columns={[
+        { key: "name", pinned: true, width: 260 },
+        { key: "owner", label: "Owner", render: owner,
+          compare: (a, b) => owner(a).localeCompare(owner(b)) },
+        { key: "date" },
+        { key: "size" },
+      ]}
+      renderFileBadge={file => file.star ? "Protected" : null}
+      renderFileFooter={file => <small>{owner(file)}</small>}
+      getPermissions={file => ({ delete: !file.star, move: !file.star })}
+      uploadOptions={{ accept: ["image/*", ".pdf"], maxFiles: 5,
+        maxFileSize: 10 * 1024 * 1024 }}
+      onUploadRejected={errors => console.log(errors.map(error => error.reason))}
+    />
+  );
+}
+```
+
+- **Columns** use unique keys. Set `hidden` to omit a column. The name column stays available for activation. Drag headings or use Alt+Left/Right to reorder within the pinned or unpinned group. Drag a divider or focus it and use the arrow keys to resize. Click a heading with a comparator to reverse its sort order. The standard sort menu clears this local override.
+- **Cards** accept `renderFileCard={({ file, selected }) => …}` and `renderFolderCard={({ folder, selected, count }) => …}`. Return non-interactive content inside the original buttons. Keep consistent heights in large virtualized grids. Badges and footers also work with the default grid.
+- **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
+- **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
+
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.3.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
 
 ## Customize the header
 
@@ -163,7 +273,7 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.2.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.3.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 
@@ -443,9 +553,9 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | Entry | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
 | `h2-react-file-browser/core` | 5,744 | 2,494 |
-| `h2-react-file-browser/locales` | 14,250 | 4,760 |
-| `h2-react-file-browser` | 105,989 | 36,080 |
-| `h2-react-file-browser/style.css` | 107,917 | 63,120 |
+| `h2-react-file-browser/locales` | 14,751 | 4,897 |
+| `h2-react-file-browser` | 117,033 | 39,893 |
+| `h2-react-file-browser/style.css` | 109,242 | 63,415 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
 

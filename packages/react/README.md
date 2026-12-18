@@ -30,6 +30,116 @@ export function Example() {
 
 Use `initialFiles` for local edits or `files` and `onFilesChange` to manage state in your app. Your app controls access to the files it supplies.
 
+## Pick files or folders
+
+Use the picker inside your own page or dialog. Clicking a file toggles selection. Click a folder name to navigate or its checkbox to choose it. The host decides what to do on confirmation and when to close the panel.
+
+![Image picker with two photos selected and a confirmation bar](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7b21db7e0dfe07cac2e96d5ceae1c2221a1ac158/docs/screenshots/picker.jpg)
+
+```tsx
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function ImagePicker({ files, attach, close }: {
+  files: Entry[];
+  attach: (files: Entry[]) => void;
+  close: () => void;
+}) {
+  return (
+    <FileBrowser
+      mode="picker"
+      files={files}
+      selectionMode="file"
+      accept={["image/*", ".heic"]}
+      multiple
+      maxSelection={3}
+      onConfirm={attach}
+      onCancel={close}
+      height={520}
+      sidebar={false}
+    />
+  );
+}
+```
+
+The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Escape dismisses an open overlay first and cancels from the list.
+
+## Control state and navigation
+
+Bind only the values your app owns. A controlled prop changes when its parent supplies a new value. The matching callback reports a user request. Other values stay local.
+
+| Value | Change callback | Accepted values |
+| --- | --- | --- |
+| `currentFolderId` | `onFolderChange` | Folder ID, `root` or a built-in location such as `recent` |
+| `selectedIds` | `onSelectionChange` | Array of entry IDs |
+| `view` | `onViewChange` | `grid`, `list`, `columns` |
+| `searchQuery` | `onSearchChange` | Search string |
+| `sort` | `onSortChange` | `newest`, `name`, `size` |
+
+```tsx
+import { useRef, useState } from "react";
+import { FileBrowser, type Entry, type FileBrowserHandle } from "h2-react-file-browser";
+
+export function LinkedBrowser({ files }: { files: Entry[] }) {
+  const ref = useRef<FileBrowserHandle>(null);
+  const [folder, setFolder] = useState("root");
+  const [ids, setIds] = useState<string[]>([]);
+  return (
+    <>
+      <button onClick={() => ref.current?.navigateTo("root")}>Home</button>
+      <button onClick={() => ref.current?.focusSearch()}>Find files</button>
+      <FileBrowser ref={ref} files={files} currentFolderId={folder}
+        onFolderChange={setFolder} selectedIds={ids} onSelectionChange={setIds} />
+    </>
+  );
+}
+```
+
+The same ref offers `openPreview(id)` for a visible file, `selectAll()` and `clearSelection()`. Commands return a boolean indicating whether the request was accepted. Bind folder changes to your router if needed. Embedded instances leave browser history alone by default.
+
+## Customize lists and cards
+
+![Team library showing file thumbnails, a sortable owner column and access badges](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7b21db7e0dfe07cac2e96d5ceae1c2221a1ac158/docs/screenshots/team.jpg)
+
+```tsx
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+
+function owner(file: Entry) {
+  const data = file.metadata;
+  return data && typeof data === "object" && "owner" in data
+    ? String(data.owner) : "Unassigned";
+}
+
+export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
+  return (
+    <FileBrowser
+      initialFiles={files}
+      defaultView="list"
+      columns={[
+        { key: "name", pinned: true, width: 260 },
+        { key: "owner", label: "Owner", render: owner,
+          compare: (a, b) => owner(a).localeCompare(owner(b)) },
+        { key: "date" },
+        { key: "size" },
+      ]}
+      renderFileBadge={file => file.star ? "Protected" : null}
+      renderFileFooter={file => <small>{owner(file)}</small>}
+      getPermissions={file => ({ delete: !file.star, move: !file.star })}
+      uploadOptions={{ accept: ["image/*", ".pdf"], maxFiles: 5,
+        maxFileSize: 10 * 1024 * 1024 }}
+      onUploadRejected={errors => console.log(errors.map(error => error.reason))}
+    />
+  );
+}
+```
+
+- **Columns** use unique keys. Set `hidden` to omit a column. The name column stays available for activation. Drag headings or use Alt+Left/Right to reorder within the pinned or unpinned group. Drag a divider or focus it and use the arrow keys to resize. Click a heading with a comparator to reverse its sort order. The standard sort menu clears this local override.
+- **Cards** accept `renderFileCard={({ file, selected }) => …}` and `renderFolderCard={({ folder, selected, count }) => …}`. Return non-interactive content inside the original buttons. Keep consistent heights in large virtualized grids. Badges and footers also work with the default grid.
+- **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
+- **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
+
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.3.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
+
 ## Customize the header
 
 Give each browser its own identity with `branding`. This example replaces the H2 logo and name, keeps search and fullscreen, and hides three controls.
@@ -151,7 +261,7 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.2.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.3.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 

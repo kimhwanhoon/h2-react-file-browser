@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Pick files, folders or both with single or multiple selection, type filters, a limit and explicit confirmation.
+- Control the folder, selected IDs, view, query and sort independently. Use a typed ref for navigation, preview and selection.
+- Render metadata in resizable, reorderable list columns. Add custom file and folder content, badges and footers.
+- Restrict built-in actions by entry and validate local files from the chooser and drag-and-drop before creating object URLs.
+- Try **Picker** and **Team files** in the standalone examples. Existing integrations can upgrade without changing props.
+
 ## 1.2.0
 
 - Configure the sidebar with ordered sections, custom actions, an icon rail, host-provided storage usage and optional top and bottom content. Hide it with `sidebar={false}` or pass a React element.
