@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-First stable release of [h2-react-file-browser](https://www.npmjs.com/package/h2-react-file-browser/v/1.0.0).
+First stable version of `h2-react-file-browser`. Follow [#28](https://github.com/kimhwanhoon/h2-react-file-browser/issues/28) for publication status.
 
 - Embed a compact panel with a custom height and optional native fullscreen controls.
 - Browse local entries in grid, list and column views with keyboard selection, windowed rows, image and document previews.
