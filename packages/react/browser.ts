@@ -8,7 +8,11 @@ export function newEntryId() {
     ).join("")
   );
 }
-export function imported(files: FileList, parent: string, used: Set<string>) {
+export function imported(
+  files: readonly File[],
+  parent: string,
+  used: Set<string>,
+) {
   return Array.from(files, (file) => ({
     id: newEntryId(),
     parent,

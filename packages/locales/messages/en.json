@@ -5,6 +5,8 @@
   "storage": "Storage",
   "storageUsage": "{used} of {total} used",
   "storageUsed": "{used} used",
+  "uploadFolder": "Upload folder",
+  "rejectedFiles": "Files rejected · {count}",
   "language": "Language",
   "languageName": "English",
   "pageTitle": "H2 React File Browser",

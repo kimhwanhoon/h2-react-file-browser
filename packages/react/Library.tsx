@@ -53,6 +53,8 @@ export function Library() {
     go,
     show,
     input,
+    folderInput,
+    uploadOptions,
     dirs,
     files,
     selected,
@@ -125,6 +127,14 @@ export function Library() {
                   {t("newFolder")}
                 </button>
               )}
+              {uploadOptions?.allowFolders &&
+                !toolbar?.hidden?.includes("upload") && (
+                  <Icon
+                    label={t("uploadFolder")}
+                    icon={FolderInput}
+                    onClick={() => folderInput.current?.click()}
+                  />
+                )}
               {!toolbar?.hidden?.includes("upload") && (
                 <button
                   type="button"

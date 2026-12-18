@@ -1,9 +1,12 @@
 import {
+  useLayoutEffect,
+  useRef,
   useImperativeHandle,
   useEffect,
   useState,
   type CSSProperties,
 } from "react";
+import { collectDrop } from "./intake";
 import { Upload, Check, X, Undo2 } from "lucide-react";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
 import { Icon } from "./shared";
@@ -21,6 +24,10 @@ export function FileBrowser(props: FileBrowserProps) {
 function BrowserInstance(props: FileBrowserProps) {
   const drive = useFileBrowser(props);
   useImperativeHandle(props.ref, () => drive.handle);
+  const latest = useRef(drive);
+  useLayoutEffect(() => {
+    latest.current = drive;
+  });
   const resolved = useAppearance(drive.appearance);
   const {
     t,
@@ -110,7 +117,15 @@ function BrowserInstance(props: FileBrowserProps) {
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          upload(e.dataTransfer.files);
+          if (!canEdit) return;
+          const root = e.currentTarget;
+          void collectDrop(
+            e.dataTransfer,
+            !!props.uploadOptions?.allowFolders,
+          ).then(({ files, rejected }) => {
+            if (root.isConnected && latest.current.place === drive.place)
+              latest.current.upload(files, rejected);
+          });
         }}
       >
         {status !== "ready" ? (
@@ -121,11 +136,25 @@ function BrowserInstance(props: FileBrowserProps) {
               <input
                 hidden
                 ref={input}
-                multiple
+                multiple={props.uploadOptions?.allowMultiple !== false}
+                accept={props.uploadOptions?.accept?.join(",")}
                 type="file"
                 onChange={(e) => {
                   upload(e.target.files);
                   e.target.value = "";
+                }}
+              />
+            )}
+            {canEdit && props.uploadOptions?.allowFolders && (
+              <input
+                hidden
+                ref={drive.folderInput}
+                type="file"
+                multiple
+                {...{ webkitdirectory: "" }}
+                onChange={(event) => {
+                  upload(event.target.files);
+                  event.target.value = "";
                 }}
               />
             )}

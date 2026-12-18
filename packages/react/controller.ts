@@ -40,6 +40,11 @@ import { imported, newEntryId } from "./browser";
 
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
+import {
+  validateFiles,
+  type UploadOptions,
+  type UploadRejection,
+} from "./intake";
 import type { SettingsOptions } from "./AppearancePanel";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
@@ -72,6 +77,8 @@ export interface FileBrowserHandle {
 }
 export interface FileBrowserProps extends ProgressProps {
   ref?: React.Ref<FileBrowserHandle>;
+  uploadOptions?: UploadOptions;
+  onUploadRejected?: (errors: UploadRejection[]) => void;
   currentFolderId?: string;
   onFolderChange?: (id: string) => void;
   selectedIds?: readonly string[];
@@ -148,6 +155,8 @@ function useBoundValue<T>(
   return [current, change] as const;
 }
 export function useFileBrowser({
+  uploadOptions,
+  onUploadRejected,
   currentFolderId,
   onFolderChange,
   selectedIds,
@@ -290,6 +299,7 @@ export function useFileBrowser({
     if (!controls.sidebar || disabled || status !== "ready") setDrawer(false);
   }, [controls.sidebar, disabled, status]);
   const [dragging, setDragging] = useState(false);
+  const folderInput = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [edits, setEdits] = useState<EditHistory>({ undo: [], redo: [] });
@@ -763,16 +773,31 @@ export function useFileBrowser({
       owned.delete(url);
     }
   }, [items, edits, importRevision]);
-  function upload(incoming: FileList | null) {
-    if (!canEdit || !incoming?.length || modal) return;
+  function upload(
+    incoming: FileList | File[] | null,
+    errors: UploadRejection[] = [],
+  ) {
+    if (!canEdit || !incoming || modal) return;
+    const { files: accepted, rejected } = validateFiles(
+      Array.from(incoming),
+      uploadOptions,
+      errors,
+    );
+    if (rejected.length) onUploadRejected?.(rejected);
+    const rejectedMessage = t("rejectedFiles", { count: rejected.length });
+    if (!accepted.length) {
+      if (rejected.length) notify(rejectedMessage);
+      return;
+    }
     const parent = folder?.id || "root";
-    const added = imported(incoming, parent, usedNames(items, parent));
+    const added = imported(accepted, parent, usedNames(items, parent));
     for (const entry of added) objectUrls.current.add(entry.url);
     commit([...added, ...items], t("added", { count: added.length }), {
       type: "import",
       parentId: parent,
-      files: Array.from(incoming),
+      files: accepted,
     });
+    if (rejected.length) notify(rejectedMessage, !controlled);
     if (controlled) {
       setImportRevision((n) => n + 1);
       return;
@@ -1156,6 +1181,8 @@ export function useFileBrowser({
     setQuery,
     search,
     input,
+    folderInput,
+    uploadOptions,
     drawer,
     setDrawer,
     sort,

@@ -46,7 +46,7 @@ root.render(<App/>);`,
     await root.locator(".card").first().waitFor();
     await root.locator(".sort select").selectOption("2");
     await root.locator("aside").getByText("Photos", { exact: true }).click();
-    await root.locator(".card").first().press("Control+Enter");
+    await root.locator('[data-entry="c"] .check').press("Enter");
     assert.deepEqual(JSON.parse(await page.locator("output").innerText()), [
       "folder",
       "",
@@ -92,5 +92,38 @@ root.render(<><FileBrowser ref={ref} initialFiles={files}/><FileBrowser initialF
     await root.locator(".card").waitFor();
     await run("focusSearch");
     await root.locator(".search input:focus").waitFor();
+  },
+);
+await scenario(
+  "file validation",
+  `window.errors=[];
+root.render(<FileBrowser initialFiles={files} uploadOptions={{accept:[".txt","image/*"],maxFiles:1,maxFileSize:3,allowFolders:true}} onUploadRejected={errors=>window.errors.push(errors.map(x=>x.reason))}/>);`,
+  async (page, root, button) => {
+    await button("Upload folder").waitFor();
+    const input = root.locator("input[type=file]").first();
+    await input.setInputFiles(
+      ["ok.txt", "large.txt", "bad.pdf", "next.png"].map((name, i) => ({
+        name,
+        mimeType: i === 3 ? "image/png" : "",
+        buffer: Buffer.from(i === 1 ? "1234" : "x"),
+      })),
+    );
+    await root.getByText("ok.txt", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.errors), [
+      ["size", "type", "count"],
+    ]);
+    await root.evaluate((node) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(["x"], "bad.exe"));
+      node.dispatchEvent(
+        new DragEvent("drop", {
+          dataTransfer,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await page.waitForFunction(() => window.errors.length === 2);
+    assert.deepEqual(await page.evaluate(() => window.errors[1]), ["type"]);
   },
 );

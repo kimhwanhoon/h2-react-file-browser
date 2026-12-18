@@ -20,6 +20,7 @@ export type {
 } from "./AppearancePanel";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
+export type { UploadOptions, UploadRejection } from "./intake";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
 export type {
