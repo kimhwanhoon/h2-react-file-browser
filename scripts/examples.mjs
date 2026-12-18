@@ -119,6 +119,13 @@ try {
     ),
   );
   await page.setViewportSize({ width: 1300, height: 880 });
+  await button("개인 설정").click();
+  await button("미니멀").click();
+  await button("오른쪽에서 왼쪽").click();
+  await page.locator('.personalize-panel .h2fb[dir="rtl"]').waitFor();
+  await button("필터").click();
+  await page.getByRole("dialog").locator("select").first().selectOption("image");
+  await page.keyboard.press("Escape");
   const stories = Object.keys(
     JSON.parse(readFileSync(resolve(local, "index.json"))).entries,
   );

@@ -3,14 +3,15 @@ import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
 import "./examples.css";
 import { Standalone, Controlled, copy, type Language } from "./examplePanels";
+import { PersonalizationLab } from "./PersonalizationLab";
 import { IntegrationLab } from "./IntegrationLab";
 import { FeatureLab } from "./FeatureLab";
 function Examples() {
   const [language, setLanguage] = useState<Language>("en");
   const [revision, reset] = useState(0);
-  const [lab, setLab] = useState<"compare" | "configure" | "picker" | "list">(
-    "compare",
-  );
+  const [lab, setLab] = useState<
+    "compare" | "configure" | "picker" | "list" | "personalize"
+  >("compare");
   const text = copy[language];
   useEffect(() => {
     document.documentElement.lang = language;
@@ -45,6 +46,12 @@ function Examples() {
           <button aria-pressed={lab === "list"} onClick={() => setLab("list")}>
             {language === "en" ? "Team files" : "팀 파일"}
           </button>
+          <button
+            aria-pressed={lab === "personalize"}
+            onClick={() => setLab("personalize")}
+          >
+            {language === "en" ? "Personalize" : "개인 설정"}
+          </button>
         </div>
         <div className="example-actions">
           <button
@@ -70,7 +77,13 @@ function Examples() {
           </button>
         </div>
       </div>
-      {lab === "picker" || lab === "list" ? (
+      {lab === "personalize" ? (
+        <PersonalizationLab
+          key={revision}
+          language={language}
+          onLanguage={setLanguage}
+        />
+      ) : lab === "picker" || lab === "list" ? (
         <IntegrationLab
           key={lab + revision}
           picker={lab === "picker"}
