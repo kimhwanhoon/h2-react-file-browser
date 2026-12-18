@@ -35,6 +35,7 @@ import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
 import { useLazyFolders, type LazyFolders } from "./lazy";
+import type { Pagination } from "./Pagination";
 import { shortcutMap, type Shortcuts } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
@@ -106,6 +107,7 @@ export interface FileBrowserProps extends ProgressProps {
   theme?: BrowserTheme | ThemePreset;
   bulkRename?: boolean;
   lazyFolders?: LazyFolders;
+  pagination?: Pagination;
   filters?: boolean | FilterOptions;
   filterValue?: FileFilters;
   onFilterChange?: (value: FileFilters) => void;
@@ -212,6 +214,7 @@ function useBoundValue<T>(
 export function useFileBrowser({
   bulkRename,
   lazyFolders,
+  pagination,
   filters: filterOptions,
   filterValue: controlledFilter,
   onFilterChange,
@@ -1396,6 +1399,8 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    pagination,
+    ordering,
     lazyFolders: !disabled && status === "ready" ? lazyFolders : undefined,
     lazy,
     bulkRename,

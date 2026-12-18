@@ -1,4 +1,5 @@
 import { FolderFeedback } from "./FolderFeedback";
+import { PageControls } from "./Pagination";
 import { FilterBar } from "./FiltersPanel";
 import { FolderMenu } from "./Header";
 import { FileWindow } from "./FileWindow";
@@ -36,6 +37,7 @@ import {
 export function Library() {
   const {
     t,
+    pagination,
     lazyFolders,
     lazy,
     number,
@@ -227,8 +229,9 @@ export function Library() {
             </FileWindow>
           )
         ) : (
-          !waiting && !dirs.length && <Empty />
+          !pagination?.loading && !waiting && !dirs.length && <Empty />
         )}
+        {pagination && <PageControls options={pagination} />}
       </main>
       {!picker && selected.length > 0 && <Selection />}
     </div>

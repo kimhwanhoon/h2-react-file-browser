@@ -60,3 +60,63 @@ function App(){
       .waitFor();
   },
 );
+await scenario(
+  "controlled pages and infinite window",
+  `window.requests=[];const rows=Array.from({length:350},(_,i)=>({...files[1],id:"i"+i,name:i+".txt"}));
+function Host(){const [options,set]=useState({page:2,hasMore:true,nextCursor:"p3"});window.change=set;return <FileBrowser files={options.mode?rows:files} height={500} filters pagination={{...options,onRequest:r=>window.requests.push(r)}}/>}
+root.render(<Host/>);`,
+  async (page, root, button) => {
+    await button("Next page").click();
+    assert(await button("Next page").isDisabled());
+    assert.deepEqual(
+      await page.evaluate(() => window.requests.map((r) => [r.page, r.cursor])),
+      [[3, "p3"]],
+    );
+    await page.evaluate(() =>
+      window.change({ page: 3, loading: true, hasMore: false }),
+    );
+    await page.waitForFunction(
+      () => document.querySelector(".page-controls").ariaBusy === "true",
+    );
+    await page.evaluate(() => window.change({ page: 3, hasMore: false }));
+    await button("Previous page").click();
+    await root.getByRole("combobox", { name: "Sort by" }).selectOption("1");
+    await page.waitForFunction(() => window.requests.length === 3);
+    assert.deepEqual(
+      await page.evaluate(() => window.requests.at(-1).sort),
+      "name",
+    );
+    await root.getByPlaceholder("Search files").fill("Alpha");
+    await page.waitForFunction(() => window.requests.at(-1).query === "Alpha");
+    await root.getByPlaceholder("Search files").fill("");
+    await page.evaluate(() =>
+      window.change({
+        page: 1,
+        mode: "infinite",
+        hasMore: true,
+        loading: true,
+      }),
+    );
+    await root.locator(".windowed").waitFor();
+    await page.evaluate(() => {
+      window.requests = [];
+      window.change({
+        page: 1,
+        mode: "infinite",
+        hasMore: true,
+        nextCursor: "b",
+      });
+    });
+    await root.locator("main").evaluate((e) => (e.scrollTop = e.scrollHeight));
+    await page.waitForFunction(() =>
+      window.requests.some((r) => r.cursor === "b"),
+    );
+    assert((await root.locator(".card").count()) < 100);
+    assert.equal(
+      await page.evaluate(
+        () => window.requests.filter((r) => r.cursor === "b").length,
+      ),
+      1,
+    );
+  },
+);
