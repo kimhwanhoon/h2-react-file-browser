@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- Style each panel with typed theme options and five light and dark presets (#45, #46).
+- Filter files by type, dates, size, tags and custom rules. Supply controlled results when the app handles filtering (#47).
+- Remap shortcuts and opt in to a host storage adapter for display preferences (#48, #49).
+- Group context actions and open them at the pointer or from the keyboard (#50).
+- Mirror layouts and navigation independently of the language with `direction="rtl"` (#51).
+- Explore **Personalize** in the standalone examples. Existing integrations can upgrade without changing props. No new dependencies are required.
+
 ## 1.3.0
 
 - Pick files, folders or both with single or multiple selection, type filters, a limit and explicit confirmation.
