@@ -26,6 +26,8 @@
   "removeFilter": "{name} 필터 제거",
   "resetFilters": "필터 지우기",
   "applyFilters": "필터 적용",
+  "goBackKey": "뒤로 가기",
+  "goForwardKey": "앞으로 가기",
   "language": "언어",
   "languageName": "한국어",
   "pageTitle": "H2 React File Browser · 파일 탐색기",

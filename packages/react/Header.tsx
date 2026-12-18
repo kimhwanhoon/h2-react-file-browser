@@ -75,6 +75,7 @@ export function Header({
     canSwitchLocale,
     changeLanguage,
     mode,
+    keys,
     switchMode,
     show,
     query,
@@ -119,7 +120,7 @@ export function Header({
                 }}
               />
             ) : (
-              <kbd>/</kbd>
+              keys.hint("search") && <kbd>{keys.hint("search")}</kbd>
             )}
           </label>
         )}

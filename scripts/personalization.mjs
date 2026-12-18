@@ -103,3 +103,36 @@ await scenario(
     assert.equal(await root.locator(".folder-card").count(), 1);
   },
 );
+await scenario(
+  "shortcut scope and conflicts",
+  `root.render(<><FileBrowser initialFiles={files} shortcuts={{search:"Alt+S",help:"F2",commands:"Alt+S",quick:false}}/><FileBrowser initialFiles={files} shortcuts={false}/></>);`,
+  async (page, root, button) => {
+    const entry = root.locator('[data-entry="a"] .card').first(),
+      input = root.getByPlaceholder("Search files");
+    await entry.focus();
+    await page.keyboard.press("/");
+    await page.keyboard.press("Control+k");
+    await page.keyboard.press("Alt+s");
+    assert(await input.evaluate((e) => document.activeElement === e));
+    await page.keyboard.press("F2");
+    assert.equal(await root.locator("dialog").count(), 0);
+    await entry.focus();
+    await page.keyboard.press("Space");
+    assert.equal(await root.locator("dialog").count(), 0);
+    await page.keyboard.press("F2");
+    const help = root.locator("dialog");
+    await help.waitFor();
+    assert.match(await help.innerText(), /Alt \+ S/);
+    assert.doesNotMatch(await help.innerText(), /Command palette/);
+    await page.keyboard.press("Escape");
+    await page
+      .locator(".h2fb")
+      .last()
+      .locator('[data-entry="a"] .card')
+      .first()
+      .focus();
+    await page.keyboard.press("F2");
+    await page.keyboard.press("Control+k");
+    assert.equal(await page.locator("dialog").count(), 0);
+  },
+);

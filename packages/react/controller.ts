@@ -34,7 +34,7 @@ import {
 import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
-import { surfaceShortcut } from "./shortcuts";
+import { shortcutMap, type Shortcuts } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
 
@@ -154,6 +154,7 @@ export interface FileBrowserProps extends ProgressProps {
   onFileAction?: (action: FileAction) => void;
   onFilesChange?: (items: readonly Entry[]) => void;
   previewHistory?: boolean;
+  shortcuts?: Shortcuts;
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
   className?: string;
@@ -250,9 +251,11 @@ export function useFileBrowser({
   onFileAction,
   onFileOpen,
   previewHistory = false,
+  shortcuts,
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileBrowserProps) {
+  const keys = useMemo(() => shortcutMap(shortcuts), [shortcuts]);
   const replacement = isValidElement(navigation) ? navigation : null;
   const side: SidebarOptions =
     navigation && !isValidElement(navigation) ? navigation : {};
@@ -1022,13 +1025,14 @@ export function useFileBrowser({
         if (
           e.key === " " &&
           e.target instanceof Element &&
-          !e.target.closest(".icon")
+          !e.target.closest(".icon,input,select,textarea,[contenteditable]") &&
+          (!keys.match(e.nativeEvent) || keys.match(e.nativeEvent) === "quick")
         ) {
           e.preventDefault();
           if (e.repeat) return;
           if (
             !picker &&
-            surfaceShortcut(e.nativeEvent, false) === "quick" &&
+            keys.match(e.nativeEvent) === "quick" &&
             !e.target.closest(".check")
           ) {
             if (allowed(item, "preview")) show({ type: "quick", item });
@@ -1180,7 +1184,7 @@ export function useFileBrowser({
         e.target.closest("input,select,textarea,[contenteditable],video,audio")
       )
         return;
-      const shortcut = surfaceShortcut(e, false);
+      const shortcut = keys.match(e);
       const targetId =
         e.target.closest<HTMLElement>("[data-entry]")?.dataset.entry ??
         selected.at(-1);
@@ -1194,7 +1198,7 @@ export function useFileBrowser({
         shortcut === "quick" &&
         mode !== "preview" &&
         item &&
-        !e.target.closest("button,a")
+        (e.key !== " " || !e.target.closest("button,a"))
       ) {
         e.preventDefault();
         if (!e.repeat && allowed(item, "preview"))
@@ -1220,7 +1224,7 @@ export function useFileBrowser({
         selected.length &&
         place !== "trash" &&
         features.trash &&
-        e.key === "Delete"
+        shortcut === "trash"
       ) {
         e.preventDefault();
         trash(selected);
@@ -1228,22 +1232,20 @@ export function useFileBrowser({
       }
       if (
         mode === "library" &&
-        e.altKey &&
-        ["ArrowLeft", "ArrowRight"].includes(e.key) &&
-        (e.key === "ArrowLeft" ? past.length : future.length) > 0
+        (shortcut === "back" || shortcut === "forward") &&
+        (shortcut === "back" ? past.length : future.length) > 0
       ) {
         e.preventDefault();
-        navigate(e.key === "ArrowLeft");
+        navigate(shortcut === "back");
         return;
       }
-      if (canEdit && mod && mode !== "preview" && place !== "trash") {
-        const key = e.key.toLowerCase();
-        if ((key === "c" || key === "x") && selected.length) {
+      if (canEdit && mode !== "preview" && place !== "trash") {
+        if ((shortcut === "copy" || shortcut === "cut") && selected.length) {
           e.preventDefault();
-          stage(selected, key === "x");
+          stage(selected, shortcut === "cut");
           return;
         }
-        if (key === "v" && clipIds.length && pasteTarget) {
+        if (shortcut === "paste" && clipIds.length && pasteTarget) {
           e.preventDefault();
           paste();
           return;
@@ -1252,16 +1254,18 @@ export function useFileBrowser({
       if (
         canEdit &&
         !controlled &&
-        mod &&
-        (e.key.toLowerCase() === "z" ||
-          (e.ctrlKey && e.key.toLowerCase() === "y"))
+        (shortcut === "undo" || shortcut === "redo")
       ) {
         e.preventDefault();
-        if (e.shiftKey || e.key.toLowerCase() === "y") redo();
+        if (shortcut === "redo") redo();
         else undo();
         return;
       }
-      if (e.key === "?") show({ type: "help" });
+      if (shortcut === "help") {
+        e.preventDefault();
+        show({ type: "help" });
+        return;
+      }
       if (mode === "preview") {
         if (e.altKey || mod) {
           if (previewHistory && e.altKey && e.key === "ArrowLeft") {
@@ -1276,7 +1280,7 @@ export function useFileBrowser({
           e.preventDefault();
           setWide((w) => !w);
         }
-      } else if (mod && e.key.toLowerCase() === "a") {
+      } else if (shortcut === "selectAll") {
         e.preventDefault();
         anchor.current = null;
         setSelected(selectable.map((x) => x.id));
@@ -1317,6 +1321,7 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    keys,
     filters,
     filterValue,
     customFilters,

@@ -9,6 +9,8 @@ import { Icon, Dot } from "./shared";
 export function Popup({ modal }: { modal: DialogState }) {
   const {
     t,
+    features,
+    keys,
     showDemoInfo,
     settingsTitle,
     allowed,
@@ -108,34 +110,42 @@ export function Popup({ modal }: { modal: DialogState }) {
           <>
             {showDemoInfo && <p>{t("helpText")}</p>}
             {[
-              [t("commands"), "⌘ / Ctrl + K"],
-              ...(controls.search ? [[t("search"), "/"]] : []),
-              [t("quick"), "Space"],
+              [t("commands"), keys.hint("commands")],
+              ...(controls.search ? [[t("search"), keys.hint("search")]] : []),
+              [t("quick"), keys.hint("quick")],
               [t("toggleItem"), "Ctrl + Space"],
               [t("rangeSelect"), "Shift + Space"],
               [t("contextActions"), "Shift + F10"],
-              [t("selectFiles"), "⌘ / Ctrl + A"],
+              [t("selectFiles"), keys.hint("selectAll")],
               ...(canEdit
                 ? [
-                    [t("copyItem"), "⌘ / Ctrl + C"],
-                    [t("cut"), "⌘ / Ctrl + X"],
-                    [t("paste"), "⌘ / Ctrl + V"],
+                    [t("copyItem"), keys.hint("copy")],
+                    [t("cut"), keys.hint("cut")],
+                    [t("paste"), keys.hint("paste")],
                   ]
                 : []),
               ...(!canEdit || controlled
                 ? []
                 : [
-                    [t("undoLast"), "⌘ / Ctrl + Z"],
-                    [t("redoLast"), "⌘ / Ctrl + Shift + Z"],
+                    [t("undoLast"), keys.hint("undo")],
+                    [t("redoLast"), keys.hint("redo")],
                   ]),
+              [t("shortcuts"), keys.hint("help")],
+              [t("goBackKey"), keys.hint("back")],
+              [t("goForwardKey"), keys.hint("forward")],
+              ...(canEdit && features.trash
+                ? [[t("toTrash"), keys.hint("trash")]]
+                : []),
               [t("navigate"), "←   →"],
               [t("escape"), "Esc"],
-            ].map(([label, key]) => (
-              <div className="hint" key={key}>
-                {label}
-                <kbd>{key}</kbd>
-              </div>
-            ))}
+            ]
+              .filter(([, key]) => !!key)
+              .map(([label, key]) => (
+                <div className="hint" key={label}>
+                  {label}
+                  <kbd>{key}</kbd>
+                </div>
+              ))}
           </>
         )}
         {["create", "rename"].includes(type) && (

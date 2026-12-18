@@ -93,6 +93,7 @@ export function Commands({ item }: { item?: Entry }) {
     language,
     show,
     mode,
+    keys,
     switchMode,
     setLayout,
     go,
@@ -128,7 +129,7 @@ export function Commands({ item }: { item?: Entry }) {
       add(
         t("quick") + " · " + item.name,
         () => show({ type: "quick", item }),
-        "Space",
+        keys.hint("quick"),
       );
     add(
       t("contextActions") + " · " + item.name,
@@ -143,7 +144,7 @@ export function Commands({ item }: { item?: Entry }) {
         setWide(false);
         requestAnimationFrame(() => search.current?.select());
       },
-      "/",
+      keys.hint("search"),
     );
   if (canEdit && mode !== "preview") {
     if (place !== "trash") {
@@ -177,7 +178,7 @@ export function Commands({ item }: { item?: Entry }) {
   if (canRedo) add(t("redoLast"), redo);
   if (controls.appearance)
     add(settingsTitle, () => show({ type: "appearance" }));
-  add(t("shortcuts"), () => show({ type: "help" }), "?");
+  add(t("shortcuts"), () => show({ type: "help" }), keys.hint("help"));
   const results = actions.filter((a) =>
     a.label
       .toLocaleLowerCase(language)
