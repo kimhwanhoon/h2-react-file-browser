@@ -1,4 +1,5 @@
 import { StatusMessage } from "./StatusView";
+import { FileWindow } from "./FileWindow";
 import { useState, type ButtonHTMLAttributes } from "react";
 import {
   LayoutGrid,
@@ -77,6 +78,8 @@ export function Thumb({ item }: { item: Entry }) {
   )
     return (
       <img
+        loading="lazy"
+        decoding="async"
         src={item.url}
         alt=""
         draggable="false"
@@ -158,14 +161,14 @@ export function FolderCard({
     tree,
     entryProps,
     activate,
-    items,
+    counts,
     open,
     destination,
     show,
     selected,
     move,
   } = useDrive();
-  const count = items.filter((x) => x.parent === item.id && !x.deleted).length;
+  const count = counts.get(item.id) ?? 0;
   const target = desk && selected.length > 0;
   return (
     <div
@@ -244,7 +247,8 @@ export function Rows() {
     entryProps,
     selectable,
   } = useDrive();
-  const all = selectable.every((x) => selected.includes(x.id));
+  const selectedIds = new Set(selected);
+  const all = selectable.every((x) => selectedIds.has(x.id));
   return (
     <div className="rows">
       <div className="row columns">
@@ -261,23 +265,29 @@ export function Rows() {
         <span className="date">{t("modified")}</span>
         <span>{t("size")}</span>
       </div>
-      {files.map((item) => (
-        <div
-          key={item.id}
-          className={"row " + (selected.includes(item.id) ? "picked" : "")}
-          {...entryProps(item)}
-        >
-          <Select item={item} />
-          <button className="row-name" onClick={(e) => activate(item, e)}>
-            <Thumb item={item} />
-            <strong>{item.name}</strong>
-            {item.star && <Star className="gold" fill="currentColor" />}
-          </button>
-          <span className="date">{stamp(item.date)}</span>
-          <span>{bytes(item.size)}</span>
-          <More item={item} />
-        </div>
-      ))}
+      <FileWindow>
+        {(item, index) => (
+          <div
+            role="listitem"
+            aria-posinset={index + 1}
+            aria-setsize={files.length}
+            data-index={index}
+            key={item.id}
+            className={"row " + (selected.includes(item.id) ? "picked" : "")}
+            {...entryProps(item)}
+          >
+            <Select item={item} />
+            <button className="row-name" onClick={(e) => activate(item, e)}>
+              <Thumb item={item} />
+              <strong>{item.name}</strong>
+              {item.star && <Star className="gold" fill="currentColor" />}
+            </button>
+            <span className="date">{stamp(item.date)}</span>
+            <span>{bytes(item.size)}</span>
+            <More item={item} />
+          </div>
+        )}
+      </FileWindow>
     </div>
   );
 }

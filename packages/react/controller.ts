@@ -161,6 +161,12 @@ export function useFileManager({
 
   const tree = useMemo(() => folderIndex(items), [items]);
   const { folders } = tree;
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of items)
+      if (!item.deleted) map.set(item.parent, (map.get(item.parent) ?? 0) + 1);
+    return map;
+  }, [items]);
   const place = reconcileLocation(requestedPlace, tree.byId);
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
@@ -805,6 +811,7 @@ export function useFileManager({
     previewOrigin,
     items,
     folders,
+    counts,
     tree,
     navigate,
     canGoBack: past.length > 0,

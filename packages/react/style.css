@@ -749,6 +749,17 @@
   .toast button {
     white-space: nowrap;
   }
+  .windowed {
+    overflow-anchor: none;
+  }
+  .windowed .row {
+    height: 60px;
+  }
+  .windowed .caption small {
+    white-space: nowrap;
+    overflow: hidden;
+    flex-wrap: nowrap;
+  }
   .rows {
     min-width: 0;
   }

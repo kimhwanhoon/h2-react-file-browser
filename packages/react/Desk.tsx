@@ -21,7 +21,8 @@ export function Desk() {
     query,
     restore,
   } = useDrive();
-  const marquee = useMarquee(selected, setSelected);
+  const marquee = useMarquee(selected, setSelected, files);
+  const selectedIds = new Set(selected);
   const locations = [
     {
       id: "root",
@@ -88,7 +89,7 @@ export function Desk() {
             <div className="summary">
               <div className="stack">
                 {[...dirs, ...files]
-                  .filter((x) => selected.includes(x.id))
+                  .filter((x) => selectedIds.has(x.id))
                   .slice(0, 3)
                   .map((x) => (
                     <Thumb key={x.id} item={x} />

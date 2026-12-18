@@ -1,0 +1,40 @@
+import { build } from "esbuild";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+// Keep browser tooling outside the shipped library and its runtime dependencies.
+const require = createRequire(
+  resolve(process.env.FOLIO_BROWSER_TOOLS || ".", "package.json"),
+);
+export const browsers = require("playwright");
+
+export async function fixture(code) {
+  const { outputFiles } = await build({
+    stdin: {
+      resolveDir: resolve("apps/playground"),
+      loader: "tsx",
+      contents: `
+ import {createRoot} from "react-dom/client";
+ import {useState} from "react";
+ import {FileManager} from "@folio/react";
+ import "@folio/react/style.css";
+ const root=createRoot(document.getElementById("root"));
+ ${code}`,
+    },
+    write: false,
+    bundle: true,
+    jsx: "automatic",
+    minify: true,
+    outdir: "dist",
+    loader: { ".woff2": "dataurl" },
+  });
+  return async (page) => {
+    await page.setContent('<style>body{margin:0}</style><div id="root"></div>');
+    await page.addStyleTag({
+      content: outputFiles.find((f) => f.path.endsWith(".css")).text,
+    });
+    await page.addScriptTag({
+      content: outputFiles.find((f) => f.path.endsWith(".js")).text,
+    });
+    await page.waitForSelector(".folio", { timeout: 60000 });
+  };
+}

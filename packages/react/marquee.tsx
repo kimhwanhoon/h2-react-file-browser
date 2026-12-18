@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 
+import type { Entry } from "@folio/core";
 type Point = { x: number; y: number };
 function position(event: PointerEvent<HTMLElement>): Point {
   const area = event.currentTarget;
@@ -21,6 +22,7 @@ function rectangle(start: Point, end: Point) {
 export function useMarquee(
   selected: string[],
   onSelect: (ids: string[]) => void,
+  files: readonly Entry[],
 ) {
   const origin = useRef<{
     point: Point;
@@ -72,7 +74,38 @@ export function useMarquee(
     if (!box && rect.width + rect.height < 5) return;
     setBox(rect);
     const ids = new Set(start.additive ? start.initial : []);
+    // A drag can span rows that have already scrolled out of the DOM.
+    const windowed = area.querySelector<HTMLElement>(".windowed");
+    const cell = windowed?.firstElementChild;
+    if (windowed && cell) {
+      const style = getComputedStyle(windowed);
+      const cols = windowed.classList.contains("grid")
+        ? style.gridTemplateColumns.split(" ").length
+        : 1;
+      const boundsOfList = windowed.getBoundingClientRect();
+      const { height, width } = cell.getBoundingClientRect();
+      const stride = height + (parseFloat(style.rowGap) || 0);
+      const left = boundsOfList.left - bounds.left + area.scrollLeft;
+      const top = boundsOfList.top - bounds.top + area.scrollTop;
+      const startRow = Math.max(0, Math.floor((rect.top - top) / stride));
+      const endRow = Math.floor((rect.top + rect.height - top) / stride);
+      for (
+        let i = startRow * cols;
+        i < Math.min(files.length, (endRow + 1) * cols);
+        i++
+      ) {
+        const x =
+          left + (i % cols) * (width + (parseFloat(style.columnGap) || 0));
+        if (
+          x <= rect.left + rect.width &&
+          x + width >= rect.left &&
+          top + Math.floor(i / cols) * stride + height >= rect.top
+        )
+          ids.add(files[i].id);
+      }
+    }
     for (const node of area.querySelectorAll<HTMLElement>("[data-entry]")) {
+      if (windowed?.contains(node)) continue;
       const item = node.getBoundingClientRect();
       const left = item.left - bounds.left + area.scrollLeft;
       const top = item.top - bounds.top + area.scrollTop;

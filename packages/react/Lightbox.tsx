@@ -132,7 +132,7 @@ export function Lightbox() {
         </div>
         {!wide && (
           <div className="strip" ref={strip}>
-            {files.map((x) => (
+            {files.slice(Math.max(0, num - 41), num + 40).map((x) => (
               <button
                 key={x.id}
                 aria-label={x.name}

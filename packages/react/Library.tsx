@@ -1,3 +1,4 @@
+import { FileWindow } from "./FileWindow";
 import { useState, useEffect, type ReactNode } from "react";
 import {
   Folder,
@@ -172,14 +173,13 @@ export function Library() {
     files,
     selected,
     layout,
-    thumbnail,
     sidebar,
     setSidebar,
     selectable,
     scrolling,
     setSelected,
   } = useDrive();
-  const marquee = useMarquee(selected, setSelected);
+  const marquee = useMarquee(selected, setSelected, files);
   return (
     <div
       className="library"
@@ -305,23 +305,16 @@ export function Library() {
           layout === "list" ? (
             <Rows />
           ) : (
-            <div
-              className="grid"
-              style={
-                thumbnail
-                  ? {
-                      gridTemplateColumns:
-                        "repeat(auto-fill,minmax(min(100%, " +
-                        thumbnail +
-                        "px),1fr))",
-                    }
-                  : undefined
-              }
-            >
-              {files.map((x) => (
-                <Card key={x.id} item={x} />
-              ))}
-            </div>
+            <FileWindow grid>
+              {(item, index) => (
+                <Card
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  count={files.length}
+                />
+              )}
+            </FileWindow>
           )
         ) : (
           !dirs.length && <Empty />
@@ -331,10 +324,22 @@ export function Library() {
     </div>
   );
 }
-function Card({ item }: { item: Entry }) {
+function Card({
+  item,
+  index,
+  count,
+}: {
+  item: Entry;
+  index: number;
+  count: number;
+}) {
   const { bytes, stamp, activate, selected, entryProps } = useDrive();
   return (
     <article
+      role="listitem"
+      data-index={index}
+      aria-posinset={index + 1}
+      aria-setsize={count}
       className={selected.includes(item.id) ? "picked" : ""}
       {...entryProps(item)}
     >

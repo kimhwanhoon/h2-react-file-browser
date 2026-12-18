@@ -148,6 +148,21 @@ In standalone mode, use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to red
 
 Press Space on a focused item for Quick Look. Arrow keys step through items. Escape closes the overlay. Ctrl/⌘+K opens the command palette. Type part of a command and use arrows and Enter to run it. Press / outside text fields for file search.
 
+## Large file collections
+
+Above 200 files, grid and list views mount a window of rows plus five rows of overscan in each direction. The organizer shares the list implementation. Folder cards and column panes still render their full contents. Use Home, End and arrow keys on a mounted file button to cross window boundaries. Thumbnails load lazily. Selection and sorting still operate on the full array.
+
+To reproduce the measurement, make Playwright 1.63.0 and its Chromium binary available outside the workspace. Set `FOLIO_BROWSER_TOOLS` to the directory containing its `node_modules`. Run `node scripts/benchmark.mjs --verify` from the workspace root. To measure the baseline use the same scripts with the source at `9401262` and omit `--verify`.
+
+| Headless Chromium 153, 10,000 text files, 1280 × 800 | Before | Windowed |
+| --- | ---: | ---: |
+| Initial render, median of three runs | 1,057 ms | 37 ms |
+| Mounted file rows at the end | 10,000 | 16 |
+| Scroll step, median | 33 ms | 33 ms |
+| Scroll step, median of per-run p95 values | 34 ms | 34 ms |
+
+Timing starts immediately before rendering and ends two animation frames after the first row mounts. Each of 30 evenly spaced scroll jumps also waits two frames, which limits timing resolution. This test shows lower initial rendering cost and DOM size. It does not measure continuous-scroll frame rate.
+
 ## Browser checks
 
 - In Column view, select a file and follow Photo archive → Fieldwork → Iceland. Use the arrow keys to move between columns. Drag a divider or focus it and use arrows, Home or End. Return to the grid and adjust thumbnail size.
