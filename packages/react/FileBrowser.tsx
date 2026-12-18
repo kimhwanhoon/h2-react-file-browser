@@ -6,7 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { themeStyle } from "./theme";
+import { resolveTheme, themeStyle } from "./theme";
 import { collectDrop } from "./intake";
 import { Upload, Check, X, Undo2 } from "lucide-react";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
@@ -84,7 +84,7 @@ function BrowserInstance(props: FileBrowserProps) {
     }
   }
   const compact = props.compact && !(enabled && fullscreen);
-  const theme = props.theme;
+  const theme = resolveTheme(props.theme);
   const height = props.height ?? (props.compact ? 420 : undefined);
   return (
     <Context.Provider value={drive}>
