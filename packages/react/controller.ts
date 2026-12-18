@@ -64,6 +64,16 @@ export interface HeaderOptions {
   organize?: boolean;
 }
 export interface FileBrowserProps extends ProgressProps {
+  currentFolderId?: string;
+  onFolderChange?: (id: string) => void;
+  selectedIds?: readonly string[];
+  onSelectionChange?: (ids: string[]) => void;
+  view?: Layout;
+  onViewChange?: (view: Layout) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  sort?: Sort;
+  onSortChange?: (sort: Sort) => void;
   sidebar?: false | SidebarOptions | React.ReactElement;
   branding?: Branding;
   header?: false | HeaderOptions;
@@ -104,7 +114,7 @@ export type DialogState =
   | { type: "help" | "move" | "commands" | "appearance"; item?: Entry }
   | { type: "actions" | "rename" | "tag" | "quick"; item: Entry };
 
-type Layout = "grid" | "list" | "columns";
+export type Layout = "grid" | "list" | "columns";
 interface Visit {
   place: string;
   query: string;
@@ -115,7 +125,31 @@ interface Visit {
 }
 type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
+function useBoundValue<T>(
+  value: T | undefined,
+  initial: T,
+  notify?: (next: T) => void,
+) {
+  const [local, setLocal] = useState(initial);
+  const current = value ?? local;
+  function change(next: T) {
+    if (Object.is(next, current)) return;
+    if (value === undefined) setLocal(next);
+    notify?.(next);
+  }
+  return [current, change] as const;
+}
 export function useFileBrowser({
+  currentFolderId,
+  onFolderChange,
+  selectedIds,
+  onSelectionChange,
+  view,
+  onViewChange,
+  searchQuery,
+  onSearchChange,
+  sort: hostSort,
+  onSortChange,
   initialFiles = [],
   sidebar: navigation,
   features: options,
@@ -208,17 +242,32 @@ export function useFileBrowser({
     [controlledFiles, localItems],
   );
   const [mode, setMode] = useState<Mode>("library");
-  const [requestedPlace, setPlace] = useState("root");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState(0);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [requestedPlace, setPlace] = useBoundValue(
+    currentFolderId,
+    "root",
+    onFolderChange,
+  );
+  const [filter, setQuery] = useBoundValue(searchQuery, "", onSearchChange);
+  const query = controls.search ? filter : "";
+  const [ordering, setOrdering] = useBoundValue<Sort>(
+    hostSort,
+    "newest",
+    onSortChange,
+  );
+  const sort = sortOrder.indexOf(ordering);
+  const setSort = (index: number) => setOrdering(sortOrder[index]);
+  const [localSelection, saveSelection] = useState<string[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
   const [modal, show] = useState<DialogState | null>(null);
   const [toast, setToast] = useState<{
     message: string;
     undoable: boolean;
   } | null>(null);
-  const [layout, changeLayout] = useState<Layout>(defaultView);
+  const [layout, changeLayout] = useBoundValue<Layout>(
+    view,
+    defaultView,
+    onViewChange,
+  );
   const [thumbnail, setThumbnail] = useState<number>();
   const width = Number.isFinite(side.width)
     ? Math.min(380, Math.max(176, side.width!))
@@ -292,6 +341,21 @@ export function useFileBrowser({
   const files = columns.length
     ? selectable.filter((x) => !x.folder)
     : localFiles;
+  const rawSelection =
+    selectedIds === undefined
+      ? localSelection
+      : Array.from(new Set(selectedIds));
+  const selected = retainVisible(rawSelection, selectable);
+  function setSelected(value: React.SetStateAction<string[]>) {
+    const next = typeof value === "function" ? value(selected) : value;
+    if (
+      next.length === rawSelection.length &&
+      next.every((id, i) => rawSelection[i] === id)
+    )
+      return;
+    if (selectedIds === undefined) saveSelection(next);
+    onSelectionChange?.(next);
+  }
   function keepLocal() {
     const ids = new Set(visible.map((x) => x.id));
     setSelected((s) => s.filter((id) => ids.has(id)));
@@ -306,7 +370,7 @@ export function useFileBrowser({
     useState<Exclude<Mode, "preview">>("library");
   // A host can remove a control while the corresponding view is active.
   useLayoutEffect(() => {
-    if (!controls.search && query) {
+    if (!controls.search && filter) {
       setQuery("");
       setSelected([]);
     }
@@ -401,7 +465,8 @@ export function useFileBrowser({
           )
         : visibleEntries(items, options);
 
-    clear();
+    setDrawer(false);
+    show(null);
     setPlace(location);
     setQuery(controls.search ? next.query : "");
     setSort(next.sort);
@@ -592,8 +657,9 @@ export function useFileBrowser({
     if (!controlled) return;
     // Keep view state by ID, even when the host re-creates every object.
     if (requestedPlace !== place) setPlace(place);
-    const kept = retainVisible(selected, selectable);
-    if (kept !== selected) setSelected(kept);
+    const kept = selected;
+    if (rawSelection !== selected && selectedIds === undefined)
+      setSelected(kept);
     if (focus && !files.some((x) => x.id === focus)) {
       setFocus(null);
       if (mode === "preview") switchMode(previewOrigin);
@@ -802,7 +868,11 @@ export function useFileBrowser({
     // Pending targets must not survive the host switching data states.
     draggingIds.current = [];
     anchor.current = null;
-    clear();
+    if (selectedIds === undefined) clear();
+    else {
+      setDrawer(false);
+      show(null);
+    }
     setClipboard(null);
     setToast(null);
     setDragging(false);
