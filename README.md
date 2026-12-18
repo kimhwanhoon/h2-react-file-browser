@@ -283,6 +283,10 @@ Choose **Organize**, select files on the left, then choose a folder under **Move
 
 ![Three photos selected in the organizer with a selection summary above the destination folders](docs/screenshots/organize.png)
 
+The standalone playground enables `previewHistory` (unreleased). Browser Back returns from a file preview to its original view and Forward reopens the most recently viewed file if it is still available. Comparing files adds no extra steps. The URL stays the same.
+
+Embedded panels leave browser history alone by default. Keep this default in apps with a router or multiple panels. Only use `<FileBrowser initialFiles={files} previewHistory />` for one standalone instance that owns page navigation. The preview is local to the mounted instance and cannot be restored from a shared URL.
+
 Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right for navigation history. Copy or cut with Ctrl/⌘+C or Ctrl/⌘+X, then paste with Ctrl/⌘+V inside a destination. The clipboard belongs to this manager instance. Copies include nested folders and use numbered names when there is a conflict.
 
 In standalone mode, use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header buttons work on touch screens. Each successful batch counts as one of up to 50 steps. A new edit clears redo. Reloading clears history.
@@ -330,7 +334,7 @@ The built-in palettes were checked in Chrome with reduced motion enabled. Each v
 
 ### Phase 5 browser audit
 
-Run `npm run check` first. With the Playwright setup described under Large file collections, run `node scripts/accessibility.mjs`, `node scripts/isolation.mjs` and `node scripts/progress.mjs`. The latter two use Chromium.
+Run `npm run check` first. With the Playwright setup described under Large file collections, run `node scripts/accessibility.mjs`, `node scripts/navigation.mjs`, `node scripts/isolation.mjs` and `node scripts/progress.mjs`. The latter two use Chromium.
 
 Chromium 153, Firefox 155 and WebKit 26.6 passed keyboard search, Quick Look, preview navigation and focus return, rename and undo, range selection, command-driven view switching and a batch move with undo. The same engines passed touch emulation at 390 × 844 for preview, navigation, selection, Korean labels and list view. No HTTP requests were observed.
 
@@ -348,7 +352,7 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | --- | ---: | ---: |
 | `h2-react-file-browser/core` | 5,744 | 2,494 |
 | `h2-react-file-browser/locales` | 13,714 | 4,640 |
-| `h2-react-file-browser` | 99,002 | 33,912 |
+| `h2-react-file-browser` | 100,018 | 34,273 |
 | `h2-react-file-browser/style.css` | 106,312 | 62,809 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.

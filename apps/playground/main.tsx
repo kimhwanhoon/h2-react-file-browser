@@ -67,6 +67,7 @@ function Playground() {
       translations={languages}
       locale={language}
       onLocaleChange={changeLanguage}
+      previewHistory
       globalShortcuts
       showDemoInfo
     />

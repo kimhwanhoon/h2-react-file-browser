@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Enable `previewHistory` on a standalone page to close a file preview with browser Back. The playground opts in. Existing embedded instances keep their host history.
+- Use `npm ci` and `npm run dev` for local development.
+
 ## 1.1.0
 
 - Set `branding` to replace the logo or title, render a custom React element, or hide branding. Omitted values keep their defaults.

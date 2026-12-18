@@ -76,6 +76,7 @@ export function Gallery() {
 | `compact` | Optional dense layout with a navigation drawer, smaller tiles and no product branding. Defaults to 420px high when enabled. The standard view keeps its original CSS height. |
 | `allowFullscreen` | Opt into a native fullscreen button where supported. Expands only this component, switches to the standard layout and retains the current view, search and selection. The browser or the exit button restores the panel. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
+| `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |
 | `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |
 
 Branding belongs to one instance and stays independent of translation catalogs. The compact panel suppresses branding until fullscreen restores the regular layout. The controller excludes hidden commands from the palette, clears hidden searches including history replay and exits Organize when a host removes it. Header controls respect the existing fixed-locale and read-only rules. Hiding controls does not restrict host data access.

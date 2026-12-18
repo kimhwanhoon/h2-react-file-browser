@@ -75,6 +75,8 @@ The panel fills its parent’s width. Compact mode defaults to 420px high. Set `
 
 ## Preview files
 
+By default, the component leaves browser history to your app. Keep this default for router-managed pages or multiple panels. A standalone page with one browser can use `<FileBrowser initialFiles={files} previewHistory />` to close the preview with Back and reopen it with Forward. Comparing files uses one history entry and leaves the URL unchanged.
+
 Open an image to see its size, tags and color palette. Use the arrow keys or the thumbnail strip to compare nearby files. Press `Escape` to return to the file you opened.
 
 ![Casa Sol.jpg in the dark preview with a filmstrip, file details and five sampled colors](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/preview.jpg)

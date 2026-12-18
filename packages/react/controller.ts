@@ -31,6 +31,7 @@ import {
   reconcileLocation,
 } from "@h2-internal/core";
 import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
+import { usePreviewHistory } from "./previewHistory";
 import { surfaceShortcut } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
@@ -84,6 +85,7 @@ export interface FileBrowserProps extends ProgressProps {
   onFileOpen?: (item: Entry) => void;
   onFileAction?: (action: FileAction) => void;
   onFilesChange?: (items: readonly Entry[]) => void;
+  previewHistory?: boolean;
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
   className?: string;
@@ -131,6 +133,7 @@ export function useFileBrowser({
   onFilesChange,
   onFileAction,
   onFileOpen,
+  previewHistory = false,
   globalShortcuts = false,
   showDemoInfo = false,
 }: FileBrowserProps) {
@@ -754,6 +757,17 @@ export function useFileBrowser({
     setFocus(item.id);
     switchMode("preview");
   }
+  usePreviewHistory(
+    previewHistory,
+    mode === "preview" ? current?.id : undefined,
+    () => switchMode(previewOrigin),
+    (id) => {
+      const item = files.find((entry) => entry.id === id);
+      if (!item || disabled || status !== "ready" || modal) return false;
+      open(item);
+      return true;
+    },
+  );
   function step(delta: number) {
     if (!files.length) return;
     setFocus(
@@ -904,7 +918,8 @@ export function useFileBrowser({
       if (
         mode === "library" &&
         e.altKey &&
-        ["ArrowLeft", "ArrowRight"].includes(e.key)
+        ["ArrowLeft", "ArrowRight"].includes(e.key) &&
+        (e.key === "ArrowLeft" ? past.length : future.length) > 0
       ) {
         e.preventDefault();
         navigate(e.key === "ArrowLeft");
@@ -937,6 +952,13 @@ export function useFileBrowser({
       }
       if (e.key === "?") show({ type: "help" });
       if (mode === "preview") {
+        if (e.altKey || mod) {
+          if (previewHistory && e.altKey && e.key === "ArrowLeft") {
+            e.preventDefault();
+            switchMode(previewOrigin);
+          }
+          return;
+        }
         if (e.key === "ArrowRight") step(1);
         if (e.key === "ArrowLeft") step(-1);
         if (e.key === " " && e.target.tagName !== "BUTTON") {
