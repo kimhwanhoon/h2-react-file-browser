@@ -168,3 +168,38 @@ await scenario(
     await root.getByText("Child.jpg idle").waitFor();
   },
 );
+await scenario(
+  "metadata columns",
+  `root.render(<FileBrowser initialFiles={files} defaultView="list" columns={[
+ {key:"name",pinned:true,width:240},{key:"owner",label:"Owner",width:140,render:x=>x.metadata.owner,compare:(a,b)=>a.metadata.owner.localeCompare(b.metadata.owner)},
+ {key:"size"},{key:"date",hidden:true}]}/>);`,
+  async (page, root, button) => {
+    assert.deepEqual(await root.locator(".file-cell").allTextContents(), [
+      "Zoe",
+      "5 B",
+      "Amy",
+      "8 B",
+    ]);
+    await button("Owner").click();
+    assert.equal(
+      await root.locator(".row-name").first().innerText(),
+      "Beta.png",
+    );
+    const resize = root.getByRole("separator", { name: "Resize Owner column" });
+    await resize.press("ArrowRight");
+    assert.equal(await resize.getAttribute("aria-valuenow"), "152");
+    await button("Owner").press("Alt+ArrowRight");
+    assert.equal(
+      await root
+        .locator(".file-heading button")
+        .last()
+        .getAttribute("aria-label"),
+      "Owner",
+    );
+    await root.locator(".row-name").first().press("Enter");
+    assert.equal(
+      await root.locator(".viewer-bar strong").innerText(),
+      "Beta.png",
+    );
+  },
+);

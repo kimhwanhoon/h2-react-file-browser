@@ -2799,3 +2799,28 @@
   outline-offset: 3px;
   border-radius: 10px;
 }
+
+.h2fb .rows[data-custom-list] {
+  overflow-x:auto;
+  .row {
+    padding:0;
+    height:60px;
+    gap:0;
+    background:var(--bg);
+  }
+  .row.picked { background:var(--light); }
+  .row:hover, .columns { background:var(--tint); }
+  .columns { height:42px; z-index:2; }
+  .file-cell, .file-heading, .row-name {
+    display:flex;
+    min-width:0;
+    align-items:center;
+    padding-inline:8px;
+    height:100%;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .file-heading button { justify-content:flex-start; min-width:0; flex:1; }
+  .file-heading .splitter { height:24px; border-inline-end:1px solid var(--line); }
+  .check { justify-self:center; }
+}

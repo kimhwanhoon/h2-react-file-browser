@@ -1,4 +1,5 @@
 import { StatusMessage } from "./StatusView";
+import { ColumnHeading } from "./listColumns";
 import { FileWindow } from "./FileWindow";
 import { useState, type ButtonHTMLAttributes, type ComponentType } from "react";
 import {
@@ -100,8 +101,17 @@ export function Thumb({ item }: { item: Entry }) {
   );
 }
 export function Controls() {
-  const { t, sort, setSort, mode, layout, setLayout, thumbnail, setThumbnail } =
-    useDrive();
+  const {
+    list,
+    t,
+    sort,
+    setSort,
+    mode,
+    layout,
+    setLayout,
+    thumbnail,
+    setThumbnail,
+  } = useDrive();
   return (
     <div className="controls">
       {mode === "library" && layout === "grid" && (
@@ -119,12 +129,17 @@ export function Controls() {
       )}
       <label className="sort">
         <ArrowDownWideNarrow />
-        {[t("newest"), t("byName"), t("bySize")][sort]}
+        {list?.sort ? t("sort") : [t("newest"), t("byName"), t("bySize")][sort]}
         <select
           aria-label={t("sort")}
-          value={sort}
+          value={list?.sort ? "" : sort}
           onChange={(e) => setSort(+e.target.value)}
         >
+          {list?.sort && (
+            <option value="" disabled>
+              {t("sort")}
+            </option>
+          )}
           <option value="0">{t("newest")}</option>
           <option value="1">{t("byName")}</option>
           <option value="2">{t("bySize")}</option>
@@ -265,6 +280,7 @@ export function Rows() {
     setSelected,
     activate,
     entryProps,
+    list,
     choices: selectable,
     limit,
   } = useDrive();
@@ -274,8 +290,8 @@ export function Rows() {
     (selected.length >= limit ||
       selectable.every((x) => selectedIds.has(x.id)));
   return (
-    <div className="rows">
-      <div className="row columns">
+    <div className="rows" data-custom-list={list ? true : undefined}>
+      <div className="row columns" style={list?.style}>
         <button
           role="checkbox"
           className="check"
@@ -285,13 +301,39 @@ export function Rows() {
         >
           <Check />
         </button>
-        <span>{t("fileName")}</span>
-        <span className="date">{t("modified")}</span>
-        <span>{t("size")}</span>
+        {list ? (
+          list.cells.map((col, i) => {
+            const label =
+              col.label ??
+              (col.key === "name"
+                ? t("fileName")
+                : col.key === "date" || col.key === "modified"
+                  ? t("modified")
+                  : col.key === "size"
+                    ? t("size")
+                    : col.key);
+            return (
+              <ColumnHeading
+                model={list}
+                key={col.key}
+                index={i}
+                label={label}
+                resizeLabel={t("resizeColumn", { name: label })}
+              />
+            );
+          })
+        ) : (
+          <>
+            <span>{t("fileName")}</span>
+            <span className="date">{t("modified")}</span>
+            <span>{t("size")}</span>
+          </>
+        )}
       </div>
       <FileWindow>
         {(item, index) => (
           <div
+            style={list?.style}
             role="listitem"
             aria-posinset={index + 1}
             aria-setsize={files.length}
@@ -301,15 +343,54 @@ export function Rows() {
             {...entryProps(item)}
           >
             <Select item={item} />
-            <button className="row-name" onClick={(e) => activate(item, e)}>
-              <Thumb item={item} />
-              <strong>{item.name}</strong>
-              {features.favorites && item.star && (
-                <Star className="gold" fill="currentColor" />
-              )}
-            </button>
-            <span className="date">{stamp(item.date)}</span>
-            <span>{bytes(item.size)}</span>
+            {list ? (
+              list.cells.map((col) => {
+                const name = col.key === "name";
+                const value = col.render ? (
+                  col.render(item)
+                ) : name ? (
+                  <>
+                    <Thumb item={item} />
+                    <strong>{item.name}</strong>
+                    {features.favorites && item.star && (
+                      <Star className="gold" fill="currentColor" />
+                    )}
+                  </>
+                ) : col.key === "size" ? (
+                  bytes(item.size)
+                ) : col.key === "date" || col.key === "modified" ? (
+                  stamp(item.date)
+                ) : null;
+                return name ? (
+                  <button
+                    key={col.key}
+                    style={col.style}
+                    className="row-name"
+                    aria-label={item.name}
+                    onClick={(e) => activate(item, e)}
+                  >
+                    {value}
+                  </button>
+                ) : (
+                  <div key={col.key} style={col.style} className="file-cell">
+                    {value}
+                  </div>
+                );
+              })
+            ) : (
+              <>
+                {" "}
+                <button className="row-name" onClick={(e) => activate(item, e)}>
+                  <Thumb item={item} />
+                  <strong>{item.name}</strong>
+                  {features.favorites && item.star && (
+                    <Star className="gold" fill="currentColor" />
+                  )}
+                </button>
+                <span className="date">{stamp(item.date)}</span>
+                <span>{bytes(item.size)}</span>
+              </>
+            )}
             <More item={item} />
           </div>
         )}

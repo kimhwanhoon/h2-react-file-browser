@@ -21,6 +21,7 @@ export type {
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export type { UploadOptions, UploadRejection } from "./intake";
+export type { FileColumn } from "./listColumns";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
 export type {

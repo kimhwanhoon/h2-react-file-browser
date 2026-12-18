@@ -46,6 +46,7 @@ import {
   type UploadOptions,
   type UploadRejection,
 } from "./intake";
+import { useListColumns, type FileColumn } from "./listColumns";
 import type { SettingsOptions } from "./AppearancePanel";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
@@ -86,6 +87,7 @@ export interface FolderCardContext {
   count: number;
 }
 export interface FileBrowserProps extends ProgressProps {
+  columns?: readonly FileColumn[];
   renderFileCard?: (context: FileCardContext) => React.ReactNode;
   renderFolderCard?: (context: FolderCardContext) => React.ReactNode;
   renderFileBadge?: (file: Entry) => React.ReactNode;
@@ -176,6 +178,7 @@ function useBoundValue<T>(
   return [current, change] as const;
 }
 export function useFileBrowser({
+  columns: customColumns,
   mode: variant,
   selectionMode = "file",
   multiple = false,
@@ -306,7 +309,11 @@ export function useFileBrowser({
     onSortChange,
   );
   const sort = sortOrder.indexOf(ordering);
-  const setSort = (index: number) => setOrdering(sortOrder[index]);
+  const list = useListColumns(customColumns);
+  const setSort = (index: number) => {
+    list.setSort(undefined);
+    setOrdering(sortOrder[index]);
+  };
   const [localSelection, saveSelection] = useState<string[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
   const [modal, show] = useState<DialogState | null>(null);
@@ -384,6 +391,8 @@ export function useFileBrowser({
   );
   const dirs = visible.filter((x) => x.folder);
   const localFiles = visible.filter((x) => !x.folder);
+  if (layout === "list" && mode !== "organize" && list.compare)
+    localFiles.sort(list.compare);
   const selectable =
     mode === "organize"
       ? localFiles
@@ -1284,6 +1293,10 @@ export function useFileBrowser({
     setSort,
     layout,
     setLayout,
+    list:
+      customColumns && mode === "library" && layout === "list"
+        ? list
+        : undefined,
     columns,
     thumbnail,
     setThumbnail,

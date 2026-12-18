@@ -1,4 +1,5 @@
-export interface Entry {
+export interface Entry<TMetadata = unknown> {
+  metadata?: TMetadata;
   id: string;
   parent: string;
   name: string;
