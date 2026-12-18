@@ -58,6 +58,9 @@ export function useLazyFolders(
     requests.current.set(id, controller);
     update(id, "pending");
     try {
+      // Strict Mode can dispose a newly mounted panel before the first paint.
+      await Promise.resolve();
+      if (controller.signal.aborted) return;
       const children = await options.load(folder, controller.signal);
       const current = latest.current.folders.get(id);
       if (

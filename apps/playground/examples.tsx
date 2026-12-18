@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
 import "./examples.css";
 import { Standalone, Controlled, copy, type Language } from "./examplePanels";
+import { AdvancedLab } from "./AdvancedLab";
 import { PersonalizationLab } from "./PersonalizationLab";
 import { IntegrationLab } from "./IntegrationLab";
 import { FeatureLab } from "./FeatureLab";
@@ -10,7 +11,7 @@ function Examples() {
   const [language, setLanguage] = useState<Language>("en");
   const [revision, reset] = useState(0);
   const [lab, setLab] = useState<
-    "compare" | "configure" | "picker" | "list" | "personalize"
+    "compare" | "configure" | "picker" | "list" | "personalize" | "advanced"
   >("compare");
   const text = copy[language];
   useEffect(() => {
@@ -52,6 +53,12 @@ function Examples() {
           >
             {language === "en" ? "Personalize" : "개인 설정"}
           </button>
+          <button
+            aria-pressed={lab === "advanced"}
+            onClick={() => setLab("advanced")}
+          >
+            {language === "en" ? "Advanced" : "고급 기능"}
+          </button>
         </div>
         <div className="example-actions">
           <button
@@ -77,7 +84,9 @@ function Examples() {
           </button>
         </div>
       </div>
-      {lab === "personalize" ? (
+      {lab === "advanced" ? (
+        <AdvancedLab key={revision} language={language} />
+      ) : lab === "personalize" ? (
         <PersonalizationLab
           key={revision}
           language={language}

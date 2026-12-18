@@ -182,13 +182,18 @@ try {
     entry,
     `
  import {renderToStaticMarkup} from "react-dom/server";
- import {FileBrowser,type FileBrowserProps,type Branding,type HeaderOptions,type FileAction} from "h2-react-file-browser";
+ import {FileBrowser,createDropChannel,type FileBrowserProps,type Branding,type HeaderOptions,type FileAction} from "h2-react-file-browser";
  import {type Entry,visibleEntries} from "h2-react-file-browser/core";
  import {createI18n} from "h2-react-file-browser/locales";
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
  const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
  const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
  const alternatives: FileBrowserProps[]=[
+ {files,bulkRename:true,lazyFolders:{canLoad:f=>!!f.folder,load:async()=>[],onLoaded:()=>{}},
+ pagination:{page:1,hasMore:true,onRequest:r=>r.folderId},
+ versionHistory:f=>({versions:[{id:f.id,date:1,author:"Jo",size:5}],onRestore:v=>{void v.id}}),
+ sharing:()=>({members:[],roles:[],onChange:intent=>{void intent.type}}),
+ transfers:{channel:createDropChannel(),panelId:"a",targets:[{id:"b",label:"Team",onDrop:t=>t.ids.length}]}},
  {theme:{preset:"soft",primaryColor:"#006649",dark:{foreground:"white"}},direction:"rtl",filters:true,
  customFilters:[{id:"stars",label:"Stars",predicate:file=>!!file.star}],filterValue:{fileType:"image"},onFilterChange:value=>value.tag,
  shortcuts:{commands:"Mod+P",trash:false},preferences:{key:"test",storage:{getItem:()=>null,setItem(){},removeItem(){}}},

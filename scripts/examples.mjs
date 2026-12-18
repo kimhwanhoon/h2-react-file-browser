@@ -126,6 +126,15 @@ try {
   await button("필터").click();
   await page.getByRole("dialog").locator("select").first().selectOption("image");
   await page.keyboard.press("Escape");
+  await button("고급 기능").click();
+  await page.locator("article .card").first().click({button:"right"});
+  await button("버전 기록").click();
+  await page.getByText("Color correction").or(page.getByText("색상 보정")).first().waitFor();
+  await page.keyboard.press("Escape");
+  await button("페이지").click();
+  await page.locator(".sort select").selectOption("1");
+  await button("다음 페이지").click();
+  await page.getByText("2페이지",{exact:true}).waitFor();
   const stories = Object.keys(
     JSON.parse(readFileSync(resolve(local, "index.json"))).entries,
   );

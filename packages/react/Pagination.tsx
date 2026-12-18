@@ -67,7 +67,12 @@ export function PageControls({ options }: { options: Pagination }) {
     before.current = { key, page, mode };
     pending.current = false;
     setRequested(false);
-    if (reset) send({ ...scope, page: 1, reason: "reset" });
+    if (reset) {
+      // Resetting page one may leave every paging prop unchanged.
+      const start = { ...scope, page: 1, reason: "reset" } as const;
+      setRetry(start);
+      options.onRequest(start);
+    }
   }, [key, mode, page, nextCursor, loading, error, hasMore]);
   useEffect(() => {
     if (
