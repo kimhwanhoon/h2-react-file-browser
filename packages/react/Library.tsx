@@ -36,9 +36,9 @@ import {
   Rows,
   Empty,
 } from "./shared";
-const navIcons = [Files, Clock3, Star, Trash2];
+const navIcons = { root: Files, recent: Clock3, stars: Star, trash: Trash2 };
 function FolderTree({ parent }: { parent: string }) {
-  const { tree, place, go, t, destination } = useDrive();
+  const { tree, place, go, t, destination, features } = useDrive();
   const [expanded, setExpanded] = useState<string[]>([]);
   useEffect(() => {
     const ancestor = tree
@@ -79,7 +79,12 @@ function FolderTree({ parent }: { parent: string }) {
                 title={tree.label(item.id)}
                 onClick={() => go(item.id)}
               >
-                <Folder className={item.color ?? "blue"} fill="currentColor" />
+                <Folder
+                  className={
+                    features.colors ? (item.color ?? "blue") : "neutral"
+                  }
+                  fill="currentColor"
+                />
                 <span>{item.name}</span>
               </button>
             </div>
@@ -119,8 +124,8 @@ function Sidebar() {
       {drawer && <div className="shade" onClick={() => setDrawer(false)} />}
       <aside className={drawer ? "shown" : ""}>
         <nav>
-          {Object.entries(places).map(([id, label], i) => {
-            const Symbol = navIcons[i];
+          {Object.entries(places).map(([id, label]) => {
+            const Symbol = navIcons[id as keyof typeof navIcons];
             return nav(id, <Symbol />, label);
           })}
         </nav>
@@ -137,10 +142,12 @@ function Sidebar() {
           </h4>
           <FolderTree parent="root" />
         </section>
-        <section>
-          <h4>{t("tags")}</h4>
-          {labels.map((label, i) => nav("tag" + i, <Dot tag={i} />, label))}
-        </section>
+        {labels.length > 0 && (
+          <section>
+            <h4>{t("tags")}</h4>
+            {labels.map((label, i) => nav("tag" + i, <Dot tag={i} />, label))}
+          </section>
+        )}
         {showDemoInfo && (
           <button className="local" onClick={() => show({ type: "help" })}>
             <HardDrive />
@@ -343,7 +350,7 @@ function Card({
   index: number;
   count: number;
 }) {
-  const { bytes, stamp, activate, selected, entryProps } = useDrive();
+  const { bytes, stamp, activate, selected, entryProps, features } = useDrive();
   return (
     <article
       role="listitem"
@@ -356,7 +363,7 @@ function Card({
       <button className="card" onClick={(e) => activate(item, e)}>
         <div className="cover">
           <Thumb item={item} />
-          {item.star && (
+          {features.favorites && item.star && (
             <span className="star">
               <Star fill="currentColor" />
             </span>
@@ -384,6 +391,7 @@ function Selection() {
     selected,
     show,
     stage,
+    features,
     trash,
     place,
     restore,
@@ -417,10 +425,12 @@ function Selection() {
             <FolderInput />
             {t("move")}
           </button>
-          <button onClick={() => trash(selected)}>
-            <Trash2 />
-            {t("delete")}
-          </button>
+          {features.trash && (
+            <button onClick={() => trash(selected)}>
+              <Trash2 />
+              {t("delete")}
+            </button>
+          )}
         </>
       )}
     </div>

@@ -25,6 +25,7 @@ export function Lightbox() {
     t,
     bytes,
     stamp,
+    features,
     places,
     labels,
     number,
@@ -124,11 +125,13 @@ export function Lightbox() {
         >
           <Icon icon={ChevronLeft} label={t("prev")} onClick={() => step(-1)} />
           <Preview
-            key={item.id}
+            key={item.id + String(features.colors)}
             item={item}
             expand={() => setWide(!wide)}
-            onImage={(img) =>
-              setSwatches({ id: item.id, colors: palette(img) })
+            onImage={
+              !features.colors
+                ? undefined
+                : (img) => setSwatches({ id: item.id, colors: palette(img) })
             }
           />
           <Icon icon={ChevronRight} label={t("next")} onClick={() => step(1)} />
@@ -163,7 +166,7 @@ export function Lightbox() {
           <div className="info-title">
             {item.image ? <ImageIcon /> : <FileText />}
             <strong>{item.name}</strong>
-            {canEdit && !item.deleted && (
+            {canEdit && features.favorites && !item.deleted && (
               <Icon
                 label={t("toggleFavorite")}
                 icon={Star}
@@ -191,19 +194,23 @@ export function Lightbox() {
             <dd>{bytes(item.size)}</dd>
             <dt>{t("modified")}</dt>
             <dd>{stamp(item.date)}</dd>
-            <dt>{t("tags")}</dt>
-            <dd>
-              {!canEdit || item.deleted ? (
-                labels[item.tag ?? -1] || t("none")
-              ) : (
-                <button onClick={() => show({ type: "tag", item })}>
-                  <Dot tag={item.tag} />
-                  {labels[item.tag ?? -1] || t("addTag")}
-                </button>
-              )}
-            </dd>
+            {features.tags && (
+              <>
+                <dt>{t("tags")}</dt>
+                <dd>
+                  {!canEdit || item.deleted ? (
+                    labels[item.tag ?? -1] || t("none")
+                  ) : (
+                    <button onClick={() => show({ type: "tag", item })}>
+                      <Dot tag={item.tag} />
+                      {labels[item.tag ?? -1] || t("addTag")}
+                    </button>
+                  )}
+                </dd>
+              </>
+            )}
           </dl>
-          {colors.length > 0 && (
+          {features.colors && colors.length > 0 && (
             <div className="palette">
               <h4>{t("colors")}</h4>
               <div>

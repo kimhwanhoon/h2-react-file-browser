@@ -482,6 +482,11 @@
   .folder-card small {
     margin-top: 5px;
   }
+  .neutral {
+    --folder: #9198a4;
+    --shine: #c0c6ce;
+    --deep: #707887;
+  }
   .blue {
     --folder: #5799ff;
     --shine: #9dceff;

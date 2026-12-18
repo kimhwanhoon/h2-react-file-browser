@@ -40,7 +40,14 @@ import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
+export interface FileFeatures {
+  favorites?: boolean;
+  tags?: boolean;
+  colors?: boolean;
+  trash?: boolean;
+}
 export interface FileManagerProps extends ProgressProps {
+  features?: FileFeatures;
   datasetKey?: string | number;
   readOnly?: boolean;
   disabled?: boolean;
@@ -85,6 +92,7 @@ type Mode = "library" | "preview" | "organize";
 const sortOrder: Sort[] = ["newest", "name", "size"];
 export function useFileManager({
   initialFiles = [],
+  features: options,
   readOnly = false,
   disabled = false,
   files: controlledFiles,
@@ -126,7 +134,22 @@ export function useFileManager({
     () => createI18n(locale ?? localLanguage, available),
     [locale, localLanguage, available],
   );
-  const { language, places, labels, t } = i18n;
+  const { language, t } = i18n;
+  const features = {
+    favorites: options?.favorites ?? true,
+    tags: options?.tags ?? true,
+    colors: options?.colors ?? true,
+    trash: options?.trash ?? true,
+  };
+  const labels = features.tags ? i18n.labels : [];
+  function allowed(id: string) {
+    if (id === "stars") return features.favorites;
+    if (id === "trash") return features.trash;
+    return features.tags || !/^tag\d+$/.test(id);
+  }
+  const places = Object.fromEntries(
+    Object.entries(i18n.places).filter(([id]) => allowed(id)),
+  );
   function changeLanguage(next: string) {
     setLanguage(next);
     onLocaleChange?.(next);
@@ -174,7 +197,22 @@ export function useFileManager({
       if (!item.deleted) map.set(item.parent, (map.get(item.parent) ?? 0) + 1);
     return map;
   }, [items]);
-  const place = reconcileLocation(requestedPlace, tree.byId);
+  function resolvePlace(id: string) {
+    return allowed(id) ? reconcileLocation(id, tree.byId) : "root";
+  }
+  const place = resolvePlace(requestedPlace);
+  useLayoutEffect(() => {
+    if (!allowed(requestedPlace)) {
+      setPlace("root");
+      setQuery("");
+      setFocus(null);
+      setWide(false);
+      setMode("library");
+      clear();
+    }
+    if (!features.tags && modal?.type === "tag") show(null);
+    setToast(null);
+  }, [features.favorites, features.tags, features.trash, features.colors]);
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const get = (id: string) => items.find((x) => x.id === id);
@@ -281,7 +319,7 @@ export function useFileManager({
     };
   }
   function visit(next: Visit) {
-    const location = reconcileLocation(next.place, tree.byId);
+    const location = resolvePlace(next.place);
     const options = {
       place: location,
       query: next.query,
@@ -351,7 +389,16 @@ export function useFileManager({
   }
   function commit(next: Entry[], message: string, details: ActionDetails) {
     if (!canEdit) return;
-    const history = recordEdit(edits, { items, place, query }, next);
+    const feature =
+      details.type === "favorite"
+        ? "favorites"
+        : details.type === "tag"
+          ? "tags"
+          : details.type === "trash" || details.type === "restore"
+            ? "trash"
+            : undefined;
+    if (feature && !features[feature]) return;
+    const history = recordEdit(edits, { items, place, query, feature }, next);
     if (history === edits) {
       show(null);
       return;
@@ -367,15 +414,25 @@ export function useFileManager({
     clear();
     notify(message, true);
   }
+  function canReplay(direction: keyof EditHistory) {
+    const target = edits[direction].at(-1);
+    return (
+      canEdit &&
+      !controlled &&
+      !!target &&
+      (!target.feature || features[target.feature])
+    );
+  }
   function replay(direction: keyof EditHistory) {
-    if (controlled || !canEdit) return;
-    const step = stepEdit(edits, { items, place, query }, direction);
+    if (!canReplay(direction)) return;
+    const feature = edits[direction].at(-1)?.feature;
+    const step = stepEdit(edits, { items, place, query, feature }, direction);
     if (!step) return;
     const { snapshot: next, history } = step;
     setEdits(history);
     setItems(next.items);
     clear();
-    setPlace(next.place);
+    setPlace(resolvePlace(next.place));
     setQuery(next.query);
     if (next.place !== place || next.query !== query) {
       positions.current = { library: 0, desk: 0 };
@@ -434,7 +491,13 @@ export function useFileManager({
             name,
             folder: true,
             date: Date.now(),
-            color: ["blue", "orange", "green", "violet"][folders.length % 4],
+            ...(features.colors
+              ? {
+                  color: ["blue", "orange", "green", "violet"][
+                    folders.length % 4
+                  ],
+                }
+              : {}),
           },
         ],
         t("created"),
@@ -778,6 +841,7 @@ export function useFileManager({
         mode !== "preview" &&
         selected.length &&
         place !== "trash" &&
+        features.trash &&
         e.key === "Delete"
       ) {
         e.preventDefault();
@@ -837,6 +901,9 @@ export function useFileManager({
   });
   const drive = {
     ...i18n,
+    features,
+    places,
+    labels,
     canEdit,
     readOnly,
     disabled,
@@ -925,8 +992,8 @@ export function useFileManager({
     undo,
     redo,
     controlled,
-    canUndo: canEdit && !controlled && !!edits.undo.length,
-    canRedo: canEdit && !controlled && !!edits.redo.length,
+    canUndo: canReplay("undo"),
+    canRedo: canReplay("redo"),
     scrolling,
   };
   return drive;

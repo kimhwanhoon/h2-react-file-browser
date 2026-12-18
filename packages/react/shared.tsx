@@ -40,12 +40,19 @@ export function Icon({
   );
 }
 export function Dot({ tag }: { tag?: number }) {
-  const { labels } = useDrive();
+  const { labels, features } = useDrive();
+  if (!features.colors) return null;
   return <i className={"dot tag" + tag} title={labels[tag ?? -1]} />;
 }
 export function FolderArt({ item }: { item: Entry }) {
+  const { features } = useDrive();
   return (
-    <div aria-hidden className={"folder-art " + (item.color ?? "blue")}>
+    <div
+      aria-hidden
+      className={
+        "folder-art " + (features.colors ? (item.color ?? "blue") : "neutral")
+      }
+    >
       <i />
       <b />
       <span />
@@ -238,6 +245,7 @@ export function More({ item }: { item: Entry }) {
 export function Rows() {
   const {
     t,
+    features,
     bytes,
     stamp,
     files,
@@ -280,7 +288,9 @@ export function Rows() {
             <button className="row-name" onClick={(e) => activate(item, e)}>
               <Thumb item={item} />
               <strong>{item.name}</strong>
-              {item.star && <Star className="gold" fill="currentColor" />}
+              {features.favorites && item.star && (
+                <Star className="gold" fill="currentColor" />
+              )}
             </button>
             <span className="date">{stamp(item.date)}</span>
             <span>{bytes(item.size)}</span>

@@ -61,6 +61,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     open,
     restore,
     itemMenu,
+    features,
     canEdit,
   } = useDrive();
   const single = ids.length === 1;
@@ -176,6 +177,12 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("toTrash")}
       </button>,
     );
+  }
+  if (!features.favorites) buttons.delete("favorite");
+  if (!features.tags) buttons.delete("tag");
+  if (!features.trash) {
+    buttons.delete("trash");
+    buttons.delete("restore");
   }
   return (
     <>

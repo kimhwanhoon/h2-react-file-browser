@@ -117,6 +117,16 @@ Pass `fileProgress` as a list of `FileProgress` objects. For example, `[{ id: "a
 
 Set `status` to `"ready"`, `"loading"` or `"error"`. Slots accept React nodes or functions of `{ language, place, query }`. Omitted content uses localized defaults. Empty lists keep navigation available. Loading and error states remove pending menus and disable manager shortcuts and drops. Retry appears on error when supplied. The host chooses the next state.
 
+### Choose supported features
+
+```tsx
+<FileManager initialFiles={files} features={{ favorites: true, tags: false, colors: false, trash: false }} />
+```
+
+All four switches default to true. `favorites` controls star badges, actions and the favorites filter. `tags` controls tag labels, filters and editing. `colors` controls folder colors, tag dots and image palette sampling. Tags still work without dots. `trash` controls Trash, restore and Delete. Turning it off leaves deleted entries hidden and never permanently deletes data.
+
+Changes apply to this instance only. Disabling an active filter returns to All files. Matching undo and redo steps pause until the feature is enabled again. Existing metadata stays intact. The switches compose with `readOnly` and `disabled`. Host callbacks, custom controls and renderers remain the host's responsibility.
+
 ### Isolate datasets
 
 Set `readOnly` to allow browsing without file mutations. Set `disabled` to suspend interaction completely. These are UI settings. Enforce data access permissions in the host before supplying entries or URLs. A custom renderer is host code and must follow the same policy.

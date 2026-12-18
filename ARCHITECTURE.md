@@ -66,6 +66,7 @@ export function Gallery() {
 | `toolbar`, `itemMenu` | Each accepts a typed `hidden` list and an `actions(context)` factory. The library toolbar receives selected IDs. The menu receives the active group or just its target. Hiding a button affects that surface only. |
 | `status`, `statusContent`, `onRetry` | The default `ready` view derives empty states from visible entries. Host-supplied `loading` and `error` replace file controls and suspend shortcuts and drops. Retry calls the host once per activation. |
 | `fileProgress`, `onCancelFiles`, `onRetryFiles` | Optional host-owned per-file updates. Actions report ID arrays. Removed, trashed and unknown files are excluded. The latest supplied update for each ID wins. |
+| `features` | Optional `FileFeatures` object. Set `favorites`, `tags`, `colors` or `trash` to false to remove that built-in feature across the instance. All default to true. |
 | `readOnly` | Keep navigation, search, preview, download and selection. Suspend built-in edits, history, file drops, progress actions and custom action buttons. |
 | `disabled` | Make the manager inert and suspend keyboard listeners. |
 | `datasetKey` | Change this stable string or number to reset the entire instance when replacing a dataset, including when IDs overlap. |
