@@ -49,6 +49,13 @@ import {
 import { useListColumns, type FileColumn } from "./listColumns";
 import { permissionChecks, type PermissionResolver } from "./permissions";
 import type { BrowserTheme, ThemePreset } from "./theme";
+import {
+  activeFilters,
+  filterEntries,
+  type FileFilters,
+  type FilterOptions,
+  type CustomFilter,
+} from "./filters";
 import type { SettingsOptions } from "./AppearancePanel";
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
@@ -90,6 +97,10 @@ export interface FolderCardContext {
 }
 export interface FileBrowserProps extends ProgressProps {
   theme?: BrowserTheme | ThemePreset;
+  filters?: boolean | FilterOptions;
+  filterValue?: FileFilters;
+  onFilterChange?: (value: FileFilters) => void;
+  customFilters?: readonly CustomFilter[];
   getPermissions?: PermissionResolver;
   columns?: readonly FileColumn[];
   renderFileCard?: (context: FileCardContext) => React.ReactNode;
@@ -153,7 +164,10 @@ export interface FileBrowserProps extends ProgressProps {
 
 export type DialogState =
   | { type: "create"; parent?: string; item?: undefined }
-  | { type: "help" | "move" | "commands" | "appearance"; item?: Entry }
+  | {
+      type: "filters" | "help" | "move" | "commands" | "appearance";
+      item?: Entry;
+    }
   | { type: "actions" | "rename" | "tag" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
@@ -182,6 +196,10 @@ function useBoundValue<T>(
   return [current, change] as const;
 }
 export function useFileBrowser({
+  filters: filterOptions,
+  filterValue: controlledFilter,
+  onFilterChange,
+  customFilters = [],
   getPermissions,
   columns: customColumns,
   mode: variant,
@@ -382,21 +400,48 @@ export function useFileBrowser({
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const get = (id: string) => items.find((x) => x.id === id);
+  const filters = filterOptions === true ? {} : filterOptions;
+  const [values, changeFilters] = useBoundValue<FileFilters>(
+    controlledFilter,
+    {},
+    onFilterChange,
+  );
+  const filterValue = filters
+    ? activeFilters(values, filters, features.tags, customFilters)
+    : {};
+  const matching =
+    !filters || filters.manual
+      ? items
+      : filterEntries(items, filterValue, customFilters);
+  function applyFilters(next: FileFilters) {
+    if (!filters) return;
+    changeFilters(activeFilters(next, filters, features.tags, customFilters));
+    show(null);
+    if (scrolling.current) scrolling.current.scrollTop = 0;
+  }
+  useLayoutEffect(() => {
+    if (!filters && modal?.type === "filters") show(null);
+  }, [filters, modal]);
   const visible = useMemo(
     () =>
-      visibleEntries(items, { place, query, language, sort: sortOrder[sort] }),
-    [items, place, query, language, sort],
+      visibleEntries(matching, {
+        place,
+        query,
+        language,
+        sort: sortOrder[sort],
+      }),
+    [matching, place, query, language, sort],
   );
   const columns = useMemo(
     () =>
       layout === "columns" && mode !== "organize"
         ? columnEntries(
-            items,
+            matching,
             { place, query, language, sort: sortOrder[sort] },
             tree.path(place),
           )
         : [],
-    [layout, mode, items, place, query, language, sort, tree],
+    [layout, mode, matching, place, query, language, sort, tree],
   );
   const dirs = visible.filter((x) => x.folder);
   const localFiles = visible.filter((x) => !x.folder);
@@ -585,10 +630,10 @@ export function useFileBrowser({
     };
     const scope =
       next.layout === "columns" && mode === "library"
-        ? columnEntries(items, options, tree.path(location)).flatMap(
+        ? columnEntries(matching, options, tree.path(location)).flatMap(
             (c) => c.rows,
           )
-        : visibleEntries(items, options);
+        : visibleEntries(matching, options);
 
     setDrawer(false);
     show(null);
@@ -1272,6 +1317,10 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    filters,
+    filterValue,
+    customFilters,
+    applyFilters,
     handle,
     allowed,
     canBatch,

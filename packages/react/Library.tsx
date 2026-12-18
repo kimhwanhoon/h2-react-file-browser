@@ -1,3 +1,4 @@
+import { FilterBar } from "./FiltersPanel";
 import { FolderMenu } from "./Header";
 import { FileWindow } from "./FileWindow";
 import { Sidebar } from "./Sidebar";
@@ -156,6 +157,7 @@ export function Library() {
             <small className="read-only">{t("readOnly")}</small>
           )}
         </div>
+        <FilterBar />
         {!!clipIds.length && (
           <div className="clipboard">
             <span>

@@ -20,7 +20,11 @@ await scenario(
     await root.evaluate((node) =>
       node.style.setProperty("--h2fb-accent", "#334455"),
     );
-    assert.equal((await look(root))[0], "rgb(51, 68, 85)");
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector(".h2fb .primary"))
+          .backgroundColor === "rgb(51, 68, 85)",
+    );
   },
 );
 await scenario(
@@ -64,5 +68,38 @@ root.render(<div style={{width:420}}>{Object.keys(themePresets).flatMap(name=>["
         .evaluate((el) => getComputedStyle(el).outlineStyle),
       "none",
     );
+  },
+);
+await scenario(
+  "filter combinations and host results",
+  `function Demo(){
+ const [value,set]=useState({});
+ return <><FileBrowser files={files} height={520} filters={true} customFilters={[{id:"small",label:"Under 10",predicate:f=>f.size<10}]} onFilterChange={set} filterValue={value}/>
+ <FileBrowser files={files} filters={{manual:true}} filterValue={value} height={290}/></>
+}root.render(<Demo/>);`,
+  async (page, root, button) => {
+    await button("Filters").press("Enter");
+    const dialog = root.locator("dialog");
+    await dialog
+      .getByRole("combobox", { name: "File type" })
+      .selectOption("image");
+    await dialog.getByLabel("Min bytes").fill("8");
+    await dialog.getByLabel("Under 10").check();
+    await dialog.getByRole("button", { name: "Apply filters" }).press("Enter");
+    assert.equal(await root.locator(".card").count(), 1);
+    assert.equal(
+      await page.locator(".h2fb").last().locator(".card").count(),
+      2,
+    );
+    assert.equal(await root.locator(".filter-chip").count(), 3);
+    await button("Remove Images filter").click();
+    assert.equal(await root.locator(".card").count(), 1);
+    await button("Clear filters").click();
+    assert.equal(await root.locator(".card").count(), 2);
+    await button("Filters").click();
+    await dialog.getByLabel("Modified from").fill("2020-01-01");
+    await dialog.getByRole("button", { name: "Apply filters" }).click();
+    assert.equal(await root.locator(".card").count(), 0);
+    assert.equal(await root.locator(".folder-card").count(), 1);
   },
 );

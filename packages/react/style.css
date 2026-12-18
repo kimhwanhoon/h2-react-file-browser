@@ -2846,3 +2846,21 @@
     aside button:not(.icon) { height:46px }
   }
 }
+
+.h2fb {
+  .filter-bar,.filter-panel > div,.filter-panel .filter-toggle { display:flex; align-items:center; gap:10px; }
+  .filter-bar { flex-wrap:wrap; margin-block:14px; }
+  .filter-bar .outline,.filter-chip,.clear-filters { font-size:13px; min-height:32px; height:auto; }
+  .filter-chip { background:var(--light); color:var(--accent); padding-inline:12px; border-radius:20px; }
+  .filter-chip svg { width:14px; }
+  .clear-filters { color:var(--muted); }
+  .filter-panel { display:grid; gap:16px; }
+  .filter-panel label { display:grid; gap:7px; flex:1; min-width:0; color:var(--muted); font-size:13px; }
+  .filter-panel :is(input:not([type=checkbox]),select) {
+    height:38px; width:100%; min-width:0; padding:6px; background:var(--bg); color:var(--ink);
+    border-radius:var(--theme-radius,8px); border:1px solid var(--line);
+  }
+  .filter-panel input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--accent); }
+  .filter-panel > div:last-child { margin-top:6px; flex-wrap:wrap; }
+  .filter-panel button { flex:1; }
+}

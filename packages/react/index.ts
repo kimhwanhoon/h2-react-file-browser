@@ -25,6 +25,7 @@ export type { FileColumn } from "./listColumns";
 export type { FilePermissions, PermissionResolver } from "./permissions";
 export { themePresets } from "./theme";
 export type { BrowserTheme, ThemeColors, ThemePreset } from "./theme";
+export type { FileFilters, FilterOptions, CustomFilter } from "./filters";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
 export type {

@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect } from "react";
 import { Folder, X } from "lucide-react";
 import { ItemActions } from "./ActionButtons";
 import { useDrive, type DialogState } from "./controller";
+import { FiltersPanel } from "./FiltersPanel";
 import { AppearancePanel } from "./AppearancePanel";
 import { QuickLook, Commands } from "./Surfaces";
 import { Icon, Dot } from "./shared";
@@ -71,6 +72,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     };
   }, []);
   const titles = {
+    filters: t("filters"),
     appearance: settingsTitle,
     quick: item?.name,
     commands: t("commands"),
@@ -96,6 +98,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           {titles[type]}
           <Icon label={t("close")} icon={X} onClick={close} />
         </h3>
+        {type === "filters" && <FiltersPanel />}
         {type === "appearance" && <AppearancePanel />}
         {type === "commands" && <Commands item={item} />}
         {type === "quick" && allowed(item, "preview") && (
