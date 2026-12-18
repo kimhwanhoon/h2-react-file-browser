@@ -1,6 +1,6 @@
 # H2 React File Browser
 
-Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with English and Korean built in.
+Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with English and Korean built in and six optional language packs.
 
 ![All files in grid view with four folders, photo thumbnails and a sidebar for favorites, trash and tags](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/library.jpg)
 
@@ -30,9 +30,96 @@ export function Example() {
 
 Use `initialFiles` for local edits or `files` and `onFilesChange` to manage state in your app. Your app controls access to the files it supplies.
 
+## Languages and themes
+
+Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.6.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
+
+![Arabic file browser with navigation on the right, localized dates and mixed-language file names](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/arabic.jpg)
+
+### Load only the languages you need
+
+English is the default. English and Korean ship in the main bundle. Each additional catalog has a separate import in the same npm package.
+
+| Language | Code | Import path |
+| --- | --- | --- |
+| English | `en` | Built in |
+| 한국어 | `ko` | Built in |
+| 日本語 | `ja` | `h2-react-file-browser/locales/ja` |
+| 简体中文 | `zh-CN` | `h2-react-file-browser/locales/zh-CN` |
+| Español | `es` | `h2-react-file-browser/locales/es` |
+| Français | `fr` | `h2-react-file-browser/locales/fr` |
+| Deutsch | `de` | `h2-react-file-browser/locales/de` |
+| العربية | `ar` | `h2-react-file-browser/locales/ar` |
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+import ar from "h2-react-file-browser/locales/ar";
+import fr from "h2-react-file-browser/locales/fr";
+import "h2-react-file-browser/style.css";
+
+export function MultilingualFiles({ files }: { files: Entry[] }) {
+  const [locale, setLocale] = useState("en");
+  return (
+    <FileBrowser
+      initialFiles={files}
+      translations={{ ar, fr }}
+      locale={locale}
+      onLocaleChange={setLocale}
+      direction="auto"
+      settings={{ themeEditor: true }}
+    />
+  );
+}
+```
+
+Omit `locale` and `onLocaleChange` to let the panel manage language selection. Use the same key in `locale` and `translations`, for example `translations={{ "zh-CN": zhCN }}`. Missing translations fall back to English. A dynamic import such as `await import("h2-react-file-browser/locales/de")` returns the catalog in `default`.
+
+The default direction remains `"ltr"`. Use `"auto"` to follow the active locale’s script, or force `"rtl"` or `"ltr"` for a specific panel. Arabic includes six plural forms, Arabic-Indic digits and mirrored keyboard navigation. To apply the same direction in your app, use `localeDirection(locale)` from `h2-react-file-browser/locales`.
+
+<details>
+<summary>French with left-to-right navigation</summary>
+
+![French file browser with local dates and file sizes](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/french.jpg)
+
+</details>
+
+### Let people choose a color and preset
+
+Enable `settings={{ themeEditor: true }}` to show a color picker, editable six-digit HEX code, five presets and live light and dark previews. Changes apply immediately. **Reset colors** returns to the host’s `theme`. For a custom list of settings, include `"themeEditor"` in `settings.items`.
+
+![Theme settings with a teal primary color and two live previews](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/theme-editor.jpg)
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry, type ThemeChoice } from "h2-react-file-browser";
+
+export function BrandPanel({ files }: { files: Entry[] }) {
+  const [value, onChange] = useState<ThemeChoice>({ primaryColor: "#098574" });
+  return (
+    <FileBrowser
+      initialFiles={files}
+      theme="soft"
+      settings={{ themeEditor: { value, onChange, preset: "locked" } }}
+    />
+  );
+}
+```
+
+- Set `preset` or `primaryColor` to `false` to hide the field, or `"locked"` to display it without editing. Providing `value` without `onChange` locks both. Omit `themeEditor` to keep the original settings.
+- For automatic persistence, leave `value` unset and supply a `preferences` adapter with a unique key per panel. Controlled values stay with your app.
+- The editor keeps the chosen button fill and adjusts text and focus colors for contrast. Host CSS variables still take precedence. Check custom backgrounds and overrides in both modes.
+
+<details>
+<summary>Soft preset with a teal accent</summary>
+
+![File grid with the selected teal accent and rounded corners](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/accent.jpg)
+
+</details>
+
 ## Advanced file management
 
-Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.5.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
+Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.6.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
 
 ### Rename a selection
 
@@ -129,7 +216,7 @@ export function ConnectedPanels({ files, paging, receive }: {
 
 ## Personalize a panel
 
-Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.5.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
+Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.6.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
 
 ![Soft preset with an active Images filter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a26580bd8c583399f330e33191a4f63335f512a1/docs/screenshots/personalize.jpg)
 
@@ -286,7 +373,7 @@ export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
 - **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
 - **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
 
-Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.5.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.6.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
 
 ## Customize the header
 
@@ -409,7 +496,7 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.5.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.6.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 

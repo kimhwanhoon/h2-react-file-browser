@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- Import Japanese, Simplified Chinese, Spanish, French and German independently from the same package. English and Korean remain in the default bundle (#58).
+- Load Arabic and set `direction="auto"` to follow the selected language. Arabic includes localized numbers, plural forms and support for mixed-direction file names (#59).
+- Enable `settings={{ themeEditor: true }}` for preset and primary color controls, light and dark previews, and a reset to host defaults. Hosts can control, hide, lock or persist choices (#60).
+- Try **Languages** in the standalone examples. English and left-to-right layout remain the defaults. Exhaustive TypeScript switches over `BuiltInSetting` should handle `"themeEditor"`.
+
 ## 1.5.0
 
 - Preview bulk renames, detect collisions and apply a selection as one operation (#52).

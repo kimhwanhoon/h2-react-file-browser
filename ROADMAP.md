@@ -30,12 +30,6 @@ Expand theming, discovery, personalization and internationalization without chan
 - [#50 Extend the context menu](https://github.com/kimhwanhoon/h2-react-file-browser/issues/50)
 - [#51 Support right-to-left layouts](https://github.com/kimhwanhoon/h2-react-file-browser/issues/51)
 
-## Follow-up issues
-
-- [#58 Expand built-in language packs](https://github.com/kimhwanhoon/h2-react-file-browser/issues/58)
-- [#59 Arabic localization and RTL and LTR switching](https://github.com/kimhwanhoon/h2-react-file-browser/issues/59)
-- [#60 Primary colors and themes in Settings](https://github.com/kimhwanhoon/h2-react-file-browser/issues/60)
-
 ## [v1.5.0 · Advanced File Management](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/11)
 
 Offer scalable host-driven data flows and advanced file interactions while keeping the library UI-only.
@@ -46,6 +40,14 @@ Offer scalable host-driven data flows and advanced file interactions while keepi
 - [#55 Show file version history](https://github.com/kimhwanhoon/h2-react-file-browser/issues/55)
 - [#56 Add sharing and access management UI](https://github.com/kimhwanhoon/h2-react-file-browser/issues/56)
 - [#57 Support custom drag-and-drop targets](https://github.com/kimhwanhoon/h2-react-file-browser/issues/57)
+
+## [v1.6.0 · Languages & Themes](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/12)
+
+Load additional languages on demand, follow the active writing direction and let users personalize colors within a single panel.
+
+- [#58 Expand built-in language packs](https://github.com/kimhwanhoon/h2-react-file-browser/issues/58)
+- [#59 Arabic localization and automatic direction switching](https://github.com/kimhwanhoon/h2-react-file-browser/issues/59)
+- [#60 Primary colors and themes in Settings](https://github.com/kimhwanhoon/h2-react-file-browser/issues/60)
 
 ## [v1.2.0 · Sidebar, settings and preview navigation](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/8)
 
