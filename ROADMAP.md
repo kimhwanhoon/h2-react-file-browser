@@ -6,6 +6,41 @@ Start with the [open issues](https://github.com/kimhwanhoon/h2-react-file-browse
 
 H2 React File Browser is a React UI library. The host supplies file metadata and optional preview sources. The library handles presentation, navigation, selection and local interactions. The host decides whether to persist changes. All examples must run with local data. Storage services, authentication, synchronization and direct filesystem management are outside the project.
 
+## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
+
+Make file selection, navigation, presentation, access rules and local intake adaptable to an embedded React host.
+
+- [#38 Add file and folder picker mode](https://github.com/kimhwanhoon/h2-react-file-browser/issues/38)
+- [#39 Expose controlled browser state](https://github.com/kimhwanhoon/h2-react-file-browser/issues/39)
+- [#40 Expose an imperative navigation API](https://github.com/kimhwanhoon/h2-react-file-browser/issues/40)
+- [#41 Support custom list columns and metadata](https://github.com/kimhwanhoon/h2-react-file-browser/issues/41)
+- [#42 Customize file and folder cards](https://github.com/kimhwanhoon/h2-react-file-browser/issues/42)
+- [#43 Apply per-entry permissions to built-in actions](https://github.com/kimhwanhoon/h2-react-file-browser/issues/43)
+- [#44 Validate local uploads and drops](https://github.com/kimhwanhoon/h2-react-file-browser/issues/44)
+
+## [v1.4.0 · Design & Personalization](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/10)
+
+Expand theming, discovery, personalization and internationalization without changing existing defaults.
+
+- [#45 Expose typed theme customization](https://github.com/kimhwanhoon/h2-react-file-browser/issues/45)
+- [#46 Ship optional design presets](https://github.com/kimhwanhoon/h2-react-file-browser/issues/46)
+- [#47 Add advanced search and filter controls](https://github.com/kimhwanhoon/h2-react-file-browser/issues/47)
+- [#48 Configure keyboard shortcuts](https://github.com/kimhwanhoon/h2-react-file-browser/issues/48)
+- [#49 Persist user preferences through a host adapter](https://github.com/kimhwanhoon/h2-react-file-browser/issues/49)
+- [#50 Extend the context menu](https://github.com/kimhwanhoon/h2-react-file-browser/issues/50)
+- [#51 Support right-to-left layouts](https://github.com/kimhwanhoon/h2-react-file-browser/issues/51)
+
+## [v1.5.0 · Advanced File Management](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/11)
+
+Offer scalable host-driven data flows and advanced file interactions while keeping the library UI-only.
+
+- [#52 Add bulk rename with preview](https://github.com/kimhwanhoon/h2-react-file-browser/issues/52)
+- [#53 Support lazy folder expansion](https://github.com/kimhwanhoon/h2-react-file-browser/issues/53)
+- [#54 Support external pagination and infinite scrolling](https://github.com/kimhwanhoon/h2-react-file-browser/issues/54)
+- [#55 Show file version history](https://github.com/kimhwanhoon/h2-react-file-browser/issues/55)
+- [#56 Add sharing and access management UI](https://github.com/kimhwanhoon/h2-react-file-browser/issues/56)
+- [#57 Support custom drag-and-drop targets](https://github.com/kimhwanhoon/h2-react-file-browser/issues/57)
+
 ## [v1.2.0 · Sidebar, settings and preview navigation](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/8)
 
 - [#34 Sidebar customization](https://github.com/kimhwanhoon/h2-react-file-browser/issues/34)
