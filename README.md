@@ -2,9 +2,13 @@
 
 # H2 React File Browser
 
-H2 React File Browser is an English-first React UI library for browsing, previewing and organizing files. Korean is included. The playground runs offline. The [MIT license](LICENSE) covers H2 React File Browser. Source workspaces stay private to prevent accidental publication. The release build produces one package, `h2-react-file-browser`.
+Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with English and Korean built in.
 
-Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
+![All files in grid view with four folders, photo thumbnails and a sidebar for favorites, trash and tags](docs/screenshots/library.jpg)
+
+Use the slider above the photos to resize thumbnails, or switch to list or column view. Press `/` to search by name.
+
+[Install](#install-in-another-react-19-app) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/h2-react-file-browser/issues) · [Milestones](https://github.com/kimhwanhoon/h2-react-file-browser/milestones?state=all)
 
@@ -18,7 +22,7 @@ pnpm add h2-react-file-browser
 
 The [v1.0.0 release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.0.0) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.0.0.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.0.0.tgz`. Use the same imports for either installation.
+To build the package locally, run `pnpm install --frozen-lockfile` and `pnpm check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.0.1.tgz` to your app and run `pnpm add ./h2-react-file-browser-1.0.1.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -35,6 +39,22 @@ export function Example() {
 ```
 
 Use a React 19 host with React DOM and an ESM-aware bundler. React is the only peer dependency. The package includes icons, styles, fonts, translations and types. Optional imports from `h2-react-file-browser/core` and `h2-react-file-browser/locales` come from the same package.
+
+Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
+
+## Embed a small panel
+
+Use `compact` to move the folder tree into a drawer and leave more room for files. In this 720px-wide panel, the menu on the left opens the tree and the button on the right expands just the browser.
+
+![Compact file panel with one row of search and view controls, four folders and four photo thumbnails](docs/screenshots/compact.jpg)
+
+```tsx
+<FileBrowser initialFiles={entries} compact height={392} allowFullscreen />
+```
+
+The panel fills its parent’s width. Compact mode defaults to 420px high. Set `height` in pixels or pass a CSS length such as `"55vh"`. Switching to fullscreen preserves the folder, search and selection. The button appears where the browser and page allow fullscreen. An iframe may need `allow="fullscreen"`.
+
+Try **Configure → Compact panel** in the offline examples. Run `node scripts/embed.mjs` to test small layouts alongside another instance.
 
 ## Run locally
 
@@ -77,16 +97,6 @@ In **Configure**, check that each switch announces its name, role and state. Use
 
 The virtual reader initially announced checked for two switches that were off. Explicit switch state corrected both transcripts. The automated test reads the configuration panel with Guidepup and checks browser roles. It cannot verify spoken output on a physical device.
 
-## Embed a small panel
-
-```tsx
-<FileBrowser initialFiles={entries} compact height={360} allowFullscreen />
-```
-
-The panel fills its parent’s width. Compact mode moves folders into a navigation drawer and uses 420px of height by default. Pass a number in pixels or a CSS height such as `"55vh"`. The optional fullscreen button expands this instance without losing the current folder, search or selection. It appears when the browser supports fullscreen and the page allows it. Embedded frames may need `allow="fullscreen"`.
-
-Try **Configure → Compact panel** in the offline examples. Run `node scripts/embed.mjs` to test small layouts alongside another instance.
-
 ## Embed in a workspace app
 
 Use a React 19 host with a TypeScript-aware bundler. Add `"h2-react-file-browser": "workspace:*"` to its dependencies and run `pnpm install` at the root.
@@ -103,6 +113,22 @@ export function Library({ files }: { files: Entry[] }) {
 See the [component contract](ARCHITECTURE.md#host-integration) for events, data shape, theme tokens and controlled language selection. The example uses in-memory entries. Reloading resets edits and uploads. The user's explicit language choice persists when local storage is available.
 
 ## Add a language
+
+English is the default. Set `locale="ko"` for Korean labels and formatting. File names stay as supplied. Use `readOnly` to keep search and previews available while hiding editing controls.
+
+![Korean read-only list showing the original English file names, thumbnails and sizes](docs/screenshots/korean.png)
+
+```tsx
+<FileBrowser
+  initialFiles={photos}
+  locale="ko"
+  defaultView="list"
+  compact
+  height={360}
+  readOnly
+  allowFullscreen
+/>
+```
 
 1. Copy [en.json](packages/locales/messages/en.json) to a BCP 47 filename such as `packages/locales/messages/fr.json`. Set `languageName` to the native name.
 2. Translate the values, preserving placeholders. Omit unfinished keys to fall back to English. A plural message needs an `other` form and can include `one`, `few` or other locale categories.
@@ -202,6 +228,10 @@ Use the sliders icon in the header or search for Appearance in the command palet
 
 ## Custom previews
 
+Open an image to see its size, tags and color palette. Use the arrow keys or the thumbnail strip to compare nearby files. Press `Escape` to return to the file you opened.
+
+![Casa Sol.jpg in the dark preview with a filmstrip, file details and five sampled colors](docs/screenshots/preview.jpg)
+
 Supply a renderer for any supported type. This example replaces the built-in video player in both preview surfaces.
 
 ```tsx
@@ -217,6 +247,10 @@ function Movie({ item, onError }: PreviewProps) {
 See the [preview limits and browser requirements](ARCHITECTURE.md#data-and-commands).
 
 ## Editing files
+
+Choose **Organize**, select files on the left, then choose a folder under **Move to**. The three photos shown here move together. In standalone mode, one undo restores all three.
+
+![Three photos selected in the organizer with a selection summary above the destination folders](docs/screenshots/organize.png)
 
 Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right for navigation history. Copy or cut with Ctrl/⌘+C or Ctrl/⌘+X, then paste with Ctrl/⌘+V inside a destination. The clipboard belongs to this manager instance. Copies include nested folders and use numbered names when there is a conflict.
 

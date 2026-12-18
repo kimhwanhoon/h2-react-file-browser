@@ -12,7 +12,7 @@
 
 Use `npm whoami --registry=https://registry.npmjs.org` to confirm the publishing identity. Check the availability of the unscoped name `h2-react-file-browser`, ownership of any existing release, the proposed version and the dist-tag.
 
-Once approved, publish exactly the archive listed in SHA256SUMS. For 1.0.0 run `npm publish ./h2-react-file-browser-1.0.0.tgz --access public --tag latest --ignore-scripts --registry=https://registry.npmjs.org/` from dist/packages. Core and locales are internal modules in the same archive. Check registry integrity against the matching local SHA-512 digest. Use the registry prompt for authentication. Keep credentials out of the repository and logs.
+Once approved, publish exactly the archive listed in SHA256SUMS. For 1.0.1 run `npm publish ./h2-react-file-browser-1.0.1.tgz --access public --tag latest --ignore-scripts --registry=https://registry.npmjs.org/` from dist/packages. Core and locales are internal modules in the same archive. Check registry integrity against the matching local SHA-512 digest. Use the registry prompt for authentication. Keep credentials out of the repository and logs.
 
 In an empty directory install the released UI version by name alongside React 19, React DOM and TypeScript. Compile the [minimal example](packages/react/README.md), bundle the stylesheet, render the manager and check the dependency tree for a single React runtime. Verify registry links and dist-tags. Tag the exact verified commit with v followed by the version and attach the changelog and checksums to the GitHub release. Record the tag, npm links, commit and results in #28.
 

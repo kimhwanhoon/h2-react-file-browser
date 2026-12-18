@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+The GitHub and npm guides now show the file grid, compact panel, dark preview, batch moves and Korean read-only list. Screenshots load from GitHub and stay outside the package archive. The runtime, styles and public API are unchanged.
+
 ## 1.0.0
 
 First stable release of [h2-react-file-browser on npm](https://www.npmjs.com/package/h2-react-file-browser/v/1.0.0). Download offline demos from the [GitHub release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.0.0).
