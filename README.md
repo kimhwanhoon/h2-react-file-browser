@@ -8,7 +8,7 @@ Browse, preview and organize files in a React 19 app. Bring your own file data a
 
 Use the slider above the photos to resize thumbnails, or switch to list or column view. Press `/` to search by name.
 
-[Install](#install-in-another-react-19-app) · [Personalize](#personalize-a-panel) · [Picker](#pick-files-or-folders) · [Navigation](#control-state-and-navigation) · [Columns](#customize-lists-and-cards) · [Branding](#customize-the-header) · [Sidebar](#customize-the-sidebar) · [Settings](#configure-settings) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
+[Install](#install-in-another-react-19-app) · [Advanced](#advanced-file-management) · [Personalize](#personalize-a-panel) · [Picker](#pick-files-or-folders) · [Navigation](#control-state-and-navigation) · [Columns](#customize-lists-and-cards) · [Branding](#customize-the-header) · [Sidebar](#customize-the-sidebar) · [Settings](#configure-settings) · [Compact panel](#embed-a-small-panel) · [Korean list](#add-a-language) · [Preview](#custom-previews) · [Organize](#editing-files) · [MIT license](LICENSE)
 
 [Roadmap](ROADMAP.md) · [Architecture and API](ARCHITECTURE.md) · [Working agreements](AGENTS.md) · [Issues](https://github.com/kimhwanhoon/h2-react-file-browser/issues) · [Milestones](https://github.com/kimhwanhoon/h2-react-file-browser/milestones?state=all)
 
@@ -22,7 +22,7 @@ npm install h2-react-file-browser
 
 The [latest release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.4.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.4.0.tgz`. Use the same imports for either installation.
+To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-1.5.0.tgz` to your app and run `npm install ./h2-react-file-browser-1.5.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -42,9 +42,106 @@ Use a React 19 host with React DOM and an ESM-aware bundler. React is the only p
 
 Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
 
+## Advanced file management
+
+Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.5.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
+
+### Rename a selection
+
+Enable `bulkRename`, select at least two files or folders and choose **Rename multiple items**. Replace literal text, add a prefix or suffix, or set a starting number. File extensions stay intact unless you select **Include extensions**. The preview checks the final names against siblings and flags entries without rename permission. Resolve all warnings before applying.
+
+![Three photos with a prefix and sequential numbers in the rename preview](docs/screenshots/rename.jpg)
+
+Local edits create one undo step. With controlled `files`, the `bulkRename` action includes a `names` map keyed by ID and the proposed `nextFiles`. Validate against the full dataset in your app, especially when only one page is loaded.
+
+### Load folders, versions and access controls
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry, type FileVersion, type SharingIntent } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function ProjectFiles({ files, load, versions, preview, access }: {
+  files: Entry[];
+  load: (folder: Entry, signal: AbortSignal) => Promise<readonly Entry[]>;
+  versions: (file: Entry) => readonly FileVersion[];
+  preview: (file: Entry, version: FileVersion) => void;
+  access: (file: Entry, intent: SharingIntent) => Promise<void | string>;
+}) {
+  const [rows, setRows] = useState<readonly Entry[]>(files);
+  return (
+    <FileBrowser
+      files={rows}
+      onFilesChange={setRows}
+      bulkRename
+      lazyFolders={{
+        canLoad: folder => folder.id === "archive",
+        load,
+        onLoaded: (_, children) => setRows(prev => [...prev, ...children]),
+      }}
+      versionHistory={file => ({
+        versions: versions(file),
+        onPreview: version => preview(file, version),
+      })}
+      sharing={file => ({
+        members: [{ id: "mina", name: "Mina", role: "editor", locked: true }],
+        roles: [{ id: "viewer", label: "Viewer" }, { id: "editor", label: "Editor" }],
+        link: { access: "team", options: [{ id: "team", label: "Team only" }] },
+        onChange: intent => access(file, intent),
+      })}
+    />
+  );
+}
+```
+
+**Lazy folders.** Pass controlled `files`. Return direct children with unique IDs and the requested parent ID. Merge the returned rows in `onLoaded`. Opening and expanding share one request per folder. A failed request offers a retry. Honor the abort signal and change `datasetKey` when switching data sources. The example initializes its own rows once, so remount `ProjectFiles` when switching projects.
+
+**Version history.** Right-click a file or open its three-dot menu. Supply `versions`, optional `loading`, `error` and `onRetry`. Each version takes an ID, author, timestamp in milliseconds, size in bytes and optional label, metadata, current flag and permissions. Provide `onPreview`, `onDownload` and `onRestore` for available actions. Read-only mode hides restore. Use `getPermissions` to restrict `versions` and `restoreVersion` for a file.
+
+![Three revisions with author, date, size and available actions](docs/screenshots/versions.jpg)
+
+**Manage access.** Supply members, roles and optional link choices. The host receives `invite`, `role`, `remove` and `link` intents. Return a localized error string to reject an intent. For a successful change, update your own state and pass the refreshed members and link choices. Use `share` and `manageAccess` permissions to restrict viewing and editing. Enforce all permissions in the host. H2 sends no invitations and grants no access.
+
+![Access dialog with a role picker, locked member and restricted link](docs/screenshots/sharing.jpg)
+
+When using custom `itemMenu.groups`, include `"versions"` and `"sharing"` in the desired order.
+
+### Page and transfer files
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, createDropChannel, type Entry, type Pagination, type Transfer } from "h2-react-file-browser";
+
+export function ConnectedPanels({ files, paging, receive }: {
+  files: Entry[];
+  paging: Pagination;
+  receive: (request: Transfer) => void;
+}) {
+  const [channel] = useState(createDropChannel);
+  return (
+    <>
+      <FileBrowser files={files} compact pagination={paging}
+        transfers={{ channel, panelId: "library" }} />
+      <FileBrowser files={[]} compact transfers={{
+        channel, panelId: "review",
+        targets: [{
+          id: "queue", label: "Send for review",
+          canDrop: request => request.sourcePanel === "library",
+          onDrop: receive,
+        }],
+      }} />
+    </>
+  );
+}
+```
+
+**Pages.** Supply the first page in `files`. Pass `pagination={{ page: 1, hasMore: true, onRequest: handlePage }}` with live values. Replace the page on previous or next. For `mode: "infinite"`, append results and supply `nextCursor`. Set `loading` during requests, update the one-based page or cursor on success and pass an `error` string for retry. A folder, search, filter or sort change requests page 1 with reason `"reset"`. Discard stale host responses. Include ancestor folders in each page for nested navigation.
+
+**Transfers.** Share one channel between trusted panels with distinct IDs. Drag files or select them and choose **Send to**. Press Escape to cancel. The callback receives `sourcePanel`, `targetPanel`, `targetId` and `ids`. Validate the IDs and update the panels in the host. The example leaves the destination empty until you supply its files.
+
 ## Personalize a panel
 
-Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.4.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
+Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.5.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
 
 ![Soft preset with an active Images filter](docs/screenshots/personalize.jpg)
 
@@ -201,7 +298,7 @@ export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
 - **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
 - **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
 
-Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.4.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.5.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
 
 ## Customize the header
 
@@ -324,7 +421,7 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.4.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.5.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 
@@ -605,10 +702,10 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 
 | Entry | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
-| `h2-react-file-browser/core` | 5,744 | 2,494 |
-| `h2-react-file-browser/locales` | 15,772 | 5,221 |
-| `h2-react-file-browser` | 129,485 | 44,226 |
-| `h2-react-file-browser/style.css` | 113,051 | 64,105 |
+| `h2-react-file-browser/core` | 6,436 | 2,769 |
+| `h2-react-file-browser/locales` | 18,702 | 6,073 |
+| `h2-react-file-browser` | 147,008 | 50,068 |
+| `h2-react-file-browser/style.css` | 114,972 | 64,527 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
 

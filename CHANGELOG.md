@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+- Preview bulk renames, detect collisions and apply a selection as one operation (#52).
+- Load children on demand with cancellation and retry. Control paging and infinite scrolling in the host (#53, #54).
+- Present file versions, sharing roles and link options. Your app handles each requested action (#55, #56).
+- Connect panels to validated drag and keyboard destinations with a shared drop channel (#57).
+- Try **Advanced** in the standalone examples. The new props are optional. Exhaustive TypeScript switches over FileAction or ItemMenuAction should handle the new bulkRename action and versions and sharing menu IDs.
+
 ## 1.4.0
 
 - Style each panel with typed theme options and five light and dark presets (#45, #46).
