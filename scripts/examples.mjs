@@ -72,7 +72,15 @@ try {
   assert.equal(await page.locator(".card").count(), 9);
   await page.locator(".card").first().press("Enter");
   await page.locator(".viewer-bar").waitFor();
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Escape");
+  await page.locator(".card:focus").waitFor();
+  assert.equal(
+    await page.locator(".card:focus strong").innerText(),
+    "Highlands.jpg",
+  );
+  await page.getByLabel("Compact panel").check();
+  assert.equal((await page.locator(".h2fb").boundingBox()).height, 420);
   await page
     .getByRole("combobox", { name: "Collection", exact: true })
     .selectOption("photos");

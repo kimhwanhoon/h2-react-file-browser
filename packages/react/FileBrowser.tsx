@@ -1,3 +1,4 @@
+import { useEffect, useState, type CSSProperties } from "react";
 import { Upload, Check, X, Undo2 } from "lucide-react";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
 import { Icon } from "./shared";
@@ -34,6 +35,38 @@ function BrowserInstance(props: FileBrowserProps) {
     dragging,
     setDragging,
   } = drive;
+  const [fullscreen, setFullscreen] = useState(false);
+  const [supported, setSupported] = useState(false);
+  const enabled = !!props.allowFullscreen && !disabled && status === "ready";
+  useEffect(() => {
+    const root = container.current;
+    if (!root || !enabled) return;
+    const doc = root.ownerDocument;
+    setSupported(!!doc.fullscreenEnabled && !!root.requestFullscreen);
+    const sync = () => setFullscreen(doc.fullscreenElement === root);
+    sync();
+    doc.addEventListener("fullscreenchange", sync);
+    return () => {
+      doc.removeEventListener("fullscreenchange", sync);
+      if (doc.fullscreenElement === root)
+        void doc
+          .exitFullscreen()
+          .catch(() => drive.notify(t("fullscreenFailed")));
+    };
+  }, [container, enabled]);
+  async function toggleFullscreen() {
+    const root = container.current;
+    if (!root || !enabled) return;
+    try {
+      if (root.ownerDocument.fullscreenElement === root)
+        await root.ownerDocument.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch {
+      drive.notify(t("fullscreenFailed"));
+    }
+  }
+  const compact = props.compact && !(enabled && fullscreen);
+  const height = props.height ?? (props.compact ? 420 : undefined);
   return (
     <Context.Provider value={drive}>
       <div
@@ -43,6 +76,15 @@ function BrowserInstance(props: FileBrowserProps) {
         data-theme={resolved.theme}
         data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
+        data-compact={compact || undefined}
+        style={
+          height === undefined
+            ? undefined
+            : ({
+                "--h2fb-height":
+                  typeof height === "number" ? height + "px" : height,
+              } as CSSProperties)
+        }
         lang={language}
         className={["h2fb", "h2fb-" + mode, wide ? "wide" : "", props.className]
           .filter(Boolean)
@@ -80,7 +122,14 @@ function BrowserInstance(props: FileBrowserProps) {
             <span className="selection-status" role="status" aria-atomic="true">
               {selected.length ? t("selected", { count: selected.length }) : ""}
             </span>
-            {!wide && <Header />}
+            {!wide && (
+              <Header
+                fullscreen={fullscreen}
+                toggleFullscreen={
+                  enabled && supported ? toggleFullscreen : undefined
+                }
+              />
+            )}
             {!wide && !!props.fileProgress?.length && (
               <ProgressPanel
                 fileProgress={props.fileProgress}

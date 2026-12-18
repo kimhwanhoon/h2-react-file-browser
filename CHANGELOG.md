@@ -2,8 +2,9 @@
 
 ## 1.0.0
 
-First stable release candidate. Check the repository tags for publication status.
+First stable release of [h2-react-file-browser](https://www.npmjs.com/package/h2-react-file-browser/v/1.0.0).
 
+- Embed a compact panel with a custom height and optional native fullscreen controls.
 - Browse local entries in grid, list and column views with keyboard selection, windowed rows, image and document previews.
 - Organize files with clipboard operations, undo and redo or supply controlled React state and typed actions.
 - Configure favorites, tags, colors, trash, read-only mode, appearance, custom commands and upload progress separately.

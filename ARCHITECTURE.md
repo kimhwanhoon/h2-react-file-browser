@@ -70,6 +70,9 @@ export function Gallery() {
 | `readOnly` | Keep navigation, search, preview, download and selection. Suspend built-in edits, history, file drops, progress actions and custom action buttons. |
 | `disabled` | Make the manager inert and suspend keyboard listeners. |
 | `datasetKey` | Change this stable string or number to reset the entire instance when replacing a dataset, including when IDs overlap. |
+| `height` | Panel height in pixels for a number or a CSS length such as `"60vh"` or `"100%"`. Percentage heights need a sized parent. |
+| `compact` | Optional dense layout with a navigation drawer, smaller tiles and no product branding. Defaults to 420px high when enabled. The standard view keeps its original CSS height. |
+| `allowFullscreen` | Opt into a native fullscreen button where supported. Expands only this component, switches to the standard layout and retains the current view, search and selection. The browser or the exit button restores the panel. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |
 

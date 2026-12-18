@@ -176,5 +176,8 @@
   "complete": "Complete",
   "cancelled": "Cancelled",
   "failed": "Failed",
-  "readOnly": "Read only"
+  "readOnly": "Read only",
+  "enterFullscreen": "Enter fullscreen",
+  "exitFullscreen": "Exit fullscreen",
+  "fullscreenFailed": "Fullscreen is unavailable here."
 }

@@ -9,10 +9,18 @@ import {
   X,
   Menu,
   Globe,
+  Maximize,
+  Minimize,
 } from "lucide-react";
 import { useDrive } from "./controller";
 import { Icon } from "./shared";
-export function Header() {
+export function Header({
+  fullscreen,
+  toggleFullscreen,
+}: {
+  fullscreen: boolean;
+  toggleFullscreen?: () => void;
+}) {
   const {
     t,
 
@@ -129,6 +137,13 @@ export function Header() {
             {mode === "organize" ? <Check /> : <Columns2 />}
             {t(mode === "organize" ? "done" : "organize")}
           </button>
+        )}
+        {toggleFullscreen && (
+          <Icon
+            icon={fullscreen ? Minimize : Maximize}
+            label={t(fullscreen ? "exitFullscreen" : "enterFullscreen")}
+            onClick={toggleFullscreen}
+          />
         )}
       </div>
     </header>

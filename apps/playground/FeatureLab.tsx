@@ -5,6 +5,7 @@ import type { Language } from "./examplePanels";
 const labels = {
   en: {
     features: "File features",
+    compact: "Compact panel",
     favorites: "Favorites",
     tags: "Tags",
     colors: "Colors",
@@ -20,6 +21,7 @@ const labels = {
   },
   ko: {
     features: "파일 기능",
+    compact: "작은 패널",
     favorites: "즐겨찾기",
     tags: "태그",
     colors: "색상",
@@ -39,6 +41,7 @@ const switches = ["favorites", "tags", "colors", "trash"] as const;
 export function FeatureLab({ language }: { language: Language }) {
   const text = labels[language];
   const [features, configure] = useState<FileFeatures>({});
+  const [compact, setCompact] = useState(false);
   const [access, setAccess] = useState("edit");
   const [data, setData] = useState("studio");
   return (
@@ -76,10 +79,20 @@ export function FeatureLab({ language }: { language: Language }) {
             <option value="photos">{text.photos}</option>
           </select>
         </label>
+        <label>
+          {text.compact}
+          <input
+            type="checkbox"
+            checked={compact}
+            onChange={(e) => setCompact(e.target.checked)}
+          />
+        </label>
         <p>{text.hint}</p>
         <pre dir="ltr">
           {[
             "<FileBrowser",
+            "  allowFullscreen",
+            compact ? "  compact height={420}" : "",
             "  initialFiles={" + data + "}",
             '  datasetKey="' + data + '"',
             '  locale="' + language + '"',
@@ -100,6 +113,9 @@ export function FeatureLab({ language }: { language: Language }) {
         </pre>
       </div>
       <FileBrowser
+        allowFullscreen
+        compact={compact}
+        height={compact ? 420 : undefined}
         initialFiles={data === "studio" ? initial : photos}
         datasetKey={data}
         locale={language}

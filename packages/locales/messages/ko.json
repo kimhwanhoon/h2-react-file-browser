@@ -158,5 +158,8 @@
   "complete": "완료",
   "cancelled": "취소됨",
   "failed": "실패",
-  "readOnly": "읽기 전용"
+  "readOnly": "읽기 전용",
+  "enterFullscreen": "전체 화면 보기",
+  "exitFullscreen": "전체 화면 종료",
+  "fullscreenFailed": "여기서는 전체 화면을 사용할 수 없습니다."
 }

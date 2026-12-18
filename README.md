@@ -10,7 +10,7 @@ Pass entries through `initialFiles` and observe edits with `onFilesChange`. The 
 
 ## Install in another React 19 app
 
-The release candidate is available as a local archive. Run `pnpm check:packages` in this repository and copy `dist/packages/h2-react-file-browser-1.0.0.tgz` into your app. Install it with `pnpm add ./h2-react-file-browser-1.0.0.tgz`. After npm publication the registry command will be `pnpm add h2-react-file-browser`.
+Install from [npm](https://www.npmjs.com/package/h2-react-file-browser) with `pnpm add h2-react-file-browser`. To test a local build, run `pnpm check:packages` and install the generated `dist/packages/h2-react-file-browser-1.0.0.tgz` instead.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -68,6 +68,16 @@ To contribute, pick an issue, branch from main and follow [the working agreement
 In **Configure**, check that each switch announces its name, role and state. Use Space to turn off Trash and check the sidebar and item menu. In Korean, turn off Tags and verify both switches announce the off state. Check that the collection and access selectors announce their selected values. In read-only mode open a file, change the preview and return to the same button. Repeat with VoiceOver in Safari or NVDA in Firefox and record versions and findings in the issue.
 
 The virtual reader initially announced checked for two switches that were off. Explicit switch state corrected both transcripts. The automated test reads the configuration panel with Guidepup and checks browser roles. It cannot verify spoken output on a physical device.
+
+## Embed a small panel
+
+```tsx
+<FileBrowser initialFiles={entries} compact height={360} allowFullscreen />
+```
+
+The panel fills its parent’s width. Compact mode moves folders into a navigation drawer and uses 420px of height by default. Pass a number in pixels or a CSS height such as `"55vh"`. The optional fullscreen button expands this instance without losing the current folder, search or selection. It appears when the browser supports fullscreen and the page allows it. Embedded frames may need `allow="fullscreen"`.
+
+Try **Configure → Compact panel** in the offline examples. Run `node scripts/embed.mjs` to test small layouts alongside another instance.
 
 ## Embed in a workspace app
 
@@ -253,7 +263,7 @@ Chromium 153, Firefox 155 and WebKit 26.6 passed keyboard search, Quick Look, pr
 
 WebKit lost focus when Quick Look attempted to focus its contents before opening the dialog. Focus now moves after opening. Full preview restores the original file button, including after scrolling a virtual list. Selection counts and preview names have live regions. The list exposes partial selection and the sidebar marks the active location.
 
-The test checks accessible names, roles and states in all three engines and inspects checked state and live announcements in Chromium’s accessibility tree. Physical devices and spoken output with VoiceOver or NVDA still need manual review. These checks cover specific journeys and do not certify WCAG conformance.
+The test checks accessible names, roles and states in all three engines and inspects checked state and live announcements in Chromium’s accessibility tree. The [Safari and VoiceOver review](https://github.com/kimhwanhoon/h2-react-file-browser/issues/26) covers English and Korean controls. Physical touch devices and NVDA were outside that review. These checks cover specific journeys and do not certify WCAG conformance.
 
 ## Packed consumer and bundle sizes
 
@@ -264,9 +274,9 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 | Entry | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
 | `h2-react-file-browser/core` | 5,744 | 2,494 |
-| `h2-react-file-browser/locales` | 13,354 | 4,558 |
-| `h2-react-file-browser` | 95,523 | 32,837 |
-| `h2-react-file-browser/style.css` | 103,764 | 62,285 |
+| `h2-react-file-browser/locales` | 13,714 | 4,640 |
+| `h2-react-file-browser` | 97,719 | 33,474 |
+| `h2-react-file-browser/style.css` | 105,713 | 62,688 |
 
 Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The demo and sample images are excluded.
 

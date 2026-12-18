@@ -254,7 +254,10 @@ export function Library() {
               )}
               {!toolbar?.hidden?.includes("create") && (
                 <button
-                  className="outline"
+                  type="button"
+                  className="outline compact-action"
+                  title={t("newFolder")}
+                  aria-label={t("newFolder")}
                   onClick={() => show({ type: "create" })}
                 >
                   <FolderPlus />
@@ -263,7 +266,10 @@ export function Library() {
               )}
               {!toolbar?.hidden?.includes("upload") && (
                 <button
-                  className="primary"
+                  type="button"
+                  className="primary compact-action"
+                  title={t("upload")}
+                  aria-label={t("upload")}
                   onClick={() => input.current?.click()}
                 >
                   <Upload />

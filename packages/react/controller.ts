@@ -72,6 +72,9 @@ export interface FileBrowserProps extends ProgressProps {
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
   className?: string;
+  height?: number | string;
+  compact?: boolean;
+  allowFullscreen?: boolean;
 }
 
 export type DialogState =
@@ -279,7 +282,14 @@ export function useFileBrowser({
       target?.focus({ preventScroll: true });
       return !!target;
     };
-    if (restore()) return;
+    if (restore()) {
+      // Safari can return focus to the preview container during teardown.
+      // Retry only while the root still owns focus, never after Tab moves it.
+      const frame = requestAnimationFrame(() => {
+        if (document.activeElement === root) restore();
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     // The virtual window can mount the original row after the scroll event.
     root.focus({ preventScroll: true });
     const observer = new MutationObserver(() => {
