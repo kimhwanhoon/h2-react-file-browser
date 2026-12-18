@@ -16,7 +16,7 @@ for (const file of readdirSync(directory).filter((name) =>
     Intl.getCanonicalLocales(file.slice(0, -5));
     const messages = JSON.parse(readFileSync(new URL(file, directory), "utf8"));
     assert.ok(messages.languageName);
-    if (file === "ko.json")
+    if (["ko", "ja", "zh-CN", "es", "fr", "de"].includes(file.slice(0, -5)))
       assert.deepEqual(
         Object.keys(messages).sort(),
         Object.keys(catalogs.en).sort(),
@@ -56,5 +56,31 @@ test("status and retry labels follow the host locale", () => {
       ["loadingFiles", "loadError", "retry"].map((key) => t(key)),
       labels,
     );
+  }
+});
+test("optional languages preserve file names and format counts, dates and sizes", () => {
+  assert.deepEqual(Object.keys(catalogs), ["en", "ko"]);
+  for (const code of ["ja", "zh-CN", "es", "fr", "de"]) {
+    const pack = JSON.parse(
+      readFileSync(new URL(code + ".json", directory), "utf8"),
+    );
+    const api = createI18n(code, { [code]: pack });
+    assert.equal(api.language, code);
+    assert.ok(api.t("selectItem", { name: "旅行.AVI" }).includes("旅行.AVI"));
+    assert.equal(
+      api.stamp(0),
+      new Intl.DateTimeFormat(code, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }).format(0),
+    );
+    assert.ok(api.bytes(1536).includes(api.number(1.5)));
+    assert.ok(api.t("fileCount", { count: 2 }).includes(api.number(2)));
+    if (["fr", "es", "de"].includes(code))
+      assert.notEqual(
+        api.t("fileCount", { count: 1 }).replace("1", ""),
+        api.t("fileCount", { count: 2 }).replace("2", ""),
+      );
   }
 });

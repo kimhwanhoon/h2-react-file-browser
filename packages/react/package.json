@@ -8,6 +8,7 @@
     "./style.css": "./style.css",
     "./core": "./core.ts",
     "./locales": "./locales.ts",
+    "./locales/*": "./locale-*.ts",
     "./logo.svg": "./assets/h2.svg"
   },
   "dependencies": {

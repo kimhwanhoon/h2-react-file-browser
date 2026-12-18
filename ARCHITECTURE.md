@@ -17,7 +17,7 @@ flowchart TD
 | Module | Responsibility |
 | --- | --- |
 | [Core](packages/core/index.ts) | Entry and query types, visibility, selection, name validation, updates, move and restore. Pure data operations can run under Node. |
-| [Locales](packages/locales/index.ts) | English and Korean catalogs, fallback, message interpolation, locale-aware dates, counts and file sizes. |
+| [Locales](packages/locales/index.ts) | Default English and Korean catalogs, optional locale modules, fallback, message interpolation, locale-aware dates, counts and file sizes. |
 | [React entry](packages/react/index.ts) | Public component and host types. [Controller](packages/react/controller.ts) owns in-memory state, navigation, previous snapshot and event handlers. |
 | [Browser helpers](packages/react/browser.ts) | Object URLs for imported files and sampled image colors. |
 | [Playground](apps/playground/main.tsx) | Example data, language persistence, document title and language, global shortcuts, demo messaging. |
@@ -55,7 +55,7 @@ export function Gallery() {
 | `initialFiles` | Readonly entry array, initially empty by default. The manager owns subsequent edits. |
 | `defaultView` | Initial library layout, one of `grid` (default), `list` and `columns`. |
 | `locale`, `onLocaleChange` | Omit both for internal language selection. Pass both for a controlled language. A fixed locale on its own hides the selector. |
-| `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. |
+| `translations` | Additional catalogs keyed by BCP 47 code. Supply a native `languageName`. Missing keys fall back to English. Import the default export of a locales/ja, locales/zh-CN, locales/es, locales/fr or locales/de subpath for a complete optional catalog. The package builds each module separately. |
 | `onFileOpen` | Receives the entry when a file opens through the open command. Stepping through previews only changes focus. |
 | `onFileAction` | Receives one typed proposed action per effective command, followed by `onFilesChange` with the same snapshot. No events for no-ops, blocked transfers or staging the clipboard. |
 | `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |

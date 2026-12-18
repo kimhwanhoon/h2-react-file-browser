@@ -42,7 +42,25 @@ export function createI18n(requested: string, available: Catalogs = catalogs) {
       return typeof value === "number" ? number(value) : value;
     });
   }
+  // Preserve the original English and Korean byte labels.
+  const units =
+    language === "en" || language === "ko"
+      ? null
+      : ["byte", "kilobyte", "megabyte"].map(
+          (unit, index) =>
+            new Intl.NumberFormat(language, {
+              style: "unit",
+              unit,
+              unitDisplay: "short",
+              minimumFractionDigits: index ? 1 : 0,
+              maximumFractionDigits: index ? 1 : 0,
+            }),
+        );
   function bytes(size = 0) {
+    if (units) {
+      const index = size < 1024 ? 0 : size < 1048576 ? 1 : 2;
+      return units[index].format(size / 1024 ** index);
+    }
     if (size < 1024) return number(size) + " B";
     if (size < 1048576) return sizes.format(size / 1024) + " KB";
     return sizes.format(size / 1048576) + " MB";

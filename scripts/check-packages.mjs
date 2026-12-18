@@ -61,11 +61,23 @@ try {
       writeFileSync(path, source);
     }
   }
-  cpSync("packages/locales/messages", join(declarations, "locales/messages"), {
-    recursive: true,
-  });
+  // Only the English messages define the public MessageKey type.
+  mkdirSync(join(declarations, "locales/messages"), { recursive: true });
+  cpSync(
+    "packages/locales/messages/en.json",
+    join(declarations, "locales/messages/en.json"),
+  );
+  const packsByLocale = Object.fromEntries(
+    readdirSync("packages/react")
+      .filter((name) => /^locale-[\w-]+\.ts$/.test(name))
+      .map((name) => [
+        "locales/" + name.slice(7, -3),
+        "packages/react/" + name,
+      ]),
+  );
   await build({
     entryPoints: {
+      ...packsByLocale,
       index: "packages/react/index.ts",
       core: "packages/react/core.ts",
       locales: "packages/react/locales.ts",
@@ -96,6 +108,13 @@ try {
   for (const entry of ["index", "core", "locales"]) {
     pkg.exports[entry === "index" ? "." : "./" + entry] = {
       types: "./types/react/" + entry + ".d.ts",
+      import: "./" + entry + ".js",
+    };
+  }
+  delete pkg.exports["./locales/*"];
+  for (const entry of Object.keys(packsByLocale)) {
+    pkg.exports["./" + entry] = {
+      types: "./types/react/locale-" + entry.slice(8) + ".d.ts",
       import: "./" + entry + ".js",
     };
   }
@@ -135,7 +154,7 @@ try {
   );
   assert(
     contents.every((path) =>
-      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
+      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|locales\/[\w-]+|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
         path,
       ),
     ),
@@ -185,10 +204,13 @@ try {
  import {FileBrowser,createDropChannel,type FileBrowserProps,type Branding,type HeaderOptions,type FileAction} from "h2-react-file-browser";
  import {type Entry,visibleEntries} from "h2-react-file-browser/core";
  import {createI18n} from "h2-react-file-browser/locales";
+ import ja from "h2-react-file-browser/locales/ja";
+ import zh from "h2-react-file-browser/locales/zh-CN";
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
  const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
  const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
  const alternatives: FileBrowserProps[]=[
+ {translations:{ja,"zh-CN":zh},locale:"ja"},
  {files,bulkRename:true,lazyFolders:{canLoad:f=>!!f.folder,load:async()=>[],onLoaded:()=>{}},
  pagination:{page:1,hasMore:true,onRequest:r=>r.folderId},
  versionHistory:f=>({versions:[{id:f.id,date:1,author:"Jo",size:5}],onRestore:v=>{void v.id}}),
@@ -244,6 +266,19 @@ try {
     ],
     app,
   );
+  for (const path of Object.keys(packsByLocale)) {
+    run(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        'import pack from "h2-react-file-browser/' +
+          path +
+          '"; if(!pack.languageName || !pack.root) throw Error("missing catalog")',
+      ],
+      app,
+    );
+  }
   const output = join(app, "consumer.cjs");
   const { metafile } = await build({
     entryPoints: [entry],
@@ -281,7 +316,8 @@ try {
     "h2-react-file-browser/style.css",
   ]) {
     const css = pkg.endsWith(".css");
-    const { outputFiles } = await build({
+    const { outputFiles, metafile } = await build({
+      metafile: true,
       stdin: {
         resolveDir: app,
         contents: css
@@ -297,6 +333,12 @@ try {
       target: "es2022",
       loader: { ".woff2": "dataurl", ".svg": "dataurl" },
     });
+    assert(
+      !Object.keys(metafile.inputs).some((path) =>
+        path.includes("/h2-react-file-browser/locales/"),
+      ),
+      "Optional language in default bundle",
+    );
     const data = outputFiles[0].contents;
     assert.ok(data.length);
     if (css)
