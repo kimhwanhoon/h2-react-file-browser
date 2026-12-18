@@ -1,4 +1,9 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import {
+  useImperativeHandle,
+  useEffect,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Upload, Check, X, Undo2 } from "lucide-react";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
 import { Icon } from "./shared";
@@ -15,6 +20,7 @@ export function FileBrowser(props: FileBrowserProps) {
 }
 function BrowserInstance(props: FileBrowserProps) {
   const drive = useFileBrowser(props);
+  useImperativeHandle(props.ref, () => drive.handle);
   const resolved = useAppearance(drive.appearance);
   const {
     t,

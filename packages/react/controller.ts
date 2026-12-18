@@ -63,7 +63,15 @@ export interface HeaderOptions {
   appearance?: boolean;
   organize?: boolean;
 }
+export interface FileBrowserHandle {
+  navigateTo: (id: string) => boolean;
+  openPreview: (id: string) => boolean;
+  selectAll: () => boolean;
+  clearSelection: () => boolean;
+  focusSearch: () => boolean;
+}
 export interface FileBrowserProps extends ProgressProps {
+  ref?: React.Ref<FileBrowserHandle>;
   currentFolderId?: string;
   onFolderChange?: (id: string) => void;
   selectedIds?: readonly string[];
@@ -1067,7 +1075,39 @@ export function useFileBrowser({
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   });
+  const ready = !disabled && status === "ready" && !modal;
+  const handle: FileBrowserHandle = {
+    navigateTo(id) {
+      if (!ready || resolvePlace(id) !== id) return false;
+      if (mode !== "library") switchMode("library");
+      go(id);
+      return true;
+    },
+    openPreview(id) {
+      const item = files.find((x) => x.id === id);
+      if (!ready || !item) return false;
+      open(item);
+      return true;
+    },
+    selectAll() {
+      if (!ready || mode === "preview") return false;
+      setSelected(selectable.map((x) => x.id));
+      return true;
+    },
+    clearSelection() {
+      if (!ready) return false;
+      setSelected([]);
+      return true;
+    },
+    focusSearch() {
+      if (!ready || !controls.search || !search.current) return false;
+      search.current.focus();
+      search.current.select();
+      return true;
+    },
+  };
   const drive = {
+    handle,
     ...i18n,
     controls,
     features,

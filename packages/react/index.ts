@@ -24,6 +24,7 @@ export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
 export type {
   Layout,
+  FileBrowserHandle,
   FileBrowserProps,
   FileFeatures,
   Branding,

@@ -66,3 +66,31 @@ root.render(<App/>);`,
     ]);
   },
 );
+await scenario(
+  "imperative handle",
+  `import {createRef} from "react";
+const ref=createRef();window.api=ref;
+root.render(<><FileBrowser ref={ref} initialFiles={files}/><FileBrowser initialFiles={files}/></>);`,
+  async (page, root, button) => {
+    const run = (fn, arg) =>
+      page.evaluate(([f, id]) => window.api.current[f](id), [fn, arg]);
+    assert.equal(await run("navigateTo", "missing"), false);
+    await run("selectAll");
+    await root.locator(".selection").waitFor();
+    assert.equal(
+      await page.locator(".h2fb").last().locator(".picked").count(),
+      0,
+    );
+    await run("clearSelection");
+    await root.locator(".selection").waitFor({ state: "hidden" });
+    await run("navigateTo", "folder");
+    await root.getByText("Child.jpg").waitFor();
+    assert.equal(await run("openPreview", "a"), false);
+    await run("openPreview", "c");
+    await root.locator(".viewer-bar").waitFor();
+    await page.keyboard.press("Escape");
+    await root.locator(".card").waitFor();
+    await run("focusSearch");
+    await root.locator(".search input:focus").waitFor();
+  },
+);

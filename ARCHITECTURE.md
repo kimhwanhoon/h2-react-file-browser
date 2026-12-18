@@ -71,6 +71,7 @@ export function Gallery() {
 | `disabled` | Make the manager inert and suspend keyboard listeners. |
 | `datasetKey` | Change this stable string or number to reset the entire instance when replacing a dataset, including when IDs overlap. |
 | Controlled view state | Bind any subset of currentFolderId, selectedIds, view, searchQuery and sort. Corresponding callbacks report UI requests. Supplied values remain authoritative, with missing folders resolved to root and stale selections excluded. |
+| ref | FileBrowserHandle targets one instance. Commands return false when unavailable. A true result signals a request and the host still owns any controlled values. |
 | `settings` | Omit for the original Appearance dialog, pass `false` to remove it or `SettingsOptions` for ordered controls, custom React sections or a replacement body. `SettingsContext` exposes per-instance values, setters and `close()`. The host owns persistence. |
 | `sidebar` | `false` removes navigation, the splitter and drawer trigger. A React element replaces sidebar content. `SidebarOptions` selects sections, links, initial width, collapsing, host content, storage usage and the active custom ID. Visibility is independent of file capabilities. |
 | `branding` | Optional `Branding`. Pass `{ logo, name }`, a React element, or `false`. A logo can be a URL or React element. Omission keeps the corresponding default. Use `null` to remove one part. |
