@@ -127,3 +127,28 @@ root.render(<FileBrowser initialFiles={files} uploadOptions={{accept:[".txt","im
     assert.deepEqual(await page.evaluate(() => window.errors[1]), ["type"]);
   },
 );
+await scenario(
+  "picker",
+  `function App(){
+ const [kind,set]=useState("both");
+ return <><button id="kind" onClick={()=>set("folder")}>Switch</button><FileBrowser initialFiles={files} mode="picker" multiple maxSelection={2} selectionMode={kind} accept={["image/*"]} onConfirm={rows=>window.result=rows.map(x=>x.id)} onCancel={()=>window.cancelled=true}/></>
+}root.render(<App/>);`,
+  async (page, root, button) => {
+    assert.equal(await button("Select").isDisabled(), true);
+    assert.equal(await root.locator("input[type=file]").count(), 0);
+    await root.locator('[data-entry="a"] .card').click();
+    assert.equal(await button("Select").isDisabled(), true);
+    await root.locator('[data-entry="b"] .card').click();
+    await root.locator('[data-entry="folder"] .check').press("Enter");
+    await button("Select").click();
+    assert.deepEqual(await page.evaluate(() => window.result), ["b", "folder"]);
+    await page.locator("#kind").click();
+    await button("Select").click();
+    assert.deepEqual(await page.evaluate(() => window.result), ["folder"]);
+    await root.locator(".folder-card button").first().click();
+    await root.getByText("Child.jpg").waitFor();
+    assert.equal(await button("Select").isDisabled(), true);
+    await button("Cancel").press("Enter");
+    assert.equal(await page.evaluate(() => window.cancelled), true);
+  },
+);

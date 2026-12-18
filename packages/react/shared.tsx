@@ -218,11 +218,12 @@ export function FolderCard({
   );
 }
 export function Select({ item }: { item: Entry }) {
-  const { t, selected, activate } = useDrive();
+  const { t, selected, activate, eligible } = useDrive();
   return (
     <button
       className="check"
       role="checkbox"
+      disabled={!eligible(item)}
       aria-label={t("selectItem", { name: item.name })}
       aria-checked={selected.includes(item.id)}
       onClick={(e) => activate(item, e, true)}
@@ -252,10 +253,14 @@ export function Rows() {
     setSelected,
     activate,
     entryProps,
-    selectable,
+    choices: selectable,
+    limit,
   } = useDrive();
   const selectedIds = new Set(selected);
-  const all = selectable.every((x) => selectedIds.has(x.id));
+  const all =
+    selected.length > 0 &&
+    (selected.length >= limit ||
+      selectable.every((x) => selectedIds.has(x.id)));
   return (
     <div className="rows">
       <div className="row columns">

@@ -41,6 +41,7 @@ import { imported, newEntryId } from "./browser";
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuAction } from "./extensions";
 import {
+  accepts,
   validateFiles,
   type UploadOptions,
   type UploadRejection,
@@ -77,6 +78,13 @@ export interface FileBrowserHandle {
 }
 export interface FileBrowserProps extends ProgressProps {
   ref?: React.Ref<FileBrowserHandle>;
+  mode?: "browser" | "picker";
+  selectionMode?: "file" | "folder" | "both";
+  multiple?: boolean;
+  maxSelection?: number;
+  accept?: readonly string[];
+  onConfirm?: (files: Entry[]) => void;
+  onCancel?: () => void;
   uploadOptions?: UploadOptions;
   onUploadRejected?: (errors: UploadRejection[]) => void;
   currentFolderId?: string;
@@ -155,6 +163,13 @@ function useBoundValue<T>(
   return [current, change] as const;
 }
 export function useFileBrowser({
+  mode: variant,
+  selectionMode = "file",
+  multiple = false,
+  maxSelection,
+  accept,
+  onConfirm,
+  onCancel,
   uploadOptions,
   onUploadRejected,
   currentFolderId,
@@ -172,7 +187,7 @@ export function useFileBrowser({
   features: options,
   header,
   settings,
-  readOnly = false,
+  readOnly: locked = false,
   disabled = false,
   files: controlledFiles,
   status = "ready",
@@ -207,6 +222,8 @@ export function useFileBrowser({
       settings !== false && header !== false && header?.appearance !== false,
     organize: header !== false && header?.organize !== false,
   };
+  const picker = variant === "picker";
+  const readOnly = locked || picker;
   const canEdit = !readOnly && !disabled && status === "ready";
   const [appearance, setAppearance] = useState<Appearance>({
     theme: defaultAppearance?.theme ?? "system",
@@ -231,7 +248,7 @@ export function useFileBrowser({
     favorites: options?.favorites ?? true,
     tags: options?.tags ?? true,
     colors: options?.colors ?? true,
-    trash: options?.trash ?? true,
+    trash: !picker && (options?.trash ?? true),
   };
   const labels = features.tags ? i18n.labels : [];
   function allowed(id: string) {
@@ -363,9 +380,41 @@ export function useFileBrowser({
     selectedIds === undefined
       ? localSelection
       : Array.from(new Set(selectedIds));
-  const selected = retainVisible(rawSelection, selectable);
+  const limit = picker
+    ? Math.max(
+        0,
+        Math.floor(Math.min(multiple ? Infinity : 1, maxSelection ?? Infinity)),
+      )
+    : Infinity;
+  function eligible(item: Entry) {
+    return (
+      !picker ||
+      (!item.deleted &&
+        (item.folder
+          ? selectionMode !== "file"
+          : selectionMode !== "folder" &&
+            accepts(
+              item.name,
+              item.mime ?? (item.image ? "image/unknown" : undefined),
+              accept,
+            )))
+    );
+  }
+  const choices = picker ? selectable.filter(eligible) : selectable;
+  const picked = new Map(picker ? choices.map((item) => [item.id, item]) : []);
+  const selected = retainVisible(rawSelection, choices).slice(0, limit);
+  function confirm() {
+    const entries = selected.flatMap((id) => picked.get(id) ?? []);
+    if (picker && !disabled && entries.length) onConfirm?.(entries);
+  }
+  function cancel() {
+    setSelected([]);
+    onCancel?.();
+  }
   function setSelected(value: React.SetStateAction<string[]>) {
-    const next = typeof value === "function" ? value(selected) : value;
+    const requested = typeof value === "function" ? value(selected) : value;
+    const valid = picker ? requested.filter((id) => picked.has(id)) : requested;
+    const next = picker ? valid.slice(0, limit) : valid;
     if (
       next.length === rawSelection.length &&
       next.every((id, i) => rawSelection[i] === id)
@@ -676,7 +725,7 @@ export function useFileBrowser({
     // Keep view state by ID, even when the host re-creates every object.
     if (requestedPlace !== place) setPlace(place);
     const kept = selected;
-    if (rawSelection !== selected && selectedIds === undefined)
+    if (rawSelection.length !== selected.length && selectedIds === undefined)
       setSelected(kept);
     if (focus && !files.some((x) => x.id === focus)) {
       setFocus(null);
@@ -807,6 +856,17 @@ export function useFileBrowser({
     setFocus(added[0].id);
   }
   function toggle(id: string, shift: boolean, additive: boolean) {
+    if (picker) {
+      if (!picked.has(id)) return;
+      if (!multiple) {
+        setSelected(selected.includes(id) ? [] : [id]);
+        return;
+      }
+      if (!selected.includes(id) && selected.length >= limit) {
+        notify(t("pickLimit", { count: limit }));
+        return;
+      }
+    }
     if (!shift) {
       anchor.current = id;
       setSelected((s) => toggleSelection(s, id));
@@ -826,7 +886,13 @@ export function useFileBrowser({
   }
   function activate(item: Entry, e: React.MouseEvent, checkbox = false) {
     const additive = e.ctrlKey || e.metaKey;
-    if (checkbox || mode === "organize" || e.shiftKey || additive)
+    if (
+      (picker && !item.folder) ||
+      checkbox ||
+      mode === "organize" ||
+      e.shiftKey ||
+      additive
+    )
       toggle(item.id, e.shiftKey, additive);
     else open(item);
   }
@@ -852,6 +918,7 @@ export function useFileBrowser({
           e.preventDefault();
           if (e.repeat) return;
           if (
+            !picker &&
             surfaceShortcut(e.nativeEvent, false) === "quick" &&
             !e.target.closest(".check")
           )
@@ -987,6 +1054,7 @@ export function useFileBrowser({
           setSelected([]);
           search.current?.blur();
         } else if (mode === "preview") switchMode(previewOrigin);
+        else if (picker) cancel();
         else if (selected.length) clear();
         else if (query) setQuery("");
         else if (mode === "organize") switchMode("library");
@@ -1133,6 +1201,12 @@ export function useFileBrowser({
   };
   const drive = {
     handle,
+    picker,
+    eligible,
+    confirm,
+    cancel,
+    choices,
+    limit,
     ...i18n,
     controls,
     features,

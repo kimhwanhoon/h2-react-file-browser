@@ -90,6 +90,7 @@ function BrowserInstance(props: FileBrowserProps) {
         tabIndex={-1}
         inert={disabled}
         aria-disabled={disabled || undefined}
+        data-picker={drive.picker || undefined}
         data-theme={resolved.theme}
         data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
@@ -183,6 +184,21 @@ function BrowserInstance(props: FileBrowserProps) {
               <Lightbox />
             ) : (
               <Desk />
+            )}
+            {drive.picker && mode === "library" && (
+              <div className="picker-footer">
+                <strong>{t("selected", { count: selected.length })}</strong>
+                <button className="outline" onClick={drive.cancel}>
+                  {t("cancelPick")}
+                </button>
+                <button
+                  className="primary"
+                  disabled={!selected.length || !props.onConfirm}
+                  onClick={drive.confirm}
+                >
+                  {t("confirmPick")}
+                </button>
+              </div>
             )}
             {!disabled && modal && <Popup key={modal.type} modal={modal} />}
             {toast && (

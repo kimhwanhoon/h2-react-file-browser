@@ -2763,3 +2763,21 @@
     padding-top: 12px;
   }
 }
+
+.h2fb[data-picker] {
+  .picker-footer {
+    display:flex;
+    flex-shrink:0;
+    align-items:center;
+    gap:10px;
+    border-top:1px solid var(--line);
+    padding:12px clamp(10px, 3cqw, 28px);
+    background:var(--bg);
+  }
+  .picker-footer strong { margin-right:auto; font-size:13px; }
+  .picker-footer button:disabled { opacity:.45; cursor:not-allowed; }
+  .check { opacity:1; }
+  .check:disabled { opacity:.25; cursor:not-allowed; }
+  [data-entry]:has(> .check:disabled) :is(.card,.row-name) { opacity:.5; cursor:not-allowed; }
+  .toast { bottom:76px; }
+}

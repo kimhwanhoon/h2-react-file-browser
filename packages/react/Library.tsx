@@ -62,6 +62,7 @@ export function Library() {
     selectable,
     scrolling,
     setSelected,
+    picker,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files);
   return (
@@ -148,7 +149,7 @@ export function Library() {
                 </button>
               )}
             </div>
-          ) : (
+          ) : picker ? null : (
             <small className="read-only">{t("readOnly")}</small>
           )}
         </div>
@@ -214,7 +215,7 @@ export function Library() {
           !dirs.length && <Empty />
         )}
       </main>
-      {selected.length > 0 && <Selection />}
+      {!picker && selected.length > 0 && <Selection />}
     </div>
   );
 }
