@@ -35,6 +35,7 @@ import { catalogs, createI18n, type Catalogs } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
 import { usePreviewHistory } from "./previewHistory";
 import { useLazyFolders, type LazyFolders } from "./lazy";
+import type { SharingOptions } from "./Sharing";
 import type { VersionHistory } from "./Versions";
 import type { Pagination } from "./Pagination";
 import { shortcutMap, type Shortcuts } from "./shortcuts";
@@ -110,6 +111,7 @@ export interface FileBrowserProps extends ProgressProps {
   lazyFolders?: LazyFolders;
   pagination?: Pagination;
   versionHistory?: (file: Entry) => VersionHistory | undefined;
+  sharing?: (file: Entry) => SharingOptions | undefined;
   filters?: boolean | FilterOptions;
   filterValue?: FileFilters;
   onFilterChange?: (value: FileFilters) => void;
@@ -186,7 +188,7 @@ export type DialogState =
       item?: Entry;
     }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
-  | { type: "versions" | "rename" | "tag" | "quick"; item: Entry };
+  | { type: "sharing" | "versions" | "rename" | "tag" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
 interface Visit {
@@ -218,6 +220,7 @@ export function useFileBrowser({
   lazyFolders,
   pagination,
   versionHistory,
+  sharing,
   filters: filterOptions,
   filterValue: controlledFilter,
   onFilterChange,
@@ -1402,6 +1405,7 @@ export function useFileBrowser({
     },
   };
   const drive = {
+    sharing,
     versionHistory,
     pagination,
     ordering,

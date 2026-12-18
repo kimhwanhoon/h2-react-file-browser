@@ -2,6 +2,8 @@ import type { Entry } from "@h2-internal/core";
 
 export type FilePermissions = Partial<
   Record<
+    | "share"
+    | "manageAccess"
     | "versions"
     | "restoreVersion"
     | "preview"

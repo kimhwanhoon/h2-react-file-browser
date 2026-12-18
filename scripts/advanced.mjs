@@ -149,3 +149,30 @@ root.render(<App/>);`,
     await d.getByText("Locked").waitFor();
   },
 );
+await scenario(
+  "controlled access intents and host validation",
+  `window.changes=[];function Host(){
+ const [locked,set]=useState(false);window.lock=()=>set(true);
+ const roles=[{id:"viewer",label:"Viewer"},{id:"editor",label:"Editor"}];
+ return <FileBrowser files={files} getPermissions={()=>({manageAccess:!locked})} sharing={()=>({roles,link:{access:"viewer",options:roles},members:[{id:"1",name:"Anna",role:"viewer"},{id:"2",name:"Kim",role:"editor",locked:true}],onChange:async c=>{window.changes.push(c);if(c.type==="invite")return "Team only"}})}/>
+}root.render(<Host/>);`,
+  async (page, root, button) => {
+    await root.locator('[data-entry="a"] .card').click({ button: "right" });
+    await button("Manage access").click();
+    const d = root.locator("dialog");
+    await d.getByLabel("Email address").fill("hello@example.com");
+    await button("Invite").click();
+    await d.getByText("Team only").waitFor();
+    await d.getByLabel("Role for Anna").selectOption("editor");
+    await d.getByLabel("Link access").selectOption("editor");
+    await button("Remove Anna").click();
+    assert.equal(await button("Remove Kim").count(), 0);
+    assert.deepEqual(
+      await page.evaluate(() => window.changes.map((x) => x.type)),
+      ["invite", "role", "link", "remove"],
+    );
+    await page.evaluate(() => window.lock());
+    await button("Invite").waitFor({ state: "detached" });
+    assert(await d.getByLabel("Link access").isDisabled());
+  },
+);

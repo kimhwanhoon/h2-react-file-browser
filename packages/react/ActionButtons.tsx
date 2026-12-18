@@ -11,6 +11,7 @@ import {
   Pencil,
   Tag,
   Eye,
+  Users,
   History,
   ArchiveRestore,
 } from "lucide-react";
@@ -63,6 +64,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     paste,
     open,
     restore,
+    sharing,
     versionHistory,
     itemMenu,
     features,
@@ -194,6 +196,14 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       <button onClick={() => show({ type: "versions", item })}>
         <History />
         {t("versions")}
+      </button>,
+    );
+  if (single && !item.deleted && allowed(item, "share") && sharing?.(item))
+    buttons.set(
+      "sharing",
+      <button onClick={() => show({ type: "sharing", item })}>
+        <Users />
+        {t("sharing")}
       </button>,
     );
   if (!allowed(item, "preview")) {

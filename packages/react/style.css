@@ -2918,3 +2918,9 @@
   .advanced-panel .outline { padding:7px 10px; height:auto; font-size:13px; }
   .advanced-panel .advanced-rows li { gap:9px; }
 }
+.h2fb .share-panel {
+  & :is(input,select) { background:var(--bg); color:var(--ink); border:1px solid var(--line); padding:8px; border-radius:8px; min-width:0; max-width:100%; font:inherit; }
+  & input { flex:1 1 152px; }
+  & .intent-actions bdi { flex:1; min-width:75px; }
+  & label { justify-content:space-between; }
+}

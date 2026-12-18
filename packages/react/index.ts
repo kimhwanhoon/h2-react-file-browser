@@ -32,6 +32,12 @@ export type { LazyFolders } from "./lazy";
 export type { Pagination, PageRequest } from "./Pagination";
 export type { FileVersion, VersionHistory } from "./Versions";
 export type { IntentResult } from "./useIntent";
+export type {
+  AccessChoice,
+  ShareMember,
+  SharingIntent,
+  SharingOptions,
+} from "./Sharing";
 export type { FileFilters, FilterOptions, CustomFilter } from "./filters";
 export { FileBrowser } from "./FileBrowser";
 export type { FileAction } from "./actions";
