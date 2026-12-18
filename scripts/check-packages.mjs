@@ -210,7 +210,7 @@ try {
  const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
  const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
  const alternatives: FileBrowserProps[]=[
- {translations:{ja,"zh-CN":zh},locale:"ja"},
+ {translations:{ja,"zh-CN":zh},locale:"ja",direction:"auto",settings:{themeEditor:{value:{preset:"soft"},onChange:choice=>choice.primaryColor,preset:"locked"}}},
  {files,bulkRename:true,lazyFolders:{canLoad:f=>!!f.folder,load:async()=>[],onLoaded:()=>{}},
  pagination:{page:1,hasMore:true,onRequest:r=>r.folderId},
  versionHistory:f=>({versions:[{id:f.id,date:1,author:"Jo",size:5}],onRestore:v=>{void v.id}}),

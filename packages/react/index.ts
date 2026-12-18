@@ -25,6 +25,7 @@ export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
 export type { UploadOptions, UploadRejection } from "./intake";
 export type { FileColumn } from "./listColumns";
 export type { FilePermissions, PermissionResolver } from "./permissions";
+export type { ThemeChoice, ThemeEditorOptions } from "./themeEditor";
 export { themePresets } from "./theme";
 export type { BrowserTheme, ThemeColors, ThemePreset } from "./theme";
 export type { Shortcuts, ShortcutCommand } from "./shortcuts";

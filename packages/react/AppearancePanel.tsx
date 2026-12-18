@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Keyboard, Monitor, Moon, Sun, ArrowRight } from "lucide-react";
+import { ThemeControls } from "./ThemeControls";
+import type { ThemeEditorOptions } from "./themeEditor";
 import { useDrive } from "./controller";
 import { resolveAppearance, type Appearance } from "./appearance";
 
@@ -43,6 +45,7 @@ export interface SettingsSection {
   render: (context: SettingsContext) => React.ReactNode;
 }
 export type BuiltInSetting =
+  | "themeEditor"
   | "theme"
   | "reduceMotion"
   | "view"
@@ -50,12 +53,14 @@ export type BuiltInSetting =
   | "language"
   | "shortcuts";
 export interface SettingsOptions {
+  themeEditor?: boolean | ThemeEditorOptions;
   items?: readonly (BuiltInSetting | SettingsSection)[];
   render?: (context: SettingsContext) => React.ReactNode;
 }
 const classic: BuiltInSetting[] = ["theme", "reduceMotion", "shortcuts"];
 const defaults: BuiltInSetting[] = [
   "theme",
+  "themeEditor",
   "reduceMotion",
   "view",
   "thumbnailSize",
@@ -71,6 +76,7 @@ export function AppearancePanel() {
     show,
     showDemoInfo,
     resetPreferences,
+    editor,
     settings,
     layout,
     setLayout,
@@ -118,6 +124,8 @@ export function AppearancePanel() {
             </section>
           );
         switch (item) {
+          case "themeEditor":
+            return editor.enabled && <ThemeControls key={item} />;
           case "theme":
             return (
               <div

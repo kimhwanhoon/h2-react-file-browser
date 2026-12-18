@@ -70,7 +70,7 @@ function Playground() {
       translations={languages}
       locale={language}
       onLocaleChange={changeLanguage}
-      settings={{}}
+      settings={{ themeEditor: true }}
       previewHistory
       globalShortcuts
       showDemoInfo

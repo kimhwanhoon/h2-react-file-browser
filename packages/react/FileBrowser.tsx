@@ -6,7 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { resolveTheme, themeStyle } from "./theme";
+import { themeStyle } from "./theme";
 import { collectDrop } from "./intake";
 import { Upload, Check, X, Undo2 } from "lucide-react";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
@@ -90,7 +90,7 @@ function BrowserInstance(props: FileBrowserProps) {
     }
   }
   const compact = props.compact && !(enabled && fullscreen);
-  const theme = resolveTheme(props.theme);
+  const theme = drive.editor.theme;
   const height = props.height ?? (props.compact ? 420 : undefined);
   return (
     <Context.Provider value={drive}>
@@ -99,6 +99,7 @@ function BrowserInstance(props: FileBrowserProps) {
         inert={disabled}
         aria-disabled={disabled || undefined}
         data-picker={drive.picker || undefined}
+        data-tone={drive.editor.fill ? true : undefined}
         data-theme={resolved.theme}
         data-density={theme?.density}
         data-icons={theme?.iconStyle}
@@ -109,6 +110,7 @@ function BrowserInstance(props: FileBrowserProps) {
         style={
           {
             ...themeStyle(theme, resolved.theme),
+            "--theme-fill": drive.editor.fill,
             "--h2fb-height":
               typeof height === "number" ? height + "px" : height,
           } as CSSProperties & Record<`--${string}`, string | undefined>

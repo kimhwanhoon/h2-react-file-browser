@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Sort } from "@h2-internal/core";
+import { readChoice, type ThemeChoice } from "./themeEditor";
 import type { Appearance } from "./appearance";
 import type { Layout } from "./controller";
 
@@ -8,6 +9,7 @@ export interface Preferences {
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem">;
 }
 interface Values extends Partial<Appearance> {
+  style?: ThemeChoice;
   locale?: string;
   view?: Layout;
   sort?: Sort;
@@ -20,7 +22,7 @@ export function readPreferences(adapter?: Preferences): Values {
   try {
     const data = JSON.parse(adapter.storage.getItem(adapter.key) ?? "null");
     if (data?.version !== 1) return {};
-    const result: Values = {};
+    const result: Values = { style: readChoice(data.style) };
     if (["dark", "light", "system"].includes(data.theme))
       result.theme = data.theme;
     if (typeof data.reduceMotion === "boolean")

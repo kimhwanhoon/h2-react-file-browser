@@ -58,6 +58,7 @@ import {
 } from "./intake";
 import { useListColumns, type FileColumn } from "./listColumns";
 import { permissionChecks, type PermissionResolver } from "./permissions";
+import { useThemeEditor } from "./themeEditor";
 import type { BrowserTheme, ThemePreset } from "./theme";
 import {
   activeFilters,
@@ -259,6 +260,7 @@ export function useFileBrowser({
   features: options,
   header,
   settings,
+  theme,
   readOnly: locked = false,
   disabled = false,
   files: controlledFiles,
@@ -418,7 +420,13 @@ export function useFileBrowser({
     if (previousWidth.current !== width) setSidebar(width);
     previousWidth.current = width;
   }, [width]);
+  const editor = useThemeEditor(
+    theme,
+    settings && settings.themeEditor,
+    saved.style,
+  );
   const clearPreferences = useSavePreferences(preferences, {
+    style: editor.persisted,
     theme: appearance.theme,
     reduceMotion: appearance.reduceMotion,
     locale: locale === undefined ? localLanguage : undefined,
@@ -430,6 +438,7 @@ export function useFileBrowser({
   });
   function resetPreferences() {
     if (!clearPreferences()) return false;
+    editor.reset();
     changeAppearance({ ...defaults });
     if (locale === undefined && localLanguage !== "en") changeLanguage("en");
     if (hostSort === undefined) setSort(0);
@@ -1478,6 +1487,7 @@ export function useFileBrowser({
     toolbar,
     itemMenu,
     resetPreferences: preferences?.key ? resetPreferences : undefined,
+    editor,
     settings: settings || undefined,
     settingsTitle: settings ? t("settings") : t("appearance"),
     appearance,

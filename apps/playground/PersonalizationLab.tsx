@@ -3,6 +3,7 @@ import {
   FileBrowser,
   themePresets,
   type ThemePreset,
+  type ThemeChoice,
   type Preferences,
 } from "h2-react-file-browser";
 import type { Language } from "./examplePanels";
@@ -23,7 +24,8 @@ export function PersonalizationLab({
   onLanguage: (value: Language) => void;
 }) {
   const ko = language === "ko";
-  const [preset, setPreset] = useState<ThemePreset>("soft");
+  const [choice, setChoice] = useState<ThemeChoice>({});
+  const preset = choice.preset ?? "soft";
   const [rtl, setRTL] = useState(false);
   const [preferences] = useState(panelPreferences);
   const names: Record<ThemePreset, string> = ko
@@ -49,7 +51,7 @@ export function PersonalizationLab({
           {(Object.keys(themePresets) as ThemePreset[]).map((name) => (
             <button
               key={name}
-              onClick={() => setPreset(name)}
+              onClick={() => setChoice({ preset: name })}
               aria-pressed={preset === name}
             >
               <span
@@ -73,11 +75,11 @@ export function PersonalizationLab({
       </p>
       <FileBrowser
         initialFiles={initial}
-        theme={preset}
+        theme="soft"
         locale={language}
         onLocaleChange={(code) => onLanguage(code === "ko" ? "ko" : "en")}
         direction={rtl ? "rtl" : "ltr"}
-        settings={{}}
+        settings={{ themeEditor: { value: choice, onChange: setChoice } }}
         preferences={preferences}
         shortcuts={{ help: "F2" }}
         filters
