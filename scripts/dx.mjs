@@ -526,6 +526,20 @@ root.render(<Host/>);`,
 
       await (await openConfirmation("Beta.png")).click();
       await root.locator('[data-entry="b"][data-delete-pending]').waitFor();
+      const alpha = root.locator('[data-entry="a"] .card');
+      await alpha.press("Space");
+      const quick = root.locator("dialog.quick-dialog");
+      await quick.waitFor();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await quick.getAttribute("aria-label"), "Alpha.txt");
+      await page.keyboard.press("Escape");
+      await alpha.click();
+      const viewer = root.locator(".viewer-bar");
+      await viewer.waitFor();
+      await page.keyboard.press("ArrowRight");
+      assert.match(await viewer.innerText(), /Alpha.txt/);
+      assert.match(await viewer.innerText(), /1 \/ 1/);
+      await page.keyboard.press("Escape");
       assert.deepEqual(await page.evaluate(() => window.calls), [
         "folder",
         "b",

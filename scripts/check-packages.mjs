@@ -105,6 +105,11 @@ try {
     access: "public",
     registry: "https://registry.npmjs.org/",
   };
+  writeFileSync(join(declarations, "react", "style-css.d.ts"), "export {};\n");
+  pkg.exports["./style.css"] = {
+    types: "./types/react/style-css.d.ts",
+    default: "./style.css",
+  };
   pkg.types = "./types/react/index.d.ts";
   pkg.main = "./index.js";
   for (const entry of ["index", "core", "locales", "motion", "headless"]) {
@@ -132,6 +137,7 @@ try {
     "README.md",
     "notices.txt",
     "style.css",
+    "types/react/style-css.d.ts",
     "index.js",
     "types/react/index.d.ts",
     "assets/h2.svg",
@@ -211,7 +217,7 @@ try {
  import zh from "h2-react-file-browser/locales/zh-CN";
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
  const brand: Branding = {logo:<img src="/studio.svg" alt="" />,name:"Studio Drive"};
- const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false};
+ const header: HeaderOptions = {search:false,language:false,appearance:false,organize:false,commands:false,history:false};
  const alternatives: FileBrowserProps[]=[
  {translations:{ja,"zh-CN":zh},locale:"ja",direction:"auto",settings:{themeEditor:{value:{preset:"soft"},onChange:choice=>choice.primaryColor,preset:"locked"}}},
  {files,bulkRename:true,lazyFolders:{canLoad:f=>!!f.folder,load:async()=>[],onLoaded:()=>{}},
@@ -230,7 +236,7 @@ try {
  {sidebar:false,settings:false},
  {sidebar:{collapsible:true,sections:["navigation",{id:"s",label:"Team",items:[{id:"a",label:"A",onClick:id=>id.toUpperCase()}]}]},
   settings:{items:["theme",{id:"custom",label:"Custom",render:({close})=><button onClick={close}>Close</button>}]}},
- {previewHistory:true},{branding:<strong>Studio</strong>},{branding:false,header:false},{branding:{logo:"/brand.svg"}}];
+ {previewHistory:true,fileOpenMode:"host",onFileOpen:entry=>entry.id},{branding:<strong>Studio</strong>},{branding:false,header:false},{branding:{logo:"/brand.svg"}}];
  // @ts-expect-error Header toggles have boolean values.
  const invalidHeader: FileBrowserProps = {header:{search:"hidden"}};
  const props: FileBrowserProps={branding:brand,header,files:visibleEntries(files,{place:"root",query:"",sort:"name",language:"en"}),
@@ -260,6 +266,25 @@ try {
       "react-jsx",
       "--resolveJsonModule",
       entry,
+    ],
+    app,
+  );
+  const stylesheet = join(app, "stylesheet.ts");
+  writeFileSync(stylesheet, 'import "h2-react-file-browser/style.css";\n');
+  run(
+    process.execPath,
+    [
+      tsc,
+      "--noEmit",
+      "--strict",
+      "--noUncheckedSideEffectImports",
+      "--target",
+      "es2022",
+      "--module",
+      "esnext",
+      "--moduleResolution",
+      "bundler",
+      stylesheet,
     ],
     app,
   );

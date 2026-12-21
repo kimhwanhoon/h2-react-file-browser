@@ -142,7 +142,8 @@ export function Popup({ modal }: { modal: DialogState }) {
         top = Math.max(0, panel?.top ?? 0) + 8,
         right = Math.min(view.innerWidth, panel?.right ?? Infinity) - 8,
         bottom = Math.min(view.innerHeight, panel?.bottom ?? Infinity) - 8;
-      const room = Math.max(120, bottom - top);
+      const room = Math.max(0, bottom - top);
+      dialog.style.maxWidth = Math.max(0, right - left) + "px";
       dialog.style.maxHeight = room + "px";
       // Layout sizes ignore the entrance animation's transform.
       const width = dialog.offsetWidth,
@@ -171,31 +172,54 @@ export function Popup({ modal }: { modal: DialogState }) {
     const panel = dialog.closest(".h2fb");
     if (panel) observer.observe(panel);
     const doc = dialog.ownerDocument;
-    function swallow(e: Event) {
+    const trigger = opener.current;
+    let triggerPress: number | undefined;
+    function onTrigger(target: EventTarget | null) {
+      return (
+        trigger instanceof HTMLButtonElement &&
+        target instanceof Node &&
+        trigger.contains(target)
+      );
+    }
+    function toggleOff(e: MouseEvent) {
+      if (!onTrigger(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
+      close();
     }
     function dismiss(e: Event) {
       const target = e.target instanceof Node ? e.target : null;
       if (!popover || (target && dialog?.contains(target))) return;
-      const trigger = opener.current;
-      // Pressing the invoking button again closes the menu instead of reopening it.
+      // Keep focus in the menu until the trigger click completes. A press
+      // canceled outside the trigger leaves no click handler behind.
       if (
         e instanceof PointerEvent &&
         e.button === 0 &&
-        target &&
-        trigger instanceof HTMLButtonElement &&
-        trigger.contains(target)
-      )
-        doc.addEventListener("click", swallow, { capture: true, once: true });
+        onTrigger(target)
+      ) {
+        triggerPress = e.pointerId;
+        e.preventDefault();
+        return;
+      }
       restoreFocus.current = false;
       close();
     }
+    function endPress(e: PointerEvent) {
+      if (e.pointerId !== triggerPress) return;
+      triggerPress = undefined;
+      if (e.type === "pointercancel" || !onTrigger(e.target)) close();
+    }
+    doc.addEventListener("click", toggleOff, true);
+    doc.addEventListener("pointerup", endPress, true);
+    doc.addEventListener("pointercancel", endPress, true);
     doc.addEventListener("pointerdown", dismiss, true);
     doc.addEventListener("wheel", dismiss, true);
     return () => {
       observer.disconnect();
       view.removeEventListener("resize", place);
+      doc.removeEventListener("click", toggleOff, true);
+      doc.removeEventListener("pointerup", endPress, true);
+      doc.removeEventListener("pointercancel", endPress, true);
       doc.removeEventListener("pointerdown", dismiss, true);
       doc.removeEventListener("wheel", dismiss, true);
     };

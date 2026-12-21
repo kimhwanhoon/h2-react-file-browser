@@ -8,6 +8,19 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 
 ## Upcoming releases
 
+### [Next release · QA & Host Integration](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/21)
+
+- [#114 Keep pending deletions out of previews](https://github.com/kimhwanhoon/h2-react-file-browser/issues/114)
+- [#115 Anchor the folder actions button menu](https://github.com/kimhwanhoon/h2-react-file-browser/issues/115)
+- [#116 Hide unavailable Undo after picker uploads](https://github.com/kimhwanhoon/h2-react-file-browser/issues/116)
+- [#117 Ship stylesheet type declarations](https://github.com/kimhwanhoon/h2-react-file-browser/issues/117)
+- [#118 Keep canceled menu gestures from blocking host clicks](https://github.com/kimhwanhoon/h2-react-file-browser/issues/118)
+- [#119 Distinguish unknown lazy folder counts from zero](https://github.com/kimhwanhoon/h2-react-file-browser/issues/119)
+- [#120 Fit context menus in narrow panels](https://github.com/kimhwanhoon/h2-react-file-browser/issues/120)
+- [#121 Add header controls for commands and history](https://github.com/kimhwanhoon/h2-react-file-browser/issues/121)
+- [#122 Support host-owned file opening](https://github.com/kimhwanhoon/h2-react-file-browser/issues/122)
+- [#123 Preserve original directory upload paths](https://github.com/kimhwanhoon/h2-react-file-browser/issues/123)
+
 ### [v1.6.1 · Embedded Form Stability](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/13)
 
 - [#62 Prevent file browser controls from submitting the host form](https://github.com/kimhwanhoon/h2-react-file-browser/issues/62)

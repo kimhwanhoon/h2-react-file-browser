@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Keep files out of preview navigation while permanent deletion is pending (#114).
+- Anchor desktop folder actions to their button, preserve host clicks after canceled menu presses and fit menus into narrow panels (#115, #118, #120).
+- Hide the Undo button after partially rejected picker uploads (#116).
+- Ship declarations for the stylesheet import (#117).
+- Distinguish unloaded lazy folder counts from zero in built-in and custom cards (#119).
+- Let hosts hide header commands and history controls independently (#121).
+- Let hosts handle file activation through `fileOpenMode="host"` (#122).
+- Include the original directory path alongside the allocated upload path (#123).
+
 ## 2.2.0
 
 - Leave the item count blank on lazy folders whose children have not loaded, instead of showing 0 (#101).

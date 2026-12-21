@@ -199,7 +199,6 @@ export function FolderCard({
     open,
     destination,
     canBatch,
-    show,
     selected,
     move,
   } = useDrive();
@@ -240,6 +239,7 @@ export function FolderCard({
             folder: item,
             selected: selected.includes(item.id),
             count: count ?? 0,
+            countKnown: count !== undefined,
           })
         ) : (
           <>
@@ -264,12 +264,7 @@ export function FolderCard({
       </button>
       {!desk && <Select item={item} />}
       {!desk && (
-        <Icon
-          label={t("itemMenu", { name: item.name })}
-          icon={Ellipsis}
-          disabled={pending}
-          onClick={() => show({ type: "actions", item })}
-        />
+        <More item={item} />
       )}
     </div>
   );

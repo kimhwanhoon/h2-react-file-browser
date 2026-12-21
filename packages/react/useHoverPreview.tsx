@@ -21,8 +21,9 @@ function entry(target: EventTarget | null) {
 }
 
 export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
-  const { allowed, container, disabled, get, layout, modal, place, query } =
-    useDrive();
+  const {
+    allowed, container, disabled, get, isDeletePending, layout, modal, place, query,
+  } = useDrive();
   const active = !!options && !disabled && !modal;
   const config = typeof options === "object" ? options : undefined;
   const delay = Number.isFinite(config?.delay)
@@ -61,6 +62,7 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
     const candidate = get(id);
     if (
       !candidate?.url ||
+      isDeletePending(candidate) ||
       !allowed(candidate, "preview") ||
       previewKind(candidate) !== "image" ||
       tooLarge(candidate, "image")
@@ -140,6 +142,7 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
       active &&
       preview &&
       item?.url &&
+      !isDeletePending(item) &&
       allowed(item, "preview") &&
       previewKind(item) === "image" &&
       !tooLarge(item, "image") ? (

@@ -36,7 +36,7 @@ export function Example() {
 }
 ```
 
-Use `initialFiles` for local edits or `files` and `onFilesChange` to manage state in your app. Your app controls access to the files it supplies.
+Use `initialFiles` for local edits or `files` and `onFilesChange` to manage state in your app. Your app controls access to the files it supplies. To open files in your own viewer, pass `fileOpenMode="host"` with `onFileOpen`. File activation calls the host when preview permission allows it. Quick Look and the ref’s `openPreview` remain available.
 
 ## Developer extension API
 
@@ -224,7 +224,7 @@ export function WorkflowBrowser({
 
 | Feature | Host integration |
 | --- | --- |
-| Directory intake | Use `uploadOptions={{ allowFolders: true, preserveStructure: true }}` for chooser and drop. The import action's `uploads` contains the original `File`, its proposed entry ID and its allocated path relative to the destination. Name collisions receive numbered suffixes. The browser only proposes the entries. Apply `nextFiles` or merge the result from your own uploader in controlled mode. Empty directories are omitted. |
+| Directory intake | Use `uploadOptions={{ allowFolders: true, preserveStructure: true }}` for chooser and drop. The import action's `uploads` contains the original `File`, its proposed entry ID and its allocated `relativePath` relative to the destination. Files imported from a directory also carry a validated `originalRelativePath` before collision suffixes. Name collisions receive numbered suffixes. The browser only proposes the entries. Apply `nextFiles` or merge the result from your own uploader in controlled mode. Empty directories are omitted. |
 | Cross-location selection | Set `selectionScope="dataset"`. With remote pagination, supply `selectionEntries` for known off-page entries. Remove deleted entries from both sources or mark them deleted. `datasetKey` resets local selections. `selectionBasket` adds review and removal. In picker mode, `maxSelection`, file type and folder restrictions apply across the dataset. |
 | Save As | `saveAs.onSave` receives the destination folder and trimmed file name. Use `canUseFolder`, `validate` and `findConflict` for host policies. `allowOverwrite` enables explicit replacement and the request then includes `replaceId`. A returned string appears as a validation message. |
 | Copy details | Enable `copyDetails` for names and paths. Supply `copyDetails={{ getLink: item => knownLinks[item.id] }}` for links. Copy permissions apply. When clipboard access is unavailable, the dialog displays selectable text. |
@@ -649,7 +649,7 @@ export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
 ```
 
 - **Columns** use unique keys. Set `hidden` to omit a column. The name column stays available for activation. Drag headings or use Alt+Left/Right to reorder within the pinned or unpinned group. Drag a divider or focus it and use the arrow keys to resize. Click a heading with a comparator to reverse its sort order. The standard sort menu clears this local override.
-- **Cards** accept `renderFileCard={({ file, selected }) => …}` and `renderFolderCard={({ folder, selected, count }) => …}`. Return non-interactive content inside the original buttons. Keep consistent heights in large virtualized grids. Badges and footers also work with the default grid.
+- **Cards** accept `renderFileCard={({ file, selected }) => …}` and `renderFolderCard={({ folder, selected, count, countKnown }) => …}`. Use `countKnown` to omit the count until a lazy folder has loaded. Return non-interactive content inside the original buttons. Keep consistent heights in large virtualized grids. Badges and footers also work with the default grid.
 - **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
 - **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
 
@@ -682,7 +682,7 @@ Give each browser its own identity with `branding`. This example replaces the H2
 
 Omitted fields keep their defaults. Set either `logo` or `name` to `null` to remove it. A logo URL is decorative. For a logo that needs an accessible name, pass an image with alt text. TypeScript users can import `Branding` and `HeaderOptions` from the package root.
 
-Hiding search clears the active filter. Hidden actions also disappear from the command palette. Hiding the header removes the fullscreen button, but narrow panels still have a folder menu beside the path. Compact mode hides branding until fullscreen. To restrict edits, use `readOnly`.
+Set `header={{ commands: false, history: false }}` to hide the command palette and undo/redo buttons while keeping search. Use `shortcuts={{ commands: false, undo: false, redo: false }}` to disable those shortcuts as well. Hiding search clears the active filter. Hidden actions also disappear from the command palette. Hiding the header removes the fullscreen button, but narrow panels still have a folder menu beside the path. Compact mode hides branding until fullscreen. To restrict edits, use `readOnly`.
 
 Try **Configure → Branding** and **Header controls** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest/download/H2-Examples.html) after downloading it.
 

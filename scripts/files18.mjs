@@ -11,7 +11,7 @@ function Host() {
  return <FileBrowser files={data} height={670}
    uploadOptions={{allowFolders:true,preserveStructure:true,accept:[".txt"],maxFiles:2}}
    onUploadRejected={rows=>window.rejected.push(rows.map(r=>r.reason))}
-   onFileAction={a=>{if(a.type==="import"){window.proposals.push(a.uploads.map(x=>[x.file.name,x.relativePath,x.entryId]));set(a.nextFiles)}}}/>;
+   onFileAction={a=>{if(a.type==="import"){window.proposals.push(a.uploads.map(x=>[x.file.name,x.relativePath,x.originalRelativePath,x.entryId]));set(a.nextFiles)}}}/>;
 }root.render(<Host/>);`,
     async (page, root, button) => {
       await root.locator("input[webkitdirectory]").evaluate((input) => {
@@ -31,10 +31,10 @@ function Host() {
       });
       const first = await page.evaluate(() => window.proposals[0]);
       assert.deepEqual(
-        first.map(([name, path]) => [name, path]),
+        first.map(([name, path, original]) => [name, path, original]),
         [
-          ["safe.txt", "Photos (2)/drafts/safe.txt"],
-          ["ok.txt", "Photos (2)/drafts/ok.txt"],
+          ["safe.txt", "Photos (2)/drafts/safe.txt", "Photos/drafts/safe.txt"],
+          ["ok.txt", "Photos (2)/drafts/ok.txt", "Photos/drafts/ok.txt"],
         ],
       );
       assert.deepEqual(await page.evaluate(() => window.rejected), [
@@ -56,7 +56,7 @@ function Host() {
             };
           },
         });
-        const entry = directory("Dropped", directory("Inner", leaf));
+        const entry = directory("Photos", directory("Inner", leaf));
         const event = new Event("drop", { bubbles: true, cancelable: true });
         Object.defineProperty(event, "dataTransfer", {
           value: {
@@ -73,13 +73,13 @@ function Host() {
         node.dispatchEvent(event);
       });
       await page.waitForFunction(() => window.proposals.length === 2);
-      assert.equal(
-        await page.evaluate(() => window.proposals[1][0][1]),
-        "Dropped/Inner/Drop.txt",
+      assert.deepEqual(
+        await page.evaluate(() => window.proposals[1][0].slice(1, 3)),
+        ["Photos (3)/Inner/Drop.txt", "Photos/Inner/Drop.txt"],
       );
       await root
         .locator("main")
-        .getByRole("button", { name: /^Dropped/ })
+        .getByRole("button", { name: /^Photos \(3\)/ })
         .click();
       await root
         .locator("main")
