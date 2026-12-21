@@ -172,3 +172,7 @@ Set tokens on the browser root through its `className` or an enclosing CSS scope
 | `--h2fb-font`, `--h2fb-font-size`, `--h2fb-letter-spacing` | Root font family, size and tracking |
 
 Fixed indices in the virtual sidebar and column rows keep their measured stride. Validate very large font sizes and custom spacing in a narrow embed.
+
+## App Router integration
+
+The independently installed [Next.js example](examples/next-app) imports CSS in the root layout and passes serializable entries from a server page into a client component. The npm build marks React entry points as client modules so the App Router can server-render the initial markup and hydrate the same panel.

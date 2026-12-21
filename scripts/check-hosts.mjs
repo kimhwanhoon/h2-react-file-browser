@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { spawn, execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createServer } from "node:net";
+import { browsers } from "./browser.mjs";
+
+const mode = process.argv[2] ?? "next";
+const consumer = process.argv[3] ?? "candidate";
+const manifest = JSON.parse(
+  readFileSync("packages/react/package.json", "utf8"),
+);
+const { name, version } = manifest;
+const dependency =
+  consumer === "registry"
+    ? name + "@" + version
+    : resolve("dist/packages", name + "-" + version + ".tgz");
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
+
+async function availablePort() {
+  const server = createServer();
+  await new Promise((ok, fail) =>
+    server.once("error", fail).listen(0, "127.0.0.1", ok),
+  );
+  const port = server.address().port;
+  await new Promise((ok) => server.close(ok));
+  return port;
+}
+
+async function next() {
+  const folder = mkdtempSync(join(tmpdir(), "h2-next-host-"));
+  cpSync(resolve("examples/next-app"), folder, {
+    recursive: true,
+    filter: (path) =>
+      !["node_modules", ".next", "package-lock.json"].includes(
+        path.split("/").at(-1),
+      ),
+  });
+  const npm = (...args) =>
+    execFileSync("npm", args, { cwd: folder, env, stdio: "inherit" });
+  npm("install", "--no-audit", "--no-fund", "--ignore-scripts", dependency);
+  npm("run", "build");
+  const port = await availablePort();
+  const url = "http://127.0.0.1:" + port;
+  const server = spawn(
+    process.execPath,
+    [
+      "node_modules/next/dist/bin/next",
+      "start",
+      "-H",
+      "127.0.0.1",
+      "-p",
+      String(port),
+    ],
+    {
+      cwd: folder,
+      env,
+      stdio: "inherit",
+    },
+  );
+  try {
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      if (server.exitCode !== null) throw Error("Next.js server exited");
+      try {
+        ready = (await fetch(url)).ok;
+      } catch {}
+      if (ready) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    assert(ready, "Next.js server did not start");
+    const browser = await browsers.chromium.launch();
+    try {
+      const serverOnly = await browser.newPage({ javaScriptEnabled: false });
+      await serverOnly.goto(url);
+      await serverOnly
+        .getByRole("heading", { name: "All files", exact: true })
+        .waitFor();
+      const panel = serverOnly.locator(".h2fb");
+      assert.equal(
+        await panel.evaluate((el) => getComputedStyle(el).height),
+        "460px",
+      );
+      await serverOnly.close();
+      const page = await browser.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      await page.goto(url);
+      await page
+        .locator("main .folder-card")
+        .getByRole("button", { name: /^Archive/ })
+        .click();
+      await page
+        .locator(".row-name")
+        .getByText("Notes.txt", { exact: true })
+        .waitFor();
+      await page
+        .locator(".row-name")
+        .getByText("Notes.txt", { exact: true })
+        .click();
+      await page.getByText("A local example", { exact: true }).waitFor();
+      assert.deepEqual(errors, []);
+      console.log(
+        "Independent Next.js production build, SSR CSS, hydration, navigation and preview passed",
+        version,
+      );
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.kill();
+  }
+}
+
+if (mode === "next") await next();
+else throw Error("Unknown host check: " + mode);

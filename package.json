@@ -1,6 +1,6 @@
 {
   "name": "h2-react-file-browser-workspace",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "scripts": {
