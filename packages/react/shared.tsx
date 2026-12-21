@@ -2,7 +2,7 @@ import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { ColumnHeading } from "./listColumns";
 import { FileWindow } from "./FileWindow";
-import { useState, type ButtonHTMLAttributes, type ComponentType } from "react";
+import { useState, type ComponentPropsWithRef, type ComponentType } from "react";
 import {
   LayoutGrid,
   Columns3,
@@ -24,7 +24,7 @@ export function Icon({
   icon: Symbol,
   label,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
+}: ComponentPropsWithRef<"button"> & {
   icon: ComponentType;
   label: string;
 }) {

@@ -73,3 +73,43 @@ if (!cli || cli === "sidebar")
       assert.equal(await grip.isVisible(), false);
     },
   );
+
+if (!cli || cli === "details")
+  await scenario(
+    "controlled details follow selection and restore focus",
+    `window.toggles=[];
+  function Host(){
+    const [open,setOpen]=useState(false);
+    const [selected,setSelected]=useState(["a"]);
+    window.choose=setSelected;
+    return <FileBrowser files={files} selectedIds={selected} onSelectionChange={setSelected} height={410}
+      detailsPanel={{open,onOpenChange:o=>{setOpen(o);window.toggles.push(o)},render:f=><p>Owner {f.metadata.owner}</p>}}/>;
+  }root.render(<Host/>);`,
+    async (page, root, button) => {
+      await button("File details").click();
+      const details = root.getByRole("region", { name: "File details" });
+      await details.getByText("Owner Zoe").waitFor();
+      await page.evaluate(() => window.choose(["b"]));
+      await details.getByText("Owner Amy").waitFor();
+      await page.setViewportSize({ width: 460, height: 810 });
+      await details.waitFor();
+      assert.equal(
+        await root
+          .locator(".library")
+          .evaluate((e) => getComputedStyle(e).flexDirection),
+        "column",
+      );
+      await button("Close details").click();
+      assert.equal(await details.count(), 0);
+      assert.deepEqual(await page.evaluate(() => window.toggles), [
+        true,
+        false,
+      ]);
+      assert.equal(
+        await button("File details").evaluate(
+          (e) => e === document.activeElement,
+        ),
+        true,
+      );
+    },
+  );

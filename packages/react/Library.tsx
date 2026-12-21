@@ -1,3 +1,5 @@
+import { useId, useRef, useState } from "react";
+import { DetailsPanel } from "./DetailsPanel";
 import { FileName } from "./FileName";
 import { FolderFeedback } from "./FolderFeedback";
 import { PageControls } from "./Pagination";
@@ -14,6 +16,7 @@ import {
   ChevronRight,
   X,
   FolderInput,
+  PanelRight,
   ClipboardPaste,
   Copy,
   Scissors,
@@ -40,6 +43,7 @@ export function Library() {
   const {
     t,
     pagination,
+    detailsPanel,
     lazyFolders,
     lazy,
     number,
@@ -78,6 +82,16 @@ export function Library() {
     lazyFolders?.canLoad(folder) &&
     lazy.states.get(folder.id) !== "ready";
   const marquee = useMarquee(selected, setSelected, files);
+  const options = typeof detailsPanel === "object" ? detailsPanel : undefined;
+  const [detailState, setDetailState] = useState(options?.defaultOpen ?? false);
+  const showDetails = options?.open ?? detailState;
+  const detailsId = useId();
+  const detailsTrigger = useRef<HTMLButtonElement>(null);
+  function toggleDetails(open: boolean) {
+    if (options?.open === undefined) setDetailState(open);
+    options?.onOpenChange?.(open);
+    if (!open) detailsTrigger.current?.focus();
+  }
   return (
     <div className="library">
       {controls.sidebar && <Sidebar />}
@@ -124,6 +138,16 @@ export function Library() {
             <h1>
               <bdi>{query ? t("results") : title}</bdi>
             </h1>
+            {!!detailsPanel && (
+              <Icon
+                ref={detailsTrigger}
+                icon={PanelRight}
+                label={t("details")}
+                aria-expanded={showDetails}
+                aria-controls={showDetails ? detailsId : undefined}
+                onClick={() => toggleDetails(!showDetails)}
+              />
+            )}
           </div>
           {canEdit ? (
             <div className="buttons">
@@ -239,6 +263,13 @@ export function Library() {
         )}
         {pagination && <PageControls options={pagination} />}
       </main>
+      {!!detailsPanel && showDetails && (
+        <DetailsPanel
+          id={detailsId}
+          options={options ?? {}}
+          close={() => toggleDetails(false)}
+        />
+      )}
       {!picker && selected.length > 0 && <Selection />}
     </div>
   );

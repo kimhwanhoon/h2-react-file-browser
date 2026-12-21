@@ -100,6 +100,7 @@ export function Gallery() {
 | `allowFullscreen` | Opt into a native fullscreen button where supported. Expands only this component, switches to the standard layout and retains the current view, search and selection. The browser or the exit button restores the panel. |
 | `motionEffect` | Optional effect boundary for `MotionFileBrowser` from the separate `/motion` entry. Receives the committed layout, location and preview ID. Reduced motion and disabled panels suppress effects. Focus and navigation are synchronous. |
 | `sidebar.resizable`, `sidebar.onWidthChange` | Hide the resize handle or observe changes from pointer and keyboard. The stored width is scoped to the instance preferences key. Compact drawers and collapsed rails have no resize handle. |
+| `detailsPanel` | Opt into a details region for a single selected file or folder. Options include initial or controlled visibility and a host renderer under the default metadata. |
 | `skeleton` | Opt into placeholders that match the current grid, list or column view during panel or folder loading. Status labels and host slots remain available. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |

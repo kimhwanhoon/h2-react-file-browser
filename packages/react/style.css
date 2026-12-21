@@ -3021,3 +3021,28 @@
   .loading-skeleton[data-layout="columns"] > div { min-height: 74px; }
   .loading-skeleton[data-layout="columns"] span:first-child { height: 12px; width: 75%; }
 }
+
+.h2fb {
+  .file-details {
+    flex: 0 0 min(238px, 31%);
+    padding: 18px;
+    min-width: 0;
+    overflow: auto;
+    border-inline-start: 1px solid var(--line);
+    background: var(--tint);
+    overflow-wrap: anywhere;
+  }
+  .file-details-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .file-details-heading h3 { margin: 0; }
+  .file-details dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin-block: 18px; font-size: 13px; }
+  .file-details dt,.file-details p { color: var(--muted); }
+  .file-details dd { margin: 0; }
+  @container h2fb (max-width: 760px) {
+    .library:has(> .file-details) { flex-direction: column; min-height: 0; }
+    .file-details { flex: 0 1 auto; max-height: 36%; border-inline-start: 0; border-top: 1px solid var(--line); padding: 8px 14px; }
+  }
+  &[data-h2-motion][data-motion="normal"] .file-details { animation: h2fb-enter 160ms ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .file-details { animation: none !important; }
+  }
+}
