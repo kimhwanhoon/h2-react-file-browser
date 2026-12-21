@@ -30,9 +30,140 @@ export function Example() {
 
 Use `initialFiles` for local edits or `files` and `onFilesChange` to manage state in your app. Your app controls access to the files it supplies.
 
+## Developer extension API
+
+Open **Developer** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html) to compare a custom view from the headless controller with the standard component extended through slots, icons, CSS and an action plugin.
+
+![A custom headless file list next to the standard file browser with replacement styling and a plugin action](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/0c793e634aebff7530f2ccd8eab0ab1c8015ce7a/docs/screenshots/developer.jpg)
+
+### Render your own file picker
+
+The experimental `/headless` entry exposes a typed state snapshot and actions backed by the shared controller. A host renders and styles its own controls, manages keyboard focus, and presents its own previews or validation messages. Key the host component when switching between independent datasets.
+
+```tsx
+import { type Entry } from "h2-react-file-browser";
+import { useHeadlessFileBrowser } from "h2-react-file-browser/headless";
+
+export function HeadlessPicker({
+  files,
+  receive,
+}: {
+  files: Entry[];
+  receive: (items: Entry[]) => void;
+}) {
+  const { state, actions } = useHeadlessFileBrowser({
+    files,
+    mode: "picker",
+    multiple: true,
+    onConfirm: receive,
+  });
+  return (
+    <section aria-label="Custom picker" lang={state.language} dir={state.direction}>
+      <input
+        aria-label="Search attachments"
+        value={state.searchQuery}
+        onChange={(event) => actions.search(event.target.value)}
+      />
+      <button type="button" disabled={!state.canGoBack} onClick={actions.goBack}>Back</button>
+      <ul>
+        {state.entries.map((file) => (
+          <li key={file.id}>
+            <button
+              type="button"
+              aria-pressed={file.folder ? undefined : state.selectedIds.includes(file.id)}
+              onClick={() => file.folder ? actions.open(file.id) : actions.toggleSelection(file.id)}
+            >
+              <bdi>{file.name}</bdi>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p role="status">{state.selectedIds.length} selected</p>
+      <button type="button" disabled={!state.selectedIds.length} onClick={actions.confirmSelection}>
+        Attach selected files
+      </button>
+    </section>
+  );
+}
+```
+
+The snapshot includes visible entries, selected IDs, folder, search, direction, status and previewed entry. The actions include navigation, selection, search, preview, folder creation and rename. Controlled changes use the same host callbacks as `FileBrowser`.
+
+### Extend the standard component
+
+```tsx
+import {
+  FileBrowser,
+  type Entry,
+  type ExperimentalFileBrowserPlugin,
+  type FileBrowserIconProps,
+  type FileBrowserSlotProps,
+} from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+function StudioToolbar({ defaultContent }: FileBrowserSlotProps) {
+  return <div className="studio-toolbar">{defaultContent}</div>;
+}
+
+function StudioSearch(props: FileBrowserIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" {...props}>
+      <circle cx="10" cy="10" r="6" />
+      <path d="m15 15 5 5" />
+    </svg>
+  );
+}
+
+export function StudioBrowser({ files, send }: { files: Entry[]; send: (ids: readonly string[]) => void }) {
+  const plugin: ExperimentalFileBrowserPlugin = {
+    id: "studio",
+    toolbar: ({ entries }) => entries.length ? [{
+      id: "send",
+      label: "Send selection",
+      onSelect: ({ ids }) => send(ids),
+    }] : [],
+  };
+  return (
+    <FileBrowser
+      files={files}
+      height={460}
+      className="studio-browser"
+      slots={{ toolbar: StudioToolbar }}
+      icons={{ search: StudioSearch }}
+      experimentalPlugins={[plugin]}
+    />
+  );
+}
+```
+
+- **Slots.** Pass components for `header`, `toolbar`, `sidebar` and `status`. Use `defaultContent` to retain or wrap the built-in controls. The status slot receives `statusKind` inside the existing live region.
+- **Icons.** Use keys such as `search`, `folder` and `chevronLeft`. Spread the supplied SVG props onto the replacement to preserve size, decorative attributes and RTL direction. Buttons keep their accessible names.
+- **Plugins.** Plugins contribute toolbar and item menu actions in registration order. A custom menu group can select a plugin item with `plugin:studio:send`. Registration is local to the panel. This action-only prototype may change before stabilization. See the [plugin design](https://github.com/kimhwanhoon/h2-react-file-browser/blob/v1.9.0/docs/plugins.md).
+
+```css
+.studio-browser {
+  --h2fb-pane-padding: 20px;
+  --h2fb-grid-gap: 12px;
+  --h2fb-border-width: 1px;
+  --h2fb-card-radius: 12px;
+  --h2fb-card-shadow: 0 2px 6px rgb(24 42 70 / 8%);
+  --h2fb-dialog-shadow: 0 20px 56px rgb(24 42 70 / 20%);
+  --h2fb-font-size: 15px;
+  --h2fb-letter-spacing: -0.01em;
+}
+```
+
+Set these variables on the panel's `className` to customize that instance. `--h2fb-card-hover-shadow` and `--h2fb-font` control the hover shadow and font family. Existing color and theme props still apply.
+
+### App Router and React Hook Form
+
+The [independent Next.js example](https://github.com/kimhwanhoon/h2-react-file-browser/tree/v1.9.0/examples/next-app) imports the package CSS in the root layout and passes serializable entries to a client component. The `/attachment-form` route uses React Hook Form's `Controller`. **Select** commits the field, **Cancel** restores its last confirmed value, and the host form owns validation, submission and reset.
+
+React 19 remains required. An isolated React 18.3.1 host rendered the basic UI but could not attach the public imperative ref or apply the panel's native `inert` behavior. See [React 19's ref-as-prop contract](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop).
+
 ## File workflows
 
-Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.8.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
+Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
 
 ![Selection basket listing a photo and a brand guide from different folders](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/f3ce3da4ea281c611a675fc1e7bb95cf503412bb/docs/screenshots/workflows.jpg)
 
@@ -80,7 +211,7 @@ export function WorkflowBrowser({
 
 ## Browsing and motion
 
-Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.8.0/H2-Examples.html). Open a photo, return to its thumbnail, and toggle **Motion** to compare. Try **Show loading** and change the view preset to compare the placeholders. Watch the [thumbnail and folder transitions](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.7.0/H2-Motion.webm).
+Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html). Open a photo, return to its thumbnail, and toggle **Motion** to compare. Try **Show loading** and change the view preset to compare the placeholders. Watch the [thumbnail and folder transitions](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.7.0/H2-Motion.webm).
 
 ![Embedded photo browser with the Gallery preset, adjustable sidebar and file details panel](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7701625968708465ca8764b06ac22dbe44df5961/docs/screenshots/browsing.jpg)
 
@@ -115,7 +246,7 @@ The standard `FileBrowser` entry supports the same loading, sidebar, details, ho
 
 ## Languages and themes
 
-Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.8.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
+Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
 
 ![Arabic file browser with navigation on the right, localized dates and mixed-language file names](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/arabic.jpg)
 
@@ -202,7 +333,7 @@ export function BrandPanel({ files }: { files: Entry[] }) {
 
 ## Advanced file management
 
-Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.8.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
+Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
 
 ### Rename a selection
 
@@ -299,7 +430,7 @@ export function ConnectedPanels({ files, paging, receive }: {
 
 ## Personalize a panel
 
-Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.8.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
+Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
 
 ![Soft preset with an active Images filter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a26580bd8c583399f330e33191a4f63335f512a1/docs/screenshots/personalize.jpg)
 
@@ -499,7 +630,7 @@ export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
 - **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
 - **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
 
-Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.8.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.9.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
 
 ## Customize the header
 
@@ -622,7 +753,7 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.8.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v1.9.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 

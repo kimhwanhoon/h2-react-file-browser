@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0
+
+- Prototype a typed headless controller for host-rendered navigation, selection, previews and edit proposals (#78).
+- Replace the header, toolbar, sidebar or status content, supply SVG icons and customize layout and typography with CSS tokens (#79, #80, #81).
+- Add an independently verified Next.js App Router example and a React Hook Form attachment picker. Keep React 19 as the supported peer after verifying React 18 limitations (#82, #83, #84).
+- Prototype panel-local toolbar and item menu plugins with deterministic ordering and namespaced IDs (#85).
+
 ## 1.8.0
 
 - Optionally preserve directory structure during import and return collision-safe relative paths to the host (#70).

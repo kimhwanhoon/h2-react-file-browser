@@ -322,6 +322,7 @@ try {
     "h2-react-file-browser",
     "h2-react-file-browser/style.css",
     "h2-react-file-browser/motion",
+    "h2-react-file-browser/headless",
   ]) {
     const css = pkg.endsWith(".css");
     const { outputFiles, metafile } = await build({
