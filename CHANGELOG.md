@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- Optionally preserve directory structure during import and return collision-safe relative paths to the host (#70).
+- Keep selection across folders and remote pages and review it in an accessible selection basket (#71, #72).
+- Add host-driven Save As, permission-aware text clipboard actions and named searches with optional persistence (#73, #74, #75).
+- Review host-supplied duplicate and conflict decisions before applying them (#76).
+- Window large folder grids, sidebar trees and column panes with keyboard navigation and drag targets (#77).
+
 ## 1.7.0
 
 - Opt into Motion transitions from `h2-react-file-browser/motion`. Open a thumbnail and return to it with a short image transition, including direction-aware folder navigation and reduced-motion support (#61).
