@@ -170,6 +170,13 @@ try {
   await experience.locator('.loading-skeleton[data-layout="list"]').waitFor();
   await button("로딩 표시").click();
   await experience.locator(".row-name").first().waitFor();
+  await button("파일 작업").click();
+  const workflow = page.locator(".workflow-panel .h2fb");
+  await button("선택 목록").click();
+  await workflow.getByRole("dialog",{name:"선택 목록"}).getByText("2개 선택").waitFor();
+  await page.keyboard.press("Escape");
+  await button("폴더 10,000개").click();
+  await workflow.locator(".windowed-branch .branch-name").first().waitFor();
   const stories = Object.keys(
     JSON.parse(readFileSync(resolve(local, "index.json"))).entries,
   );

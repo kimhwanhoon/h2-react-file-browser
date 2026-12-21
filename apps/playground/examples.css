@@ -367,3 +367,5 @@
   padding: 6px 10px;
   background: #fff;
 }
+
+.workflow-panel { max-width: 1240px; }

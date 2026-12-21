@@ -1,3 +1,4 @@
+import { WorkflowLab } from "./WorkflowLab";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
@@ -21,6 +22,7 @@ function Examples() {
     | "advanced"
     | "languages"
     | "experience"
+    | "workflows"
   >("compare");
   const text = copy[language];
   useEffect(() => {
@@ -76,6 +78,13 @@ function Examples() {
             {language === "en" ? "Browsing" : "탐색"}
           </button>
           <button
+            type="button"
+            aria-pressed={lab === "workflows"}
+            onClick={() => setLab("workflows")}
+          >
+            {language === "en" ? "Workflows" : "파일 작업"}
+          </button>
+          <button
             aria-pressed={lab === "languages"}
             onClick={() => setLab("languages")}
           >
@@ -106,7 +115,9 @@ function Examples() {
           </button>
         </div>
       </div>
-      {lab === "experience" ? (
+      {lab === "workflows" ? (
+        <WorkflowLab key={revision} language={language} />
+      ) : lab === "experience" ? (
         <ExperienceLab key={revision} language={language} />
       ) : lab === "languages" ? (
         <LanguageLab key={revision} language={language} />
