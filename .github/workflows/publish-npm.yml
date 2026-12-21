@@ -3,8 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version on main (for example 2.0.0)
-        required: true
+        description: Stable package version on main (required for publishing)
         type: string
       publish:
         description: Publish to npm after verification
@@ -19,8 +18,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  connection:
+    if: ${{ !inputs.publish && github.repository == 'kimhwanhoon/h2-react-file-browser' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: npm-release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.18.0"
+          package-manager-cache: false
+      - name: Verify the npm OIDC connection without publishing
+        run: |
+          node --input-type=module <<'JS'
+          const requestUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          requestUrl.searchParams.set("audience", "npm:registry.npmjs.org");
+          const identity = await fetch(requestUrl, {
+            headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+            signal: AbortSignal.timeout(15000),
+            redirect: "error",
+          });
+          if (!identity.ok) throw new Error("GitHub OIDC request failed with HTTP " + identity.status);
+          const { value } = await identity.json();
+
+          const exchange = await fetch(
+            "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/h2-react-file-browser",
+            {
+              method: "POST",
+              headers: { Authorization: "Bearer " + value },
+              signal: AbortSignal.timeout(15000),
+              redirect: "error",
+            },
+          );
+          if (exchange.status !== 201) throw new Error("npm OIDC exchange failed with HTTP " + exchange.status);
+          const { token_type, token } = await exchange.json();
+          if (token_type !== "oidc" || !token) throw new Error("npm did not issue an OIDC token.");
+          console.log("npm accepted the GitHub Actions identity for h2-react-file-browser.");
+          JS
+
   verify:
-    if: github.repository == 'kimhwanhoon/h2-react-file-browser' && github.ref == 'refs/heads/main'
+    if: inputs.publish && github.repository == 'kimhwanhoon/h2-react-file-browser' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/verify.yml
 
   release:
@@ -78,36 +117,7 @@ jobs:
         with:
           node-version: "22.18.0"
           package-manager-cache: false
-      - name: Verify the npm OIDC connection without publishing
-        if: ${{ !inputs.publish }}
-        run: |
-          node --input-type=module <<'JS'
-          const requestUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
-          requestUrl.searchParams.set("audience", "npm:registry.npmjs.org");
-          const identity = await fetch(requestUrl, {
-            headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
-            signal: AbortSignal.timeout(15000),
-            redirect: "error",
-          });
-          if (!identity.ok) throw new Error("GitHub OIDC request failed with HTTP " + identity.status);
-          const { value } = await identity.json();
-
-          const exchange = await fetch(
-            "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/h2-react-file-browser",
-            {
-              method: "POST",
-              headers: { Authorization: "Bearer " + value },
-              signal: AbortSignal.timeout(15000),
-              redirect: "error",
-            },
-          );
-          if (exchange.status !== 201) throw new Error("npm OIDC exchange failed with HTTP " + exchange.status);
-          const { token_type, token } = await exchange.json();
-          if (token_type !== "oidc" || !token) throw new Error("npm did not issue an OIDC token.");
-          console.log("npm accepted the GitHub Actions identity for h2-react-file-browser.");
-          JS
       - name: Publish the verified archive
-        if: inputs.publish
         working-directory: ${{ runner.temp }}/npm-release-artifact/dist/packages
         env:
           ARCHIVE: ${{ steps.archive.outputs.filename }}
