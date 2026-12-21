@@ -44,3 +44,36 @@ function Host() {
       assert.equal(await root.locator("output").textContent(), "a");
     },
   );
+
+if (!only || only === "slots")
+  await scenario(
+    "custom slots compose default content and dispatch public actions within their panel",
+    `const Header=({defaultContent})=><div data-header="custom">{defaultContent}<strong>Studio panel</strong></div>;
+const Sidebar=({actions})=><aside aria-label="Studio folders"><button type="button" onClick={()=>actions.navigateTo("folder")}>Studio Photos</button></aside>;
+const Toolbar=({state,actions})=><button type="button" disabled={!state.canEdit} onClick={()=>actions.createFolder("Studio folder")}>Studio create</button>;
+const Status=({statusKind,defaultContent})=><>{statusKind==="error"?"Studio failed":defaultContent}</>;
+function Host(){const [status,set]=useState("ready");window.setStatus=set;return <><FileBrowser initialFiles={files} height={450}
+ slots={{header:Header,toolbar:Toolbar,sidebar:Sidebar,status:Status}} status={status}/><FileBrowser initialFiles={files} height={330}/></>;}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      await root.getByText("Studio panel").waitFor();
+      await root.getByRole("textbox", { name: "Search files" }).waitFor();
+      await button("Studio Photos").click();
+      await root.getByRole("heading", { name: "Photos", level: 1 }).waitFor();
+      await button("Studio create").click();
+      await root
+        .locator("main")
+        .getByText("Studio folder", { exact: true })
+        .waitFor();
+      await page.evaluate(() => window.setStatus("error"));
+      await root.getByRole("alert").getByText("Studio failed").waitFor();
+      assert.equal(
+        await page
+          .locator(".h2fb")
+          .last()
+          .getByRole("heading", { name: "All files" })
+          .count(),
+        1,
+      );
+    },
+  );

@@ -70,3 +70,4 @@ export type {
   ConflictDecision,
   ConflictOptions,
 } from "./Conflicts";
+export type { FileBrowserSlots, FileBrowserSlotProps } from "./slots";

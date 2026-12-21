@@ -1,9 +1,10 @@
+import { SurfaceSlot } from "./slots";
 import type { ReactNode } from "react";
 import { CircleAlert, Files, LoaderCircle, RotateCw } from "lucide-react";
 import { useDrive } from "./controller";
 
 export type ManagerStatus = "ready" | "loading" | "error";
-type StatusKind = "empty" | "loading" | "error";
+export type StatusKind = "empty" | "loading" | "error";
 export interface StatusContext {
   language: string;
   query: string;
@@ -39,12 +40,14 @@ export function StatusMessage({ kind }: { kind: StatusKind }) {
       role={kind === "error" ? "alert" : "status"}
       aria-atomic="true"
     >
-      {custom ?? (
-        <>
-          <Symbol aria-hidden />
-          {t(fallback)}
-        </>
-      )}
+      <SurfaceSlot name="status" statusKind={kind}>
+        {custom ?? (
+          <>
+            <Symbol aria-hidden />
+            {t(fallback)}
+          </>
+        )}
+      </SurfaceSlot>
     </div>
   );
 }

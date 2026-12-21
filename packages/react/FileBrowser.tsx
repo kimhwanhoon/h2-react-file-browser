@@ -1,3 +1,4 @@
+import { SurfaceSlot } from "./slots";
 import { BasketButton } from "./SelectionBasket";
 import {
   useLayoutEffect,
@@ -195,13 +196,15 @@ function BrowserInstance(props: FileBrowserProps) {
               {selected.length ? t("selected", { count: selected.length }) : ""}
             </span>
             {!wide && drive.controls.visible && (
-              <Header
-                branding={compact ? false : props.branding}
-                fullscreen={fullscreen}
-                toggleFullscreen={
-                  enabled && supported ? toggleFullscreen : undefined
-                }
-              />
+              <SurfaceSlot name="header">
+                <Header
+                  branding={compact ? false : props.branding}
+                  fullscreen={fullscreen}
+                  toggleFullscreen={
+                    enabled && supported ? toggleFullscreen : undefined
+                  }
+                />
+              </SurfaceSlot>
             )}
             {!wide && !!props.fileProgress?.length && (
               <ProgressPanel

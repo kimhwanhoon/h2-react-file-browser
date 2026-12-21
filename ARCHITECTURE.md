@@ -110,6 +110,7 @@ export function Gallery() {
 | `copyDetails` | Adds optional text clipboard actions for names, paths and host-supplied links. Respects file copy permissions and exposes selectable text when browser clipboard writes fail. |
 | `savedSearches` | Adds a manager for named query and filter presets. An uncontrolled list is optionally saved through the instance preference adapter. Hosts can supply `value` and `onChange` to own the list. |
 | `conflicts` | Presents a host-supplied batch of pending conflicts and permitted choices. The host applies ordered decisions and can return a validation message. No choice is applied by default. |
+| `slots` | Optional React components replace the header, library toolbar, sidebar or status content. Each receives the public state and actions plus its default content. The status slot retains the live region and gets its status kind. |
 | `skeleton` | Opt into placeholders that match the current grid, list or column view during panel or folder loading. Status labels and host slots remain available. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |

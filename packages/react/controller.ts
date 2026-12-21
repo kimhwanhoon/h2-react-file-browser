@@ -83,6 +83,7 @@ import { readSavedSearches, type SavedSearchOptions } from "./savedSearchData";
 import type { ConflictOptions } from "./Conflicts";
 import type { CopyDetailsOptions } from "./CopyDetails";
 import type { SaveAsOptions } from "./SaveAs";
+import type { FileBrowserSlots } from "./slots";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
   favorites?: boolean;
@@ -124,6 +125,7 @@ export interface FileBrowserProps extends ProgressProps {
   /** Optional animation effect used by the Motion entry point. */
   motionEffect?: React.ComponentType<MotionEffectProps>;
   theme?: BrowserTheme | ThemePreset;
+  slots?: FileBrowserSlots;
   bulkRename?: boolean;
   lazyFolders?: LazyFolders;
   pagination?: Pagination;
@@ -301,6 +303,7 @@ export function useFileBrowser(
     header,
     settings,
     theme,
+    slots,
     readOnly: locked = false,
     disabled = false,
     files: controlledFiles,
@@ -1612,6 +1615,7 @@ export function useFileBrowser(
     statusContent,
     skeleton,
     detailsPanel,
+    slots,
     hoverPreview,
     gestures: {
       swipe:

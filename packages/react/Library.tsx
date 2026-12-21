@@ -1,3 +1,4 @@
+import { SurfaceSlot } from "./slots";
 import { BasketButton } from "./SelectionBasket";
 import { useLongPress } from "./gestures";
 import { useHoverPreview } from "./useHoverPreview";
@@ -106,7 +107,11 @@ export function Library() {
   }
   return (
     <div className="library">
-      {controls.sidebar && <Sidebar />}
+      {controls.sidebar && (
+        <SurfaceSlot name="sidebar">
+          <Sidebar />
+        </SurfaceSlot>
+      )}
       <main
         ref={scrolling}
         {...marquee.handlers}
@@ -179,74 +184,76 @@ export function Library() {
               />
             )}
           </div>
-          {canEdit ? (
-            <div className="buttons">
-              <CustomButtons ids={selected} />
-              {!!conflicts?.items.length && (
-                <Icon
-                  icon={Files}
-                  label={t("reviewConflicts")}
-                  onClick={(event) => {
-                    event.currentTarget.focus();
-                    show({ type: "conflicts" });
-                  }}
-                />
-              )}
-              {saveAs && (
-                <Icon
-                  icon={Save}
-                  label={t("saveAs")}
-                  onClick={(event) => {
-                    event.currentTarget.focus();
-                    show({ type: "saveAs" });
-                  }}
-                />
-              )}
-              {folder &&
-                allowed(folder, "rename") &&
-                !toolbar?.hidden?.includes("rename") && (
+          <SurfaceSlot name="toolbar">
+            {canEdit ? (
+              <div className="buttons">
+                <CustomButtons ids={selected} />
+                {!!conflicts?.items.length && (
                   <Icon
-                    label={t("renameFolder")}
-                    icon={Pencil}
-                    onClick={() => show({ type: "rename", item: folder })}
+                    icon={Files}
+                    label={t("reviewConflicts")}
+                    onClick={(event) => {
+                      event.currentTarget.focus();
+                      show({ type: "conflicts" });
+                    }}
                   />
                 )}
-              {!toolbar?.hidden?.includes("create") && (
-                <button
-                  type="button"
-                  className="outline compact-action"
-                  title={t("newFolder")}
-                  aria-label={t("newFolder")}
-                  onClick={() => show({ type: "create" })}
-                >
-                  <FolderPlus />
-                  {t("newFolder")}
-                </button>
-              )}
-              {uploadOptions?.allowFolders &&
-                !toolbar?.hidden?.includes("upload") && (
+                {saveAs && (
                   <Icon
-                    label={t("uploadFolder")}
-                    icon={FolderInput}
-                    onClick={() => folderInput.current?.click()}
+                    icon={Save}
+                    label={t("saveAs")}
+                    onClick={(event) => {
+                      event.currentTarget.focus();
+                      show({ type: "saveAs" });
+                    }}
                   />
                 )}
-              {!toolbar?.hidden?.includes("upload") && (
-                <button
-                  type="button"
-                  className="primary compact-action"
-                  title={t("upload")}
-                  aria-label={t("upload")}
-                  onClick={() => input.current?.click()}
-                >
-                  <Upload />
-                  {t("upload")}
-                </button>
-              )}
-            </div>
-          ) : picker ? null : (
-            <small className="read-only">{t("readOnly")}</small>
-          )}
+                {folder &&
+                  allowed(folder, "rename") &&
+                  !toolbar?.hidden?.includes("rename") && (
+                    <Icon
+                      label={t("renameFolder")}
+                      icon={Pencil}
+                      onClick={() => show({ type: "rename", item: folder })}
+                    />
+                  )}
+                {!toolbar?.hidden?.includes("create") && (
+                  <button
+                    type="button"
+                    className="outline compact-action"
+                    title={t("newFolder")}
+                    aria-label={t("newFolder")}
+                    onClick={() => show({ type: "create" })}
+                  >
+                    <FolderPlus />
+                    {t("newFolder")}
+                  </button>
+                )}
+                {uploadOptions?.allowFolders &&
+                  !toolbar?.hidden?.includes("upload") && (
+                    <Icon
+                      label={t("uploadFolder")}
+                      icon={FolderInput}
+                      onClick={() => folderInput.current?.click()}
+                    />
+                  )}
+                {!toolbar?.hidden?.includes("upload") && (
+                  <button
+                    type="button"
+                    className="primary compact-action"
+                    title={t("upload")}
+                    aria-label={t("upload")}
+                    onClick={() => input.current?.click()}
+                  >
+                    <Upload />
+                    {t("upload")}
+                  </button>
+                )}
+              </div>
+            ) : picker ? null : (
+              <small className="read-only">{t("readOnly")}</small>
+            )}
+          </SurfaceSlot>
         </div>
         <FilterBar />
         {waiting && <FolderFeedback folder={folder} />}
