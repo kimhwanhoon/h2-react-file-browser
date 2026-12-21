@@ -133,6 +133,33 @@ try {
       assert.match(code, /direction="rtl"/);
       assert.match(code, /import ar from "h2-react-file-browser\/locales\/ar"/);
       assert.match(code, /export default function App\(\)/);
+      await docs
+        .getByRole("link", { name: "Theme builder", exact: true })
+        .click();
+      const light = page.getByRole("region", { name: "Light preview" });
+      const dark = page.getByRole("region", { name: "Dark preview" });
+      await light
+        .locator(".h2fb[data-theme=light][data-compact=true]")
+        .waitFor();
+      await dark.locator(".h2fb[data-theme=dark][data-compact=true]").waitFor();
+      await page.getByLabel("Theme preset").selectOption("corporate");
+      await page.getByLabel("Hex color").fill("#8a4180");
+      for (const preview of [light, dark]) {
+        assert.equal(
+          await preview
+            .locator(".h2fb")
+            .evaluate((root) => root.style.getPropertyValue("--theme-fill")),
+          "#8a4180",
+        );
+      }
+      await page.getByLabel("Hex color").fill("#8a4");
+      await page
+        .getByRole("alert")
+        .getByText("Enter a six-digit hex color", { exact: false })
+        .waitFor();
+      await page.getByRole("button", { name: "Copy Theme JSX" }).click();
+      const themeCode = await page.evaluate(() => window.copiedDocumentation);
+      assert.match(themeCode, /preset: "corporate", primaryColor: "#8a4180"/);
       await docs.getByRole("link", { name: "Changelog", exact: true }).click();
       await page
         .locator(".notes")

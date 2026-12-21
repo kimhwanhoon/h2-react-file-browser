@@ -1,3 +1,4 @@
+import { ThemeBuilder } from "./ThemeBuilder";
 import { Playground } from "./Playground";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,10 +13,17 @@ const pages = [
   ["api", "API", Api],
   ["examples", "Examples", Examples],
   ["playground", "Playground", Playground],
+  ["theme", "Theme builder", ThemeBuilder],
   ["changelog", "Changelog", Changelog],
 ] as const;
 
 const topics = [
+  {
+    title: "Theme builder",
+    path: "theme",
+    keywords: "primary color accent palette light dark compact preset branding",
+    category: "Appearance",
+  },
   {
     title: "Live playground",
     path: "playground",
