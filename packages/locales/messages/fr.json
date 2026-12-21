@@ -1,4 +1,9 @@
 {
+  "noConflicts": "Aucun conflit de fichiers en attente",
+  "applyConflicts": "Appliquer les décisions",
+  "conflictFor": "Résolution pour {name}",
+  "chooseConflict": "Choisir une résolution",
+  "reviewConflicts": "Examiner les conflits de fichiers",
   "removeSavedSearch": "Retirer la recherche enregistrée {name}",
   "saveSearch": "Enregistrer la recherche actuelle",
   "savedSearches": "Recherches enregistrées",

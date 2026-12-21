@@ -20,6 +20,7 @@ import {
   X,
   FolderInput,
   Save,
+  Files,
   PanelRight,
   ClipboardPaste,
   Copy,
@@ -48,6 +49,7 @@ export function Library() {
     t,
     pagination,
     saveAs,
+    conflicts,
     detailsPanel,
     hoverPreview,
     gestures,
@@ -180,6 +182,16 @@ export function Library() {
           {canEdit ? (
             <div className="buttons">
               <CustomButtons ids={selected} />
+              {!!conflicts?.items.length && (
+                <Icon
+                  icon={Files}
+                  label={t("reviewConflicts")}
+                  onClick={(event) => {
+                    event.currentTarget.focus();
+                    show({ type: "conflicts" });
+                  }}
+                />
+              )}
               {saveAs && (
                 <Icon
                   icon={Save}

@@ -3093,3 +3093,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+
+.h2fb .conflict-rows { max-height: 45vh; overflow: auto; }
+.h2fb .conflict-rows li { display: grid; gap: 6px; }
+.h2fb .conflict-rows p { margin: 0; color: var(--muted); }

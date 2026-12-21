@@ -1,3 +1,4 @@
+import { Conflicts } from "./Conflicts";
 import { SavedSearches } from "./SavedSearches";
 import { CopyDetails } from "./CopyDetails";
 import { SaveAs } from "./SaveAs";
@@ -37,6 +38,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     move,
     saveAs,
     copyDetails,
+    conflicts,
   } = useDrive();
   const { type, item } = modal;
   const bulk =
@@ -114,6 +116,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     sharing: t("sharing"),
     versions: t("versions"),
     basket: t("selectionBasket"),
+    conflicts: t("reviewConflicts"),
     savedSearches: t("savedSearches"),
     saveAs: t("saveAs"),
     copyDetails: t("copyDetails"),
@@ -179,6 +182,9 @@ export function Popup({ modal }: { modal: DialogState }) {
           />
         )}
         {type === "savedSearches" && <SavedSearches close={close} />}
+        {type === "conflicts" && conflicts && canEdit && (
+          <Conflicts options={conflicts} close={close} />
+        )}
         {type === "basket" && <SelectionBasket close={close} />}
         {type === "bulkRename" && <BulkRename />}
         {type === "filters" && <FiltersPanel />}

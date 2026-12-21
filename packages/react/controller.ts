@@ -80,6 +80,7 @@ import type { GestureOptions } from "./gestures";
 import type { DetailsPanelOptions } from "./DetailsPanel";
 import { viewPresets, type ViewPreset } from "./viewPresets";
 import { readSavedSearches, type SavedSearchOptions } from "./savedSearchData";
+import type { ConflictOptions } from "./Conflicts";
 import type { CopyDetailsOptions } from "./CopyDetails";
 import type { SaveAsOptions } from "./SaveAs";
 import type { MotionEffectProps } from "./motionEffects";
@@ -158,6 +159,7 @@ export interface FileBrowserProps extends ProgressProps {
   saveAs?: SaveAsOptions;
   copyDetails?: boolean | CopyDetailsOptions;
   savedSearches?: boolean | SavedSearchOptions;
+  conflicts?: ConflictOptions;
   onSelectionChange?: (ids: string[]) => void;
   view?: Layout;
   onViewChange?: (view: Layout) => void;
@@ -220,7 +222,8 @@ export type DialogState =
         | "appearance"
         | "basket"
         | "saveAs"
-        | "savedSearches";
+        | "savedSearches"
+        | "conflicts";
       item?: Entry;
     }
   | { type: "copyDetails"; ids: readonly string[]; item?: undefined }
@@ -283,6 +286,7 @@ export function useFileBrowser({
   saveAs,
   copyDetails,
   savedSearches,
+  conflicts,
   onSelectionChange,
   view,
   onViewChange,
@@ -1690,6 +1694,7 @@ export function useFileBrowser({
     saveAs,
     copyDetails,
     savedSearches,
+    conflicts,
     searches,
     changeSearches,
     getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),

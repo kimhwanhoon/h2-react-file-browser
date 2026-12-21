@@ -1,4 +1,9 @@
 {
+  "noConflicts": "保留中のファイル競合はありません",
+  "applyConflicts": "決定を適用",
+  "conflictFor": "{name} の解決方法",
+  "chooseConflict": "解決方法を選択",
+  "reviewConflicts": "ファイルの競合を確認",
   "removeSavedSearch": "保存済みの検索 {name} を削除",
   "saveSearch": "現在の検索を保存",
   "savedSearches": "保存済みの検索",

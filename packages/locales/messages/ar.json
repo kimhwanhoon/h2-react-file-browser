@@ -1,4 +1,9 @@
 {
+  "noConflicts": "لا توجد تعارضات ملفات معلّقة",
+  "applyConflicts": "تطبيق القرارات",
+  "conflictFor": "طريقة حل تعارض {name}",
+  "chooseConflict": "اختر طريقة الحل",
+  "reviewConflicts": "مراجعة تعارضات الملفات",
   "removeSavedSearch": "إزالة البحث المحفوظ {name}",
   "saveSearch": "حفظ البحث الحالي",
   "savedSearches": "عمليات البحث المحفوظة",

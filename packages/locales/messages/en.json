@@ -1,4 +1,9 @@
 {
+  "noConflicts": "No pending file conflicts",
+  "applyConflicts": "Apply decisions",
+  "conflictFor": "Resolution for {name}",
+  "chooseConflict": "Choose a resolution",
+  "reviewConflicts": "Review file conflicts",
   "removeSavedSearch": "Remove saved search {name}",
   "saveSearch": "Save current search",
   "savedSearches": "Saved searches",

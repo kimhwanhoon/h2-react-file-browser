@@ -1,4 +1,9 @@
 {
+  "noConflicts": "No hay conflictos pendientes",
+  "applyConflicts": "Aplicar decisiones",
+  "conflictFor": "Solución para {name}",
+  "chooseConflict": "Elegir una solución",
+  "reviewConflicts": "Revisar conflictos de archivos",
   "removeSavedSearch": "Eliminar búsqueda guardada {name}",
   "saveSearch": "Guardar búsqueda actual",
   "savedSearches": "Búsquedas guardadas",

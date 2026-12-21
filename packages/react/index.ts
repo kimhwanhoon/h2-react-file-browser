@@ -64,3 +64,9 @@ export type { GestureOptions } from "./gestures";
 export type { SaveAsOptions, SaveAsRequest } from "./SaveAs";
 export type { ClipboardFormat, CopyDetailsOptions } from "./CopyDetails";
 export type { SavedSearch, SavedSearchOptions } from "./savedSearchData";
+export type {
+  FileConflict,
+  ConflictChoice,
+  ConflictDecision,
+  ConflictOptions,
+} from "./Conflicts";

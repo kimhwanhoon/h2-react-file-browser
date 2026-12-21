@@ -285,3 +285,45 @@ if (!only || only === "searches")
       );
     },
   );
+
+if (!only || only === "conflicts")
+  await scenario(
+    "duplicate conflicts submit ordered decisions and keep host errors editable",
+    `window.calls=[];
+ function Host(){
+   const [items,set]=useState([
+    {id:"a",name:"Alpha.txt",description:"A file already exists",choices:[{id:"keep",label:"Keep both"},{id:"replace",label:"Replace",disabled:true}]},
+    {id:"b",name:"Beta.png",choices:[{id:"skip",label:"Skip"},{id:"replace",label:"Replace"}]}]);
+   return <FileBrowser files={files} height={680} conflicts={{items,onResolve:async d=>{
+     window.calls.push(d); if(d[1].choice==="replace")return "File changed on host";set([]);
+   }}}/>;
+ }root.render(<Host/>);`,
+    async (page, root, button) => {
+      await button("Review file conflicts").click();
+      const dialog = root.getByRole("dialog", {
+        name: "Review file conflicts",
+      });
+      await dialog.getByText("A file already exists").waitFor();
+      const apply = button("Apply decisions");
+      assert(await apply.isDisabled());
+      const first = dialog.getByLabel("Resolution for Alpha.txt");
+      assert(await first.locator('option[value="replace"]').isDisabled());
+      await first.selectOption("keep");
+      assert(await apply.isDisabled());
+      const second = dialog.getByLabel("Resolution for Beta.png");
+      await second.selectOption("replace");
+      await apply.click();
+      await dialog
+        .getByRole("alert")
+        .getByText("File changed on host")
+        .waitFor();
+      await second.selectOption("skip");
+      await apply.click();
+      await dialog.waitFor({ state: "hidden" });
+      assert.deepEqual(await page.evaluate(() => window.calls.at(-1)), [
+        { id: "a", choice: "keep" },
+        { id: "b", choice: "skip" },
+      ]);
+      assert.equal(await button("Review file conflicts").count(), 0);
+    },
+  );

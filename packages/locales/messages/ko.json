@@ -1,4 +1,9 @@
 {
+  "noConflicts": "해결할 파일 충돌이 없습니다",
+  "applyConflicts": "결정 적용",
+  "conflictFor": "{name} 해결 방법",
+  "chooseConflict": "해결 방법 선택",
+  "reviewConflicts": "파일 충돌 검토",
   "removeSavedSearch": "저장한 검색 {name} 제거",
   "saveSearch": "현재 검색 저장",
   "savedSearches": "저장한 검색",
