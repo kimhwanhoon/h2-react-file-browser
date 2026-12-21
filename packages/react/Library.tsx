@@ -89,6 +89,7 @@ export function Library() {
     scrolling,
     setSelected,
     picker,
+    menuPoint,
   } = useDrive();
   const waiting =
     folder &&
@@ -168,6 +169,19 @@ export function Library() {
           hover.handlers.onScrollCapture?.();
         }}
         onContextMenuCapture={press.contextMenu}
+        onContextMenu={(e) => {
+          // Item menus stop propagation; this handles empty space in the pane.
+          const target = e.target instanceof Element ? e.target : null;
+          if (
+            e.defaultPrevented ||
+            target?.closest(
+              "[data-entry],input,textarea,select,a[href],[contenteditable],dialog",
+            )
+          )
+            return;
+          e.preventDefault();
+          show({ type: "space", point: menuPoint(e.currentTarget, e.nativeEvent) });
+        }}
       >
         {marquee.overlay}
         <div className="heading">

@@ -88,6 +88,7 @@ export function actionContext(
   return { place, language, entries, ids: entries.map((x) => x.id) };
 }
 export interface ItemMenuOptions extends ActionGroup<ItemMenuAction> {
+  /** Default "pointer": a non-modal popover at the pointer or invoking element. "center" keeps the modal dialog. */
   placement?: "center" | "pointer";
   /** Ordered allowlist. Use "custom:id" or "plugin:pluginId:actionId" for contributions. */
   groups?: readonly {
