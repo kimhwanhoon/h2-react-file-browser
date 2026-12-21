@@ -6,7 +6,17 @@ import { SelectionBasket } from "./SelectionBasket";
 import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { useState, useRef, useLayoutEffect } from "react";
-import { Folder, X } from "./icons";
+import {
+  ClipboardPaste,
+  Columns3,
+  Folder,
+  FolderPlus,
+  LayoutGrid,
+  List,
+  ListChecks,
+  Upload,
+  X,
+} from "./icons";
 import { ItemActions } from "./ActionButtons";
 import { useDrive, type DialogState } from "./controller";
 import { Sharing } from "./Sharing";
@@ -41,6 +51,19 @@ export function Popup({ modal }: { modal: DialogState }) {
     saveAs,
     copyDetails,
     conflicts,
+    title,
+    input,
+    toolbar,
+    paste,
+    clipIds,
+    pasteTarget,
+    selectable,
+    selectVisible,
+    menuOpener,
+    canCreate,
+    canUpload,
+    layout,
+    setLayout,
   } = useDrive();
   const { type, item } = modal;
   const bulk =
@@ -58,10 +81,19 @@ export function Popup({ modal }: { modal: DialogState }) {
       setError(rename(item, nameInput.current.value.trim()) ?? "");
   });
   const close = () => show(null);
+  const point =
+    modal.type === "actions" || modal.type === "space" ? modal.point : undefined;
+  // A context menu at a point is a non-modal popover; everything else is modal.
+  const popover = !!point;
+  const restoreFocus = useRef(true);
+  const opener = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     const trigger = document.activeElement;
+    // Safari does not focus clicked buttons, so prefer the recorded invoker.
+    opener.current = menuOpener.current ?? trigger;
+    menuOpener.current = null;
     const offsets: { node: HTMLElement; x: number; y: number }[] = [];
     if (trigger instanceof HTMLElement)
       for (let node = trigger.parentElement; node; node = node.parentElement) {
@@ -71,7 +103,8 @@ export function Popup({ modal }: { modal: DialogState }) {
         )
           offsets.push({ node, x: node.scrollLeft, y: node.scrollTop });
       }
-    dialog.showModal();
+    if (popover) dialog.show();
+    else dialog.showModal();
     dialog
       .querySelector<HTMLElement>(".quick-body")
       ?.focus({ preventScroll: true });
@@ -85,6 +118,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       ?.select();
     return () => {
       dialog.close();
+      if (!restoreFocus.current) return;
       if (trigger instanceof HTMLElement && trigger.isConnected)
         trigger.focus({ preventScroll: true });
       for (const { node, x, y } of offsets) {
@@ -93,25 +127,77 @@ export function Popup({ modal }: { modal: DialogState }) {
       }
     };
   }, []);
-  const point = modal.type === "actions" ? modal.point : undefined;
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!point || !dialog) return;
+    const view = dialog.ownerDocument.defaultView ?? window;
     function place() {
       if (!dialog || !point) return;
-      const box = dialog.getBoundingClientRect();
-      dialog.style.left =
-        Math.max(8, Math.min(point.x, innerWidth - box.width - 8)) + "px";
-      dialog.style.top =
-        Math.max(8, Math.min(point.y, innerHeight - box.height - 8)) + "px";
+      // A non-modal dialog is fixed to the panel root, its containing block.
+      const root = dialog.closest(".h2fb");
+      const panel = root?.getBoundingClientRect();
+      const originX = panel && root ? panel.left + root.clientLeft : 0,
+        originY = panel && root ? panel.top + root.clientTop : 0;
+      const left = Math.max(0, panel?.left ?? 0) + 8,
+        top = Math.max(0, panel?.top ?? 0) + 8,
+        right = Math.min(view.innerWidth, panel?.right ?? Infinity) - 8,
+        bottom = Math.min(view.innerHeight, panel?.bottom ?? Infinity) - 8;
+      const room = Math.max(120, bottom - top);
+      dialog.style.maxHeight = room + "px";
+      // Layout sizes ignore the entrance animation's transform.
+      const width = dialog.offsetWidth,
+        height = Math.min(dialog.offsetHeight, room);
+      const rtl = getComputedStyle(dialog).direction === "rtl";
+      const x = Math.max(
+        left,
+        Math.min(rtl ? point.x - width : point.x, right - width),
+      );
+      const y = Math.max(
+        top,
+        Math.min(
+          point.y + height <= bottom || point.top - height < top
+            ? point.y
+            : point.top - height,
+          bottom - height,
+        ),
+      );
+      dialog.style.left = x - originX + "px";
+      dialog.style.top = y - originY + "px";
     }
     place();
-    window.addEventListener("resize", place);
+    view.addEventListener("resize", place);
     const observer = new ResizeObserver(place);
     observer.observe(dialog);
+    const panel = dialog.closest(".h2fb");
+    if (panel) observer.observe(panel);
+    const doc = dialog.ownerDocument;
+    function swallow(e: Event) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    function dismiss(e: Event) {
+      const target = e.target instanceof Node ? e.target : null;
+      if (!popover || (target && dialog?.contains(target))) return;
+      const trigger = opener.current;
+      // Pressing the invoking button again closes the menu instead of reopening it.
+      if (
+        e instanceof PointerEvent &&
+        e.button === 0 &&
+        target &&
+        trigger instanceof HTMLButtonElement &&
+        trigger.contains(target)
+      )
+        doc.addEventListener("click", swallow, { capture: true, once: true });
+      restoreFocus.current = false;
+      close();
+    }
+    doc.addEventListener("pointerdown", dismiss, true);
+    doc.addEventListener("wheel", dismiss, true);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", place);
+      view.removeEventListener("resize", place);
+      doc.removeEventListener("pointerdown", dismiss, true);
+      doc.removeEventListener("wheel", dismiss, true);
     };
   }, [point]);
   const titles = {
@@ -131,6 +217,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     create: t("newFolder"),
     rename: t("rename"),
     actions: bulk ? t("selected", { count: ids.length }) : item?.name,
+    space: title,
     delete: t("deletePermanently"),
     move: t("destination"),
     tag: t("editTag"),
@@ -141,9 +228,25 @@ export function Popup({ modal }: { modal: DialogState }) {
       className={type + "-dialog"}
       aria-label={titles[type]}
       data-pointer={point ? true : undefined}
-      onKeyDown={(e) => {
+      onBlur={(e) => {
         if (
-          type !== "actions" ||
+          popover &&
+          e.relatedTarget instanceof Node &&
+          !e.currentTarget.contains(e.relatedTarget)
+        ) {
+          restoreFocus.current = false;
+          close();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (popover && e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
+        if (
+          (type !== "actions" && type !== "space") ||
           !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
         )
           return;
@@ -290,6 +393,72 @@ export function Popup({ modal }: { modal: DialogState }) {
             </>
           )}
           {type === "actions" && <ItemActions item={item} ids={ids} />}
+          {type === "space" && (
+            <>
+              {canCreate && !toolbar?.hidden?.includes("create") && (
+                <button type="button" onClick={() => show({ type: "create" })}>
+                  <FolderPlus />
+                  {t("newFolder")}
+                </button>
+              )}
+              {canUpload && !toolbar?.hidden?.includes("upload") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    input.current?.click();
+                  }}
+                >
+                  <Upload />
+                  {t("upload")}
+                </button>
+              )}
+              {canEdit && clipIds.length > 0 && pasteTarget && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    paste();
+                  }}
+                >
+                  <ClipboardPaste />
+                  {t("paste")}
+                </button>
+              )}
+              {selectable.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    selectVisible();
+                  }}
+                >
+                  <ListChecks />
+                  {t("selectAll")}
+                </button>
+              )}
+              {(
+                [
+                  ["grid", LayoutGrid],
+                  ["list", List],
+                  ["columns", Columns3],
+                ] as const
+              ).map(([view, Glyph]) => (
+                <button
+                  type="button"
+                  key={view}
+                  aria-pressed={layout === view}
+                  onClick={() => {
+                    close();
+                    setLayout(view);
+                  }}
+                >
+                  <Glyph />
+                  {t(view)}
+                </button>
+              ))}
+            </>
+          )}
           {type === "move" &&
             [{ id: "root", name: t("root") }, ...folders].map((x) => (
               <button

@@ -205,7 +205,44 @@ await scenario(
     assert.deepEqual(await page.evaluate(() => window.sent), ["a"]);
     await root.locator('[data-entry="a"] .icon').last().click();
     await dialog.waitFor();
-    assert.equal(await dialog.getAttribute("data-pointer"), null);
+    assert.equal(await dialog.getAttribute("data-pointer"), "true");
+  },
+);
+await scenario(
+  "non-modal item popover and empty-space menu",
+  `root.render(<FileBrowser initialFiles={files} height={560}/>);`,
+  async (page, root) => {
+    const dialog = root.locator("dialog"),
+      more = root.locator('[data-entry="a"] .icon').last();
+    await root.locator('[data-entry="a"] .card').click({ button: "right" });
+    await dialog.waitFor();
+    assert.equal(await dialog.evaluate((d) => d.matches(":modal")), false);
+    assert(
+      await dialog.evaluate((d) => {
+        const b = d.getBoundingClientRect(),
+          r = d.closest(".h2fb").getBoundingClientRect();
+        return b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom;
+      }),
+    );
+    await root.locator("main h1").click();
+    await dialog.waitFor({ state: "detached" });
+    await more.click();
+    await dialog.waitFor();
+    await more.click();
+    await dialog.waitFor({ state: "detached" });
+    await root.locator("main h1").click({ button: "right" });
+    await dialog.waitFor();
+    assert.deepEqual(await dialog.locator(".menu > *").allTextContents(), [
+      "New folder",
+      "Upload",
+      "Select all",
+      "Grid view",
+      "List view",
+      "Column view",
+    ]);
+    await dialog.getByRole("button", { name: "List view" }).click();
+    await dialog.waitFor({ state: "detached" });
+    await root.locator(".row").first().waitFor();
   },
 );
 await scenario(

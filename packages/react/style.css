@@ -3268,3 +3268,24 @@
     transition: translate 0.36s var(--spring);
   }
 }
+
+/* Context menus at a point are non-modal popovers inside the panel root. */
+.h2fb dialog[data-pointer]:not(:modal) {
+  z-index: 30;
+  overflow: auto;
+  transform-origin: top left;
+}
+.h2fb[dir="rtl"] dialog[data-pointer]:not(:modal) {
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .h2fb[data-motion="normal"] dialog[data-pointer]:not(:modal) {
+    animation: h2fb-popover 0.16s var(--ease);
+  }
+}
+@keyframes h2fb-popover {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}

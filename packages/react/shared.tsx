@@ -291,13 +291,15 @@ export function Select({ item }: { item: Entry }) {
   );
 }
 export function More({ item }: { item: Entry }) {
-  const { t, show, isDeletePending } = useDrive();
+  const { t, show, isDeletePending, menuPoint } = useDrive();
   return (
     <Icon
       icon={Ellipsis}
       disabled={isDeletePending(item)}
       label={t("itemMenu", { name: item.name })}
-      onClick={() => show({ type: "actions", item })}
+      onClick={(e) =>
+        show({ type: "actions", item, point: menuPoint(e.currentTarget) })
+      }
     />
   );
 }

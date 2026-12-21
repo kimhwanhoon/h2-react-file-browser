@@ -231,6 +231,8 @@ export interface FileBrowserProps extends ProgressProps {
   allowFullscreen?: boolean;
 }
 
+/** Where a context menu opens. `top` is where it flips above when there is no room below. */
+type MenuPoint = { x: number; y: number; top: number };
 export type DialogState =
   | { type: "create"; parent?: string; item?: undefined }
   | {
@@ -248,7 +250,8 @@ export type DialogState =
       item?: Entry;
     }
   | { type: "copyDetails" | "delete"; ids: readonly string[]; item?: undefined }
-  | { type: "actions"; item: Entry; point?: { x: number; y: number } }
+  | { type: "actions"; item: Entry; point?: MenuPoint }
+  | { type: "space"; point?: MenuPoint; item?: undefined }
   | { type: "sharing" | "versions" | "rename" | "tag" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
@@ -567,6 +570,7 @@ export function useFileBrowser(
   const [dragging, setDragging] = useState(false);
   const folderInput = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const menuOpener = useRef<HTMLElement | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const [edits, setEdits] = useState<EditHistory>({ undo: [], redo: [] });
   const scrolling = useRef<HTMLDivElement>(null);
@@ -1418,17 +1422,16 @@ export function useFileBrowser(
       e.preventDefault();
       e.stopPropagation();
       const target = e.currentTarget;
-      let point;
-      if (itemMenu?.placement === "pointer" && target instanceof HTMLElement) {
-        const box = target.getBoundingClientRect();
-        const event = e.nativeEvent;
-        point =
-          event instanceof MouseEvent && (event.clientX || event.clientY)
-            ? { x: event.clientX, y: event.clientY }
-            : { x: box.left, y: box.bottom };
-        if (!target.contains(document.activeElement))
-          target.querySelector("button")?.focus({ preventScroll: true });
-      }
+      const point =
+        target instanceof HTMLElement
+          ? menuPoint(target, e.nativeEvent)
+          : undefined;
+      if (
+        point &&
+        target instanceof HTMLElement &&
+        !target.contains(document.activeElement)
+      )
+        target.querySelector("button")?.focus({ preventScroll: true });
       show({ type: "actions", item, point });
     }
     return {
@@ -1715,6 +1718,19 @@ export function useFileBrowser(
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   });
+  // Context menus open as popovers at the pointer, or under the invoking element
+  // for keyboard and buttons. Touch buttons and placement "center" keep the dialog.
+  function menuPoint(target: HTMLElement, event?: Event): MenuPoint | undefined {
+    menuOpener.current = target;
+    if (itemMenu?.placement === "center") return;
+    if (event instanceof MouseEvent && (event.clientX || event.clientY))
+      return { x: event.clientX, y: event.clientY, top: event.clientY };
+    if (target.ownerDocument.defaultView?.matchMedia("(pointer: coarse)").matches)
+      return;
+    const box = target.getBoundingClientRect();
+    const rtl = getComputedStyle(target).direction === "rtl";
+    return { x: rtl ? box.right : box.left, y: box.bottom, top: box.top };
+  }
   function resetVisibleSelection() {
     if (!acrossLocations) setSelected([]);
   }
@@ -1904,6 +1920,9 @@ export function useFileBrowser(
     changeSearches,
     getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),
     resetVisibleSelection,
+    selectVisible,
+    menuPoint,
+    menuOpener,
     setSelected,
     activate,
     toggle,
