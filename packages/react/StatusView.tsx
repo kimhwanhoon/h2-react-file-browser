@@ -1,6 +1,6 @@
 import { SurfaceSlot } from "./slots";
 import type { ReactNode } from "react";
-import { CircleAlert, Files, LoaderCircle, RotateCw } from "lucide-react";
+import { CircleAlert, Files, LoaderCircle, RotateCw } from "./icons";
 import { useDrive } from "./controller";
 
 export type ManagerStatus = "ready" | "loading" | "error";

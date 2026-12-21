@@ -1,6 +1,6 @@
 import { FileName } from "./FileName";
 import { useState } from "react";
-import { ChevronDown, RotateCw, X } from "lucide-react";
+import { ChevronDown, RotateCw, X } from "./icons";
 import { liveProgress, type ProgressProps } from "./progress";
 import { useDrive } from "./controller";
 import { Icon } from "./shared";

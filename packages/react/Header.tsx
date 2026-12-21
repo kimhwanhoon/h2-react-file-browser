@@ -12,7 +12,7 @@ import {
   Globe,
   Maximize,
   Minimize,
-} from "lucide-react";
+} from "./icons";
 import { isValidElement } from "react";
 import { useDrive, type Branding } from "./controller";
 import { Icon } from "./shared";

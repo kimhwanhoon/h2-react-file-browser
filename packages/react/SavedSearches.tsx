@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bookmark, X } from "lucide-react";
+import { Bookmark, X } from "./icons";
 import { newEntryId } from "./browser";
 import { useDrive } from "./controller";
 import { savedSearchLimit } from "./savedSearchData";

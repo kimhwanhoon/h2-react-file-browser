@@ -6,7 +6,7 @@ import { SelectionBasket } from "./SelectionBasket";
 import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { useState, useRef, useLayoutEffect } from "react";
-import { Folder, X } from "lucide-react";
+import { Folder, X } from "./icons";
 import { ItemActions } from "./ActionButtons";
 import { useDrive, type DialogState } from "./controller";
 import { Sharing } from "./Sharing";

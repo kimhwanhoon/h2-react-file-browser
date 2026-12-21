@@ -1,6 +1,6 @@
 import type { Entry } from "@h2-internal/core";
 import type { ReactNode } from "react";
-import { X } from "lucide-react";
+import { X } from "./icons";
 import { FileName } from "./FileName";
 import { useDrive } from "./controller";
 import { Icon } from "./shared";

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { themeStyle } from "./theme";
 import { collectDrop } from "./intake";
-import { Upload, Check, X, Undo2 } from "lucide-react";
+import { Upload, Check, X, Undo2, IconOverrides } from "./icons";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
 import { Icon } from "./shared";
 import { Library } from "./Library";
@@ -96,181 +96,194 @@ function BrowserInstance(props: FileBrowserProps) {
   const theme = drive.editor.theme;
   const height = props.height ?? (props.compact ? 420 : undefined);
   return (
-    <Context.Provider value={drive}>
-      <div
-        tabIndex={-1}
-        inert={disabled}
-        aria-disabled={disabled || undefined}
-        aria-busy={status === "loading" || undefined}
-        data-view-preset={props.viewPreset}
-        data-picker={drive.picker || undefined}
-        data-tone={drive.editor.fill ? true : undefined}
-        data-theme={resolved.theme}
-        data-density={theme?.density}
-        data-icons={theme?.iconStyle}
-        data-radius={theme?.borderRadius !== undefined || undefined}
-        data-h2-motion={
-          MotionEffect && !resolved.reduceMotion ? true : undefined
-        }
-        data-motion={resolved.reduceMotion ? "reduced" : "normal"}
-        ref={container}
-        data-compact={compact || undefined}
-        style={
-          {
-            ...themeStyle(theme, resolved.theme),
-            "--theme-fill": drive.editor.fill,
-            "--h2fb-height":
-              typeof height === "number" ? height + "px" : height,
-          } as CSSProperties & Record<`--${string}`, string | undefined>
-        }
-        dir={drive.rtl ? "rtl" : "ltr"}
-        lang={language}
-        className={["h2fb", "h2fb-" + mode, wide ? "wide" : "", props.className]
-          .filter(Boolean)
-          .join(" ")}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (canEdit && e.dataTransfer.types.includes("Files"))
-            setDragging(true);
-        }}
-        onDragLeave={(e) => {
-          if (!e.relatedTarget) setDragging(false);
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          if (!canEdit) return;
-          const root = e.currentTarget;
-          void collectDrop(
-            e.dataTransfer,
-            !!props.uploadOptions?.allowFolders,
-          ).then(({ files, rejected, paths }) => {
-            if (root.isConnected && latest.current.place === drive.place)
-              latest.current.upload(files, rejected, paths);
-          });
-        }}
-      >
-        {MotionEffect && status === "ready" && (
-          <MotionEffect
-            container={container}
-            enabled={!resolved.reduceMotion && !disabled}
-            surface={mode}
-            location={drive.place}
-            parent={drive.folder?.parent}
-            layout={drive.layout}
-            activeId={drive.current?.id}
-            rtl={drive.rtl}
-          />
-        )}
-        {status !== "ready" ? (
-          <StatusView status={status} />
-        ) : (
-          <>
-            {canEdit && (
-              <input
-                hidden
-                ref={input}
-                multiple={props.uploadOptions?.allowMultiple !== false}
-                accept={props.uploadOptions?.accept?.join(",")}
-                type="file"
-                onChange={(e) => {
-                  upload(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            )}
-            {canEdit && props.uploadOptions?.allowFolders && (
-              <input
-                hidden
-                ref={drive.folderInput}
-                type="file"
-                multiple
-                {...{ webkitdirectory: "" }}
-                onChange={(event) => {
-                  upload(event.target.files);
-                  event.target.value = "";
-                }}
-              />
-            )}
-            <span className="selection-status" role="status" aria-atomic="true">
-              {selected.length ? t("selected", { count: selected.length }) : ""}
-            </span>
-            {!wide && drive.controls.visible && (
-              <SurfaceSlot name="header">
-                <Header
-                  branding={compact ? false : props.branding}
-                  fullscreen={fullscreen}
-                  toggleFullscreen={
-                    enabled && supported ? toggleFullscreen : undefined
-                  }
+    <IconOverrides.Provider value={props.icons}>
+      <Context.Provider value={drive}>
+        <div
+          tabIndex={-1}
+          inert={disabled}
+          aria-disabled={disabled || undefined}
+          aria-busy={status === "loading" || undefined}
+          data-view-preset={props.viewPreset}
+          data-picker={drive.picker || undefined}
+          data-tone={drive.editor.fill ? true : undefined}
+          data-theme={resolved.theme}
+          data-density={theme?.density}
+          data-icons={theme?.iconStyle}
+          data-radius={theme?.borderRadius !== undefined || undefined}
+          data-h2-motion={
+            MotionEffect && !resolved.reduceMotion ? true : undefined
+          }
+          data-motion={resolved.reduceMotion ? "reduced" : "normal"}
+          ref={container}
+          data-compact={compact || undefined}
+          style={
+            {
+              ...themeStyle(theme, resolved.theme),
+              "--theme-fill": drive.editor.fill,
+              "--h2fb-height":
+                typeof height === "number" ? height + "px" : height,
+            } as CSSProperties & Record<`--${string}`, string | undefined>
+          }
+          dir={drive.rtl ? "rtl" : "ltr"}
+          lang={language}
+          className={[
+            "h2fb",
+            "h2fb-" + mode,
+            wide ? "wide" : "",
+            props.className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (canEdit && e.dataTransfer.types.includes("Files"))
+              setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.relatedTarget) setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            if (!canEdit) return;
+            const root = e.currentTarget;
+            void collectDrop(
+              e.dataTransfer,
+              !!props.uploadOptions?.allowFolders,
+            ).then(({ files, rejected, paths }) => {
+              if (root.isConnected && latest.current.place === drive.place)
+                latest.current.upload(files, rejected, paths);
+            });
+          }}
+        >
+          {MotionEffect && status === "ready" && (
+            <MotionEffect
+              container={container}
+              enabled={!resolved.reduceMotion && !disabled}
+              surface={mode}
+              location={drive.place}
+              parent={drive.folder?.parent}
+              layout={drive.layout}
+              activeId={drive.current?.id}
+              rtl={drive.rtl}
+            />
+          )}
+          {status !== "ready" ? (
+            <StatusView status={status} />
+          ) : (
+            <>
+              {canEdit && (
+                <input
+                  hidden
+                  ref={input}
+                  multiple={props.uploadOptions?.allowMultiple !== false}
+                  accept={props.uploadOptions?.accept?.join(",")}
+                  type="file"
+                  onChange={(e) => {
+                    upload(e.target.files);
+                    e.target.value = "";
+                  }}
                 />
-              </SurfaceSlot>
-            )}
-            {!wide && !!props.fileProgress?.length && (
-              <ProgressPanel
-                fileProgress={props.fileProgress}
-                onRetryFiles={canEdit ? props.onRetryFiles : undefined}
-                onCancelFiles={canEdit ? props.onCancelFiles : undefined}
-              />
-            )}
-            {mode === "library" ? (
-              <Library />
-            ) : mode === "preview" ? (
-              <Lightbox />
-            ) : (
-              <Desk />
-            )}
-            {props.transfers && canEdit && mode === "library" && (
-              <DropBar config={props.transfers} />
-            )}
-            {drive.picker && mode === "library" && (
-              <div className="picker-footer">
-                <BasketButton />
-                <strong>{t("selected", { count: selected.length })}</strong>
-                <button
-                  type="button"
-                  className="outline"
-                  onClick={drive.cancel}
-                >
-                  {t("cancelPick")}
-                </button>
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={!selected.length || !props.onConfirm}
-                  onClick={drive.confirm}
-                >
-                  {t("confirmPick")}
-                </button>
-              </div>
-            )}
-            {!disabled && modal && <Popup key={modal.type} modal={modal} />}
-            {toast && (
-              <div className="toast" role="status">
-                <Check />
-                {toast.message}
-                {toast.undoable && (
-                  <button type="button" onClick={undo}>
-                    <Undo2 />
-                    {t("undo")}
+              )}
+              {canEdit && props.uploadOptions?.allowFolders && (
+                <input
+                  hidden
+                  ref={drive.folderInput}
+                  type="file"
+                  multiple
+                  {...{ webkitdirectory: "" }}
+                  onChange={(event) => {
+                    upload(event.target.files);
+                    event.target.value = "";
+                  }}
+                />
+              )}
+              <span
+                className="selection-status"
+                role="status"
+                aria-atomic="true"
+              >
+                {selected.length
+                  ? t("selected", { count: selected.length })
+                  : ""}
+              </span>
+              {!wide && drive.controls.visible && (
+                <SurfaceSlot name="header">
+                  <Header
+                    branding={compact ? false : props.branding}
+                    fullscreen={fullscreen}
+                    toggleFullscreen={
+                      enabled && supported ? toggleFullscreen : undefined
+                    }
+                  />
+                </SurfaceSlot>
+              )}
+              {!wide && !!props.fileProgress?.length && (
+                <ProgressPanel
+                  fileProgress={props.fileProgress}
+                  onRetryFiles={canEdit ? props.onRetryFiles : undefined}
+                  onCancelFiles={canEdit ? props.onCancelFiles : undefined}
+                />
+              )}
+              {mode === "library" ? (
+                <Library />
+              ) : mode === "preview" ? (
+                <Lightbox />
+              ) : (
+                <Desk />
+              )}
+              {props.transfers && canEdit && mode === "library" && (
+                <DropBar config={props.transfers} />
+              )}
+              {drive.picker && mode === "library" && (
+                <div className="picker-footer">
+                  <BasketButton />
+                  <strong>{t("selected", { count: selected.length })}</strong>
+                  <button
+                    type="button"
+                    className="outline"
+                    onClick={drive.cancel}
+                  >
+                    {t("cancelPick")}
                   </button>
-                )}
-                <Icon
-                  label={t("close")}
-                  icon={X}
-                  onClick={() => setToast(null)}
-                />
-              </div>
-            )}
-            {dragging && (
-              <div className="drop">
-                <Upload />
-                {t("drop")}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </Context.Provider>
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={!selected.length || !props.onConfirm}
+                    onClick={drive.confirm}
+                  >
+                    {t("confirmPick")}
+                  </button>
+                </div>
+              )}
+              {!disabled && modal && <Popup key={modal.type} modal={modal} />}
+              {toast && (
+                <div className="toast" role="status">
+                  <Check />
+                  {toast.message}
+                  {toast.undoable && (
+                    <button type="button" onClick={undo}>
+                      <Undo2 />
+                      {t("undo")}
+                    </button>
+                  )}
+                  <Icon
+                    label={t("close")}
+                    icon={X}
+                    onClick={() => setToast(null)}
+                  />
+                </div>
+              )}
+              {dragging && (
+                <div className="drop">
+                  <Upload />
+                  {t("drop")}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </Context.Provider>
+    </IconOverrides.Provider>
   );
 }

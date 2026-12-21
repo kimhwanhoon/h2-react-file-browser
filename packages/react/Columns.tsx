@@ -9,7 +9,7 @@ import {
   useState,
   type Ref,
 } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "./icons";
 import { useDrive } from "./controller";
 import { More, Select, Thumb } from "./shared";
 

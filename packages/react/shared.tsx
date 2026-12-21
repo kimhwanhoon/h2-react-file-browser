@@ -21,7 +21,7 @@ import {
   Film,
   Music,
   FileType,
-} from "lucide-react";
+} from "./icons";
 import { type Entry, previewKind, tooLarge } from "@h2-internal/core";
 import { useDrive } from "./controller";
 export function Icon({

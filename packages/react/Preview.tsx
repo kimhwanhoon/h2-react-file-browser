@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type ComponentType,
 } from "react";
-import { Download, FileWarning, Headphones } from "lucide-react";
+import { Download, FileWarning, Headphones } from "./icons";
 import {
   type Entry,
   type PreviewKind,

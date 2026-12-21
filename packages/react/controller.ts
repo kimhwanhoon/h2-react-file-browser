@@ -83,6 +83,7 @@ import { readSavedSearches, type SavedSearchOptions } from "./savedSearchData";
 import type { ConflictOptions } from "./Conflicts";
 import type { CopyDetailsOptions } from "./CopyDetails";
 import type { SaveAsOptions } from "./SaveAs";
+import type { FileBrowserIcons } from "./icons";
 import type { FileBrowserSlots } from "./slots";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
@@ -126,6 +127,7 @@ export interface FileBrowserProps extends ProgressProps {
   motionEffect?: React.ComponentType<MotionEffectProps>;
   theme?: BrowserTheme | ThemePreset;
   slots?: FileBrowserSlots;
+  icons?: FileBrowserIcons;
   bulkRename?: boolean;
   lazyFolders?: LazyFolders;
   pagination?: Pagination;

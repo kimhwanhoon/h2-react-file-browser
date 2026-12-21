@@ -24,7 +24,7 @@ import {
   Circle,
   Tag,
   X,
-} from "lucide-react";
+} from "./icons";
 import { useDrive } from "./controller";
 import { Splitter } from "./Columns";
 import { Icon, Dot } from "./shared";

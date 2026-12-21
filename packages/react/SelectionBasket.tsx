@@ -1,4 +1,4 @@
-import { ListChecks, X } from "lucide-react";
+import { ListChecks, X } from "./icons";
 import { useDrive } from "./controller";
 import { FileName } from "./FileName";
 import { Icon } from "./shared";

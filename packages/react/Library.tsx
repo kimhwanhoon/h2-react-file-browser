@@ -29,7 +29,7 @@ import {
   Send,
   Pencil,
   ArchiveRestore,
-} from "lucide-react";
+} from "./icons";
 import { type Entry } from "@h2-internal/core";
 import { Columns } from "./Columns";
 import { CustomButtons } from "./ActionButtons";

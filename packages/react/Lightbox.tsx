@@ -21,7 +21,7 @@ import {
   Minimize2,
   Image as ImageIcon,
   ArchiveRestore,
-} from "lucide-react";
+} from "./icons";
 import { useDrive } from "./controller";
 import { Preview } from "./Preview";
 import { palette } from "./browser";

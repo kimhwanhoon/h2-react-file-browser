@@ -5,7 +5,7 @@ import {
   Search,
   ArrowUpRight,
   CornerDownLeft,
-} from "lucide-react";
+} from "./icons";
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { Preview } from "./Preview";

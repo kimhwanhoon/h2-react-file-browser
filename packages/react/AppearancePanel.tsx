@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Keyboard, Monitor, Moon, Sun, ArrowRight } from "lucide-react";
+import { Keyboard, Monitor, Moon, Sun, ArrowRight } from "./icons";
 import { ThemeControls } from "./ThemeControls";
 import type { ThemeEditorOptions } from "./themeEditor";
 import { useDrive } from "./controller";

@@ -1,4 +1,4 @@
-import { FolderPlus, X, ArrowRight, ArchiveRestore, Files } from "lucide-react";
+import { FolderPlus, X, ArrowRight, ArchiveRestore, Files } from "./icons";
 import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
 import { Icon, Thumb, Controls, FolderCard, Rows, Empty } from "./shared";

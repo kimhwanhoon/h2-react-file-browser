@@ -14,7 +14,7 @@ import {
   Users,
   History,
   ArchiveRestore,
-} from "lucide-react";
+} from "./icons";
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { actionContext, type ItemMenuAction } from "./extensions";

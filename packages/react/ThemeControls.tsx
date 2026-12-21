@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Files, RotateCcw, Upload } from "lucide-react";
+import { Files, RotateCcw, Upload } from "./icons";
 import { useDrive } from "./controller";
 import { validColor } from "./themeEditor";
 import type { ThemePreset } from "./theme";

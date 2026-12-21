@@ -71,3 +71,4 @@ export type {
   ConflictOptions,
 } from "./Conflicts";
 export type { FileBrowserSlots, FileBrowserSlotProps } from "./slots";
+export type { FileBrowserIconName, FileBrowserIconProps, FileBrowserIcons } from "./icons";

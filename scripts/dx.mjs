@@ -77,3 +77,35 @@ root.render(<Host/>);`,
       );
     },
   );
+
+if (!only || only === "icons")
+  await scenario(
+    "custom SVG icons keep accessible labels, direction and panel scope",
+    `const Custom=props=><svg {...props} data-design="studio" viewBox="0 0 24 24"><path d="M3 12h16"/></svg>;
+root.render(<><FileBrowser initialFiles={files} height={450} direction="rtl" icons={{chevronLeft:Custom,search:Custom}}/>
+<FileBrowser initialFiles={files} height={330}/></>);`,
+    async (page, root, button) => {
+      const arrow = button("Back").locator('[data-design="studio"]');
+      await arrow.waitFor();
+      assert.equal(await arrow.getAttribute("aria-hidden"), "true");
+      assert.equal(await arrow.getAttribute("focusable"), "false");
+      assert.match(await arrow.getAttribute("class"), /lucide-chevron-left/);
+      assert.notEqual(
+        await arrow.evaluate((e) => getComputedStyle(e).scale),
+        "none",
+      );
+      await root.getByRole("textbox", { name: "Search files" }).waitFor();
+      assert.equal(
+        await root.locator('.search [data-design="studio"]').count(),
+        1,
+      );
+      assert.equal(
+        await page
+          .locator(".h2fb")
+          .last()
+          .locator('[data-design="studio"]')
+          .count(),
+        0,
+      );
+    },
+  );

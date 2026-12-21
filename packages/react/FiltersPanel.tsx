@@ -1,6 +1,6 @@
 import { useDialogFields } from "./useDialogFields";
 import { useState } from "react";
-import { ListFilter, X } from "lucide-react";
+import { ListFilter, X } from "./icons";
 import { useDrive } from "./controller";
 import type { FileFilters } from "./filters";
 
