@@ -63,6 +63,18 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 
 - [#97 Track pending asynchronous permanent deletions per entry](https://github.com/kimhwanhoon/h2-react-file-browser/issues/97)
 
+### [v2.2.0 · Host Feedback & Motion](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/20)
+
+- [#98 Default system theme causes a hydration mismatch under SSR](https://github.com/kimhwanhoon/h2-react-file-browser/issues/98)
+- [#99 Use a separate thumbnail source for image cards](https://github.com/kimhwanhoon/h2-react-file-browser/issues/99)
+- [#100 Allow opted-in upload and new folder in picker mode](https://github.com/kimhwanhoon/h2-react-file-browser/issues/100)
+- [#101 Do not show 0 files for lazy folders that have not loaded](https://github.com/kimhwanhoon/h2-react-file-browser/issues/101)
+- [#103 Open file and folder context menus as non-modal popovers](https://github.com/kimhwanhoon/h2-react-file-browser/issues/103)
+- [#104 Add depth and interaction motion to the default browser](https://github.com/kimhwanhoon/h2-react-file-browser/issues/104)
+- [#107 Float the library panels and slide the view switch](https://github.com/kimhwanhoon/h2-react-file-browser/issues/107)
+- [#109 Open a folder menu when right-clicking empty space](https://github.com/kimhwanhoon/h2-react-file-browser/issues/109)
+- [#112 Center modal dialogs when the host resets margins](https://github.com/kimhwanhoon/h2-react-file-browser/issues/112)
+
 ## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
 
 Make file selection, navigation, presentation, access rules and local intake adaptable to an embedded React host.
