@@ -28,23 +28,16 @@ function useCustomActions(
   menu: boolean,
   enabled: boolean,
 ) {
-  const {
-    items,
-    place,
-    language,
-    toolbar,
-    itemMenu,
-    experimentalPlugins,
-    show,
-  } = useDrive();
+  const { items, place, language, toolbar, itemMenu, plugins, show } =
+    useDrive();
   const actions = (menu ? itemMenu : toolbar)?.actions;
   const result = new Map<string, React.ReactNode>();
-  if (!enabled || (!actions && !experimentalPlugins?.length)) return result;
+  if (!enabled || (!actions && !plugins?.length)) return result;
   const context = actionContext(items, ids, place, language);
   const contributed = collectBrowserActions(
     context,
     actions?.(context) ?? [],
-    experimentalPlugins ?? [],
+    plugins ?? [],
     menu ? "itemMenu" : "toolbar",
   );
   for (const [key, action] of contributed)

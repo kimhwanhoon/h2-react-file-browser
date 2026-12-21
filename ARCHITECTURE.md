@@ -112,6 +112,7 @@ export function Gallery() {
 | `conflicts` | Presents a host-supplied batch of pending conflicts and permitted choices. The host applies ordered decisions and can return a validation message. No choice is applied by default. |
 | `slots` | Optional React components replace the header, library toolbar, sidebar or status content. Each receives the public state and actions plus its default content. The status slot retains the live region and gets its status kind. |
 | `icons` | Selectively replaces named SVG icons per panel. Host icons receive the SVG sizing, classes and decorative attributes. Button labels and RTL direction handling stay at the UI boundary. |
+| `plugins` | Registers per-panel toolbar and item menu actions. When supplied, it takes precedence over the deprecated experimentalPlugins alias. |
 | `skeleton` | Opt into placeholders that match the current grid, list or column view during panel or folder loading. Status labels and host slots remain available. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |
@@ -157,7 +158,7 @@ Large folder grids, sidebar trees and column panes use overscanned windows above
 
 ## Headless integration
 
-The experimental `/headless` export projects the same navigation, selection, preview intent and edits into a typed snapshot and actions. The host renders its own controls and preview, and owns focus and keyboard handling. Key the host component by dataset when switching independent collections. Controlled actions report requests through the same callbacks as the standard component.
+The `/headless` export projects the same navigation, selection, preview intent and edits into a typed snapshot and actions. The host renders its own controls and preview, and owns focus and keyboard handling. Key the host component by dataset when switching independent collections. Controlled actions report requests through the same callbacks as the standard component.
 
 ### Layout and typography tokens
 
@@ -183,6 +184,6 @@ The package requires React 19. An isolated React 18.3.1 probe can mount the basi
 
 [React 19 ref as a prop](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop)
 
-## Plugin prototype
+## Action plugins
 
-The [experimental registration contract](docs/plugins.md) layers panel-local action contributions on the existing toolbar and item menu. Ordered plugin IDs and namespaced keys keep action ownership and placement explicit.
+The [registration contract](docs/plugins.md) layers panel-local action contributions on the existing toolbar and item menu. Ordered plugin IDs and namespaced keys keep action ownership and placement explicit.

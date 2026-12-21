@@ -45,7 +45,7 @@ export type HeadlessFileBrowserOptions = Pick<
   | "onSortChange"
 >;
 
-/** Experimental controller for application-owned markup and keyboard behavior. */
+/** File browser controller for application-owned markup and keyboard behavior. */
 export function useHeadlessFileBrowser(
   options: HeadlessFileBrowserOptions,
 ): HeadlessFileBrowser {

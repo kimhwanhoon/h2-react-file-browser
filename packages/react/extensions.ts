@@ -35,19 +35,22 @@ export interface CustomAction {
 }
 export type PluginActionKey = `plugin:${string}:${string}`;
 
-/** Experimental, instance-local contributions to the two action surfaces. */
-export interface ExperimentalFileBrowserPlugin {
+/** Instance-local contributions to the two action surfaces. */
+export interface FileBrowserPlugin {
   id: string;
   toolbar?: (context: ActionContext) => readonly CustomAction[];
   itemMenu?: (context: ActionContext) => readonly CustomAction[];
 }
+
+/** @deprecated Use FileBrowserPlugin. */
+export type ExperimentalFileBrowserPlugin = FileBrowserPlugin;
 
 const pluginSegment = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
 
 export function collectBrowserActions(
   context: ActionContext,
   custom: readonly CustomAction[],
-  plugins: readonly ExperimentalFileBrowserPlugin[],
+  plugins: readonly FileBrowserPlugin[],
   surface: "toolbar" | "itemMenu",
 ) {
   const result = new Map(

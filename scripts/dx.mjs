@@ -195,3 +195,38 @@ root.render(<><FileBrowser initialFiles={files} height={500} toolbar={toolbar} e
       ]);
     },
   );
+
+if (!only || only === "api2")
+  await scenario(
+    "v2 plugin API and the v1 alias preserve defaults and precedence",
+    `const legacy={id:"legacy",toolbar:()=>[{id:"show",label:"Legacy plugin",onSelect(){}}]};
+ const stable={id:"stable",toolbar:()=>[{id:"show",label:"Stable plugin",onSelect(){}}]};
+ root.render(<><FileBrowser initialFiles={files} height={400} experimentalPlugins={[legacy]}/>
+ <FileBrowser initialFiles={files} height={400} plugins={[stable]} experimentalPlugins={[legacy]}/>
+ <FileBrowser initialFiles={files} height={400} plugins={[]} experimentalPlugins={[legacy]}/></>);`,
+    async (page, root, button) => {
+      await button("Legacy plugin").waitFor();
+      assert.equal(await root.getAttribute("lang"), "en");
+      assert.equal(await root.getAttribute("dir"), "ltr");
+      await root.locator(".grid").waitFor();
+      const panels = page.locator(".h2fb");
+      await panels
+        .nth(1)
+        .getByRole("button", { name: "Stable plugin", exact: true })
+        .waitFor();
+      assert.equal(
+        await panels
+          .nth(1)
+          .getByRole("button", { name: "Legacy plugin", exact: true })
+          .count(),
+        0,
+      );
+      assert.equal(
+        await panels
+          .nth(2)
+          .getByRole("button", { name: "Legacy plugin", exact: true })
+          .count(),
+        0,
+      );
+    },
+  );

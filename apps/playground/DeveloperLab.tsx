@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   FileBrowser,
-  type ExperimentalFileBrowserPlugin,
+  type FileBrowserPlugin,
   type FileBrowserIconProps,
   type FileBrowserSlotProps,
 } from "h2-react-file-browser";
@@ -89,7 +89,7 @@ function CustomBrowser({ language }: { language: Language }) {
 export function DeveloperLab({ language }: { language: Language }) {
   const ko = language === "ko";
   const [picked, show] = useState("");
-  const plugin: ExperimentalFileBrowserPlugin = {
+  const plugin: FileBrowserPlugin = {
     id: "demo",
     toolbar: ({ entries }) =>
       entries.length
@@ -126,7 +126,7 @@ export function DeveloperLab({ language }: { language: Language }) {
             icons={{ search: SearchMark }}
             slots={{ toolbar: Toolbar }}
             selectedIds={["photo0"]}
-            experimentalPlugins={[plugin]}
+            plugins={[plugin]}
           />
           {picked && (
             <p role="status" className="developer-feedback">
