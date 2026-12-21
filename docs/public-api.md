@@ -18,3 +18,7 @@ React 19 remains the peer requirement. The package ships ESM and TypeScript decl
 English, left-to-right direction and grid view remain the defaults. Controlled files, selection and navigation continue to belong to the host. Native upload and permission props govern UI behavior. The host implements storage and authorization.
 
 The v2 plugin contract uses `plugins` and `FileBrowserPlugin`. The v1 names are supported as deprecated aliases during v2. The documented `useHeadlessFileBrowser` hook keeps its v1.9 import path and public state/action types. Generated chunks, internal controllers and private CSS classes are implementation details.
+
+## Documentation source
+
+The official site builds from the workspace with `npm run docs:build`. GitHub Pages serves the generated `dist/site` under the repository path. The searchable prop reference uses the architecture table, and the version label and package links use the package manifest.
