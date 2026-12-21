@@ -66,6 +66,7 @@ export function Library() {
     clipIds,
     paste,
     pasteTarget,
+    addHere,
     setClipboard,
     clipboard,
     canGoBack,
@@ -108,7 +109,7 @@ export function Library() {
     options?.onOpenChange?.(open);
     if (!open) detailsTrigger.current?.focus();
   }
-  const intake = (
+  const intake = addHere && (
     <>
       {canCreate && !toolbar?.hidden?.includes("create") && (
         <button

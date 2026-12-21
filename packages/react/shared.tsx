@@ -21,6 +21,7 @@ import {
   Film,
   Music,
   FileType,
+  Upload,
 } from "./icons";
 import { type Entry, previewKind, tooLarge } from "@h2-internal/core";
 import { useDrive } from "./controller";
@@ -446,13 +447,51 @@ export function Rows() {
   );
 }
 export function Empty() {
-  const { t, go } = useDrive();
+  const {
+    t,
+    go,
+    query,
+    setQuery,
+    resetVisibleSelection,
+    folder,
+    addHere,
+    canUpload,
+    toolbar,
+    input,
+  } = useDrive();
+  const upload =
+    !!folder && addHere && canUpload && !toolbar?.hidden?.includes("upload");
   return (
     <div className="empty">
       <StatusMessage kind="empty" />
-      <button type="button" className="outline" onClick={() => go("root")}>
-        {t("showAll")}
-      </button>
+      {query ? (
+        <button
+          type="button"
+          className="outline"
+          onClick={() => {
+            setQuery("");
+            resetVisibleSelection();
+          }}
+        >
+          {t("clearSearch")}
+        </button>
+      ) : upload ? (
+        <>
+          <small>{t("drop")}</small>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => input.current?.click()}
+          >
+            <Upload />
+            {t("upload")}
+          </button>
+        </>
+      ) : (
+        <button type="button" className="outline" onClick={() => go("root")}>
+          {t("showAll")}
+        </button>
+      )}
     </div>
   );
 }

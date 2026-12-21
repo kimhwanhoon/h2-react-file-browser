@@ -285,3 +285,113 @@ if (!cli || cli === "gestures")
       assert.equal(await button("Zoom image").count(), 1);
     },
   );
+
+if (!cli || cli === "audit")
+  await scenario(
+    "favorite toggle, context empty states, add actions, hit areas and toast",
+    `const all=[...files.map(f=>f.id==="b"?{...f,star:true}:f),
+    {id:"empty",name:"Empty",folder:true,parent:"root",date:0},
+    {id:"sub",name:"Sub",folder:true,parent:"folder",date:0}];
+  root.render(<FileBrowser initialFiles={all} defaultView="list" height={700}/>);`,
+    async (page, root, button) => {
+      const main = root.locator("main");
+      const side = root.locator("aside");
+      // Lightbox favorite: outline when off, gold when on.
+      const star = async () =>
+        root
+          .locator(".info-title .icon")
+          .evaluate((e) => [
+            e.getAttribute("aria-pressed"),
+            getComputedStyle(e.querySelector("svg")).fill,
+          ]);
+      for (const [id, expected] of [
+        ["b", ["true", "rgb(255, 196, 86)"]],
+        ["a", ["false", "none"]],
+      ]) {
+        await main.locator(`[data-entry="${id}"] .row-name`).click();
+        await root.locator(".info-title").waitFor();
+        assert.deepEqual(await star(), expected);
+        await page.keyboard.press("Escape");
+        await root.locator(".info-title").waitFor({ state: "detached" });
+      }
+      // Checkbox hit area reaches past its 18px box.
+      const box = await main.locator('[data-entry="a"] .check').boundingBox();
+      assert.equal(Math.round(box.width), 18);
+      assert.equal(
+        await page.evaluate(
+          ([x, y]) =>
+            document.elementFromPoint(x, y)?.closest(".check")?.role ?? null,
+          [box.x - 3, box.y + box.height / 2],
+        ),
+        "checkbox",
+      );
+      const expander = await side
+        .getByRole("button", { name: "Expand Photos" })
+        .boundingBox();
+      assert.ok(expander.width >= 24 && expander.height >= 24);
+      assert.equal(
+        await root
+          .locator(".search kbd")
+          .evaluate((e) => getComputedStyle(e).fontSize),
+        "12px",
+      );
+      // Search: no add actions; empty state clears the query.
+      const adds = () =>
+        main
+          .locator(".buttons")
+          .getByRole("button", { name: /^(New folder|Upload)$/ })
+          .count();
+      assert.equal(await adds(), 2);
+      await root.locator(".search input").fill("zzz");
+      await main.getByText("No matching files").waitFor();
+      assert.equal(await adds(), 0);
+      await main
+        .locator(".empty")
+        .getByRole("button", { name: "Clear search" })
+        .click();
+      assert.equal(await root.locator(".search input").inputValue(), "");
+      await main.locator('[data-entry="a"]').waitFor();
+      // Empty folder offers upload in place of leaving it.
+      await side.getByRole("button", { name: "Empty", exact: true }).click();
+      const empty = main.locator(".empty");
+      await empty.getByText("Drop files here to add them").waitFor();
+      assert.equal(
+        await empty.getByRole("button", { name: "Upload" }).count(),
+        1,
+      );
+      assert.equal(
+        await empty.getByRole("button", { name: "View all files" }).count(),
+        0,
+      );
+      // Trash: no add actions, no space-menu create/upload.
+      await side.getByRole("button", { name: "Trash", exact: true }).click();
+      await main.getByText("Trash is empty").waitFor();
+      assert.equal(await adds(), 0);
+      await main.click({ button: "right", position: { x: 300, y: 400 } });
+      const menu = root.locator("dialog[open]");
+      await menu.waitFor();
+      assert.equal(
+        await menu
+          .getByRole("button", { name: /^(New folder|Upload)$/ })
+          .count(),
+        0,
+      );
+      await page.keyboard.press("Escape");
+      // Toast sits in the pane's bottom padding when no bar is shown.
+      await side
+        .getByRole("button", { name: "All files", exact: true })
+        .click();
+      await main
+        .locator('[data-entry="a"] .row-name')
+        .click({ button: "right" });
+      await menu.waitFor();
+      await menu.getByRole("button", { name: "Move to trash" }).click();
+      const toast = root.locator(".toast");
+      await toast.waitFor();
+      assert.equal(
+        await toast.evaluate((e) => getComputedStyle(e).bottom),
+        "24px",
+      );
+      void button;
+    },
+  );

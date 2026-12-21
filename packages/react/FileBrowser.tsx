@@ -137,7 +137,11 @@ function BrowserInstance(props: FileBrowserProps) {
             .join(" ")}
           onDragOver={(e) => {
             e.preventDefault();
-            if (drive.canUpload && e.dataTransfer.types.includes("Files"))
+            if (
+              drive.canUpload &&
+              drive.addHere &&
+              e.dataTransfer.types.includes("Files")
+            )
               setDragging(true);
           }}
           onDragLeave={(e) => {
@@ -146,7 +150,7 @@ function BrowserInstance(props: FileBrowserProps) {
           onDrop={(e) => {
             e.preventDefault();
             setDragging(false);
-            if (!drive.canUpload) return;
+            if (!drive.canUpload || !drive.addHere) return;
             const root = e.currentTarget;
             void collectDrop(
               e.dataTransfer,
