@@ -40,5 +40,13 @@ await scenario(
     assert.equal(await root.locator(".motion-image").count(), 0);
     assert.equal(await root.getAttribute("data-h2-motion"), null);
     assert.equal(await entrance(root), "none");
+    const surface = (selector, property, pseudo) =>
+      root.locator(selector).first().evaluate(
+        (e, [prop, pseudo]) => getComputedStyle(e, pseudo)[prop],
+        [property, pseudo],
+      );
+    assert.equal(await surface(".library > main", "borderRadius"), "22px");
+    await root.locator(".switch .icon").nth(1).click();
+    assert.equal(await surface(".switch", "translate", "::before"), "calc(100% + 2px)");
   },
 );

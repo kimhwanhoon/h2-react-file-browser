@@ -174,6 +174,7 @@ Set tokens on the browser root through its `className` or an enclosing CSS scope
 | `--h2fb-border-width`, `--h2fb-card-radius` | Folder card borders and radius. Border width also applies to the column frame. |
 | `--h2fb-card-shadow`, `--h2fb-card-hover-shadow`, `--h2fb-dialog-shadow` | Folder card, hover and dialog elevations |
 | `--h2fb-font`, `--h2fb-font-size`, `--h2fb-letter-spacing` | Root font family, size and tracking |
+| `--h2fb-canvas` | Background behind the floating sidebar and file pane in library layouts wider than 890px. Set it to the panel background to blend the canvas into the panels. |
 
 Fixed indices in the virtual sidebar and column rows keep their measured stride. Validate very large font sizes and custom spacing in a narrow embed.
 
