@@ -1,3 +1,4 @@
+import type { DirectoryUpload } from "./intake";
 import type { Entry } from "@h2-internal/core";
 
 export type ActionDetails =
@@ -9,7 +10,12 @@ export type ActionDetails =
   | { type: "trash" | "restore" | "undo" | "redo" }
   | { type: "favorite"; star: boolean }
   | { type: "tag"; tag: number | undefined }
-  | { type: "import"; parentId: string; files: readonly File[] };
+  | {
+      type: "import";
+      parentId: string;
+      files: readonly File[];
+      uploads?: readonly DirectoryUpload[];
+    };
 
 export type FileAction = ActionDetails & {
   readonly ids: readonly string[];

@@ -22,7 +22,7 @@ export type {
 export type { Preferences } from "./preferences";
 export type { Appearance } from "./appearance";
 export type { ManagerStatus, StatusContent, StatusContext } from "./StatusView";
-export type { UploadOptions, UploadRejection } from "./intake";
+export type { UploadOptions, UploadRejection, DirectoryUpload } from "./intake";
 export type { FileColumn } from "./listColumns";
 export type { FilePermissions, PermissionResolver } from "./permissions";
 export type { ThemeChoice, ThemeEditorOptions } from "./themeEditor";

@@ -23,7 +23,6 @@ import {
   trashEntries,
   restoreFiles,
   updateEntries,
-  usedNames,
   visibleEntries,
   columnEntries,
   toggleSelection,
@@ -1046,12 +1045,14 @@ export function useFileBrowser({
   function upload(
     incoming: FileList | File[] | null,
     errors: UploadRejection[] = [],
+    paths: ReadonlyMap<File, string> = new Map(),
   ) {
     if (!canEdit || !incoming || modal) return;
     const { files: accepted, rejected } = validateFiles(
       Array.from(incoming),
       uploadOptions,
       errors,
+      paths,
     );
     if (rejected.length) onUploadRejected?.(rejected);
     const rejectedMessage = t("rejectedFiles", { count: rejected.length });
@@ -1060,12 +1061,14 @@ export function useFileBrowser({
       return;
     }
     const parent = folder?.id || "root";
-    const added = imported(accepted, parent, usedNames(items, parent));
-    for (const entry of added) objectUrls.current.add(entry.url);
-    commit([...added, ...items], t("added", { count: added.length }), {
+    const preserve = uploadOptions?.allowFolders && uploadOptions.preserveStructure;
+    const { entries: added, uploads } = imported(accepted, parent, items, preserve ? paths : undefined);
+    for (const entry of added) if (entry.url) objectUrls.current.add(entry.url);
+    commit([...added, ...items], t("added", { count: accepted.length }), {
       type: "import",
       parentId: parent,
       files: accepted,
+      ...(preserve ? { uploads } : {}),
     });
     if (rejected.length) notify(rejectedMessage, !controlled);
     if (controlled) {

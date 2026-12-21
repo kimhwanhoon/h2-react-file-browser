@@ -142,9 +142,9 @@ function BrowserInstance(props: FileBrowserProps) {
           void collectDrop(
             e.dataTransfer,
             !!props.uploadOptions?.allowFolders,
-          ).then(({ files, rejected }) => {
+          ).then(({ files, rejected, paths }) => {
             if (root.isConnected && latest.current.place === drive.place)
-              latest.current.upload(files, rejected);
+              latest.current.upload(files, rejected, paths);
           });
         }}
       >

@@ -1,4 +1,5 @@
-import { reserveName } from "@h2-internal/core";
+import { directoryParts, type DirectoryUpload } from "./intake";
+import { reserveName, type Entry } from "@h2-internal/core";
 // Embedded documents may lack the secure-context randomUUID API.
 export function newEntryId() {
   return (
@@ -11,18 +12,68 @@ export function newEntryId() {
 export function imported(
   files: readonly File[],
   parent: string,
-  used: Set<string>,
+  current: readonly Entry[],
+  paths?: ReadonlyMap<File, string>,
 ) {
-  return Array.from(files, (file) => ({
-    id: newEntryId(),
-    parent,
-    name: reserveName(file.name, used),
-    date: Date.now(),
-    size: file.size,
-    mime: file.type,
-    url: URL.createObjectURL(file),
-    image: /^image\/(png|jpeg|webp|gif|avif|bmp)$/i.test(file.type),
-  }));
+  const used = new Map<string, Set<string>>();
+  const folders = new Map<string, Map<string, Entry>>();
+  const entries: Entry[] = [];
+  const uploads: DirectoryUpload[] = [];
+  function names(id: string) {
+    let names = used.get(id);
+    if (!names) {
+      names = new Set();
+      used.set(id, names);
+    }
+    return names;
+  }
+  for (const item of current)
+    if (!item.deleted) names(item.parent).add(item.name);
+  const date = Date.now();
+  for (const file of files) {
+    let target = parent;
+    const relative: string[] = [];
+    const path = paths && (paths.get(file) || file.webkitRelativePath);
+    for (const segment of (path && directoryParts(path, file)) || []) {
+      let children = folders.get(target);
+      if (!children) {
+        children = new Map();
+        folders.set(target, children);
+      }
+      let folder = children.get(segment);
+      if (!folder) {
+        folder = {
+          id: newEntryId(),
+          parent: target,
+          name: reserveName(segment, names(target)),
+          folder: true,
+          date,
+        };
+        entries.push(folder);
+        children.set(segment, folder);
+      }
+      target = folder.id;
+      relative.push(folder.name);
+    }
+    const name = reserveName(file.name, names(target));
+    const id = newEntryId();
+    entries.push({
+      id,
+      parent: target,
+      name,
+      date,
+      size: file.size,
+      mime: file.type,
+      url: URL.createObjectURL(file),
+      image: /^image\/(png|jpeg|webp|gif|avif|bmp)$/i.test(file.type),
+    });
+    uploads.push({
+      entryId: id,
+      file,
+      relativePath: [...relative, name].join("/"),
+    });
+  }
+  return { entries, uploads };
 }
 export function palette(img: HTMLImageElement): string[] {
   const canvas = document.createElement("canvas");

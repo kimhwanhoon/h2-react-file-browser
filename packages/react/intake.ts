@@ -4,6 +4,12 @@ export interface UploadOptions {
   maxFiles?: number;
   allowMultiple?: boolean;
   allowFolders?: boolean;
+  preserveStructure?: boolean;
+}
+export interface DirectoryUpload {
+  entryId: string;
+  file: File;
+  relativePath: string;
 }
 export interface UploadRejection {
   name: string;
@@ -29,10 +35,30 @@ export function accepts(
     })
   );
 }
+export function directoryParts(path: string, file: File) {
+  const segments = path.split("/");
+  if (
+    segments.length < 2 ||
+    segments.length > 129 ||
+    segments.at(-1) !== file.name ||
+    segments.some(
+      (part) =>
+        !part.trim() ||
+        part === "." ||
+        part === ".." ||
+        part.includes(String.fromCharCode(0)) ||
+        part.includes(String.fromCharCode(92)),
+    )
+  )
+    return;
+  return segments.slice(0, -1);
+}
+
 export function validateFiles(
   input: readonly File[],
   options: UploadOptions = {},
   rejected: UploadRejection[] = [],
+  paths: ReadonlyMap<File, string> = new Map(),
 ) {
   const files: File[] = [];
   const limit = Math.min(
@@ -40,8 +66,11 @@ export function validateFiles(
     Math.max(0, Math.floor(options.maxFiles ?? Infinity)),
   );
   for (const file of input) {
+    const path = paths.get(file) || file.webkitRelativePath;
     const reason =
-      file.webkitRelativePath && !options.allowFolders
+      path &&
+      (!options.allowFolders ||
+        (options.preserveStructure && !directoryParts(path, file)))
         ? "folder"
         : !accepts(file.name, file.type, options.accept)
           ? "type"
@@ -60,17 +89,18 @@ export function validateFiles(
 export async function collectDrop(data: DataTransfer, allowFolders: boolean) {
   const files: File[] = [],
     rejected: UploadRejection[] = [];
+  const paths = new Map<File, string>();
   const items = Array.from(data.items ?? [])
     .filter((i) => i.kind === "file")
     .map((i) => ({ entry: i.webkitGetAsEntry?.(), file: i.getAsFile() }));
-  async function walk(entry: FileSystemEntry): Promise<void> {
+  async function walk(entry: FileSystemEntry, parent = ""): Promise<void> {
     try {
       if (entry.isFile) {
-        files.push(
-          await new Promise<File>((ok, fail) =>
-            (entry as FileSystemFileEntry).file(ok, fail),
-          ),
+        const file = await new Promise<File>((ok, fail) =>
+          (entry as FileSystemFileEntry).file(ok, fail),
         );
+        files.push(file);
+        if (parent) paths.set(file, parent + file.name);
       } else if (!allowFolders)
         rejected.push({ name: entry.name, reason: "folder" });
       else {
@@ -80,18 +110,19 @@ export async function collectDrop(data: DataTransfer, allowFolders: boolean) {
             reader.readEntries(ok, fail),
           );
           if (!entries.length) break;
-          for (const child of entries) await walk(child);
+          for (const child of entries)
+            await walk(child, parent + entry.name + "/");
         }
       }
     } catch {
       rejected.push({ name: entry.name, reason: "unreadable" });
     }
   }
-  if (!items.length) return { files: Array.from(data.files), rejected };
+  if (!items.length) return { files: Array.from(data.files), rejected, paths };
   for (const { entry, file } of items) {
     if (entry?.isDirectory) await walk(entry);
     else if (file) files.push(file);
     else if (entry) await walk(entry);
   }
-  return { files, rejected };
+  return { files, rejected, paths };
 }
