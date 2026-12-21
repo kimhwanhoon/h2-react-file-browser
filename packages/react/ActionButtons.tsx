@@ -69,6 +69,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     itemMenu,
     features,
     canEdit,
+    copyDetails,
   } = useDrive();
   const single = ids.length === 1;
   const buttons = new Map<ItemMenuAction, React.ReactNode>();
@@ -219,6 +220,13 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     buttons.delete("restore");
   }
   if (!canBatch(ids, "copy")) buttons.delete("copy");
+  if (copyDetails && !item.deleted && canBatch(ids, "copy"))
+    buttons.set(
+      "copyDetails",
+      <button type="button" onClick={() => show({ type: "copyDetails", ids })}>
+        {t("copyDetails")}
+      </button>,
+    );
   if (!canBatch(ids, "move")) {
     buttons.delete("move");
     buttons.delete("cut");

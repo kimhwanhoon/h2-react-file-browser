@@ -1,4 +1,10 @@
 {
+  "clipboardManual": "请选择并复制下方的文本。",
+  "clipboardCopied": "已复制到剪贴板",
+  "copyLinks": "复制链接",
+  "copyPaths": "复制路径",
+  "copyNames": "复制名称",
+  "copyDetails": "复制文件信息",
   "replaceExisting": "替换现有文件",
   "saveFolder": "保存到文件夹",
   "saveAs": "另存为",

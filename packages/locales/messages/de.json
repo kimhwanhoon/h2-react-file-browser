@@ -1,4 +1,10 @@
 {
+  "clipboardManual": "Text unten auswählen und kopieren.",
+  "clipboardCopied": "In Zwischenablage kopiert",
+  "copyLinks": "Links kopieren",
+  "copyPaths": "Pfade kopieren",
+  "copyNames": "Namen kopieren",
+  "copyDetails": "Dateidetails kopieren",
   "replaceExisting": "Vorhandene Datei ersetzen",
   "saveFolder": "Zielordner",
   "saveAs": "Speichern unter",

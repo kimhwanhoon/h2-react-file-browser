@@ -1,4 +1,10 @@
 {
+  "clipboardManual": "以下のテキストを選択してコピーしてください。",
+  "clipboardCopied": "クリップボードにコピーしました",
+  "copyLinks": "リンクをコピー",
+  "copyPaths": "パスをコピー",
+  "copyNames": "名前をコピー",
+  "copyDetails": "ファイル情報をコピー",
   "replaceExisting": "既存ファイルを置き換える",
   "saveFolder": "保存先フォルダー",
   "saveAs": "名前を付けて保存",

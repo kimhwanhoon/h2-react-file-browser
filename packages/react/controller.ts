@@ -79,6 +79,7 @@ import type { HoverPreviewOptions } from "./useHoverPreview";
 import type { GestureOptions } from "./gestures";
 import type { DetailsPanelOptions } from "./DetailsPanel";
 import { viewPresets, type ViewPreset } from "./viewPresets";
+import type { CopyDetailsOptions } from "./CopyDetails";
 import type { SaveAsOptions } from "./SaveAs";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
@@ -154,6 +155,7 @@ export interface FileBrowserProps extends ProgressProps {
   selectionEntries?: readonly Entry[];
   selectionBasket?: boolean;
   saveAs?: SaveAsOptions;
+  copyDetails?: boolean | CopyDetailsOptions;
   onSelectionChange?: (ids: string[]) => void;
   view?: Layout;
   onViewChange?: (view: Layout) => void;
@@ -218,6 +220,7 @@ export type DialogState =
         | "saveAs";
       item?: Entry;
     }
+  | { type: "copyDetails"; ids: readonly string[]; item?: undefined }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
   | { type: "sharing" | "versions" | "rename" | "tag" | "quick"; item: Entry };
 
@@ -275,6 +278,7 @@ export function useFileBrowser({
   selectionEntries,
   selectionBasket,
   saveAs,
+  copyDetails,
   onSelectionChange,
   view,
   onViewChange,
@@ -1670,6 +1674,7 @@ export function useFileBrowser({
     selectionBasket,
     canConfirm,
     saveAs,
+    copyDetails,
     getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),
     resetVisibleSelection,
     setSelected,

@@ -1,4 +1,10 @@
 {
+  "clipboardManual": "아래 텍스트를 선택해 복사하세요.",
+  "clipboardCopied": "클립보드에 복사했습니다",
+  "copyLinks": "링크 복사",
+  "copyPaths": "경로 복사",
+  "copyNames": "이름 복사",
+  "copyDetails": "파일 정보 복사",
   "replaceExisting": "기존 파일 바꾸기",
   "saveFolder": "저장할 폴더",
   "saveAs": "다른 이름으로 저장",

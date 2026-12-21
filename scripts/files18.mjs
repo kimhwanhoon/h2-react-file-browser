@@ -210,3 +210,35 @@ root.render(<form onSubmit={e=>{e.preventDefault();window.hostSubmitted=true}}><
       assert.equal(await page.evaluate(() => !!window.hostSubmitted), false);
     },
   );
+
+if (!only || only === "clipboard")
+  await scenario(
+    "clipboard actions use host links and recover when clipboard access fails",
+    `window.clip=[]; window.deny=false;
+ Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{if(window.deny)throw Error();window.clip.push(text)}}});
+ root.render(<FileBrowser files={files} readOnly height={680} getPermissions={item=>({copy:item.id!=="a"})}
+ copyDetails={{getLink:item=>"https://example.test/files/"+item.id}}/>);`,
+    async (page, root, button) => {
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      assert.equal(await button("Copy file details").count(), 0);
+      await page.keyboard.press("Escape");
+      await root
+        .locator("main")
+        .getByRole("button", { name: /^Photos/ })
+        .click();
+      await root.locator('[data-entry="c"] .card').click({ button: "right" });
+      await button("Copy file details").click();
+      await button("Copy paths").click();
+      await root.getByRole("status").getByText("Copied to clipboard").waitFor();
+      await button("Copy links").click();
+      assert.deepEqual(await page.evaluate(() => window.clip), [
+        "Photos/Child.jpg",
+        "https://example.test/files/c",
+      ]);
+      await page.evaluate(() => (window.deny = true));
+      await button("Copy names").click();
+      const text = root.getByRole("textbox", { name: "Copy file details" });
+      await text.waitFor();
+      assert.equal(await text.inputValue(), "Child.jpg");
+    },
+  );

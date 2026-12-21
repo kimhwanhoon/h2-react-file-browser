@@ -3083,3 +3083,13 @@
 .h2fb .basket-files { max-height: 45vh; overflow: auto; }
 .h2fb .basket-files li { display: flex; justify-content: space-between; gap: 12px; }
 .h2fb .basket-files small { display: block; color: var(--muted); }
+
+.h2fb .advanced-panel textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

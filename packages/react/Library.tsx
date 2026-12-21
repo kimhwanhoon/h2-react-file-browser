@@ -388,6 +388,7 @@ function Selection() {
     canEdit,
     transfers,
     bulkRename,
+    copyDetails,
     setSelected,
     selected,
     show,
@@ -406,6 +407,15 @@ function Selection() {
         onClick={() => setSelected([])}
       />
       {t("selected", { count: selected.length })}
+      {copyDetails && place !== "trash" && (
+        <button
+          type="button"
+          disabled={!canBatch(selected, "copy")}
+          onClick={() => show({ type: "copyDetails", ids: selected })}
+        >
+          {t("copyDetails")}
+        </button>
+      )}
       {!canEdit ? null : place === "trash" ? (
         <button
           type="button"

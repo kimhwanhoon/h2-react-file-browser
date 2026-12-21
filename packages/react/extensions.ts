@@ -11,6 +11,7 @@ export type ItemMenuAction =
   | "download"
   | "restore"
   | "copy"
+  | "copyDetails"
   | "cut"
   | "paste"
   | "favorite"

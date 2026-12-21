@@ -62,3 +62,4 @@ export type { HoverPreviewOptions } from "./useHoverPreview";
 export { viewPresets, type ViewPreset } from "./viewPresets";
 export type { GestureOptions } from "./gestures";
 export type { SaveAsOptions, SaveAsRequest } from "./SaveAs";
+export type { ClipboardFormat, CopyDetailsOptions } from "./CopyDetails";

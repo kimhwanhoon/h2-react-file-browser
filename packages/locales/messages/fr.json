@@ -1,4 +1,10 @@
 {
+  "clipboardManual": "Sélectionnez et copiez le texte ci-dessous.",
+  "clipboardCopied": "Copié dans le presse-papiers",
+  "copyLinks": "Copier les liens",
+  "copyPaths": "Copier les chemins",
+  "copyNames": "Copier les noms",
+  "copyDetails": "Copier les détails des fichiers",
   "replaceExisting": "Remplacer le fichier existant",
   "saveFolder": "Dossier de destination",
   "saveAs": "Enregistrer sous",

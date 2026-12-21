@@ -1,4 +1,10 @@
 {
+  "clipboardManual": "حدد النص أدناه وانسخه.",
+  "clipboardCopied": "تم النسخ إلى الحافظة",
+  "copyLinks": "نسخ الروابط",
+  "copyPaths": "نسخ المسارات",
+  "copyNames": "نسخ الأسماء",
+  "copyDetails": "نسخ تفاصيل الملفات",
   "replaceExisting": "استبدال الملف الموجود",
   "saveFolder": "الحفظ في مجلد",
   "saveAs": "حفظ باسم",
