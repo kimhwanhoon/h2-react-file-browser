@@ -3114,3 +3114,79 @@
 .h2fb .folders.windowed .folder-card > button:first-child { height: 100%; padding-block: 0; min-width: 0; }
 .h2fb .folders.windowed .folder-card strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h2fb :is(main:has(.windowed),.branch:has(.windowed-branch),.side-scroll:has(.windowed-tree)) { overflow-anchor: none; }
+
+/* Modern depth and interaction motion. Every transform and animation sits behind
+   both the reduced-motion preference and the component's own reduceMotion. */
+.h2fb {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  .search:focus-within {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .cover {
+    transition:
+      transform 0.32s var(--ease),
+      box-shadow 0.32s var(--ease);
+  }
+  article:hover .cover {
+    box-shadow: 0 16px 32px -16px #1a2a5252;
+  }
+  article.picked .cover {
+    transition: outline-offset 0.2s var(--spring);
+  }
+  .folder-card:hover,
+  .folder-card.over {
+    box-shadow: var(--h2fb-card-hover-shadow, 0 14px 30px -14px #1a2a5240);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .h2fb[data-motion="normal"] {
+    :is(.primary, .outline, .icon):active:not(:disabled) {
+      transform: scale(0.96);
+      transition-duration: 0.12s;
+    }
+    article:hover .cover {
+      transform: translateY(-3px);
+    }
+    article:hover .cover img {
+      transform: scale(1.06);
+      transition: transform 0.6s var(--ease);
+    }
+    .folder-card {
+      transition:
+        transform 0.32s var(--spring),
+        box-shadow 0.32s var(--ease),
+        border-color 0.2s,
+        background 0.2s;
+    }
+    .folder-card:hover {
+      transform: translateY(-2px);
+    }
+    .folder-card.over {
+      transform: scale(1.03);
+    }
+    :is(.grid, .folders, .file-rows):not(.windowed) > * {
+      animation: h2fb-rise 0.42s var(--ease) backwards;
+    }
+    :is(.grid, .folders, .file-rows):not(.windowed) > :nth-child(n + 2) { animation-delay: 40ms; }
+    :is(.grid, .folders, .file-rows):not(.windowed) > :nth-child(n + 3) { animation-delay: 80ms; }
+    :is(.grid, .folders, .file-rows):not(.windowed) > :nth-child(n + 4) { animation-delay: 120ms; }
+    :is(.grid, .folders, .file-rows):not(.windowed) > :nth-child(n + 5) { animation-delay: 160ms; }
+    :is(.grid, .folders, .file-rows):not(.windowed) > :nth-child(n + 6) { animation-delay: 200ms; }
+    .toast {
+      animation: h2fb-toast 0.32s var(--ease);
+    }
+  }
+}
+@keyframes h2fb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes h2fb-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
