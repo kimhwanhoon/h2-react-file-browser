@@ -154,6 +154,8 @@
   "restore": "Restore",
   "move": "Move",
   "trashed": "Moved to trash",
+  "deletingEntries": {"one": "Deleting {count} item…", "other": "Deleting {count} items…"},
+  "deleteFailed": "Delete failed. The items are available again.",
   "deletePermanently": "Delete permanently",
   "confirmPermanentDelete": "Permanently delete the selected items ({count}) and any folder contents? This cannot be undone.",
   "permanentlyDeleted": "Permanently deleted",

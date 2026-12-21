@@ -158,6 +158,8 @@
   "restore": "استعادة",
   "move": "نقل",
   "trashed": "تم النقل إلى سلة المهملات",
+  "deletingEntries": "جارٍ حذف العناصر ({count})…",
+  "deleteFailed": "تعذّر الحذف. يمكنك استخدام العناصر مجددًا.",
   "deletePermanently": "حذف نهائي",
   "confirmPermanentDelete": "هل تريد حذف العناصر المحددة ({count}) ومحتويات المجلدات نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
   "permanentlyDeleted": "تم الحذف نهائيًا",

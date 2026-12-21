@@ -160,6 +160,8 @@
   "restore": "Wiederherstellen",
   "move": "Verschieben",
   "trashed": "In den Papierkorb verschoben",
+  "deletingEntries": {"one": "{count} Element wird gelöscht…", "other": "{count} Elemente werden gelöscht…"},
+  "deleteFailed": "Löschen fehlgeschlagen. Die Elemente sind wieder verfügbar.",
   "deletePermanently": "Endgültig löschen",
   "confirmPermanentDelete": "Ausgewählte Elemente ({count}) samt Ordnerinhalten endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
   "permanentlyDeleted": "Endgültig gelöscht",

@@ -79,6 +79,7 @@ function FolderTree() {
     features,
     side,
     sideCollapsed,
+    isDeletePending,
   } = useDrive();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
@@ -151,6 +152,7 @@ function FolderTree() {
         .slice(window.range.start, window.range.end)
         .map(({ item, depth, feedback }, index) => {
           const open = expanded.has(item.id);
+          const pending = isDeletePending(item);
           const branch =
             lazyFolders?.canLoad(item) || tree.children.has(item.id);
           return (
@@ -158,6 +160,8 @@ function FolderTree() {
               key={item.id + (feedback ? ":loading" : ":folder")}
               data-window-index={window.range.start + index}
               className={feedback ? "tree-load" : "tree-line"}
+              data-delete-pending={pending || undefined}
+              aria-busy={pending || undefined}
               style={{ paddingInlineStart: Math.min(depth, 12) * 14 }}
               {...(feedback ? {} : destination(item.id))}
             >
@@ -168,6 +172,7 @@ function FolderTree() {
                   {branch && !sideCollapsed && (
                     <Icon
                       icon={ChevronRight}
+                      disabled={pending}
                       aria-expanded={open}
                       label={t(open ? "collapseFolder" : "expandFolder", {
                         name: item.name,
@@ -184,6 +189,7 @@ function FolderTree() {
                   )}
                   <button
                     type="button"
+                    disabled={pending}
                     className={
                       "tree-name" +
                       (!side.activeId && place === item.id ? " active" : "")

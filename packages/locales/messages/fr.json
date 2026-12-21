@@ -160,6 +160,8 @@
   "restore": "Restaurer",
   "move": "Déplacer",
   "trashed": "Placé dans la corbeille",
+  "deletingEntries": {"one": "Suppression de {count} élément…", "other": "Suppression de {count} éléments…"},
+  "deleteFailed": "La suppression a échoué. Les éléments sont de nouveau disponibles.",
   "deletePermanently": "Supprimer définitivement",
   "confirmPermanentDelete": "Supprimer définitivement les éléments sélectionnés ({count}) et le contenu de leurs dossiers ? Cette action est irréversible.",
   "permanentlyDeleted": "Supprimé définitivement",

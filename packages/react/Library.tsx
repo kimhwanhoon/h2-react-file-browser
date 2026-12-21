@@ -348,6 +348,7 @@ function Card({
     renderFileCard,
     renderFileBadge,
     renderFileFooter,
+    isDeletePending,
     bytes,
     stamp,
     activate,
@@ -367,6 +368,7 @@ function Card({
       <button
         type="button"
         className="card"
+        disabled={isDeletePending(item)}
         aria-label={renderFileCard ? item.name : undefined}
         onClick={(e) => activate(item, e)}
       >

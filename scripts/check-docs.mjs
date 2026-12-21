@@ -167,6 +167,12 @@ try {
       await confirmation
         .getByRole("button", { name: "Delete permanently", exact: true })
         .click();
+      await integration
+        .locator('[data-entry="brief"][data-delete-pending]')
+        .waitFor();
+      await integration
+        .getByText("Deleting 1 item…", { exact: true })
+        .waitFor();
       await integration.getByText("Deleted: brief", { exact: true }).waitFor();
       await integration
         .getByRole("button", { name: "Restore sample files" })

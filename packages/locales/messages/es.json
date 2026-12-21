@@ -160,6 +160,8 @@
   "restore": "Restaurar",
   "move": "Mover",
   "trashed": "Se movió a la papelera",
+  "deletingEntries": {"one": "Eliminando {count} elemento…", "other": "Eliminando {count} elementos…"},
+  "deleteFailed": "No se pudo eliminar. Los elementos vuelven a estar disponibles.",
   "deletePermanently": "Eliminar permanentemente",
   "confirmPermanentDelete": "¿Eliminar permanentemente los elementos seleccionados ({count}) y el contenido de sus carpetas? Esta acción no se puede deshacer.",
   "permanentlyDeleted": "Eliminado permanentemente",

@@ -151,6 +151,8 @@
   "restore": "復元",
   "move": "移動",
   "trashed": "ゴミ箱に移動しました",
+  "deletingEntries": "{count} 件の項目を削除中…",
+  "deleteFailed": "削除できませんでした。項目は再び操作できます。",
   "deletePermanently": "完全に削除",
   "confirmPermanentDelete": "選択した項目（{count} 件）とフォルダーの内容を完全に削除しますか？この操作は元に戻せません。",
   "permanentlyDeleted": "完全に削除しました",

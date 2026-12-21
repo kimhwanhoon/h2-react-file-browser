@@ -444,3 +444,115 @@ root.render(<Host/>);`,
       );
     },
   );
+
+if (!only || only === "pendingDelete")
+  await scenario(
+    "concurrent permanent deletes dim only their targets and unlock on success or failure",
+    `import {flushSync} from "react-dom";
+const requests = new Map();
+window.calls = [];
+function Host() {
+ const [items,setItems] = useState(files);
+ const [view,setView] = useState("grid");
+ window.setView = value => flushSync(() => setView(value));
+ window.settleDelete = (id,success) => requests.get(id)[success ? "resolve" : "reject"]();
+ return <FileBrowser files={items} view={view} deleteMode="permanent" height={520}
+  onFileAction={async (action)=>{
+    if (action.type !== "delete") return;
+    const id = action.requestedIds[0];
+    window.calls.push(id);
+    await new Promise((resolve,reject)=>requests.set(id,{resolve,reject}));
+    setItems(current=>current.filter(item=>!action.ids.includes(item.id)));
+  }}
+ />;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      async function openConfirmation(name) {
+        await button("Actions for " + name).click();
+        await root
+          .getByRole("dialog", { name, exact: true })
+          .getByRole("button", { name: "Delete permanently", exact: true })
+          .click();
+        return root
+          .getByRole("dialog", { name: "Delete permanently" })
+          .getByRole("button", { name: "Delete permanently", exact: true });
+      }
+      const folder = root.locator('[data-entry="folder"].folder-card');
+      const beta = root.locator('[data-entry="b"]');
+      const selectedFolder = folder.getByRole("checkbox");
+      await selectedFolder.click();
+      const confirmation = await openConfirmation("Photos");
+      await confirmation.evaluate((control) => {
+        control.click();
+        control.click();
+      });
+      await root
+        .locator('[data-entry="folder"][data-delete-pending]')
+        .waitFor();
+      assert.equal(await selectedFolder.isEnabled(), false);
+      assert.equal(await selectedFolder.getAttribute("aria-checked"), "false");
+      assert.equal(await button("Actions for Photos").isEnabled(), false);
+      assert.equal(await beta.getByRole("checkbox").isEnabled(), true);
+      await page.waitForFunction(() => {
+        const row = document.querySelector(
+          '[data-entry="folder"][data-delete-pending]',
+        );
+        return row && Number(getComputedStyle(row).opacity) < 0.8;
+      });
+      assert.equal(
+        await beta.evaluate((row) => getComputedStyle(row).opacity),
+        "1",
+      );
+      for (const view of ["list", "columns", "grid"]) {
+        await page.evaluate((layout) => window.setView(layout), view);
+        const pending = root
+          .locator('[data-entry="folder"][data-delete-pending]')
+          .first();
+        assert.equal(await pending.getByRole("checkbox").isEnabled(), false);
+        assert.equal(await beta.getByRole("checkbox").isEnabled(), true);
+      }
+      await root.focus();
+      await page.keyboard.press("Control+a");
+      assert.equal(await selectedFolder.getAttribute("aria-checked"), "false");
+      assert.equal(
+        await beta.getByRole("checkbox").getAttribute("aria-checked"),
+        "true",
+      );
+      await button("Clear selection").click();
+      await root.focus();
+      await page.keyboard.press("Delete");
+      assert.deepEqual(await page.evaluate(() => window.calls), ["folder"]);
+
+      await (await openConfirmation("Beta.png")).click();
+      await root.locator('[data-entry="b"][data-delete-pending]').waitFor();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        "folder",
+        "b",
+      ]);
+      await page.evaluate(() => window.settleDelete("folder", false));
+      await root
+        .getByText("Delete failed. The items are available again.")
+        .waitFor();
+      assert.equal(await selectedFolder.isEnabled(), true);
+      assert.equal(await folder.getAttribute("data-delete-pending"), null);
+      assert.equal(await beta.getByRole("checkbox").isEnabled(), false);
+      await page.evaluate(() => window.settleDelete("b", true));
+      await beta.waitFor({ state: "detached" });
+      await root
+        .locator("[data-delete-pending]")
+        .first()
+        .waitFor({ state: "detached" });
+      await (await openConfirmation("Photos")).click();
+      await root
+        .locator('[data-entry="folder"][data-delete-pending]')
+        .waitFor();
+      await page.evaluate(() => window.settleDelete("folder", true));
+      await folder.waitFor({ state: "detached" });
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        "folder",
+        "b",
+        "folder",
+      ]);
+    },
+  );
