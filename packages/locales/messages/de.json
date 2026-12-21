@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "{name} aus Auswahl entfernen",
+  "selectionBasket": "Auswahlliste",
   "collapseSidebar": "Seitenleiste einklappen",
   "expandSidebar": "Seitenleiste ausklappen",
   "navigation": "Navigation",

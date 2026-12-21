@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "Remove {name} from selection",
+  "selectionBasket": "Selection basket",
   "collapseSidebar": "Collapse sidebar",
   "expandSidebar": "Expand sidebar",
   "navigation": "Navigation",

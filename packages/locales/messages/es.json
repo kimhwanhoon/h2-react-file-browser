@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "Quitar {name} de la selección",
+  "selectionBasket": "Cesta de selección",
   "collapseSidebar": "Contraer barra lateral",
   "expandSidebar": "Expandir barra lateral",
   "navigation": "Navegación",

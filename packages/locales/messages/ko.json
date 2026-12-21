@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "선택에서 {name} 제거",
+  "selectionBasket": "선택 목록",
   "collapseSidebar": "사이드바 접기",
   "expandSidebar": "사이드바 펼치기",
   "navigation": "탐색",

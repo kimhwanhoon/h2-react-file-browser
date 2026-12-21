@@ -1,3 +1,4 @@
+import { SelectionBasket } from "./SelectionBasket";
 import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { useState, useRef, useLayoutEffect } from "react";
@@ -107,6 +108,7 @@ export function Popup({ modal }: { modal: DialogState }) {
   const titles = {
     sharing: t("sharing"),
     versions: t("versions"),
+    basket: t("selectionBasket"),
     bulkRename: t("bulkRename"),
     filters: t("filters"),
     appearance: settingsTitle,
@@ -159,6 +161,7 @@ export function Popup({ modal }: { modal: DialogState }) {
         </h3>
         {type === "sharing" && <Sharing item={item} />}
         {type === "versions" && <Versions item={item} />}
+        {type === "basket" && <SelectionBasket close={close} />}
         {type === "bulkRename" && <BulkRename />}
         {type === "filters" && <FiltersPanel />}
         {type === "appearance" && <AppearancePanel />}

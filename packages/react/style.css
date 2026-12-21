@@ -3079,3 +3079,7 @@
   scale: var(--preview-zoom, 1);
 }
 .h2fb .stage[data-pinch] > .icon { position: relative; z-index: 1; }
+
+.h2fb .basket-files { max-height: 45vh; overflow: auto; }
+.h2fb .basket-files li { display: flex; justify-content: space-between; gap: 12px; }
+.h2fb .basket-files small { display: block; color: var(--muted); }

@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "从选择中移除 {name}",
+  "selectionBasket": "选择篮",
   "collapseSidebar": "收起侧边栏",
   "expandSidebar": "展开侧边栏",
   "navigation": "导航",

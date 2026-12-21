@@ -151,6 +151,7 @@ export interface FileBrowserProps extends ProgressProps {
   selectedIds?: readonly string[];
   selectionScope?: "visible" | "dataset";
   selectionEntries?: readonly Entry[];
+  selectionBasket?: boolean;
   onSelectionChange?: (ids: string[]) => void;
   view?: Layout;
   onViewChange?: (view: Layout) => void;
@@ -205,7 +206,13 @@ export type DialogState =
   | { type: "create"; parent?: string; item?: undefined }
   | {
       type:
-        "bulkRename" | "filters" | "help" | "move" | "commands" | "appearance";
+        | "bulkRename"
+        | "filters"
+        | "help"
+        | "move"
+        | "commands"
+        | "appearance"
+        | "basket";
       item?: Entry;
     }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
@@ -263,6 +270,7 @@ export function useFileBrowser({
   selectedIds,
   selectionScope,
   selectionEntries,
+  selectionBasket,
   onSelectionChange,
   view,
   onViewChange,
@@ -619,8 +627,9 @@ export function useFileBrowser({
       : retainVisible(rawSelection, choices)
   ).slice(0, limit);
   const selectedEntries = selected.flatMap((id) => selectionEntry(id) ?? []);
+  const canConfirm = !!onConfirm && (picker || !!selectionBasket);
   function confirm() {
-    if (picker && !disabled && selectedEntries.length)
+    if (canConfirm && !disabled && selectedEntries.length)
       onConfirm?.(selectedEntries);
   }
   useLayoutEffect(() => {
@@ -1654,6 +1663,9 @@ export function useFileBrowser({
 
     selected,
     selectedEntries,
+    selectionBasket,
+    canConfirm,
+    getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),
     resetVisibleSelection,
     setSelected,
     activate,

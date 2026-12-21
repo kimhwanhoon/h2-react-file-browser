@@ -1,3 +1,4 @@
+import { BasketButton } from "./SelectionBasket";
 import { useLongPress } from "./gestures";
 import { useHoverPreview } from "./useHoverPreview";
 import { useId, useRef, useState } from "react";
@@ -162,6 +163,7 @@ export function Library() {
             <h1>
               <bdi>{query ? t("results") : title}</bdi>
             </h1>
+            {!picker && <BasketButton />}
             {!!detailsPanel && (
               <Icon
                 ref={detailsTrigger}

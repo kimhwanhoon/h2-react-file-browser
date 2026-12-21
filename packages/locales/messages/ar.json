@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "إزالة {name} من التحديد",
+  "selectionBasket": "سلة التحديد",
   "collapseSidebar": "طي الشريط الجانبي",
   "expandSidebar": "توسيع الشريط الجانبي",
   "navigation": "التنقل",

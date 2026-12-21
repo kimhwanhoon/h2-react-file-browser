@@ -1,3 +1,4 @@
+import { BasketButton } from "./SelectionBasket";
 import {
   useLayoutEffect,
   useRef,
@@ -221,6 +222,7 @@ function BrowserInstance(props: FileBrowserProps) {
             )}
             {drive.picker && mode === "library" && (
               <div className="picker-footer">
+                <BasketButton />
                 <strong>{t("selected", { count: selected.length })}</strong>
                 <button
                   type="button"

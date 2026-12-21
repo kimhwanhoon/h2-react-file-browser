@@ -1,4 +1,6 @@
 {
+  "removeSelectionItem": "{name} を選択から外す",
+  "selectionBasket": "選択リスト",
   "collapseSidebar": "サイドバーを折りたたむ",
   "expandSidebar": "サイドバーを展開",
   "navigation": "ナビゲーション",

@@ -129,6 +129,40 @@ function App(){
         "b",
       ]);
       await page.evaluate(() => window.changeDataset());
-      await root.locator('.picker-footer button.primary:disabled').waitFor();
+      await root.locator(".picker-footer button.primary:disabled").waitFor();
+    },
+  );
+
+if (!only || only === "basket")
+  await scenario(
+    "basket reviews multiple locations and only confirms remaining entries",
+    `window.accepted=[];
+root.render(<FileBrowser files={files} height={680} mode="picker" multiple maxSelection={2}
+ selectionScope="dataset" selectionBasket onConfirm={items=>window.accepted.push(items.map(f=>f.id))}/>);`,
+    async (page, root, button) => {
+      await root.locator('[data-entry="a"] .card').click();
+      await root
+        .locator("main")
+        .getByRole("button", { name: /^Photos/ })
+        .click();
+      await root.locator('[data-entry="c"] .card').click();
+      await button("Selection basket").click();
+      const basket = root.getByRole("dialog", { name: "Selection basket" });
+      await basket.getByRole("status").getByText("2 selected").waitFor();
+      await basket.getByText("Child.jpg").waitFor();
+      await basket.getByText("Photos", { exact: true }).waitFor();
+      await basket
+        .getByRole("button", { name: "Remove Alpha.txt from selection" })
+        .click();
+      await basket.getByText("1 selected").waitFor();
+      await basket.getByRole("button", { name: "Select", exact: true }).click();
+      assert.deepEqual(await page.evaluate(() => window.accepted), [["c"]]);
+      await basket.waitFor({ state: "hidden" });
+      assert.equal(
+        await button("Selection basket").evaluate(
+          (el) => el === document.activeElement,
+        ),
+        true,
+      );
     },
   );
