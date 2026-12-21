@@ -32,7 +32,7 @@ await scenario(
     assert.equal(await reduced.getAttribute("data-motion"), "reduced");
     assert.equal(await root.locator(".stage").count(), 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.locator('.h2fb[data-motion="reduced"]').first().waitFor();
+    await root.and(page.locator('[data-motion="reduced"]')).waitFor();
     assert.equal(await root.locator(".motion-image").count(), 0);
     assert.equal(await root.getAttribute("data-h2-motion"), null);
   },

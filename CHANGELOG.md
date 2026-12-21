@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+- Opt into Motion transitions from `h2-react-file-browser/motion`. Open a thumbnail and return to it with a short image transition, including direction-aware folder navigation and reduced-motion support (#61).
+- Show layout-aware loading placeholders for the browser and lazy folders (#64).
+- Control sidebar resize availability and observe width changes (#65).
+- Show selected file metadata with an optional host renderer and delayed image previews on mouse hover or keyboard focus (#66, #67).
+- Start with Gallery, Workspace or Columns view defaults and add optional touch gestures for item menus and image zoom (#68, #69).
+
 ## 1.6.1
 
 - File, navigation and picker buttons stay local when the browser is mounted inside an application form. Pressing Enter in search keeps the current search without submitting the host form (#62).

@@ -6,13 +6,13 @@
 2. Use Node from .nvmrc, then run `npm ci`. Run `npx playwright install chromium firefox webkit` and `npm run release:check`.
 3. Review the browser output, manual screen reader review in [README.md](README.md#screen-reader-review), the package contents and the size report. The verification workflow runs on main, pull requests and manual dispatch. Every check must pass for that commit before its artifacts can be used. No job has registry credentials or publishes a package.
 4. Use only the single archive named in `dist/packages/SHA256SUMS`. In that directory run `shasum -a 256 -c SHA256SUMS`. Ignore stale files from other versions. The workspace manifests are intentionally private.
-5. Check the owner decision in the release milestone ([v1.6.1 milestone](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/13) for 1.6.1), resolve earlier milestone items, and verify repository history, MIT ownership, third-party notices and demo asset rights. After approval, make the repository public and check anonymous access to the repository, LICENSE, docs and examples.
+5. Check the owner decision in the release milestone ([v1.7.0 milestone](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/14) for 1.7.0), resolve earlier milestone items, and verify repository history, MIT ownership, third-party notices and demo asset rights. After approval, make the repository public and check anonymous access to the repository, LICENSE, docs and examples.
 
 ## Publish from the verified archive
 
 Use `npm whoami --registry=https://registry.npmjs.org` to confirm the publishing identity. Check the availability of the unscoped name `h2-react-file-browser`, ownership of any existing release, the proposed version and the dist-tag.
 
-Once approved, publish exactly the archive listed in SHA256SUMS. For 1.6.1 run `npm publish ./h2-react-file-browser-1.6.1.tgz --access public --tag latest --ignore-scripts --registry=https://registry.npmjs.org/` from dist/packages. Core and locales are internal modules in the same archive. Check registry integrity against the matching local SHA-512 digest. Use the registry prompt for authentication. Keep credentials out of the repository and logs.
+Once approved, publish exactly the archive listed in SHA256SUMS. For 1.7.0 run `npm publish ./h2-react-file-browser-1.7.0.tgz --access public --tag latest --ignore-scripts --registry=https://registry.npmjs.org/` from dist/packages. Core and locales are internal modules in the same archive. Check registry integrity against the matching local SHA-512 digest. Use the registry prompt for authentication. Keep credentials out of the repository and logs.
 
 In an empty directory install the released UI version by name alongside React 19, React DOM and TypeScript. Compile the [minimal example](packages/react/README.md), bundle the stylesheet, render the manager and check the dependency tree for a single React runtime. Verify registry links and dist-tags. Tag the exact verified commit with v followed by the version and attach the changelog and checksums to the GitHub release. Record the tag, npm links, commit and results in the release milestone.
 

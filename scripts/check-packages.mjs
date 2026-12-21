@@ -57,7 +57,7 @@ try {
       const source = readFileSync(path, "utf8")
         .replace(/"(\.\/[\w-]+)(?:\.ts)?"/g, '"$1.js"')
         .replace(/"@h2-internal\/(core|locales)"/g, '"../$1/index.js"');
-      assert.doesNotMatch(source, /@h2-internal|lucide-react|workspace:/);
+      assert.doesNotMatch(source, /@h2-internal|lucide-react|["']workspace:/);
       writeFileSync(path, source);
     }
   }
