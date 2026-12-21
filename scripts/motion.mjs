@@ -20,6 +20,7 @@ await scenario(
     await root.locator(".motion-image").waitFor({ state: "detached" });
     await page.keyboard.press("Escape");
     await card.waitFor();
+    await root.locator(".motion-image").waitFor();
     assert.equal(
       await card.evaluate((node) => node === document.activeElement),
       true,
@@ -30,5 +31,9 @@ await scenario(
     assert.equal(await reduced.locator(".motion-image").count(), 0);
     assert.equal(await reduced.getAttribute("data-motion"), "reduced");
     assert.equal(await root.locator(".stage").count(), 0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator('.h2fb[data-motion="reduced"]').first().waitFor();
+    assert.equal(await root.locator(".motion-image").count(), 0);
+    assert.equal(await root.getAttribute("data-h2-motion"), null);
   },
 );

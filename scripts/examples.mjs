@@ -156,6 +156,20 @@ try {
   await page.keyboard.press("Escape");
   await button("LTR").click();
   assert.equal(await localized.getAttribute("dir"), "ltr");
+  await button("탐색").click();
+  const experience = page.locator(".experience-panel .h2fb");
+  await experience
+    .locator(".file-details")
+    .getByText("Highlands.jpg")
+    .waitFor();
+  await button("모션").click();
+  assert.equal(await experience.getAttribute("data-h2-motion"), null);
+  await button("로딩 표시").click();
+  await experience.locator('.loading-skeleton[data-layout="grid"]').waitFor();
+  await page.getByLabel("보기 프리셋").selectOption("workspace");
+  await experience.locator('.loading-skeleton[data-layout="list"]').waitFor();
+  await button("로딩 표시").click();
+  await experience.locator(".row-name").first().waitFor();
   const stories = Object.keys(
     JSON.parse(readFileSync(resolve(local, "index.json"))).entries,
   );

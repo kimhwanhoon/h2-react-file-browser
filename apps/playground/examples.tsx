@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
 import "./examples.css";
 import { Standalone, Controlled, copy, type Language } from "./examplePanels";
+import { ExperienceLab } from "./ExperienceLab";
 import { LanguageLab } from "./LanguageLab";
 import { AdvancedLab } from "./AdvancedLab";
 import { PersonalizationLab } from "./PersonalizationLab";
@@ -19,6 +20,7 @@ function Examples() {
     | "personalize"
     | "advanced"
     | "languages"
+    | "experience"
   >("compare");
   const text = copy[language];
   useEffect(() => {
@@ -67,6 +69,13 @@ function Examples() {
             {language === "en" ? "Advanced" : "고급 기능"}
           </button>
           <button
+            type="button"
+            aria-pressed={lab === "experience"}
+            onClick={() => setLab("experience")}
+          >
+            {language === "en" ? "Browsing" : "탐색"}
+          </button>
+          <button
             aria-pressed={lab === "languages"}
             onClick={() => setLab("languages")}
           >
@@ -97,7 +106,9 @@ function Examples() {
           </button>
         </div>
       </div>
-      {lab === "languages" ? (
+      {lab === "experience" ? (
+        <ExperienceLab key={revision} language={language} />
+      ) : lab === "languages" ? (
         <LanguageLab key={revision} language={language} />
       ) : lab === "advanced" ? (
         <AdvancedLab key={revision} language={language} />

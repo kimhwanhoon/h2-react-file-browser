@@ -205,6 +205,7 @@ try {
  import {FileBrowser,createDropChannel,type FileBrowserProps,type Branding,type HeaderOptions,type FileAction} from "h2-react-file-browser";
  import {type Entry,visibleEntries} from "h2-react-file-browser/core";
  import {createI18n} from "h2-react-file-browser/locales";
+ import {MotionFileBrowser} from "h2-react-file-browser/motion";
  import ja from "h2-react-file-browser/locales/ja";
  import zh from "h2-react-file-browser/locales/zh-CN";
  const files: Entry[]=[{id:"sample",parent:"root",name:"Sample.txt",date:1}];
@@ -235,7 +236,11 @@ try {
    onFileAction:(action:FileAction)=>action.nextFiles,locale:createI18n("en").language};
  // @ts-expect-error Invalid props must be caught by the published declaration shape.
  const invalid: FileBrowserProps = {readOnly: "yes"};
- console.log(renderToStaticMarkup(<FileBrowser {...props} readOnly />));
+ console.log(renderToStaticMarkup(<>
+ <FileBrowser {...props} readOnly />
+ <MotionFileBrowser files={files} header={false} branding={false} motion={false} viewPreset="gallery" skeleton hoverPreview detailsPanel
+  gestures={{ pinch:true }} sidebar={{ onWidthChange: width => width.toFixed() }}/>
+ </>));
  `,
   );
   run(
