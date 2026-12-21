@@ -26,6 +26,10 @@ await scenario(
       true,
     );
     const reduced = page.locator(".h2fb").nth(1);
+    const entrance = (scope) =>
+      scope.locator("article").first().evaluate((e) => getComputedStyle(e).animationName);
+    assert.equal(await entrance(root), "h2fb-rise");
+    assert.equal(await entrance(reduced), "none");
     await reduced.locator(".card").click();
     await reduced.locator(".stage").waitFor();
     assert.equal(await reduced.locator(".motion-image").count(), 0);
@@ -35,5 +39,6 @@ await scenario(
     await root.and(page.locator('[data-motion="reduced"]')).waitFor();
     assert.equal(await root.locator(".motion-image").count(), 0);
     assert.equal(await root.getAttribute("data-h2-motion"), null);
+    assert.equal(await entrance(root), "none");
   },
 );
