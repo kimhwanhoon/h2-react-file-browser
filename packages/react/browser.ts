@@ -34,7 +34,8 @@ export function imported(
     let target = parent;
     const relative: string[] = [];
     const path = paths && (paths.get(file) || file.webkitRelativePath);
-    for (const segment of (path && directoryParts(path, file)) || []) {
+    const sourceFolders = path ? directoryParts(path, file) : undefined;
+    for (const segment of sourceFolders ?? []) {
       let children = folders.get(target);
       if (!children) {
         children = new Map();
@@ -71,6 +72,7 @@ export function imported(
       entryId: id,
       file,
       relativePath: [...relative, name].join("/"),
+      ...(sourceFolders && path ? { originalRelativePath: path } : {}),
     });
   }
   return { entries, uploads };

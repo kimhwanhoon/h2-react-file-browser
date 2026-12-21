@@ -10,6 +10,8 @@ export interface DirectoryUpload {
   entryId: string;
   file: File;
   relativePath: string;
+  /** Validated source path before names are allocated in the destination. */
+  originalRelativePath?: string;
 }
 export interface UploadRejection {
   name: string;

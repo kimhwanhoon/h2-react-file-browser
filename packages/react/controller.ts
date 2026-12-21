@@ -109,6 +109,8 @@ export type Branding =
       name?: string | null;
     };
 export interface HeaderOptions {
+  commands?: boolean;
+  history?: boolean;
   search?: boolean;
   language?: boolean;
   appearance?: boolean;
@@ -130,6 +132,8 @@ export interface FolderCardContext {
   folder: Entry;
   selected: boolean;
   count: number;
+  /** False until the lazy folder has loaded or local entries supply a count. */
+  countKnown?: boolean;
 }
 export interface FileBrowserProps extends ProgressProps {
   /** Optional animation effect used by the Motion entry point. */
@@ -217,6 +221,8 @@ export interface FileBrowserProps extends ProgressProps {
   onLocaleChange?: (language: string) => void;
   translations?: Catalogs;
   onFileOpen?: (item: Entry) => void;
+  /** Delegate file activation to onFileOpen while keeping explicit previews. */
+  fileOpenMode?: "preview" | "host";
   /** For controlled permanent deletes, return the host request to track it until it settles. */
   onFileAction?: (action: FileAction) => unknown;
   onFilesChange?: (items: readonly Entry[]) => void;
@@ -360,6 +366,7 @@ export function useFileBrowser(
     onFilesChange,
     onFileAction,
     onFileOpen,
+    fileOpenMode = "preview",
     previewHistory = false,
     shortcuts,
     direction = "ltr",
@@ -375,6 +382,8 @@ export function useFileBrowser(
   const controls = {
     sidebar: navigation !== false,
     visible: header !== false,
+    commands: header !== false && header?.commands !== false,
+    history: header !== false && header?.history !== false,
     search: header !== false && header?.search !== false,
     language: header !== false && header?.language !== false,
     appearance:
@@ -588,9 +597,11 @@ export function useFileBrowser(
   /** Undefined while a lazy folder's children are unknown. */
   function folderCount(folder: Entry) {
     const count = counts.get(folder.id) ?? 0;
+    const state = lazy.states.get(folder.id);
     return count ||
       !activeLazy?.canLoad(folder) ||
-      lazy.states.get(folder.id) === "empty"
+      state === "ready" ||
+      state === "empty"
       ? count
       : undefined;
   }
@@ -809,8 +820,8 @@ export function useFileBrowser(
     changeLayout(next);
   }
   const anchor = useRef<string | null>(null);
-  const previews = getPermissions
-    ? files.filter((item) => allowed(item, "preview"))
+  const previews = getPermissions || pendingDeleteIds.size
+    ? files.filter((item) => !isDeletePending(item) && allowed(item, "preview"))
     : files;
   const current = previews.find((x) => x.id === focus) || previews[0];
   const [previewOrigin, setPreviewOrigin] =
@@ -820,7 +831,8 @@ export function useFileBrowser(
       switchMode(previewOrigin);
     if (
       modal?.type === "quick" &&
-      !allowed(get(modal.item.id) ?? modal.item, "preview")
+      (isDeletePending(modal.item) ||
+        !allowed(get(modal.item.id) ?? modal.item, "preview"))
     )
       show(null);
     if (
@@ -1349,7 +1361,7 @@ export function useFileBrowser(
       files: accepted,
       ...(preserve ? { uploads } : {}),
     });
-    if (rejected.length) notify(rejectedMessage, !controlled);
+    if (rejected.length) notify(rejectedMessage, canEdit && !controlled);
     if (controlled) {
       setImportRevision((n) => n + 1);
       return;
@@ -1461,7 +1473,7 @@ export function useFileBrowser(
       },
     };
   }
-  function open(item: Entry) {
+  function open(item: Entry, explicitPreview = false) {
     if (isDeletePending(item)) return;
     if (item.folder) {
       if (item.deleted) {
@@ -1471,12 +1483,13 @@ export function useFileBrowser(
       go(item.id);
       return;
     }
+    if (!allowed(item, "preview")) return;
+    onFileOpen?.(item);
+    if (fileOpenMode === "host" && !explicitPreview) return;
     if (mode !== "preview") {
       previewTrigger.current = item.id;
       setPreviewOrigin(mode);
     }
-    if (!allowed(item, "preview")) return;
-    onFileOpen?.(item);
     setFocus(item.id);
     switchMode("preview");
   }
@@ -1487,7 +1500,7 @@ export function useFileBrowser(
     (id) => {
       const item = previews.find((entry) => entry.id === id);
       if (!item || disabled || status !== "ready" || modal) return false;
-      open(item);
+      open(item, true);
       return true;
     },
   );
@@ -1750,7 +1763,7 @@ export function useFileBrowser(
     openPreview(id) {
       const item = previews.find((x) => x.id === id);
       if (!ready || !item || isDeletePending(item)) return false;
-      open(item);
+      open(item, true);
       return true;
     },
     selectAll() {

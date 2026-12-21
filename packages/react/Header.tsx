@@ -134,27 +134,35 @@ export function Header({
           </label>
         )}
         {controls.search && <SavedSearchButton />}
-        <div className="edit-history">
-          <Icon
-            icon={Command}
-            label={t("commands")}
-            onClick={() =>
-              show({ type: "commands", item: get(selected.at(-1) ?? "") })
-            }
-          />
-          <Icon
-            label={t("undoLast")}
-            icon={Undo2}
-            disabled={!canUndo}
-            onClick={undo}
-          />
-          <Icon
-            label={t("redoLast")}
-            icon={Redo2}
-            disabled={!canRedo}
-            onClick={redo}
-          />
-        </div>
+        {(controls.commands || controls.history) && (
+          <div className="edit-history">
+            {controls.commands && (
+              <Icon
+                icon={Command}
+                label={t("commands")}
+                onClick={() =>
+                  show({ type: "commands", item: get(selected.at(-1) ?? "") })
+                }
+              />
+            )}
+            {controls.history && (
+              <>
+                <Icon
+                  label={t("undoLast")}
+                  icon={Undo2}
+                  disabled={!canUndo}
+                  onClick={undo}
+                />
+                <Icon
+                  label={t("redoLast")}
+                  icon={Redo2}
+                  disabled={!canRedo}
+                  onClick={redo}
+                />
+              </>
+            )}
+          </div>
+        )}
       </div>
       <div className="tools">
         {controls.language && canSwitchLocale && (

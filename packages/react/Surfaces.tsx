@@ -22,10 +22,14 @@ export function QuickLook({ item }: { item: Entry }) {
     show,
     rtl,
     allowed,
+    isDeletePending,
   } = useDrive();
-  const selectable = scope.filter((x) => allowed(x, "preview"));
+  const selectable = scope.filter(
+    (entry) => !isDeletePending(entry) && allowed(entry, "preview"),
+  );
   function step(n: number) {
-    const index = selectable.indexOf(item);
+    const index = selectable.findIndex((entry) => entry.id === item.id);
+    if (index < 0 || selectable.length < 2) return;
     show({
       type: "quick",
       item: selectable[(index + selectable.length + n) % selectable.length],
