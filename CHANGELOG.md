@@ -4,6 +4,7 @@
 
 - Leave the item count blank on lazy folders whose children have not loaded, instead of showing 0 (#101).
 - Hydrate the default system theme without a server mismatch. The panel renders light on the server and applies the device scheme after mount (#98).
+- Load an optional `thumbnailUrl` for image cards so grids do not download originals. Position the custom icon box so host images can fill it (#99).
 
 ## 2.1.1
 

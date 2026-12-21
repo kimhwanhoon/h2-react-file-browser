@@ -82,21 +82,23 @@ export function Thumb({ item }: { item: Entry }) {
     code: FileCode,
     image: FileText,
   }[previewKind(item) ?? "image"];
+  // The size limit applies to the original file, not a host-supplied thumbnail.
+  const src =
+    item.thumbnailUrl ?? (tooLarge(item, "image") ? undefined : item.url);
   if (
     allowed(item, "preview") &&
     previewKind(item) === "image" &&
-    !tooLarge(item, "image") &&
-    item.url &&
-    item.url !== broken
+    src &&
+    src !== broken
   )
     return (
       <img
         loading="lazy"
         decoding="async"
-        src={item.url}
+        src={src}
         alt=""
         draggable="false"
-        onError={() => setBroken(item.url)}
+        onError={() => setBroken(src)}
       />
     );
   return (

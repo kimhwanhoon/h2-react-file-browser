@@ -11,6 +11,8 @@ export interface Entry<TMetadata = unknown> {
   deleted?: boolean;
   trashRoot?: string;
   url?: string;
+  /** Smaller image for cards and thumbnails. Preview and download keep using url. */
+  thumbnailUrl?: string;
   size?: number;
   image?: boolean;
   mime?: string;

@@ -578,3 +578,36 @@ window.hydrate=()=>hydrateRoot(host,app,{onRecoverableError:e=>window.recoverabl
       assert.equal(await page.evaluate(() => window.recoverable), undefined);
     },
   );
+
+if (!only || only === "thumbnail")
+  await scenario(
+    "cards load a host thumbnail while preview keeps the original",
+    `const svg=id=>"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" id="'+id+'" width="4" height="4"/>');
+root.render(<FileBrowser initialFiles={[...files,
+ {id:"big",name:"Big.jpg",parent:"root",date:5,size:9e9,mime:"image/jpeg",url:svg("big"),thumbnailUrl:svg("big-thumb")},
+ {id:"lake",name:"Lake.jpg",parent:"root",date:6,size:9,mime:"image/jpeg",url:svg("lake"),thumbnailUrl:svg("lake-thumb")}]}
+ fileIcon={file=>file.id==="a"?<span>Host icon</span>:null}/>);`,
+    async (page, root) => {
+      const sources = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("img")]
+            .map((i) => decodeURIComponent(i.src).match(/id="([^"]+)"/)?.[1])
+            .sort(),
+        );
+      await root.locator("main img").nth(1).waitFor();
+      assert.deepEqual(await sources(), ["big-thumb", "lake-thumb"]);
+      assert.equal(
+        await root
+          .locator(".custom-icon")
+          .evaluate((e) => getComputedStyle(e).position),
+        "relative",
+      );
+      await root.locator("main").getByText("Lake.jpg").click();
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll("img")].some((i) =>
+          decodeURIComponent(i.src).includes('id="lake"'),
+        ),
+      );
+      assert(!(await sources()).includes("big"));
+    },
+  );
