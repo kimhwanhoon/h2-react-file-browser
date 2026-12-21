@@ -11,7 +11,7 @@ assert(["candidate", "registry"].includes(mode), "Use candidate or registry");
 const { name, version } = JSON.parse(
   readFileSync("packages/react/package.json", "utf8"),
 );
-const baseline = "1.9.0";
+const baseline = process.argv[3] ?? "2.0.0";
 const upgrade =
   mode === "registry"
     ? name + "@" + version
@@ -172,7 +172,7 @@ try {
     writeFileSync(sample, example);
     typecheck(sample);
     console.log(
-      "The v1.9 host upgraded to",
+      "The " + baseline + " host upgraded to",
       version,
       "with the same exports and peers, and the migration guide example compiled",
     );

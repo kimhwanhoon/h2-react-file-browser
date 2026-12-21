@@ -230,3 +230,217 @@ if (!only || only === "api2")
       );
     },
   );
+
+if (!only || only === "readOnlyActions")
+  await scenario(
+    "read-only browsers keep opted-in host actions without unlocking edits",
+    `window.calls = [];
+function Host() {
+ const [panel,setPanel]=useState("readonly");
+ window.setPanel=setPanel;
+ const menuAction={id:"kb",label:"Create from folder",allowInReadOnly:true,onSelect:({ids})=>window.calls.push(ids)};
+ return <FileBrowser files={files} readOnly={panel==="readonly"} disabled={panel==="disabled"} status={panel==="error"?"error":"ready"} mode={panel==="picker"?"picker":"browser"}
+  height={480}
+  toolbar={{actions:()=>[{id:"audit",label:"Open audit",allowInReadOnly:true,onSelect:()=>window.calls.push("audit")},{id:"edit",label:"Host edit",onSelect(){}}]}}
+  plugins={[{id:"studio",itemMenu:({entries})=>entries[0]?.folder?[menuAction,{id:"edit",label:"Edit folder",onSelect(){}}]:[]}]}
+  itemMenu={{groups:[{items:["open","plugin:studio:kb","plugin:studio:edit","rename","trash"]}]}}/>;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      await button("Open audit").click();
+      assert.equal(await button("Host edit").count(), 0);
+      assert.equal(await button("Upload").count(), 0);
+      assert.notEqual(
+        await root.locator('[data-entry="folder"]').getAttribute("draggable"),
+        "true",
+      );
+      await root
+        .locator('[data-entry="folder"].folder-card')
+        .click({ button: "right" });
+      await button("Create from folder").click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        "audit",
+        ["folder"],
+      ]);
+      await root
+        .locator('[data-entry="folder"].folder-card')
+        .click({ button: "right" });
+      await button("Create from folder").waitFor();
+      assert.equal(await button("Edit folder").count(), 0);
+      assert.equal(await button("Rename").count(), 0);
+      assert.equal(await button("Move to trash").count(), 0);
+      await page.keyboard.press("Escape");
+      for (const state of ["disabled", "error", "picker"]) {
+        await page.evaluate((value) => window.setPanel(value), state);
+        await button("Open audit").waitFor({ state: "hidden" });
+      }
+    },
+  );
+
+if (!only || only === "permanentDelete")
+  await scenario(
+    "confirmed permanent deletion respects permissions and reports the controlled proposal",
+    `import {flushSync} from "react-dom";
+window.calls = [];
+function Host() {
+ const [items,setItems] = useState(files);
+ const [protect,setProtect] = useState(true);
+ const [readOnly,setReadOnly] = useState(false);
+ const [mode,setMode] = useState("permanent");
+ window.setProtect=value=>flushSync(()=>setProtect(value));
+ window.setReadOnly=value=>flushSync(()=>setReadOnly(value));
+ window.setDeleteMode=value=>flushSync(()=>setMode(value));
+ window.commitDelete=()=>flushSync(()=>setItems(window.proposed));
+ return <FileBrowser files={items} deleteMode={mode} readOnly={readOnly} height={480}
+  getPermissions={item=>({delete:!protect || item.id!=="c"})}
+  onFilesChange={next=>window.proposed=next}
+  onFileAction={({type,ids,requestedIds,nextFiles})=>window.calls.push({type,ids,requestedIds,next:nextFiles.map(i=>i.id)})}/>;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      const folder = root.locator('[data-entry="folder"].folder-card');
+      const menu = () => folder.click({ button: "right" });
+      const action = button("Delete permanently");
+      const confirm = page.getByRole("dialog", { name: "Delete permanently" });
+      assert.equal(
+        await root.getByRole("button", { name: "Trash", exact: true }).count(),
+        0,
+      );
+      await menu();
+      await button("Open folder").waitFor();
+      assert.equal(await action.count(), 0);
+      await page.keyboard.press("Escape");
+
+      await page.evaluate(() => window.setProtect(false));
+      await menu();
+      await action.click();
+      await confirm
+        .getByRole("button", { name: "Cancel", exact: true })
+        .click();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      const selection = root.getByRole("checkbox", {
+        name: "Select Photos",
+        exact: true,
+      });
+      await selection.click();
+      await page.keyboard.press("Delete");
+      await confirm.waitFor();
+      await page.evaluate(() => window.setProtect(true));
+      assert.equal(
+        await confirm
+          .getByRole("button", { name: "Delete permanently", exact: true })
+          .isEnabled(),
+        false,
+      );
+      await confirm
+        .getByRole("button", { name: "Cancel", exact: true })
+        .click();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+
+      await page.evaluate(() => window.setProtect(false));
+      await page.keyboard.press("Delete");
+      await confirm.waitFor();
+      assert.equal(
+        await confirm
+          .getByRole("button", { name: "Cancel", exact: true })
+          .evaluate((button) => document.activeElement === button),
+        true,
+      );
+      await confirm
+        .getByRole("button", { name: "Delete permanently", exact: true })
+        .click();
+      await folder.waitFor();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        {
+          type: "delete",
+          ids: ["folder", "c"],
+          requestedIds: ["folder"],
+          next: ["a", "b"],
+        },
+      ]);
+      await page.evaluate(() => window.commitDelete());
+      await folder.waitFor({ state: "detached" });
+      await page.evaluate(() => window.setReadOnly(true));
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      await button("Preview").waitFor();
+      assert.equal(await action.count(), 0);
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => {
+        window.setReadOnly(false);
+        window.setDeleteMode("disabled");
+      });
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      assert.equal(await action.count(), 0);
+      assert.equal(await button("Move to trash").count(), 0);
+    },
+  );
+
+if (!only || only === "permanentDelete")
+  await scenario(
+    "local permanent deletion cannot resurrect entries through edit history",
+    `root.render(<FileBrowser initialFiles={files} deleteMode="permanent" height={480}/>);`,
+    async (page, root, button) => {
+      await button("New folder").click();
+      const create = page.getByRole("dialog", { name: "New folder" });
+      await create.getByRole("textbox").fill("Test folder");
+      await create.getByRole("button", { name: "Create", exact: true }).click();
+      await root
+        .locator(".folder-card")
+        .getByText("Test folder", { exact: true })
+        .waitFor();
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      await button("Delete permanently").click();
+      await page
+        .getByRole("dialog", { name: "Delete permanently" })
+        .getByRole("button", { name: "Delete permanently" })
+        .click();
+      await root.locator('[data-entry="a"]').waitFor({ state: "detached" });
+      assert.equal(await button("Undo last change").isEnabled(), false);
+      await root.focus();
+      await page.keyboard.press("Control+z");
+      assert.equal(await root.locator('[data-entry="a"]').count(), 0);
+      await root
+        .locator(".folder-card")
+        .getByText("Test folder", { exact: true })
+        .waitFor();
+    },
+  );
+
+if (!only || only === "hostAppearance")
+  await scenario(
+    "host appearance follows theme changes without remounting or accepting uncommitted settings",
+    `import {flushSync} from "react-dom";
+function Host() {
+ const [appearance,setAppearance]=useState({theme:"light",reduceMotion:false});
+ const [editable,setEditable]=useState(true);
+ window.useDark=()=>flushSync(()=>setAppearance({theme:"dark",reduceMotion:false}));
+ window.acceptAppearance=()=>flushSync(()=>setAppearance(window.requestedAppearance));
+ window.lockAppearance=()=>flushSync(()=>setEditable(false));
+ return <FileBrowser files={files} height={480} settings={{items:["theme","reduceMotion"]}} appearance={appearance}
+   onAppearanceChange={editable?value=>{window.requestedAppearance=value}:undefined}/>;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      const selected = root.getByRole("checkbox", { name: "Select Alpha.txt" });
+      await selected.click();
+      assert.equal(await root.getAttribute("data-theme"), "light");
+      await page.evaluate(() => window.useDark());
+      assert.equal(await root.getAttribute("data-theme"), "dark");
+      assert.equal(await selected.getAttribute("aria-checked"), "true");
+      await button("Settings").click();
+      await button("Light").click();
+      assert.equal(await root.getAttribute("data-theme"), "dark");
+      assert.deepEqual(await page.evaluate(() => window.requestedAppearance), {
+        theme: "light",
+        reduceMotion: false,
+      });
+      await page.evaluate(() => window.acceptAppearance());
+      assert.equal(await root.getAttribute("data-theme"), "light");
+      await page.evaluate(() => window.lockAppearance());
+      assert.equal(await button("Dark").isEnabled(), false);
+      assert.equal(
+        await root.getByRole("checkbox", { name: "Reduce motion" }).isEnabled(),
+        false,
+      );
+    },
+  );

@@ -19,7 +19,9 @@ import { Icon, Dot } from "./shared";
 export function Popup({ modal }: { modal: DialogState }) {
   const {
     t,
-    features,
+    deletionMode,
+    confirmDeletion,
+    canRemove,
     keys,
     showDemoInfo,
     settingsTitle,
@@ -129,6 +131,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     create: t("newFolder"),
     rename: t("rename"),
     actions: bulk ? t("selected", { count: ids.length }) : item?.name,
+    delete: t("deletePermanently"),
     move: t("destination"),
     tag: t("editTag"),
   };
@@ -220,8 +223,17 @@ export function Popup({ modal }: { modal: DialogState }) {
               [t("shortcuts"), keys.hint("help")],
               [t("goBack"), keys.hint("back")],
               [t("goForward"), keys.hint("forward")],
-              ...(canEdit && features.trash
-                ? [[t("toTrash"), keys.hint("trash")]]
+              ...(canEdit && deletionMode !== "disabled"
+                ? [
+                    [
+                      t(
+                        deletionMode === "permanent"
+                          ? "deletePermanently"
+                          : "toTrash",
+                      ),
+                      keys.hint("trash"),
+                    ],
+                  ]
                 : []),
               [t("navigate"), "←   →"],
               [t("escape"), "Esc"],
@@ -258,7 +270,25 @@ export function Popup({ modal }: { modal: DialogState }) {
             </button>
           </div>
         )}
+        {type === "delete" && (
+          <p>{t("confirmPermanentDelete", { count: modal.ids.length })}</p>
+        )}
         <div className="menu">
+          {type === "delete" && (
+            <>
+              <button type="button" onClick={close}>
+                {t("cancelPick")}
+              </button>
+              <button
+                type="button"
+                className="danger"
+                disabled={!canRemove(modal.ids)}
+                onClick={() => confirmDeletion(modal.ids)}
+              >
+                {t("deletePermanently")}
+              </button>
+            </>
+          )}
           {type === "actions" && <ItemActions item={item} ids={ids} />}
           {type === "move" &&
             [{ id: "root", name: t("root") }, ...folders].map((x) => (

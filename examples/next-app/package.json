@@ -7,7 +7,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "h2-react-file-browser": "^2.0.0",
+    "h2-react-file-browser": "^2.1.0",
     "next": "16.5.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",

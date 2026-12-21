@@ -18,7 +18,8 @@ export type ItemMenuAction =
   | "tag"
   | "rename"
   | "move"
-  | "trash";
+  | "trash"
+  | "delete";
 
 export interface ActionContext {
   readonly ids: readonly string[];
@@ -31,6 +32,8 @@ export interface CustomAction {
   label: string;
   icon?: ReactNode;
   disabled?: boolean;
+  /** Keep this host action available in a ready, read-only browser. */
+  allowInReadOnly?: boolean;
   onSelect: (context: ActionContext) => void;
 }
 export type PluginActionKey = `plugin:${string}:${string}`;

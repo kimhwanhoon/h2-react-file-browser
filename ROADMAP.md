@@ -53,6 +53,12 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 - [#89 Add a theme builder with copyable configuration](https://github.com/kimhwanhoon/h2-react-file-browser/issues/89)
 - [#90 Publish a v2 migration guide and test upgrades](https://github.com/kimhwanhoon/h2-react-file-browser/issues/90)
 
+### [v2.1.0 · Host Integration](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/18)
+
+- [#93 Allow opted-in host actions in read-only file browsers](https://github.com/kimhwanhoon/h2-react-file-browser/issues/93)
+- [#94 Support confirmed permanent deletion without Trash](https://github.com/kimhwanhoon/h2-react-file-browser/issues/94)
+- [#95 Support host-controlled appearance](https://github.com/kimhwanhoon/h2-react-file-browser/issues/95)
+
 ## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
 
 Make file selection, navigation, presentation, access rules and local intake adaptable to an embedded React host.

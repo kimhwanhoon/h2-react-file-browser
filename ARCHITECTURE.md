@@ -60,13 +60,14 @@ export function Gallery() {
 | `onFileAction` | Receives one typed proposed action per effective command, followed by `onFilesChange` with the same snapshot. No events for no-ops, blocked transfers or staging the clipboard. |
 | `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
 | `defaultAppearance` | Initial `{ theme, reduceMotion }`. Both fields are optional. Theme defaults to `system` and follows device changes. Choose `light` or `dark` to override. Device motion reduction always applies. |
-| `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `h2fb.appearance` when storage is available. Embedded instances keep their own settings. |
+| `appearance`, `defaultAppearance`, `onAppearanceChange` | Control the color scheme and reduced motion from the host or provide initial defaults. The change callback reports proposed settings. Instance preferences store local appearance only. |
 | `fileIcon` | Receives an entry and returns a decorative React node for the file thumbnail. Return null or undefined to retain the built-in thumbnail. |
 | `renderers` | Optional React components keyed by `image`, `pdf`, `video`, `audio` or `code`. Each receives `{ item, onError }` and unmounts on file changes. |
 | `toolbar`, `itemMenu` | Each accepts a typed `hidden` list and an `actions(context)` factory. The library toolbar receives selected IDs. The menu receives the active group or just its target. Hiding a button affects that surface only. |
 | `status`, `statusContent`, `onRetry` | The default `ready` view derives empty states from visible entries. Host-supplied `loading` and `error` replace file controls and suspend shortcuts and drops. Retry calls the host once per activation. |
 | `fileProgress`, `onCancelFiles`, `onRetryFiles` | Optional host-owned per-file updates. Actions report ID arrays. Removed, trashed and unknown files are excluded. The latest supplied update for each ID wins. |
 | `features` | Optional `FileFeatures` object. Set `favorites`, `tags`, `colors` or `trash` to false to remove that built-in feature across the instance. All default to true. |
+| `deleteMode` | Defaults to `"trash"`, subject to `features.trash`. `"permanent"` hides Trash and confirms a distinct `delete` action. `"disabled"` hides both deletion flows. |
 | `readOnly` | Keep navigation, search, preview, download and selection. Suspend built-in edits, history, file drops, progress actions and custom action buttons. |
 | `disabled` | Make the manager inert and suspend keyboard listeners. |
 | `datasetKey` | Change this stable string or number to reset the entire instance when replacing a dataset, including when IDs overlap. |

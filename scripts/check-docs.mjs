@@ -133,6 +133,50 @@ try {
       await docs.getByRole("link", { name: "Examples", exact: true }).click();
       await page.locator(".example-cards .h2fb").nth(2).waitFor();
       assert.equal(await page.locator(".example-cards .h2fb").count(), 3);
+      const integration = page.getByRole("region", {
+        name: "Host-controlled file browser",
+      });
+      await integration
+        .getByRole("button", { name: "Actions for Design", exact: true })
+        .click();
+      await integration
+        .getByRole("button", { name: "Use folder as source" })
+        .click();
+      await integration
+        .getByText("Source folder: Design", { exact: true })
+        .waitFor();
+      await integration
+        .getByRole("checkbox", { name: "Dark host theme" })
+        .check();
+      await integration.locator(".h2fb[data-theme=dark]").waitFor();
+      await integration
+        .getByRole("checkbox", { name: "Read-only source" })
+        .uncheck();
+      await integration
+        .getByRole("button", {
+          name: "Actions for Project brief.txt",
+          exact: true,
+        })
+        .click();
+      await integration
+        .getByRole("button", { name: "Delete permanently", exact: true })
+        .click();
+      const confirmation = integration.getByRole("dialog", {
+        name: "Delete permanently",
+      });
+      await confirmation
+        .getByRole("button", { name: "Delete permanently", exact: true })
+        .click();
+      await integration.getByText("Deleted: brief", { exact: true }).waitFor();
+      await integration
+        .getByRole("button", { name: "Restore sample files" })
+        .click();
+      await integration
+        .getByRole("button", {
+          name: "Actions for Project brief.txt",
+          exact: true,
+        })
+        .waitFor();
       await docs.getByRole("link", { name: "Playground", exact: true }).click();
       const playground = page.getByRole("region", {
         name: "Playground preview",

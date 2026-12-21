@@ -72,6 +72,7 @@ export function AppearancePanel() {
   const {
     t,
     appearance,
+    canChangeAppearance,
     changeAppearance,
     show,
     showDemoInfo,
@@ -143,6 +144,7 @@ export function AppearancePanel() {
                       type="button"
                       key={theme}
                       aria-pressed={appearance.theme === theme}
+                      disabled={!canChangeAppearance}
                       onClick={() => changeAppearance({ ...appearance, theme })}
                     >
                       <Symbol />
@@ -159,6 +161,7 @@ export function AppearancePanel() {
                   <input
                     type="checkbox"
                     checked={appearance.reduceMotion}
+                    disabled={!canChangeAppearance}
                     onChange={(e) =>
                       changeAppearance({
                         ...appearance,

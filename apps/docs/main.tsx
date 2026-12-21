@@ -27,6 +27,13 @@ const pages = [
 
 const topics = [
   {
+    title: "Host-controlled file browser",
+    path: "examples/host-controls",
+    keywords:
+      "read only allowInReadOnly permanent deletion deleteMode appearance dark theme",
+    category: "Examples",
+  },
+  {
     title: "Migrate from v1.9 to v2",
     path: "migration",
     keywords:

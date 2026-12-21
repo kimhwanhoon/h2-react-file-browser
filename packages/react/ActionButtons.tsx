@@ -23,16 +23,29 @@ import {
   type ItemMenuAction,
 } from "./extensions";
 
-function useCustomActions(
-  ids: readonly string[],
-  menu: boolean,
-  enabled: boolean,
-) {
-  const { items, place, language, toolbar, itemMenu, plugins, show } =
-    useDrive();
+function useCustomActions(ids: readonly string[], menu: boolean) {
+  const {
+    items,
+    place,
+    language,
+    toolbar,
+    itemMenu,
+    plugins,
+    show,
+    canEdit,
+    disabled,
+    picker,
+    status,
+  } = useDrive();
   const actions = (menu ? itemMenu : toolbar)?.actions;
   const result = new Map<string, React.ReactNode>();
-  if (!enabled || (!actions && !plugins?.length)) return result;
+  if (
+    disabled ||
+    picker ||
+    status !== "ready" ||
+    (!actions && !plugins?.length)
+  )
+    return result;
   const context = actionContext(items, ids, place, language);
   const contributed = collectBrowserActions(
     context,
@@ -40,7 +53,8 @@ function useCustomActions(
     plugins ?? [],
     menu ? "itemMenu" : "toolbar",
   );
-  for (const [key, action] of contributed)
+  for (const [key, action] of contributed) {
+    if (!canEdit && !action.allowInReadOnly) continue;
     result.set(
       key,
       <button
@@ -57,10 +71,11 @@ function useCustomActions(
         {action.label}
       </button>,
     );
+  }
   return result;
 }
 export function CustomButtons({ ids }: { ids: readonly string[] }) {
-  return <>{Array.from(useCustomActions(ids, false, true).values())}</>;
+  return <>{Array.from(useCustomActions(ids, false).values())}</>;
 }
 export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   const {
@@ -68,7 +83,9 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     show,
     star,
     stage,
-    trash,
+    requestRemoval,
+    canRemove,
+    deletionMode,
     allowed,
     canBatch,
     clipIds,
@@ -190,13 +207,18 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("move")}
       </button>,
     );
-    buttons.set(
-      "trash",
-      <button type="button" className="danger" onClick={() => trash(ids)}>
-        <Trash2 />
-        {t("toTrash")}
-      </button>,
-    );
+    if (canRemove(ids))
+      buttons.set(
+        deletionMode === "permanent" ? "delete" : "trash",
+        <button
+          type="button"
+          className="danger"
+          onClick={() => requestRemoval(ids)}
+        >
+          <Trash2 />
+          {t(deletionMode === "permanent" ? "deletePermanently" : "toTrash")}
+        </button>,
+      );
   }
   if (
     single &&
@@ -226,10 +248,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   }
   if (!allowed(item, "download")) buttons.delete("download");
   if (!allowed(item, "rename")) buttons.delete("rename");
-  if (!canBatch(ids, "delete")) {
-    buttons.delete("trash");
-    buttons.delete("restore");
-  }
+  if (!canBatch(ids, "delete")) buttons.delete("restore");
   if (!canBatch(ids, "copy")) buttons.delete("copy");
   if (copyDetails && !item.deleted && canBatch(ids, "copy"))
     buttons.set(
@@ -244,11 +263,8 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   }
   if (!features.favorites) buttons.delete("favorite");
   if (!features.tags) buttons.delete("tag");
-  if (!features.trash) {
-    buttons.delete("trash");
-    buttons.delete("restore");
-  }
-  const all = useCustomActions(ids, true, canEdit);
+  if (!features.trash) buttons.delete("restore");
+  const all = useCustomActions(ids, true);
   for (const [id, node] of buttons)
     if (!itemMenu?.hidden?.includes(id)) all.set(id, node);
   const groups = itemMenu?.groups ?? [
