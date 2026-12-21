@@ -78,6 +78,7 @@ import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
 import type { HoverPreviewOptions } from "./useHoverPreview";
 import type { DetailsPanelOptions } from "./DetailsPanel";
+import { viewPresets, type ViewPreset } from "./viewPresets";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
   favorites?: boolean;
@@ -179,6 +180,7 @@ export interface FileBrowserProps extends ProgressProps {
   files?: readonly Entry[];
   initialFiles?: readonly Entry[];
   defaultView?: Layout;
+  viewPreset?: ViewPreset;
   locale?: string;
   onLocaleChange?: (language: string) => void;
   translations?: Catalogs;
@@ -289,7 +291,8 @@ export function useFileBrowser({
   renderFileFooter,
   fileIcon,
   renderers,
-  defaultView = "grid",
+  defaultView,
+  viewPreset,
   locale,
   translations,
   onLocaleChange,
@@ -411,13 +414,16 @@ export function useFileBrowser({
     message: string;
     undoable: boolean;
   } | null>(null);
+  const preset = viewPreset && viewPresets[viewPreset];
+  const initialView = defaultView ?? (preset ? preset.view : "grid");
+  const presetThumbnail = preset ? preset.thumbnail : undefined;
   const [layout, changeLayout] = useBoundValue<Layout>(
     view,
-    saved.view ?? defaultView,
+    saved.view ?? initialView,
     onViewChange,
   );
   const [thumbnail, setThumbnail] = useState<number | undefined>(
-    saved.thumbnail,
+    saved.thumbnail ?? presetThumbnail,
   );
   const width = Number.isFinite(side.width)
     ? Math.min(380, Math.max(176, side.width!))
@@ -453,8 +459,8 @@ export function useFileBrowser({
     changeAppearance({ ...defaults });
     if (locale === undefined && localLanguage !== "en") changeLanguage("en");
     if (hostSort === undefined) setSort(0);
-    if (view === undefined) setLayout(defaultView);
-    setThumbnail(undefined);
+    if (view === undefined) setLayout(initialView);
+    setThumbnail(presetThumbnail);
     setCollapsed(!!side.defaultCollapsed);
     setSidebar(width);
     return true;

@@ -100,6 +100,7 @@ function BrowserInstance(props: FileBrowserProps) {
         inert={disabled}
         aria-disabled={disabled || undefined}
         aria-busy={status === "loading" || undefined}
+        data-view-preset={props.viewPreset}
         data-picker={drive.picker || undefined}
         data-tone={drive.editor.fill ? true : undefined}
         data-theme={resolved.theme}

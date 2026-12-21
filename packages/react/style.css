@@ -3065,3 +3065,7 @@
 }
 .h2fb .hover-preview img { width: 100%; height: 94px; object-fit: cover; border-radius: 7px; }
 .h2fb .hover-preview > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.h2fb[data-view-preset="gallery"] .card .cover { border-radius: max(10px, var(--radius, 10px)); }
+.h2fb[data-view-preset="workspace"] .library .row { font-variant-numeric: tabular-nums; }
+.h2fb[data-view-preset="columns"] .pane h4 { border-bottom: 1px solid var(--line); }

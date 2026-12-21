@@ -143,3 +143,33 @@ if (!cli || cli === "hover")
       );
     },
   );
+
+if (!cli || cli === "presets")
+  await scenario(
+    "view presets compose with theme and explicit layouts",
+    `import { viewPresets } from "h2-react-file-browser";
+  window.presets=viewPresets;
+  root.render(<><FileBrowser initialFiles={files} viewPreset="gallery" theme="soft" height={430}/>
+  <FileBrowser initialFiles={files} viewPreset="workspace" height={280}/>
+  <FileBrowser initialFiles={files} viewPreset="columns" height={280}/>
+  <FileBrowser initialFiles={files} viewPreset="gallery" defaultView="list" height={280}/></>);`,
+    async (page, root, button) => {
+      await root.locator(".grid").waitFor();
+      assert.equal(await root.getByRole("slider").inputValue(), "260");
+      const panels = page.locator(".h2fb");
+      await panels.nth(1).locator(".row-name").first().waitFor();
+      await panels.nth(2).locator(".pane").first().waitFor();
+      await panels.nth(3).locator(".row-name").first().waitFor();
+      assert.equal(
+        await page.evaluate(() => window.presets.workspace.view),
+        "list",
+      );
+      await root.locator('[data-entry="a"] .check').press("Enter");
+      await button("List view").click();
+      await root.locator(".row-name").first().waitFor();
+      assert.equal(
+        await root.getByRole("status").first().textContent(),
+        "1 selected",
+      );
+    },
+  );
