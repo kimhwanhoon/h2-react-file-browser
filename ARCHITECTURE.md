@@ -152,3 +152,7 @@ The [stylesheet](packages/react/style.css) scopes element selectors to `.h2fb`. 
 The English JSON defines message keys. Locale code handles dates, sizes and plural forms through Intl. Filename collation lives in the core query. File contents and names stay independent of locale. [Adding a language](README.md#add-a-language) covers automatic discovery in the playground.
 
 Large folder grids, sidebar trees and column panes use overscanned windows above 200 visible rows or entries. The logical rows keep stable IDs. Keyboard movement requests a scroll before focusing an off-screen row, and nested column navigation restores focus to its parent row.
+
+## Headless integration
+
+The experimental `/headless` export projects the same navigation, selection, preview intent and edits into a typed snapshot and actions. The host renders its own controls and preview, and owns focus and keyboard handling. Key the host component by dataset when switching independent collections. Controlled actions report requests through the same callbacks as the standard component.

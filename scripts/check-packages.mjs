@@ -80,6 +80,7 @@ try {
       ...packsByLocale,
       index: "packages/react/index.ts",
       motion: "packages/react/motion.tsx",
+      headless: "packages/react/headless.ts",
       core: "packages/react/core.ts",
       locales: "packages/react/locales.ts",
     },
@@ -106,7 +107,7 @@ try {
   };
   pkg.types = "./types/react/index.d.ts";
   pkg.main = "./index.js";
-  for (const entry of ["index", "core", "locales", "motion"]) {
+  for (const entry of ["index", "core", "locales", "motion", "headless"]) {
     pkg.exports[entry === "index" ? "." : "./" + entry] = {
       types: "./types/react/" + entry + ".d.ts",
       import: "./" + entry + ".js",
@@ -155,7 +156,7 @@ try {
   );
   assert(
     contents.every((path) =>
-      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|motion|locales\/[\w-]+|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
+      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|motion|headless|locales\/[\w-]+|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
         path,
       ),
     ),

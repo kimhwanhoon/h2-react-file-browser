@@ -10,7 +10,8 @@
     "./locales": "./locales.ts",
     "./locales/*": "./locale-*.ts",
     "./logo.svg": "./assets/h2.svg",
-    "./motion": "./motion.tsx"
+    "./motion": "./motion.tsx",
+    "./headless": "./headless.ts"
   },
   "dependencies": {
     "@h2-internal/core": "*",
