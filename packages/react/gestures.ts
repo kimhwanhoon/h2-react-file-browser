@@ -2,7 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
-  type MouseEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent,
   type TouchEvent,
 } from "react";
@@ -13,6 +13,41 @@ export interface GestureOptions {
   pinch?: boolean;
 }
 
+// A touch release can generate a click on the menu that opened under the finger.
+function guardTouchRelease(panel: HTMLElement) {
+  const doc = panel.ownerDocument;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  function clear() {
+    clearTimeout(timeout);
+    doc.removeEventListener("pointerdown", clear, true);
+    doc.removeEventListener("pointerup", release, true);
+    doc.removeEventListener("pointercancel", release, true);
+    doc.removeEventListener("mousedown", suppress, true);
+    doc.removeEventListener("click", suppress, true);
+  }
+  function release() {
+    clearTimeout(timeout);
+    timeout = setTimeout(clear, 950);
+  }
+  function suppress(event: MouseEvent) {
+    if (
+      event.detail === 0 ||
+      !(event.target instanceof Node) ||
+      !panel.contains(event.target)
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === "click") clear();
+  }
+  doc.addEventListener("pointerdown", clear, true);
+  doc.addEventListener("pointerup", release, true);
+  doc.addEventListener("pointercancel", release, true);
+  doc.addEventListener("mousedown", suppress, true);
+  doc.addEventListener("click", suppress, true);
+  return clear;
+}
+
 export function useLongPress(enabled: boolean) {
   const pointer = useRef<{
     id: number;
@@ -21,6 +56,7 @@ export function useLongPress(enabled: boolean) {
     timer: ReturnType<typeof setTimeout>;
   } | null>(null);
   const consumed = useRef<HTMLElement | null>(null);
+  const clearGuard = useRef<(() => void) | null>(null);
 
   function cancel() {
     if (pointer.current) clearTimeout(pointer.current.timer);
@@ -28,13 +64,16 @@ export function useLongPress(enabled: boolean) {
   }
 
   useEffect(() => {
-    if (!enabled) cancel();
-    return cancel;
+    return () => {
+      cancel();
+      clearGuard.current?.();
+    };
   }, [enabled]);
 
   function start(event: PointerEvent<HTMLElement>) {
     cancel();
     consumed.current = null;
+    clearGuard.current?.();
     if (
       !enabled ||
       event.pointerType !== "touch" ||
@@ -44,11 +83,8 @@ export function useLongPress(enabled: boolean) {
     )
       return;
     const target = event.target.closest<HTMLElement>("[data-entry]");
-    if (
-      !target ||
-      target.closest(".h2fb") !== event.currentTarget.closest(".h2fb")
-    )
-      return;
+    const panel = event.currentTarget.closest<HTMLElement>(".h2fb");
+    if (!target || !panel || target.closest(".h2fb") !== panel) return;
     const { pointerId, clientX, clientY } = event;
     const id = target.dataset.entry;
     pointer.current = {
@@ -61,6 +97,7 @@ export function useLongPress(enabled: boolean) {
         consumed.current = target;
         const view = target.ownerDocument.defaultView;
         if (!view) return;
+        clearGuard.current = guardTouchRelease(panel);
         target.dispatchEvent(
           new view.MouseEvent("contextmenu", {
             bubbles: true,
@@ -83,7 +120,7 @@ export function useLongPress(enabled: boolean) {
       cancel();
   }
 
-  function contextMenu(event: MouseEvent<HTMLElement>) {
+  function contextMenu(event: ReactMouseEvent<HTMLElement>) {
     const hit =
       event.target instanceof Element
         ? event.target.closest("[data-entry]")
@@ -95,19 +132,7 @@ export function useLongPress(enabled: boolean) {
     }
   }
 
-  function click(event: MouseEvent<HTMLElement>) {
-    const hit =
-      event.target instanceof Element
-        ? event.target.closest("[data-entry]")
-        : null;
-    if (hit && hit === consumed.current) {
-      event.preventDefault();
-      event.stopPropagation();
-      consumed.current = null;
-    }
-  }
-
-  return { start, move, cancel, contextMenu, click };
+  return { start, move, cancel, contextMenu };
 }
 
 function separation(touches: TouchEvent<HTMLElement>["touches"]) {

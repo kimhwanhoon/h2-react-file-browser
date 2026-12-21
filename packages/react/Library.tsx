@@ -119,7 +119,6 @@ export function Library() {
           hover.handlers.onScrollCapture?.();
         }}
         onContextMenuCapture={press.contextMenu}
-        onClickCapture={press.click}
       >
         {marquee.overlay}
         <div className="heading">
