@@ -35,11 +35,11 @@
   }
   & {
     font:
-      14px H2BrowserGeist,
+      var(--h2fb-font-size, 14px) H2BrowserGeist,
       "Apple SD Gothic Neo",
       "Malgun Gothic",
       sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--h2fb-letter-spacing, -0.02em);
     -webkit-font-smoothing: antialiased;
   }
   & {
@@ -446,7 +446,7 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
-    padding: 34px var(--pad) 95px;
+    padding: 34px var(--h2fb-pane-padding, var(--pad)) 95px;
     container-type: inline-size;
   }
   .heading,
@@ -476,26 +476,26 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    gap: var(--h2fb-grid-gap, 18px);
   }
   .folders {
     margin-top: 16px;
-    gap: 16px;
+    gap: var(--h2fb-grid-gap, 16px);
   }
   .folder-card {
     display: flex;
     position: relative;
     align-items: center;
-    border: 1px solid var(--line);
-    border-radius: 15px;
+    border: var(--h2fb-border-width, 1px) solid var(--line);
+    border-radius: var(--h2fb-card-radius, 15px);
     background: var(--bg);
-    box-shadow: 0 2px 4px #13213b04;
+    box-shadow: var(--h2fb-card-shadow, 0 2px 4px #13213b04);
     transition: 0.18s;
   }
   .folder-card:hover,
   .folder-card.over {
     border-color: var(--accent);
-    box-shadow: 0 4px 15px #101f460b;
+    box-shadow: var(--h2fb-card-hover-shadow, 0 4px 15px #101f460b);
   }
   .folder-card.over {
     background: var(--light);
@@ -631,7 +631,7 @@
     border-radius: 7px;
   }
   .grid {
-    row-gap: 24px;
+    row-gap: var(--h2fb-grid-gap, 24px);
   }
   article {
     min-width: 0;
@@ -1316,7 +1316,7 @@
     border: 1px solid var(--line);
     padding: 0;
     border-radius: 18px;
-    box-shadow: 0 24px 100px #0002;
+    box-shadow: var(--h2fb-dialog-shadow, 0 24px 100px #0002);
     width: min(390px, 93vw);
   }
   dialog::backdrop,
@@ -2016,7 +2016,7 @@
   .panes {
     display: flex;
     overflow-x: auto;
-    border: 1px solid var(--line);
+    border: var(--h2fb-border-width, 1px) solid var(--line);
     border-radius: 16px;
     height: clamp(262px, calc(var(--h2fb-height, 100dvh) - 290px), 850px);
     overscroll-behavior-x: contain;
@@ -2987,7 +2987,7 @@
     align-items: stretch;
     justify-content: flex-start;
     gap: 20px;
-    padding: var(--pad);
+    padding: var(--h2fb-pane-padding, var(--pad));
     min-height: 0;
     overflow: auto;
   }

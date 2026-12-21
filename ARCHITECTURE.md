@@ -158,3 +158,17 @@ Large folder grids, sidebar trees and column panes use overscanned windows above
 ## Headless integration
 
 The experimental `/headless` export projects the same navigation, selection, preview intent and edits into a typed snapshot and actions. The host renders its own controls and preview, and owns focus and keyboard handling. Key the host component by dataset when switching independent collections. Controlled actions report requests through the same callbacks as the standard component.
+
+### Layout and typography tokens
+
+Set tokens on the browser root through its `className` or an enclosing CSS scope. Use separate classes to theme adjacent panels.
+
+| CSS property | Surface |
+| --- | --- |
+| `--h2fb-pane-padding` | Inline padding in the library and loading layout |
+| `--h2fb-grid-gap` | Folder and file grid spacing |
+| `--h2fb-border-width`, `--h2fb-card-radius` | Folder card borders and radius. Border width also applies to the column frame. |
+| `--h2fb-card-shadow`, `--h2fb-card-hover-shadow`, `--h2fb-dialog-shadow` | Folder card, hover and dialog elevations |
+| `--h2fb-font`, `--h2fb-font-size`, `--h2fb-letter-spacing` | Root font family, size and tracking |
+
+Fixed indices in the virtual sidebar and column rows keep their measured stride. Validate very large font sizes and custom spacing in a narrow embed.

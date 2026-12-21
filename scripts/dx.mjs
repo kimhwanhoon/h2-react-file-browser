@@ -109,3 +109,34 @@ root.render(<><FileBrowser initialFiles={files} height={450} direction="rtl" ico
       );
     },
   );
+
+if (!only || only === "tokens")
+  await scenario(
+    "CSS tokens customize spacing, borders, typography and shadows per panel",
+    `const css=".configured{--h2fb-pane-padding:13px;--h2fb-grid-gap:7px;--h2fb-border-width:3px;--h2fb-card-radius:5px;--h2fb-card-shadow:none;--h2fb-dialog-shadow:none;--h2fb-font-size:17px;--h2fb-letter-spacing:1px}";
+root.render(<><style>{css}</style><FileBrowser initialFiles={files} height={450} className="configured"/><FileBrowser initialFiles={files} height={330}/></>);`,
+    async (page, root, button) => {
+      const css = (el, property) =>
+        el.evaluate(
+          (node, p) => getComputedStyle(node).getPropertyValue(p),
+          property,
+        );
+      assert.equal(await css(root, "font-size"), "17px");
+      assert.equal(await css(root, "letter-spacing"), "1px");
+      assert.equal(
+        await css(root.locator("main"), "padding-inline-start"),
+        "13px",
+      );
+      assert.equal(await css(root.locator(".folders"), "column-gap"), "7px");
+      const card = root.locator(".folder-card");
+      assert.equal(await css(card, "border-top-width"), "3px");
+      assert.equal(await css(card, "border-top-left-radius"), "5px");
+      assert.equal(await css(card, "box-shadow"), "none");
+      await button("New folder").click();
+      assert.equal(await css(root.getByRole("dialog"), "box-shadow"), "none");
+      assert.equal(
+        await css(page.locator(".h2fb").last(), "font-size"),
+        "14px",
+      );
+    },
+  );
