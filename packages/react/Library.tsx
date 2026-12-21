@@ -1,3 +1,4 @@
+import { useHoverPreview } from "./useHoverPreview";
 import { useId, useRef, useState } from "react";
 import { DetailsPanel } from "./DetailsPanel";
 import { FileName } from "./FileName";
@@ -44,6 +45,7 @@ export function Library() {
     t,
     pagination,
     detailsPanel,
+    hoverPreview,
     lazyFolders,
     lazy,
     number,
@@ -81,6 +83,7 @@ export function Library() {
     folder &&
     lazyFolders?.canLoad(folder) &&
     lazy.states.get(folder.id) !== "ready";
+  const hover = useHoverPreview(hoverPreview);
   const marquee = useMarquee(selected, setSelected, files);
   const options = typeof detailsPanel === "object" ? detailsPanel : undefined;
   const [detailState, setDetailState] = useState(options?.defaultOpen ?? false);
@@ -95,7 +98,7 @@ export function Library() {
   return (
     <div className="library">
       {controls.sidebar && <Sidebar />}
-      <main ref={scrolling} {...marquee.handlers}>
+      <main ref={scrolling} {...marquee.handlers} {...hover.handlers}>
         {marquee.overlay}
         <div className="heading">
           <div className="path">
@@ -263,6 +266,7 @@ export function Library() {
         )}
         {pagination && <PageControls options={pagination} />}
       </main>
+      {hover.content}
       {!!detailsPanel && showDetails && (
         <DetailsPanel
           id={detailsId}

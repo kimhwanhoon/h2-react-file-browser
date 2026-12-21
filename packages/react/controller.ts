@@ -76,6 +76,7 @@ import {
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
+import type { HoverPreviewOptions } from "./useHoverPreview";
 import type { DetailsPanelOptions } from "./DetailsPanel";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
@@ -165,6 +166,7 @@ export interface FileBrowserProps extends ProgressProps {
   statusContent?: StatusContent;
   skeleton?: boolean;
   detailsPanel?: boolean | DetailsPanelOptions;
+  hoverPreview?: boolean | HoverPreviewOptions;
   onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
   itemMenu?: ItemMenuOptions;
@@ -274,6 +276,7 @@ export function useFileBrowser({
   statusContent,
   skeleton,
   detailsPanel,
+  hoverPreview,
   onRetry,
   toolbar,
   itemMenu,
@@ -1493,6 +1496,7 @@ export function useFileBrowser({
     statusContent,
     skeleton,
     detailsPanel,
+    hoverPreview,
     onRetry,
     toolbar,
     itemMenu,

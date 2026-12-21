@@ -113,3 +113,33 @@ if (!cli || cli === "details")
       );
     },
   );
+
+if (!cli || cli === "hover")
+  await scenario(
+    "hover previews are delayed, keyboard accessible and respect permissions",
+    `const url="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h8v8H0z'/%3E%3C/svg%3E";
+ const photos=files.map(f=>({...f,url,image:!f.folder,mime:"image/svg+xml"}));
+ function Host(){const [allow,set]=useState(true);window.block=()=>set(false);
+ return <><FileBrowser files={photos} height={560} hoverPreview={{delay:200}} getPermissions={()=>({preview:allow})}/>
+ <FileBrowser files={photos} height={410}/></>;}
+ root.render(<Host/>);`,
+    async (page, root) => {
+      const card = root.locator('[data-entry="a"] .card');
+      const tip = root.locator(".hover-preview");
+      await card.scrollIntoViewIfNeeded();
+      await card.hover();
+      assert.equal(await tip.count(), 0);
+      await tip.getByText("Alpha.txt").waitFor();
+      await page.mouse.move(3, 3);
+      await tip.waitFor({ state: "detached" });
+      await page.keyboard.press("Tab");
+      await card.focus();
+      await tip.waitFor();
+      await page.evaluate(() => window.block());
+      await tip.waitFor({ state: "detached" });
+      assert.equal(
+        await page.locator(".h2fb").last().locator(".hover-preview").count(),
+        0,
+      );
+    },
+  );
