@@ -176,3 +176,9 @@ Fixed indices in the virtual sidebar and column rows keep their measured stride.
 ## App Router integration
 
 The independently installed [Next.js example](examples/next-app) imports CSS in the root layout and passes serializable entries from a server page into a client component. The npm build marks React entry points as client modules so the App Router can server-render the initial markup and hydrate the same panel.
+
+### React compatibility decision
+
+The package requires React 19. An isolated React 18.3.1 probe can mount the basic UI, but cannot attach `FileBrowser`'s public ref using React 19's ref-as-prop contract. The disabled panel also loses its native `inert` behavior under React 18. The peer range remains `^19.0.0`. Run `node scripts/check-hosts.mjs react18 candidate` to reproduce the compatibility probe against a packed candidate.
+
+[React 19 ref as a prop](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop)
