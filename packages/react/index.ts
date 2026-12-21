@@ -72,3 +72,4 @@ export type {
 } from "./Conflicts";
 export type { FileBrowserSlots, FileBrowserSlotProps } from "./slots";
 export type { FileBrowserIconName, FileBrowserIconProps, FileBrowserIcons } from "./icons";
+export type { ExperimentalFileBrowserPlugin, PluginActionKey } from "./extensions";

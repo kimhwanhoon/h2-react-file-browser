@@ -17,23 +17,41 @@ import {
 } from "./icons";
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
-import { actionContext, type ItemMenuAction } from "./extensions";
+import {
+  actionContext,
+  collectBrowserActions,
+  type ItemMenuAction,
+} from "./extensions";
 
 function useCustomActions(
   ids: readonly string[],
   menu: boolean,
   enabled: boolean,
 ) {
-  const { items, place, language, toolbar, itemMenu, show } = useDrive();
+  const {
+    items,
+    place,
+    language,
+    toolbar,
+    itemMenu,
+    experimentalPlugins,
+    show,
+  } = useDrive();
   const actions = (menu ? itemMenu : toolbar)?.actions;
   const result = new Map<string, React.ReactNode>();
-  if (!enabled || !actions) return result;
+  if (!enabled || (!actions && !experimentalPlugins?.length)) return result;
   const context = actionContext(items, ids, place, language);
-  for (const action of actions(context))
+  const contributed = collectBrowserActions(
+    context,
+    actions?.(context) ?? [],
+    experimentalPlugins ?? [],
+    menu ? "itemMenu" : "toolbar",
+  );
+  for (const [key, action] of contributed)
     result.set(
-      "custom:" + action.id,
+      key,
       <button
-        key={action.id}
+        key={key}
         type="button"
         className={menu ? "custom-action" : "outline custom-action"}
         disabled={action.disabled}

@@ -140,3 +140,58 @@ root.render(<><style>{css}</style><FileBrowser initialFiles={files} height={450}
       );
     },
   );
+
+if (!only || only === "plugins")
+  await scenario(
+    "experimental plugins register in order without leaking to adjacent panels",
+    `window.calls=[];
+const make=(id,label)=>({id,toolbar:()=>[{id:"stage",label,onSelect:()=>window.calls.push(label)}],
+itemMenu:()=>[{id:"send",label:label+" menu",onSelect:c=>window.calls.push(c.ids.join(",")+":"+label)}]});
+const alpha=make("alpha","Alpha plugin"), beta=make("beta","Beta plugin"), duplicate=make("alpha","Duplicate plugin");
+const toolbar={actions:()=>[{id:"regular",label:"Host action",onSelect:()=>{}}]};
+root.render(<><FileBrowser initialFiles={files} height={500} toolbar={toolbar} experimentalPlugins={[alpha,beta,duplicate]}
+ itemMenu={{groups:[{items:["plugin:beta:send","plugin:alpha:send","rename"]}]}}/>
+ <FileBrowser initialFiles={files} height={420} experimentalPlugins={[beta]}/>
+ <FileBrowser initialFiles={files} height={300} experimentalPlugins={[alpha]} readOnly/></>);`,
+    async (page, root, button) => {
+      assert.deepEqual(
+        await root.locator(".buttons .custom-action").allTextContents(),
+        ["Host action", "Alpha plugin", "Beta plugin"],
+      );
+      assert.equal(await button("Duplicate plugin").count(), 0);
+      assert.equal(
+        await page
+          .locator(".h2fb")
+          .nth(1)
+          .getByRole("button", { name: "Alpha plugin", exact: true })
+          .count(),
+        0,
+      );
+      assert.equal(
+        await page
+          .locator(".h2fb")
+          .nth(2)
+          .getByRole("button", { name: "Alpha plugin", exact: true })
+          .count(),
+        0,
+      );
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      assert.deepEqual(
+        await root.locator("dialog .custom-action").allTextContents(),
+        ["Beta plugin menu", "Alpha plugin menu"],
+      );
+      await button("Beta plugin menu").click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        "a:Beta plugin",
+      ]);
+      await page
+        .locator(".h2fb")
+        .nth(1)
+        .getByRole("button", { name: "Beta plugin", exact: true })
+        .click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        "a:Beta plugin",
+        "Beta plugin",
+      ]);
+    },
+  );

@@ -33,6 +33,39 @@ export interface CustomAction {
   disabled?: boolean;
   onSelect: (context: ActionContext) => void;
 }
+export type PluginActionKey = `plugin:${string}:${string}`;
+
+/** Experimental, instance-local contributions to the two action surfaces. */
+export interface ExperimentalFileBrowserPlugin {
+  id: string;
+  toolbar?: (context: ActionContext) => readonly CustomAction[];
+  itemMenu?: (context: ActionContext) => readonly CustomAction[];
+}
+
+const pluginSegment = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
+
+export function collectBrowserActions(
+  context: ActionContext,
+  custom: readonly CustomAction[],
+  plugins: readonly ExperimentalFileBrowserPlugin[],
+  surface: "toolbar" | "itemMenu",
+) {
+  const result = new Map(
+    custom.map((action) => ["custom:" + action.id, action]),
+  );
+  const registered = new Set<string>();
+  for (const plugin of plugins) {
+    if (!pluginSegment.test(plugin.id) || registered.has(plugin.id)) continue;
+    registered.add(plugin.id);
+    for (const action of plugin[surface]?.(context) ?? []) {
+      const key = "plugin:" + plugin.id + ":" + action.id;
+      if (pluginSegment.test(action.id) && !result.has(key))
+        result.set(key, action);
+    }
+  }
+  return result;
+}
+
 export interface ActionGroup<T extends string> {
   hidden?: readonly T[];
   actions?: (context: ActionContext) => readonly CustomAction[];
@@ -50,9 +83,9 @@ export function actionContext(
 }
 export interface ItemMenuOptions extends ActionGroup<ItemMenuAction> {
   placement?: "center" | "pointer";
-  /** Ordered allowlist. Prefix custom action IDs with "custom:". */
+  /** Ordered allowlist. Use "custom:id" or "plugin:pluginId:actionId" for contributions. */
   groups?: readonly {
     label?: string;
-    items: readonly (ItemMenuAction | `custom:${string}`)[];
+    items: readonly (ItemMenuAction | `custom:${string}` | PluginActionKey)[];
   }[];
 }

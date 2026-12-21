@@ -85,6 +85,7 @@ import type { CopyDetailsOptions } from "./CopyDetails";
 import type { SaveAsOptions } from "./SaveAs";
 import type { FileBrowserIcons } from "./icons";
 import type { FileBrowserSlots } from "./slots";
+import type { ExperimentalFileBrowserPlugin } from "./extensions";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
   favorites?: boolean;
@@ -186,6 +187,7 @@ export interface FileBrowserProps extends ProgressProps {
   gestures?: boolean | GestureOptions;
   onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
+  experimentalPlugins?: readonly ExperimentalFileBrowserPlugin[];
   itemMenu?: ItemMenuOptions;
   settings?: false | SettingsOptions;
   preferences?: Preferences;
@@ -317,6 +319,7 @@ export function useFileBrowser(
     gestures,
     onRetry,
     toolbar,
+    experimentalPlugins,
     itemMenu,
     preferences,
     defaultAppearance,
@@ -1632,6 +1635,7 @@ export function useFileBrowser(
     },
     onRetry,
     toolbar,
+    experimentalPlugins,
     itemMenu,
     resetPreferences: preferences?.key ? resetPreferences : undefined,
     editor,

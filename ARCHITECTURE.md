@@ -182,3 +182,7 @@ The independently installed [Next.js example](examples/next-app) imports CSS in 
 The package requires React 19. An isolated React 18.3.1 probe can mount the basic UI, but cannot attach `FileBrowser`'s public ref using React 19's ref-as-prop contract. The disabled panel also loses its native `inert` behavior under React 18. The peer range remains `^19.0.0`. Run `node scripts/check-hosts.mjs react18 candidate` to reproduce the compatibility probe against a packed candidate.
 
 [React 19 ref as a prop](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop)
+
+## Plugin prototype
+
+The [experimental registration contract](docs/plugins.md) layers panel-local action contributions on the existing toolbar and item menu. Ordered plugin IDs and namespaced keys keep action ownership and placement explicit.
