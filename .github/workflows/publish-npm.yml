@@ -1,0 +1,116 @@
+name: Publish to npm
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version on main (for example 2.0.0)
+        required: true
+        type: string
+      publish:
+        description: Publish to npm after verification
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'kimhwanhoon/h2-react-file-browser' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/verify.yml
+
+  release:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: h2-react-file-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/npm-release-artifact
+      - name: Confirm the release archive and version
+        id: archive
+        working-directory: ${{ runner.temp }}/npm-release-artifact/dist/packages
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import tarfile
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"]
+          if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
+              raise SystemExit("Enter a stable npm version such as 2.0.0.")
+
+          name = "h2-react-file-browser"
+          archive = Path(f"{name}-{version}.tgz")
+          if not archive.is_file():
+              raise SystemExit("The requested version does not match the archive built from main.")
+
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          if Path("SHA256SUMS").read_text().strip() != f"{digest}  {archive.name}":
+              raise SystemExit("The verified checksum does not match the release archive.")
+
+          with tarfile.open(archive, "r:gz") as packed:
+              with packed.extractfile("package/package.json") as manifest:
+                  package = json.load(manifest)
+          if package["name"] != name or package["version"] != version or package.get("private"):
+              raise SystemExit("The release archive has unexpected package metadata.")
+          if package["repository"]["url"] != "git+https://github.com/kimhwanhoon/h2-react-file-browser.git":
+              raise SystemExit("The package repository does not match the npm trusted publisher.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"filename={archive.name}", file=output)
+          print(f"Verified {archive.name} ({digest}).")
+          PY
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.18.0"
+          package-manager-cache: false
+      - name: Verify the npm OIDC connection without publishing
+        if: ${{ !inputs.publish }}
+        run: |
+          node --input-type=module <<'JS'
+          const requestUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          requestUrl.searchParams.set("audience", "npm:registry.npmjs.org");
+          const identity = await fetch(requestUrl, {
+            headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+            signal: AbortSignal.timeout(15000),
+            redirect: "error",
+          });
+          if (!identity.ok) throw new Error("GitHub OIDC request failed with HTTP " + identity.status);
+          const { value } = await identity.json();
+
+          const exchange = await fetch(
+            "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/h2-react-file-browser",
+            {
+              method: "POST",
+              headers: { Authorization: "Bearer " + value },
+              signal: AbortSignal.timeout(15000),
+              redirect: "error",
+            },
+          );
+          if (exchange.status !== 201) throw new Error("npm OIDC exchange failed with HTTP " + exchange.status);
+          const { token_type, token } = await exchange.json();
+          if (token_type !== "oidc" || !token) throw new Error("npm did not issue an OIDC token.");
+          console.log("npm accepted the GitHub Actions identity for h2-react-file-browser.");
+          JS
+      - name: Publish the verified archive
+        if: inputs.publish
+        working-directory: ${{ runner.temp }}/npm-release-artifact/dist/packages
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.filename }}
+        run: |
+          npm install --global --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ npm@11.21.3
+          npm publish "./$ARCHIVE" --access public --ignore-scripts --registry=https://registry.npmjs.org/
