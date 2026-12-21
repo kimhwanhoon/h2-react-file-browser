@@ -654,3 +654,34 @@ root.render(<><FileBrowser initialFiles={files} mode="picker" pickerActions={{up
       ]);
     },
   );
+
+if (!only || only === "hostReset")
+  await scenario(
+    "modal dialogs stay centered under a host margin reset",
+    `root.render(<><style>{"@layer base{*,::before,::after,::backdrop{margin:0}}"}</style>
+<FileBrowser initialFiles={files} height={480}/></>);`,
+    async (page, root, button) => {
+      await button("New folder").click();
+      const dialog = page.getByRole("dialog", { name: "New folder" });
+      const box = await dialog.boundingBox();
+      const view = page.viewportSize();
+      // Tailwind preflight and similar resets remove the browser's margin: auto.
+      assert(
+        Math.abs(box.x + box.width / 2 - view.width / 2) < 2,
+        JSON.stringify(box),
+      );
+      assert(
+        Math.abs(box.y + box.height / 2 - view.height / 2) < 2,
+        JSON.stringify(box),
+      );
+      await page.keyboard.press("Escape");
+      const card = root.locator('[data-entry="a"] .card');
+      const at = await card.boundingBox();
+      await card.click({ button: "right", position: { x: 10, y: 10 } });
+      const menu = await page
+        .locator("dialog[data-pointer][open]")
+        .boundingBox();
+      // The menu opens at the pointer; it may flip above when the panel is short.
+      assert(Math.abs(menu.x - (at.x + 10)) < 2, JSON.stringify([menu, at]));
+    },
+  );

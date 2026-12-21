@@ -1311,6 +1311,8 @@
     color: var(--accent);
   }
   dialog {
+    /* Restore the browser centering that host resets such as Tailwind remove. */
+    margin: auto;
     background: var(--bg);
     color: var(--ink);
     border: 1px solid var(--line);
