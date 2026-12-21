@@ -10,11 +10,13 @@ export function Splitter({
   value,
   change,
   sidebar = false,
+  controls,
 }: {
   label: string;
   value: number;
   change: (n: number) => void;
   sidebar?: boolean;
+  controls?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const sign = useDrive().rtl ? -1 : 1;
@@ -49,6 +51,7 @@ export function Splitter({
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
+      aria-controls={controls}
       aria-valuenow={actual}
       aria-valuemin={min}
       aria-valuemax={limit}

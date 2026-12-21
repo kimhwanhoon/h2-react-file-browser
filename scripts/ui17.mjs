@@ -32,3 +32,44 @@ if (!cli || cli === "skeleton")
       assert.equal(await root.getAttribute("aria-busy"), null);
     },
   );
+
+if (!cli || cli === "sidebar")
+  await scenario(
+    "sidebar size is keyboard and pointer adjustable, persisted and optional",
+    `window.widths=[];
+  const data = {};
+  const prefs = {key:"size",storage:{getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v,removeItem:k=>delete data[k]}};
+  function App() {
+    const [instance,remount]=useState(0);
+    window.remount=()=>remount(n=>n+1);
+    return <><FileBrowser key={instance} files={files} direction="rtl" height={360} preferences={prefs}
+      sidebar={{width:240,onWidthChange:w=>window.widths.push(w)}}/>
+      <FileBrowser files={files} sidebar={{width:260,resizable:false}} height={265}/></>;
+  }root.render(<App/>);`,
+    async (page, root) => {
+      const grip = root.getByRole("separator", { name: "Sidebar width" });
+      const sidebar = root.locator("aside");
+      assert.equal(
+        await grip.getAttribute("aria-controls"),
+        await sidebar.getAttribute("id"),
+      );
+      assert.equal(await grip.getAttribute("aria-valuenow"), "240");
+      await grip.press("ArrowLeft");
+      assert.equal(await grip.getAttribute("aria-valuenow"), "252");
+      const box = await grip.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + 50);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 - 26, box.y + 50);
+      await page.mouse.up();
+      assert.equal(await grip.getAttribute("aria-valuenow"), "278");
+      assert.deepEqual(await page.evaluate(() => window.widths), [252, 278]);
+      await page.evaluate(() => window.remount());
+      assert.equal(await grip.getAttribute("aria-valuenow"), "278");
+      assert.equal(
+        await page.locator(".h2fb").last().getByRole("separator").count(),
+        0,
+      );
+      await page.setViewportSize({ width: 460, height: 830 });
+      assert.equal(await grip.isVisible(), false);
+    },
+  );

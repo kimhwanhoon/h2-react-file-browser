@@ -1,6 +1,7 @@
 import { FolderFeedback } from "./FolderFeedback";
 import {
   useState,
+  useId,
   useLayoutEffect,
   useRef,
   useEffect,
@@ -42,6 +43,8 @@ export interface SidebarOptions extends Partial<
   Record<SidebarLink | "folders" | "tags", boolean>
 > {
   width?: number;
+  resizable?: boolean;
+  onWidthChange?: (width: number) => void;
   collapsible?: boolean;
   defaultCollapsed?: boolean;
   collapsibleSections?: boolean;
@@ -333,6 +336,7 @@ export function Sidebar() {
     show,
   } = useDrive();
   const ref = useRef<HTMLElement>(null);
+  const sidebarId = useId();
   useLayoutEffect(() => {
     if (!drawer) return;
     const trigger =
@@ -354,6 +358,7 @@ export function Sidebar() {
       {drawer && <div className="shade" onClick={() => setDrawer(false)} />}
       <aside
         ref={ref}
+        id={sidebarId}
         className={drawer ? "shown" : ""}
         data-rail={rail || undefined}
         style={drawer ? undefined : { width: rail ? 68 : sidebar }}
@@ -398,10 +403,15 @@ export function Sidebar() {
           </>
         )}
       </aside>
-      {!rail && (
+      {!rail && !drawer && side.resizable !== false && (
         <Splitter
           value={sidebar}
-          change={setSidebar}
+          change={(next) => {
+            if (next === sidebar) return;
+            setSidebar(next);
+            side.onWidthChange?.(next);
+          }}
+          controls={sidebarId}
           label={t("resizeSidebar")}
           sidebar
         />
