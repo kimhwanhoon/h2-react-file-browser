@@ -1,3 +1,4 @@
+import { Playground } from "./Playground";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
@@ -10,10 +11,17 @@ const pages = [
   ["install", "Install", Install],
   ["api", "API", Api],
   ["examples", "Examples", Examples],
+  ["playground", "Playground", Playground],
   ["changelog", "Changelog", Changelog],
 ] as const;
 
 const topics = [
+  {
+    title: "Live playground",
+    path: "playground",
+    keywords: "interactive JSX code compact embedded rtl",
+    category: "Examples",
+  },
   {
     title: "Install in React 19",
     path: "install",

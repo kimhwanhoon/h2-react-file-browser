@@ -29,6 +29,11 @@ export function Code({
           {current?.copied ? "Copied" : "Copy"}
         </button>
       </div>
+      {current?.copied && (
+        <span className="copy-status" role="status">
+          Copied to clipboard
+        </span>
+      )}
       <pre>
         <code>{content}</code>
       </pre>

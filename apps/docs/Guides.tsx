@@ -38,8 +38,8 @@ export function Overview() {
             <a className="solid" href="#install">
               Get started
             </a>
-            <a className="secondary" href="#examples">
-              Explore examples
+            <a className="secondary" href="#playground">
+              Open playground
             </a>
           </div>
           <a className="release-link" href={release}>

@@ -57,6 +57,15 @@ try {
         viewport: { width: 1440, height: 910 },
       });
       const page = await context.newPage();
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (value) => {
+              window.copiedDocumentation = value;
+            },
+          },
+        });
+      });
       const errors = [];
       page.setDefaultTimeout(7500);
       page.on("pageerror", (error) => errors.push(error.message));
@@ -106,6 +115,24 @@ try {
       await docs.getByRole("link", { name: "Examples", exact: true }).click();
       await page.locator(".example-cards .h2fb").nth(2).waitFor();
       assert.equal(await page.locator(".example-cards .h2fb").count(), 3);
+      await docs.getByRole("link", { name: "Playground", exact: true }).click();
+      const playground = page.getByRole("region", {
+        name: "Playground preview",
+      });
+      await playground.locator(".h2fb[data-compact=true]").waitFor();
+      await page
+        .getByRole("button", { name: "Read-only", exact: true })
+        .click();
+      await playground.locator(".read-only").waitFor();
+      await page.getByRole("button", { name: "RTL", exact: true }).click();
+      await playground.locator(".h2fb[dir=rtl][lang=ar]").waitFor();
+      await page
+        .getByRole("button", { name: "Copy Playground JSX", exact: true })
+        .click();
+      const code = await page.evaluate(() => window.copiedDocumentation);
+      assert.match(code, /direction="rtl"/);
+      assert.match(code, /import ar from "h2-react-file-browser\/locales\/ar"/);
+      assert.match(code, /export default function App\(\)/);
       await docs.getByRole("link", { name: "Changelog", exact: true }).click();
       await page
         .locator(".notes")
