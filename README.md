@@ -311,6 +311,49 @@ export function ImagePicker({ files, attach, close }: {
 
 The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Escape dismisses an open overlay first and cancels from the list.
 
+## Embed in a host form
+
+Use `onConfirm` to update your form field. The host can then submit the selected IDs with its own Save button. The file browser handles Enter in its search and dialog fields. Built-in dialog fields stay out of the host's form data and validation.
+
+```tsx
+import { useState } from "react";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
+import "h2-react-file-browser/style.css";
+
+export function AttachmentForm({
+  files,
+  save,
+}: {
+  files: Entry[];
+  save: (ids: string[]) => void;
+}) {
+  const [ids, setIds] = useState<string[]>([]);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        save(new FormData(event.currentTarget).getAll("attachment").map(String));
+      }}
+    >
+      <FileBrowser
+        mode="picker"
+        files={files}
+        multiple
+        height={380}
+        sidebar={false}
+        onConfirm={(entries) => setIds(entries.map(({ id }) => id))}
+        onCancel={() => setIds([])}
+      />
+      {ids.map((id) => <input key={id} type="hidden" name="attachment" value={id} />)}
+      <button type="submit">Save article</button>
+    </form>
+  );
+}
+```
+
+Set `type="button"` on custom slot buttons that perform local actions. Submit the host form explicitly from your own submit control.
+
 ## Control state and navigation
 
 Bind only the values your app owns. A controlled prop changes when its parent supplies a new value. The matching callback reports a user request. Other values stay local.

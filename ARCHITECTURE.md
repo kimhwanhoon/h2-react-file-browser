@@ -117,6 +117,8 @@ Both Quick Look and Lightbox use the same renderer. Provide `mime` and byte `siz
 
 Controlled replacements preserve visible selection and navigation by ID. Missing locations return to root. Removed preview items and invalid action targets close. Built-in history and its shortcuts are inactive in controlled mode. Accept local imports synchronously in the change handler to retain their temporary URLs. Hosts that need durable or deferred imports must supply their own URLs.
 
+When embedded in a host form, built-in controls use explicit button types. Local dialog fields use an explicit form owner ID to stay outside the host form. The host receives picker results through callbacks and owns submission.
+
 The host owns data access, authorization and any durable storage. H2 React File Browser provides UI interactions and local file operations. A selected browser file stays local. A preview may read a URL supplied by the host. The library has no storage adapters, upload service or directory synchronization.
 
 [Phase 4](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/4) adds controlled entries, typed callbacks, customizable controls and host-supplied status views. [The example panels](apps/playground/examplePanels.tsx) share a seed and locale while each instance owns its navigation and selection. The host can decline a proposal without changing the displayed files. [Configure](apps/playground/FeatureLab.tsx) demonstrates runtime changes to feature visibility, access modes and dataset identity. The same panel is available in Storybook.

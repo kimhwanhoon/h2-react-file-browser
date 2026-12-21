@@ -1,3 +1,4 @@
+import { useDialogFields } from "./useDialogFields";
 import { useState } from "react";
 import { ListFilter, X } from "lucide-react";
 import { useDrive } from "./controller";
@@ -90,15 +91,10 @@ export function FiltersPanel() {
     useDrive();
   const { types } = useFilterLabels();
   const [value, set] = useState(filterValue);
+  const dialog = useDialogFields(() => applyFilters(value));
   if (!filters) return null;
   return (
-    <form
-      className="filter-panel"
-      onSubmit={(event) => {
-        event.preventDefault();
-        applyFilters(value);
-      }}
-    >
+    <div className="filter-panel dialog-fields" {...dialog.fields}>
       {filters.fileType !== false && (
         <label>
           {t("fileType")}
@@ -127,6 +123,7 @@ export function FiltersPanel() {
               {t(key === "from" ? "dateFrom" : "dateTo")}
               <input
                 type="date"
+                form={dialog.formId}
                 value={value[key] ?? ""}
                 min={key === "to" ? value.from : undefined}
                 onChange={(e) => set({ ...value, [key]: e.target.value })}
@@ -142,6 +139,7 @@ export function FiltersPanel() {
               {t(key === "minSize" ? "minBytes" : "maxBytes")}
               <input
                 type="number"
+                form={dialog.formId}
                 min={key === "maxSize" ? (value.minSize ?? 0) : 0}
                 value={value[key] ?? ""}
                 onChange={(e) =>
@@ -183,6 +181,7 @@ export function FiltersPanel() {
         <label className="filter-toggle" key={f.id}>
           <input
             type="checkbox"
+            form={dialog.formId}
             checked={value.custom?.includes(f.id) ?? false}
             onChange={(e) =>
               set({
@@ -204,10 +203,10 @@ export function FiltersPanel() {
         >
           {t("resetFilters")}
         </button>
-        <button type="submit" className="primary">
+        <button type="button" className="primary" onClick={dialog.apply}>
           {t("applyFilters")}
         </button>
       </div>
-    </form>
+    </div>
   );
 }

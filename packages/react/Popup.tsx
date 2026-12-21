@@ -1,3 +1,4 @@
+import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { useState, useRef, useLayoutEffect } from "react";
 import { Folder, X } from "lucide-react";
@@ -41,6 +42,11 @@ export function Popup({ modal }: { modal: DialogState }) {
   const ids = bulk || !item ? selected : [item.id];
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
+  const nameInput = useRef<HTMLInputElement>(null);
+  const nameFields = useDialogFields(() => {
+    if (nameInput.current)
+      setError(rename(item, nameInput.current.value.trim()) ?? "");
+  });
   const close = () => show(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -203,17 +209,11 @@ export function Popup({ modal }: { modal: DialogState }) {
           </>
         )}
         {["create", "rename"].includes(type) && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const name = String(
-                new FormData(e.currentTarget).get("filename") ?? "",
-              );
-              setError(rename(item, name.trim()) ?? "");
-            }}
-          >
+          <div className="dialog-fields" {...nameFields.fields}>
             <input
               name="filename"
+              ref={nameInput}
+              form={nameFields.formId}
               aria-label={t("name")}
               maxLength={120}
               required
@@ -222,10 +222,14 @@ export function Popup({ modal }: { modal: DialogState }) {
               placeholder={item ? t("name") : t("folderName")}
             />
             {error && <p role="alert">{error}</p>}
-            <button className="primary">
+            <button
+              type="button"
+              className="primary"
+              onClick={nameFields.apply}
+            >
               {item ? t("save") : t("create")}
             </button>
-          </form>
+          </div>
         )}
         <div className="menu">
           {type === "actions" && <ItemActions item={item} ids={ids} />}

@@ -1,3 +1,4 @@
+import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { useState } from "react";
 import type { Entry } from "@h2-internal/core";
@@ -31,6 +32,10 @@ export function Sharing({ item }: { item: Entry }) {
   const [email, setEmail] = useState("");
   const [choice, choose] = useState("");
   const { pending, message, submit } = useIntent(t("intentFailed"));
+  const invite = useDialogFields(() => {
+    if (!pending && email.trim() && role)
+      dispatch({ type: "invite", email: email.trim(), role });
+  });
   const file = get(item.id);
   const data =
     file && !file.deleted && allowed(file, "share")
@@ -63,18 +68,12 @@ export function Sharing({ item }: { item: Entry }) {
         <FileName name={file.name} />
       </strong>
       {permit("invite") && role && (
-        <form
-          className="intent-actions"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (email.trim())
-              dispatch({ type: "invite", email: email.trim(), role });
-          }}
-        >
+        <div className="intent-actions dialog-fields" {...invite.fields}>
           <input
             aria-label={t("email")}
             placeholder={t("email")}
             type="email"
+            form={invite.formId}
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -88,10 +87,15 @@ export function Sharing({ item }: { item: Entry }) {
           >
             {options(roles)}
           </select>
-          <button className="primary" disabled={pending || !email.trim()}>
+          <button
+            type="button"
+            className="primary"
+            disabled={pending || !email.trim()}
+            onClick={invite.apply}
+          >
             {t("invite")}
           </button>
-        </form>
+        </div>
       )}
       {message && <span role="alert">{message}</span>}
       <strong>{t("members")}</strong>

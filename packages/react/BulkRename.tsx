@@ -1,3 +1,4 @@
+import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { useState } from "react";
 import { planRename, type RenamePattern } from "@h2-internal/core";
@@ -24,11 +25,15 @@ export function BulkRename() {
     (pattern.start !== undefined &&
       (!Number.isSafeInteger(pattern.start + rows.length) ||
         pattern.start < 0));
+  const dialog = useDialogFields(() => {
+    if (!blocked) applyNames(changes);
+  });
   function field(key: "prefix" | "suffix" | "find" | "replace") {
     return (
       <label>
         {t(key)}
         <input
+          form={dialog.formId}
           value={pattern[key] ?? ""}
           onChange={(e) => set({ ...pattern, [key]: e.target.value })}
         />
@@ -36,13 +41,7 @@ export function BulkRename() {
     );
   }
   return (
-    <form
-      className="filter-panel"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!blocked) applyNames(changes);
-      }}
-    >
+    <div className="filter-panel dialog-fields" {...dialog.fields}>
       <div>
         {field("prefix")}
         {field("suffix")}
@@ -56,6 +55,7 @@ export function BulkRename() {
           {t("numberStart")}
           <input
             type="number"
+            form={dialog.formId}
             min={0}
             placeholder={t("noNumber")}
             value={pattern.start ?? ""}
@@ -71,6 +71,7 @@ export function BulkRename() {
         <label className="filter-toggle">
           <input
             type="checkbox"
+            form={dialog.formId}
             checked={!!pattern.includeExtension}
             onChange={(e) =>
               set({ ...pattern, includeExtension: e.target.checked })
@@ -92,9 +93,14 @@ export function BulkRename() {
           </li>
         ))}
       </ul>
-      <button className="primary" disabled={blocked}>
+      <button
+        type="button"
+        className="primary"
+        disabled={blocked}
+        onClick={dialog.apply}
+      >
         {t("applyNames", { count: changes.size })}
       </button>
-    </form>
+    </div>
   );
 }

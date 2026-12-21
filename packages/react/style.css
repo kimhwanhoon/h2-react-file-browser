@@ -1380,14 +1380,14 @@
     justify-content: space-between;
     border-top: 1px solid var(--line);
   }
-  form input {
+  .dialog-fields input {
     border: 1px solid var(--line);
     width: 100%;
     border-radius: 9px;
     padding: 10px 12px;
     margin: 6px 0 18px;
   }
-  form button {
+  .dialog-fields button {
     width: 100%;
   }
   @container h2fb (min-width: 1650px) {
@@ -2902,7 +2902,7 @@
   .advanced-rows small { color:var(--muted); font-size:12px; }
   .bulkRename-dialog input { margin:0; }
   .advanced-rows strong small { display:inline; }
-  .share-panel form :is(.primary,input) { width:auto; margin:0; }
+  .share-panel .dialog-fields :is(.primary,input) { width:auto; margin:0; }
 }
 .h2fb .folder-feedback {
   display:flex; align-items:center; flex-wrap:wrap; gap:8px;

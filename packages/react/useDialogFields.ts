@@ -1,0 +1,32 @@
+import { useId, useRef, type KeyboardEvent } from "react";
+
+export function useDialogFields(onApply: () => void) {
+  // A unique, unused form ID detaches these inputs from any surrounding form.
+  const formId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+
+  function apply() {
+    const group = ref.current;
+    if (!group) return;
+    for (const input of group.querySelectorAll("input")) {
+      if (!input.reportValidity()) return;
+    }
+    onApply();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (
+      event.defaultPrevented ||
+      event.key !== "Enter" ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      !(event.target instanceof HTMLInputElement) ||
+      event.target.type === "checkbox"
+    )
+      return;
+    event.preventDefault();
+    apply();
+  }
+
+  return { formId, fields: { ref, onKeyDown }, apply };
+}
