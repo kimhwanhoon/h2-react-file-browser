@@ -51,6 +51,7 @@ export type {
   FolderCardContext,
   FileBrowserProps,
   FileFeatures,
+  DeleteMode,
   Branding,
   HeaderOptions,
 } from "./controller";

@@ -8,6 +8,7 @@ export type ActionDetails =
   | { type: "move"; targetId: string }
   | { type: "copy"; targetId: string; copies: ReadonlyMap<string, string> }
   | { type: "trash" | "restore" | "undo" | "redo" }
+  | { type: "delete"; readonly requestedIds: readonly string[] }
   | { type: "favorite"; star: boolean }
   | { type: "tag"; tag: number | undefined }
   | {

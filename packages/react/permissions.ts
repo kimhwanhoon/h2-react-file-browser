@@ -34,7 +34,10 @@ export function permissionChecks(
     return resolve?.(item)?.[action] !== false;
   }
   // Copying or deleting a parent must also respect its protected descendants.
-  function canBatch(ids: string[], action: "move" | "copy" | "delete") {
+  function canBatch(
+    ids: readonly string[],
+    action: "move" | "copy" | "delete",
+  ) {
     if (!resolve) return true;
     const queue = new Set(ids);
     for (const id of queue) {

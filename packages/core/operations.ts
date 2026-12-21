@@ -12,10 +12,14 @@ function selectionRoots(items: readonly Entry[], ids: readonly string[]) {
   );
 }
 
-function subtreeOwners(items: readonly Entry[], roots: Entry[]) {
+function subtreeOwners(
+  items: readonly Entry[],
+  roots: Entry[],
+  includeDeleted = false,
+) {
   const children = new Map<string, string[]>();
   for (const item of items) {
-    if (item.deleted) continue;
+    if (item.deleted && !includeDeleted) continue;
     const group = children.get(item.parent) ?? [];
     group.push(item.id);
     children.set(item.parent, group);
@@ -94,6 +98,12 @@ export function trashEntries(items: readonly Entry[], ids: readonly string[]) {
     const trashRoot = owners.get(item.id);
     return trashRoot ? { ...item, deleted: true, trashRoot } : item;
   });
+}
+
+/** Remove selected live entries and their descendants, including trashed children. */
+export function deleteEntries(items: readonly Entry[], ids: readonly string[]) {
+  const remove = subtreeOwners(items, selectionRoots(items, ids), true);
+  return items.filter((item) => !remove.has(item.id));
 }
 
 export function restoreFiles(items: readonly Entry[], ids: readonly string[]) {

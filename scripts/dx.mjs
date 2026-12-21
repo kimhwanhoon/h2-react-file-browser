@@ -276,3 +276,132 @@ root.render(<Host/>);`,
       }
     },
   );
+
+if (!only || only === "permanentDelete")
+  await scenario(
+    "confirmed permanent deletion respects permissions and reports the controlled proposal",
+    `import {flushSync} from "react-dom";
+window.calls = [];
+function Host() {
+ const [items,setItems] = useState(files);
+ const [protect,setProtect] = useState(true);
+ const [readOnly,setReadOnly] = useState(false);
+ const [mode,setMode] = useState("permanent");
+ window.setProtect=value=>flushSync(()=>setProtect(value));
+ window.setReadOnly=value=>flushSync(()=>setReadOnly(value));
+ window.setDeleteMode=value=>flushSync(()=>setMode(value));
+ window.commitDelete=()=>flushSync(()=>setItems(window.proposed));
+ return <FileBrowser files={items} deleteMode={mode} readOnly={readOnly} height={480}
+  getPermissions={item=>({delete:!protect || item.id!=="c"})}
+  onFilesChange={next=>window.proposed=next}
+  onFileAction={({type,ids,requestedIds,nextFiles})=>window.calls.push({type,ids,requestedIds,next:nextFiles.map(i=>i.id)})}/>;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      const folder = root.locator('[data-entry="folder"].folder-card');
+      const menu = () => folder.click({ button: "right" });
+      const action = button("Delete permanently");
+      const confirm = page.getByRole("dialog", { name: "Delete permanently" });
+      assert.equal(
+        await root.getByRole("button", { name: "Trash", exact: true }).count(),
+        0,
+      );
+      await menu();
+      await button("Open folder").waitFor();
+      assert.equal(await action.count(), 0);
+      await page.keyboard.press("Escape");
+
+      await page.evaluate(() => window.setProtect(false));
+      await menu();
+      await action.click();
+      await confirm
+        .getByRole("button", { name: "Cancel", exact: true })
+        .click();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      const selection = root.getByRole("checkbox", {
+        name: "Select Photos",
+        exact: true,
+      });
+      await selection.click();
+      await page.keyboard.press("Delete");
+      await confirm.waitFor();
+      await page.evaluate(() => window.setProtect(true));
+      assert.equal(
+        await confirm
+          .getByRole("button", { name: "Delete permanently", exact: true })
+          .isEnabled(),
+        false,
+      );
+      await confirm
+        .getByRole("button", { name: "Cancel", exact: true })
+        .click();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+
+      await page.evaluate(() => window.setProtect(false));
+      await page.keyboard.press("Delete");
+      await confirm.waitFor();
+      assert.equal(
+        await confirm
+          .getByRole("button", { name: "Cancel", exact: true })
+          .evaluate((button) => document.activeElement === button),
+        true,
+      );
+      await confirm
+        .getByRole("button", { name: "Delete permanently", exact: true })
+        .click();
+      await folder.waitFor();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        {
+          type: "delete",
+          ids: ["folder", "c"],
+          requestedIds: ["folder"],
+          next: ["a", "b"],
+        },
+      ]);
+      await page.evaluate(() => window.commitDelete());
+      await folder.waitFor({ state: "detached" });
+      await page.evaluate(() => window.setReadOnly(true));
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      await button("Preview").waitFor();
+      assert.equal(await action.count(), 0);
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => {
+        window.setReadOnly(false);
+        window.setDeleteMode("disabled");
+      });
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      assert.equal(await action.count(), 0);
+      assert.equal(await button("Move to trash").count(), 0);
+    },
+  );
+
+if (!only || only === "permanentDelete")
+  await scenario(
+    "local permanent deletion cannot resurrect entries through edit history",
+    `root.render(<FileBrowser initialFiles={files} deleteMode="permanent" height={480}/>);`,
+    async (page, root, button) => {
+      await button("New folder").click();
+      const create = page.getByRole("dialog", { name: "New folder" });
+      await create.getByRole("textbox").fill("Test folder");
+      await create.getByRole("button", { name: "Create", exact: true }).click();
+      await root
+        .locator(".folder-card")
+        .getByText("Test folder", { exact: true })
+        .waitFor();
+      await root.locator('[data-entry="a"] .card').click({ button: "right" });
+      await button("Delete permanently").click();
+      await page
+        .getByRole("dialog", { name: "Delete permanently" })
+        .getByRole("button", { name: "Delete permanently" })
+        .click();
+      await root.locator('[data-entry="a"]').waitFor({ state: "detached" });
+      assert.equal(await button("Undo last change").isEnabled(), false);
+      await root.focus();
+      await page.keyboard.press("Control+z");
+      assert.equal(await root.locator('[data-entry="a"]').count(), 0);
+      await root
+        .locator(".folder-card")
+        .getByText("Test folder", { exact: true })
+        .waitFor();
+    },
+  );

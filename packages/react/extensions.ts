@@ -18,7 +18,8 @@ export type ItemMenuAction =
   | "tag"
   | "rename"
   | "move"
-  | "trash";
+  | "trash"
+  | "delete";
 
 export interface ActionContext {
   readonly ids: readonly string[];

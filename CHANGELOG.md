@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Let individual host toolbar and item menu actions opt into read-only browsers (#93).
+- Add confirmed permanent deletion for file sources without a Trash location, including a distinct controlled delete proposal (#94).
+
 ## 2.0.0
 
 - Stabilize the headless controller and action plugin APIs. Use `plugins` and `FileBrowserPlugin` for new integrations. The v1 plugin aliases remain supported (#86).

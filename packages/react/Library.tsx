@@ -416,8 +416,9 @@ function Selection() {
     show,
     canBatch,
     stage,
-    features,
-    trash,
+    deletionMode,
+    canRemove,
+    requestRemoval,
     place,
     restore,
   } = useDrive();
@@ -490,10 +491,10 @@ function Selection() {
             <FolderInput />
             {t("move")}
           </button>
-          {features.trash && canBatch(selected, "delete") && (
-            <button type="button" onClick={() => trash(selected)}>
+          {canRemove(selected) && (
+            <button type="button" onClick={() => requestRemoval(selected)}>
               <Trash2 />
-              {t("delete")}
+              {t(deletionMode === "permanent" ? "deletePermanently" : "delete")}
             </button>
           )}
         </>

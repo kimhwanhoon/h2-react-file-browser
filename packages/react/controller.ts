@@ -21,6 +21,7 @@ import {
   folderIndex,
   transferEntries,
   trashEntries,
+  deleteEntries,
   restoreFiles,
   updateEntries,
   visibleEntries,
@@ -87,6 +88,8 @@ import type { FileBrowserIcons } from "./icons";
 import type { FileBrowserSlots } from "./slots";
 import type { FileBrowserPlugin } from "./extensions";
 import type { MotionEffectProps } from "./motionEffects";
+export type DeleteMode = "trash" | "permanent" | "disabled";
+
 export interface FileFeatures {
   favorites?: boolean;
   tags?: boolean;
@@ -176,6 +179,8 @@ export interface FileBrowserProps extends ProgressProps {
   branding?: Branding;
   header?: false | HeaderOptions;
   features?: FileFeatures;
+  /** Defaults to trash, subject to features.trash. Permanent mode hides Trash. */
+  deleteMode?: DeleteMode;
   datasetKey?: string | number;
   readOnly?: boolean;
   disabled?: boolean;
@@ -234,7 +239,7 @@ export type DialogState =
         | "conflicts";
       item?: Entry;
     }
-  | { type: "copyDetails"; ids: readonly string[]; item?: undefined }
+  | { type: "copyDetails" | "delete"; ids: readonly string[]; item?: undefined }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
   | { type: "sharing" | "versions" | "rename" | "tag" | "quick"; item: Entry };
 
@@ -306,6 +311,7 @@ export function useFileBrowser(
     initialFiles = [],
     sidebar: navigation,
     features: options,
+    deleteMode = "trash",
     header,
     settings,
     theme,
@@ -397,11 +403,15 @@ export function useFileBrowser(
   const { language, t } = i18n;
   const rtl =
     (direction === "auto" ? localeDirection(language) : direction) === "rtl";
+  const deletionMode =
+    picker || (deleteMode === "trash" && options?.trash === false)
+      ? "disabled"
+      : deleteMode;
   const features = {
     favorites: options?.favorites ?? true,
     tags: options?.tags ?? true,
     colors: options?.colors ?? true,
-    trash: !picker && (options?.trash ?? true),
+    trash: deletionMode === "trash",
   };
   const labels = features.tags ? i18n.labels : [];
   function validPlace(id: string) {
@@ -558,8 +568,9 @@ export function useFileBrowser(
       clear();
     }
     if (!features.tags && modal?.type === "tag") show(null);
+    if (deletionMode !== "permanent" && modal?.type === "delete") show(null);
     setToast(null);
-  }, [features.favorites, features.tags, features.trash, features.colors]);
+  }, [features.favorites, features.tags, features.colors, deletionMode]);
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const itemIndex = useMemo(
@@ -923,10 +934,11 @@ export function useFileBrowser(
       show(null);
       return;
     }
-    setEdits(history);
+    const reversible = details.type !== "delete";
+    setEdits(reversible ? history : { undo: [], redo: [] });
     setItems(next);
     clear();
-    notify(message, true);
+    notify(message, reversible);
   }
   function canReplay(direction: keyof EditHistory) {
     const target = edits[direction].at(-1);
@@ -1073,11 +1085,42 @@ export function useFileBrowser(
     notify(t(cut ? "cutReady" : "copyReady", { count: ids.length }));
     container.current?.focus({ preventScroll: true });
   }
-  function trash(ids: string[]) {
-    if (!canBatch(ids, "delete")) return;
+  function canRemove(ids: readonly string[]) {
+    return (
+      canEdit &&
+      deletionMode !== "disabled" &&
+      place !== "trash" &&
+      ids.length > 0 &&
+      canBatch(ids, "delete") &&
+      (deletionMode !== "permanent" ||
+        ids.every((id) => {
+          const item = get(id);
+          return item && !item.deleted;
+        }))
+    );
+  }
+  function requestRemoval(ids: readonly string[]) {
+    if (!canRemove(ids)) return;
+    if (deletionMode === "permanent") {
+      show({ type: "delete", ids: [...new Set(ids)] });
+      return;
+    }
     const next = trashEntries(items, ids);
     commit(next, t("trashed"), { type: "trash" });
     if (!controlled && next.some((x) => x.id === place && x.deleted))
+      go("root");
+  }
+  function confirmDeletion(ids: readonly string[]) {
+    if (deletionMode !== "permanent" || !canRemove(ids)) {
+      show(null);
+      return;
+    }
+    const next = deleteEntries(items, ids);
+    commit(next, t("permanentlyDeleted"), {
+      type: "delete",
+      requestedIds: ids,
+    });
+    if (!controlled && get(place) && !next.some((item) => item.id === place))
       go("root");
   }
   function paste(target = pasteTarget) {
@@ -1463,16 +1506,9 @@ export function useFileBrowser(
         return;
       }
 
-      if (
-        canEdit &&
-        mode !== "preview" &&
-        selected.length &&
-        place !== "trash" &&
-        features.trash &&
-        shortcut === "trash"
-      ) {
+      if (mode !== "preview" && shortcut === "trash" && canRemove(selected)) {
         e.preventDefault();
-        trash(selected);
+        requestRemoval(selected);
         return;
       }
       if (
@@ -1733,7 +1769,10 @@ export function useFileBrowser(
     modal,
     move,
     stage,
-    trash,
+    deletionMode,
+    canRemove,
+    requestRemoval,
+    confirmDeletion,
     paste,
     clipIds,
     clipboard,

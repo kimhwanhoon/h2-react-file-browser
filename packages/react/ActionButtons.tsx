@@ -83,7 +83,9 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     show,
     star,
     stage,
-    trash,
+    requestRemoval,
+    canRemove,
+    deletionMode,
     allowed,
     canBatch,
     clipIds,
@@ -205,13 +207,18 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("move")}
       </button>,
     );
-    buttons.set(
-      "trash",
-      <button type="button" className="danger" onClick={() => trash(ids)}>
-        <Trash2 />
-        {t("toTrash")}
-      </button>,
-    );
+    if (canRemove(ids))
+      buttons.set(
+        deletionMode === "permanent" ? "delete" : "trash",
+        <button
+          type="button"
+          className="danger"
+          onClick={() => requestRemoval(ids)}
+        >
+          <Trash2 />
+          {t(deletionMode === "permanent" ? "deletePermanently" : "toTrash")}
+        </button>,
+      );
   }
   if (
     single &&
@@ -241,10 +248,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   }
   if (!allowed(item, "download")) buttons.delete("download");
   if (!allowed(item, "rename")) buttons.delete("rename");
-  if (!canBatch(ids, "delete")) {
-    buttons.delete("trash");
-    buttons.delete("restore");
-  }
+  if (!canBatch(ids, "delete")) buttons.delete("restore");
   if (!canBatch(ids, "copy")) buttons.delete("copy");
   if (copyDetails && !item.deleted && canBatch(ids, "copy"))
     buttons.set(
@@ -259,10 +263,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   }
   if (!features.favorites) buttons.delete("favorite");
   if (!features.tags) buttons.delete("tag");
-  if (!features.trash) {
-    buttons.delete("trash");
-    buttons.delete("restore");
-  }
+  if (!features.trash) buttons.delete("restore");
   const all = useCustomActions(ids, true);
   for (const [id, node] of buttons)
     if (!itemMenu?.hidden?.includes(id)) all.set(id, node);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   transferEntries,
   trashEntries,
+  deleteEntries,
   restoreFiles,
   visibleEntries,
 } from "../packages/core/index.ts";
@@ -52,4 +53,14 @@ test("trash and restore a branch without reviving previously deleted files", () 
   assert.equal(result[1].deleted, false);
   assert.equal(restoreFiles(removed, ["c"])[0].name, "notes (2).md");
   assert.equal(restoreFiles(removed, ["c"])[0].parent, "root");
+});
+
+test("permanent deletion removes the branch even when a descendant was already trashed", () => {
+  const withTrash = trashEntries(items, ["c"]);
+  const next = deleteEntries(withTrash, ["a", "b", "missing"]);
+  assert.deepEqual(next, [other]);
+  assert.equal(next[0], other);
+  assert.equal(withTrash.length, 4);
+  assert.equal(withTrash[0].deleted, true);
+  assert.deepEqual(deleteEntries(withTrash, ["c"]), withTrash);
 });

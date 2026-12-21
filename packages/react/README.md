@@ -169,6 +169,12 @@ The [independent Next.js example](https://github.com/kimhwanhoon/h2-react-file-b
 
 React 19 remains required. An isolated React 18.3.1 host rendered the basic UI but could not attach the public imperative ref or apply the panel's native `inert` behavior. See [React 19's ref-as-prop contract](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop).
 
+### Host-managed deletion
+
+Set `deleteMode="permanent"` for a file source that removes entries directly. The menu, selection bar and Delete shortcut open a confirmation, and the Trash location is hidden. Existing applications use `deleteMode="trash"` by default. Use `deleteMode="disabled"` to hide both deletion flows.
+
+With controlled `files`, handle `onFileAction` with `type: "delete"`. Use `requestedIds` for the items the user selected. `ids` includes the descendants present in the browser snapshot, and `nextFiles` is the proposed view after removal. Apply the server result through `files`. The host must authorize the operation and handle descendants it has not loaded. A permanent deletion can only be requested for entries currently loaded into the browser. With local `initialFiles`, confirmation removes the entries and clears local edit history.
+
 ## File workflows
 
 Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.0.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
