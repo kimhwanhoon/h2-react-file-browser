@@ -611,3 +611,46 @@ root.render(<FileBrowser initialFiles={[...files,
       assert(!(await sources()).includes("big"));
     },
   );
+
+if (!only || only === "pickerActions")
+  await scenario(
+    "pickers offer only opted-in upload and folder creation",
+    `window.picked=[];window.actions=[];
+root.render(<><FileBrowser initialFiles={files} mode="picker" pickerActions={{upload:true,createFolder:true}}
+ uploadOptions={{accept:["image/*"]}} onFileAction={a=>window.actions.push(a.type)}
+ onConfirm={rows=>window.picked=rows.map(f=>f.name)} height={460}/>
+<FileBrowser initialFiles={files} mode="picker" uploadOptions={{accept:["image/*"]}} height={300}/></>);`,
+    async (page, root, button) => {
+      const plain = page.locator(".h2fb").nth(1);
+      await plain.locator(".card").first().waitFor();
+      for (const name of ["Upload", "New folder", "Add root folder"])
+        assert.equal(
+          await plain.getByRole("button", { name, exact: true }).count(),
+          0,
+        );
+      assert.equal(await plain.locator("input[type=file]").count(), 0);
+
+      await button("New folder").click();
+      const create = page.getByRole("dialog", { name: "New folder" });
+      await create.getByRole("textbox").fill("Uploads");
+      await create.getByRole("button", { name: "Create", exact: true }).click();
+      await root.locator(".folder-card").getByText("Uploads").waitFor();
+      await root.locator("input[type=file]").setInputFiles({
+        name: "new.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("x"),
+      });
+      const added = root.locator("main").getByText("new.png", { exact: true });
+      await added.click();
+      // Other edits stay unavailable in a picker.
+      await page.keyboard.press("Delete");
+      await added.waitFor();
+      assert.equal(await button("Undo last change").isEnabled(), false);
+      await button("Select").click();
+      assert.deepEqual(await page.evaluate(() => window.picked), ["new.png"]);
+      assert.deepEqual(await page.evaluate(() => window.actions), [
+        "create",
+        "import",
+      ]);
+    },
+  );

@@ -52,6 +52,7 @@ export type {
   FileBrowserProps,
   FileFeatures,
   DeleteMode,
+  PickerActions,
   Branding,
   HeaderOptions,
 } from "./controller";

@@ -71,6 +71,8 @@ export function Library() {
     canGoBack,
     toolbar,
     canEdit,
+    canUpload,
+    canCreate,
     canGoForward,
     folder,
     query,
@@ -105,6 +107,43 @@ export function Library() {
     options?.onOpenChange?.(open);
     if (!open) detailsTrigger.current?.focus();
   }
+  const intake = (
+    <>
+      {canCreate && !toolbar?.hidden?.includes("create") && (
+        <button
+          type="button"
+          className="outline compact-action"
+          title={t("newFolder")}
+          aria-label={t("newFolder")}
+          onClick={() => show({ type: "create" })}
+        >
+          <FolderPlus />
+          {t("newFolder")}
+        </button>
+      )}
+      {canUpload &&
+        uploadOptions?.allowFolders &&
+        !toolbar?.hidden?.includes("upload") && (
+          <Icon
+            label={t("uploadFolder")}
+            icon={FolderInput}
+            onClick={() => folderInput.current?.click()}
+          />
+        )}
+      {canUpload && !toolbar?.hidden?.includes("upload") && (
+        <button
+          type="button"
+          className="primary compact-action"
+          title={t("upload")}
+          aria-label={t("upload")}
+          onClick={() => input.current?.click()}
+        >
+          <Upload />
+          {t("upload")}
+        </button>
+      )}
+    </>
+  );
   return (
     <div className="library">
       {controls.sidebar && (
@@ -217,40 +256,13 @@ export function Library() {
                       onClick={() => show({ type: "rename", item: folder })}
                     />
                   )}
-                {!toolbar?.hidden?.includes("create") && (
-                  <button
-                    type="button"
-                    className="outline compact-action"
-                    title={t("newFolder")}
-                    aria-label={t("newFolder")}
-                    onClick={() => show({ type: "create" })}
-                  >
-                    <FolderPlus />
-                    {t("newFolder")}
-                  </button>
-                )}
-                {uploadOptions?.allowFolders &&
-                  !toolbar?.hidden?.includes("upload") && (
-                    <Icon
-                      label={t("uploadFolder")}
-                      icon={FolderInput}
-                      onClick={() => folderInput.current?.click()}
-                    />
-                  )}
-                {!toolbar?.hidden?.includes("upload") && (
-                  <button
-                    type="button"
-                    className="primary compact-action"
-                    title={t("upload")}
-                    aria-label={t("upload")}
-                    onClick={() => input.current?.click()}
-                  >
-                    <Upload />
-                    {t("upload")}
-                  </button>
-                )}
+                {intake}
               </div>
-            ) : picker ? null : (
+            ) : picker ? (
+              (canCreate || canUpload) && (
+                <div className="buttons">{intake}</div>
+              )
+            ) : (
               <div className="buttons">
                 <CustomButtons ids={selected} />
                 <small className="read-only">{t("readOnly")}</small>
