@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
 - Let individual host toolbar and item menu actions opt into read-only browsers (#93).
 - Add confirmed permanent deletion for file sources without a Trash location, including a distinct controlled delete proposal (#94).

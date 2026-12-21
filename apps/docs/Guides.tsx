@@ -1,3 +1,4 @@
+import { HostIntegration } from "./HostIntegration";
 import { FileBrowser } from "h2-react-file-browser";
 import { initial } from "../playground/sample";
 import { docs, examples, packagePage, release, repo } from "./data";
@@ -128,6 +129,22 @@ export default function App() {
           keeps edits in memory. Add <code>readOnly</code> for browsing and
           preview.
         </p>
+        <h2>Connect permissions and appearance</h2>
+        <p>
+          Use <code>allowInReadOnly</code> for a host action that can run on a
+          locked file source. Connect the host color scheme with{" "}
+          <code>appearance</code> and keep the panel mounted.
+        </p>
+        <p>
+          For a source with no Trash location, set{" "}
+          <code>deleteMode="permanent"</code>. Handle the confirmed{" "}
+          <code>delete</code> event in the host. Send <code>requestedIds</code>{" "}
+          to the host operation and refresh <code>files</code> after it
+          succeeds.
+        </p>
+        <p>
+          <a href="#examples/host-controls">Try the host integration</a>
+        </p>
         <h2>App Router and form libraries</h2>
         <p>
           Import the CSS in the root Next.js layout and render file interactions
@@ -219,6 +236,7 @@ export function Examples() {
           />
         </article>
       </div>
+      <HostIntegration />
       <p className="download-row">
         <a href={examples} className="secondary">
           Download offline examples
