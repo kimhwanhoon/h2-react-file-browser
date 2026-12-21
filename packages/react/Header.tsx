@@ -88,7 +88,7 @@ export function Header({
     canUndo,
     canEdit,
     canRedo,
-    setSelected,
+    resetVisibleSelection,
   } = useDrive();
   return (
     <header data-no-search={!controls.search || undefined}>
@@ -115,7 +115,7 @@ export function Header({
               }}
               onChange={(e) => {
                 setQuery(e.target.value);
-                setSelected([]);
+                resetVisibleSelection();
               }}
             />
             {query ? (
@@ -124,7 +124,7 @@ export function Header({
                 label={t("clearSearch")}
                 onClick={() => {
                   setQuery("");
-                  setSelected([]);
+                  resetVisibleSelection();
                 }}
               />
             ) : (

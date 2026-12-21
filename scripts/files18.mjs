@@ -88,3 +88,47 @@ function Host() {
       await root.locator("main").getByText("Drop.txt").waitFor();
     },
   );
+
+if (!only || only === "selection")
+  await scenario(
+    "dataset selection crosses pages and folders and drops removed entries",
+    `window.accepted=[];
+function App(){
+ const [page,setPage]=useState(1);
+ const [catalog,setCatalog]=useState(files);
+ const [dataset,setDataset]=useState("a");
+ window.remove=()=>setCatalog(list=>list.filter(f=>f.id!=="a"));
+ window.changeDataset=()=>setDataset("b");
+ return <FileBrowser datasetKey={dataset} files={catalog.filter(f=>page===1?f.id!=="b":f.id!=="a")}
+   selectionEntries={catalog} selectionScope="dataset" mode="picker" multiple maxSelection={2} height={680}
+   pagination={{page,hasMore:page===1,onRequest:r=>setPage(r.page)}} onConfirm={list=>window.accepted.push(list.map(f=>f.id))}/>;
+}root.render(<App/>);`,
+    async (page, root, button) => {
+      await root.locator('[data-entry="a"] .card').click();
+      await button("Next page").click();
+      await root.locator('[data-entry="b"] .card').click();
+      await button("Select").click();
+      assert.deepEqual(await page.evaluate(() => window.accepted.at(-1)), [
+        "a",
+        "b",
+      ]);
+      await root
+        .locator("main")
+        .getByRole("button", { name: /^Photos/ })
+        .click();
+      await root.getByRole("heading", { name: "Photos" }).waitFor();
+      await button("Select").click();
+      assert.deepEqual(await page.evaluate(() => window.accepted.at(-1)), [
+        "a",
+        "b",
+      ]);
+      await page.evaluate(() => window.remove());
+      await root.locator(".picker-footer").getByText("1 selected").waitFor();
+      await button("Select").click();
+      assert.deepEqual(await page.evaluate(() => window.accepted.at(-1)), [
+        "b",
+      ]);
+      await page.evaluate(() => window.changeDataset());
+      await root.locator('.picker-footer button.primary:disabled').waitFor();
+    },
+  );

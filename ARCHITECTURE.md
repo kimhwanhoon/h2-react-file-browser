@@ -104,6 +104,7 @@ export function Gallery() {
 | `hoverPreview` | Opt into a delayed image preview on mouse hover or keyboard focus. Set a delay in milliseconds or disable focus previews independently. Previews respect host permissions. |
 | `viewPreset` | Choose gallery, workspace or columns starting defaults. Saved preferences and explicit view props take precedence over the preset layout. Presets compose with the existing theme. |
 | `gestures` | Optional touch long press for the item menu and image pinch with a zoom button. Preview swipes follow direction and ignore vertical moves, nested media and controls. Pass false to disable swipes too. |
+| `selectionScope`, `selectionEntries` | `"dataset"` preserves valid selected IDs across navigation, search and view changes. Paged hosts can supply known off-page entries. Current entries take precedence. Removal from both sources or setting deleted removes an item from the selection. Dataset keys reset local selection. |
 | `skeleton` | Opt into placeholders that match the current grid, list or column view during panel or folder loading. Status labels and host slots remain available. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |

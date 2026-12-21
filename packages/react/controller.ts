@@ -149,6 +149,8 @@ export interface FileBrowserProps extends ProgressProps {
   currentFolderId?: string;
   onFolderChange?: (id: string) => void;
   selectedIds?: readonly string[];
+  selectionScope?: "visible" | "dataset";
+  selectionEntries?: readonly Entry[];
   onSelectionChange?: (ids: string[]) => void;
   view?: Layout;
   onViewChange?: (view: Layout) => void;
@@ -259,6 +261,8 @@ export function useFileBrowser({
   currentFolderId,
   onFolderChange,
   selectedIds,
+  selectionScope,
+  selectionEntries,
   onSelectionChange,
   view,
   onViewChange,
@@ -592,20 +596,60 @@ export function useFileBrowser({
     );
   }
   const choices = picker ? selectable.filter(eligible) : selectable;
-  const picked = new Map(picker ? choices.map((item) => [item.id, item]) : []);
-  const selected = retainVisible(rawSelection, choices).slice(0, limit);
-  function confirm() {
-    const entries = selected.flatMap((id) => picked.get(id) ?? []);
-    if (picker && !disabled && entries.length) onConfirm?.(entries);
+  const acrossLocations = selectionScope === "dataset";
+  const datasetEntries = useMemo(() => {
+    const byId = new Map<string, Entry>();
+    if (acrossLocations) {
+      for (const item of selectionEntries ?? []) byId.set(item.id, item);
+      for (const item of items) byId.set(item.id, item);
+    }
+    return byId;
+  }, [acrossLocations, selectionEntries, items]);
+  const picked = new Map(
+    picker && !acrossLocations ? choices.map((item) => [item.id, item]) : [],
+  );
+  function selectionEntry(id: string) {
+    if (!acrossLocations) return picker ? picked.get(id) : get(id);
+    const item = datasetEntries.get(id);
+    return item && !item.deleted && eligible(item) ? item : undefined;
   }
+  const selected = (
+    acrossLocations
+      ? [...new Set(rawSelection)].filter((id) => selectionEntry(id))
+      : retainVisible(rawSelection, choices)
+  ).slice(0, limit);
+  const selectedEntries = selected.flatMap((id) => selectionEntry(id) ?? []);
+  function confirm() {
+    if (picker && !disabled && selectedEntries.length)
+      onConfirm?.(selectedEntries);
+  }
+  useLayoutEffect(() => {
+    if (
+      acrossLocations &&
+      selectedIds === undefined &&
+      rawSelection.length !== selected.length
+    )
+      setSelected(selected);
+  }, [
+    items,
+    selectionEntries,
+    selectionScope,
+    selected.length,
+    rawSelection.length,
+    selectedIds,
+  ]);
   function cancel() {
     setSelected([]);
     onCancel?.();
   }
   function setSelected(value: React.SetStateAction<string[]>) {
     const requested = typeof value === "function" ? value(selected) : value;
-    const valid = picker ? requested.filter((id) => picked.has(id)) : requested;
-    const next = picker ? valid.slice(0, limit) : valid;
+    const valid = acrossLocations
+      ? [...new Set(requested)].filter((id) => selectionEntry(id))
+      : picker
+        ? requested.filter((id) => picked.has(id))
+        : requested;
+    const next = valid.slice(0, limit);
     if (
       next.length === rawSelection.length &&
       next.every((id, i) => rawSelection[i] === id)
@@ -615,6 +659,7 @@ export function useFileBrowser({
     onSelectionChange?.(next);
   }
   function keepLocal() {
+    if (acrossLocations) return;
     const ids = new Set(visible.map((x) => x.id));
     setSelected((s) => s.filter((id) => ids.has(id)));
   }
@@ -653,7 +698,7 @@ export function useFileBrowser({
   useLayoutEffect(() => {
     if (!controls.search && filter) {
       setQuery("");
-      setSelected([]);
+      resetVisibleSelection();
     }
     if (!controls.organize) {
       if (mode === "organize") switchMode("library");
@@ -752,7 +797,7 @@ export function useFileBrowser({
     setQuery(controls.search ? next.query : "");
     setSort(next.sort);
     changeLayout(next.layout);
-    setSelected(retainVisible(next.selected, scope));
+    if (!acrossLocations) setSelected(retainVisible(next.selected, scope));
     setFocus(null);
     positions.current = { ...next.offsets };
     setVisitId((value) => value + 1);
@@ -761,7 +806,7 @@ export function useFileBrowser({
     side.onNavigate?.(next);
     setDrawer(false);
     if (next === place && !query) {
-      if (retain) return;
+      if (retain || acrossLocations) return;
       clear();
       return;
     }
@@ -1061,8 +1106,14 @@ export function useFileBrowser({
       return;
     }
     const parent = folder?.id || "root";
-    const preserve = uploadOptions?.allowFolders && uploadOptions.preserveStructure;
-    const { entries: added, uploads } = imported(accepted, parent, items, preserve ? paths : undefined);
+    const preserve =
+      uploadOptions?.allowFolders && uploadOptions.preserveStructure;
+    const { entries: added, uploads } = imported(
+      accepted,
+      parent,
+      items,
+      preserve ? paths : undefined,
+    );
     for (const entry of added) if (entry.url) objectUrls.current.add(entry.url);
     commit([...added, ...items], t("added", { count: accepted.length }), {
       type: "import",
@@ -1081,7 +1132,7 @@ export function useFileBrowser({
   }
   function toggle(id: string, shift: boolean, additive: boolean) {
     if (picker) {
-      if (!picked.has(id)) return;
+      if (!selectionEntry(id)) return;
       if (!multiple) {
         setSelected(selected.includes(id) ? [] : [id]);
         return;
@@ -1106,7 +1157,11 @@ export function useFileBrowser({
       base,
       id,
     );
-    setSelected(additive ? [...new Set([...selected, ...range])] : range);
+    setSelected(
+      additive || acrossLocations
+        ? [...new Set([...selected, ...range])]
+        : range,
+    );
   }
   function activate(item: Entry, e: React.MouseEvent, checkbox = false) {
     const additive = e.ctrlKey || e.metaKey;
@@ -1216,7 +1271,7 @@ export function useFileBrowser({
     // Pending targets must not survive the host switching data states.
     draggingIds.current = [];
     anchor.current = null;
-    if (selectedIds === undefined) clear();
+    if (selectedIds === undefined && !acrossLocations) clear();
     else {
       setDrawer(false);
       show(null);
@@ -1308,7 +1363,7 @@ export function useFileBrowser({
         else if (wide) setWide(false);
         else if (e.target === search.current) {
           setQuery("");
-          setSelected([]);
+          resetVisibleSelection();
           search.current?.blur();
         } else if (mode === "preview") switchMode(previewOrigin);
         else if (picker) cancel();
@@ -1420,12 +1475,19 @@ export function useFileBrowser({
       } else if (shortcut === "selectAll") {
         e.preventDefault();
         anchor.current = null;
-        setSelected(selectable.map((x) => x.id));
+        selectVisible();
       }
     }
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   });
+  function resetVisibleSelection() {
+    if (!acrossLocations) setSelected([]);
+  }
+  function selectVisible() {
+    const ids = selectable.map((item) => item.id);
+    setSelected(acrossLocations ? [...selected, ...ids] : ids);
+  }
   const ready = !disabled && status === "ready" && !modal;
   const handle: FileBrowserHandle = {
     resetPreferences,
@@ -1443,7 +1505,7 @@ export function useFileBrowser({
     },
     selectAll() {
       if (!ready || mode === "preview") return false;
-      setSelected(selectable.map((x) => x.id));
+      selectVisible();
       return true;
     },
     clearSelection() {
@@ -1510,9 +1572,15 @@ export function useFileBrowser({
     detailsPanel,
     hoverPreview,
     gestures: {
-      swipe: gestures !== false && (typeof gestures !== "object" || gestures.swipe !== false),
-      longPress: gestures === true || (typeof gestures === "object" && gestures.longPress === true),
-      pinch: gestures === true || (typeof gestures === "object" && gestures.pinch === true),
+      swipe:
+        gestures !== false &&
+        (typeof gestures !== "object" || gestures.swipe !== false),
+      longPress:
+        gestures === true ||
+        (typeof gestures === "object" && gestures.longPress === true),
+      pinch:
+        gestures === true ||
+        (typeof gestures === "object" && gestures.pinch === true),
     },
     onRetry,
     toolbar,
@@ -1585,6 +1653,8 @@ export function useFileBrowser({
     dirs,
 
     selected,
+    selectedEntries,
+    resetVisibleSelection,
     setSelected,
     activate,
     selectable,
