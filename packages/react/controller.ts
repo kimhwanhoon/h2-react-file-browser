@@ -162,6 +162,7 @@ export interface FileBrowserProps extends ProgressProps {
   disabled?: boolean;
   status?: ManagerStatus;
   statusContent?: StatusContent;
+  skeleton?: boolean;
   onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
   itemMenu?: ItemMenuOptions;
@@ -269,6 +270,7 @@ export function useFileBrowser({
   files: controlledFiles,
   status = "ready",
   statusContent,
+  skeleton,
   onRetry,
   toolbar,
   itemMenu,
@@ -1486,6 +1488,7 @@ export function useFileBrowser({
     disabled,
     status,
     statusContent,
+  skeleton,
     onRetry,
     toolbar,
     itemMenu,

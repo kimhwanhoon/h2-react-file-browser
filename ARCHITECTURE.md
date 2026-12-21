@@ -99,6 +99,7 @@ export function Gallery() {
 | `compact` | Optional dense layout with a navigation drawer, smaller tiles and no product branding. Defaults to 420px high when enabled. The standard view keeps its original CSS height. |
 | `allowFullscreen` | Opt into a native fullscreen button where supported. Expands only this component, switches to the standard layout and retains the current view, search and selection. The browser or the exit button restores the panel. |
 | `motionEffect` | Optional effect boundary for `MotionFileBrowser` from the separate `/motion` entry. Receives the committed layout, location and preview ID. Reduced motion and disabled panels suppress effects. Focus and navigation are synchronous. |
+| `skeleton` | Opt into placeholders that match the current grid, list or column view during panel or folder loading. Status labels and host slots remain available. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |
 | `globalShortcuts`, `showDemoInfo` | Both default to false. The standalone playground enables them. Embedded instances limit shortcuts to their own subtree. |

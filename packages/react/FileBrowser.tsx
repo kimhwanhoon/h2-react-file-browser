@@ -99,6 +99,7 @@ function BrowserInstance(props: FileBrowserProps) {
         tabIndex={-1}
         inert={disabled}
         aria-disabled={disabled || undefined}
+        aria-busy={status === "loading" || undefined}
         data-picker={drive.picker || undefined}
         data-tone={drive.editor.fill ? true : undefined}
         data-theme={resolved.theme}

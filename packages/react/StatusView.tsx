@@ -49,11 +49,29 @@ export function StatusMessage({ kind }: { kind: StatusKind }) {
   );
 }
 
-export function StatusView({ status }: { status: "error" | "loading" }) {
-  const { onRetry, t } = useDrive();
+export function LoadingSkeleton() {
+  const { layout } = useDrive();
   return (
-    <div className="empty status-view">
+    <div className="loading-skeleton" data-layout={layout} aria-hidden="true">
+      {Array.from({ length: layout === "list" ? 7 : 6 }, (_, index) => (
+        <div key={index}>
+          <span />
+          <span />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function StatusView({ status }: { status: "error" | "loading" }) {
+  const { onRetry, t, skeleton } = useDrive();
+  return (
+    <div
+      className="empty status-view"
+      data-skeleton={(status === "loading" && skeleton) || undefined}
+    >
       <StatusMessage kind={status} />
+      {status === "loading" && skeleton && <LoadingSkeleton />}
       {status === "error" && onRetry && (
         <button type="button" className="primary" onClick={() => onRetry()}>
           <RotateCw />
