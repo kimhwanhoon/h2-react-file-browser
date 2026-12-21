@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "Replace existing file",
+  "saveFolder": "Save to folder",
+  "saveAs": "Save as",
   "removeSelectionItem": "Remove {name} from selection",
   "selectionBasket": "Selection basket",
   "collapseSidebar": "Collapse sidebar",

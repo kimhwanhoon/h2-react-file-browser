@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "既存ファイルを置き換える",
+  "saveFolder": "保存先フォルダー",
+  "saveAs": "名前を付けて保存",
   "removeSelectionItem": "{name} を選択から外す",
   "selectionBasket": "選択リスト",
   "collapseSidebar": "サイドバーを折りたたむ",

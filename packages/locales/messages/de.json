@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "Vorhandene Datei ersetzen",
+  "saveFolder": "Zielordner",
+  "saveAs": "Speichern unter",
   "removeSelectionItem": "{name} aus Auswahl entfernen",
   "selectionBasket": "Auswahlliste",
   "collapseSidebar": "Seitenleiste einklappen",

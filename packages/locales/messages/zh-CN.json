@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "替换现有文件",
+  "saveFolder": "保存到文件夹",
+  "saveAs": "另存为",
   "removeSelectionItem": "从选择中移除 {name}",
   "selectionBasket": "选择篮",
   "collapseSidebar": "收起侧边栏",

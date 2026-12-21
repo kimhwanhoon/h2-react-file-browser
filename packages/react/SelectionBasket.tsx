@@ -4,7 +4,7 @@ import { FileName } from "./FileName";
 import { Icon } from "./shared";
 
 export function BasketButton() {
-  const { t, selected, selectionBasket, show } = useDrive();
+  const { t, selectionBasket, show } = useDrive();
   if (!selectionBasket) return null;
   return (
     <Icon

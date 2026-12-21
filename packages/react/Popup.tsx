@@ -1,3 +1,4 @@
+import { SaveAs } from "./SaveAs";
 import { SelectionBasket } from "./SelectionBasket";
 import { useDialogFields } from "./useDialogFields";
 import { FileName } from "./FileName";
@@ -32,6 +33,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     selected,
     mode,
     move,
+    saveAs,
   } = useDrive();
   const { type, item } = modal;
   const bulk =
@@ -109,6 +111,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     sharing: t("sharing"),
     versions: t("versions"),
     basket: t("selectionBasket"),
+    saveAs: t("saveAs"),
     bulkRename: t("bulkRename"),
     filters: t("filters"),
     appearance: settingsTitle,
@@ -161,6 +164,9 @@ export function Popup({ modal }: { modal: DialogState }) {
         </h3>
         {type === "sharing" && <Sharing item={item} />}
         {type === "versions" && <Versions item={item} />}
+        {type === "saveAs" && saveAs && canEdit && (
+          <SaveAs options={saveAs} close={close} />
+        )}
         {type === "basket" && <SelectionBasket close={close} />}
         {type === "bulkRename" && <BulkRename />}
         {type === "filters" && <FiltersPanel />}

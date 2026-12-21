@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "استبدال الملف الموجود",
+  "saveFolder": "الحفظ في مجلد",
+  "saveAs": "حفظ باسم",
   "removeSelectionItem": "إزالة {name} من التحديد",
   "selectionBasket": "سلة التحديد",
   "collapseSidebar": "طي الشريط الجانبي",

@@ -79,6 +79,7 @@ import type { HoverPreviewOptions } from "./useHoverPreview";
 import type { GestureOptions } from "./gestures";
 import type { DetailsPanelOptions } from "./DetailsPanel";
 import { viewPresets, type ViewPreset } from "./viewPresets";
+import type { SaveAsOptions } from "./SaveAs";
 import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
   favorites?: boolean;
@@ -152,6 +153,7 @@ export interface FileBrowserProps extends ProgressProps {
   selectionScope?: "visible" | "dataset";
   selectionEntries?: readonly Entry[];
   selectionBasket?: boolean;
+  saveAs?: SaveAsOptions;
   onSelectionChange?: (ids: string[]) => void;
   view?: Layout;
   onViewChange?: (view: Layout) => void;
@@ -212,7 +214,8 @@ export type DialogState =
         | "move"
         | "commands"
         | "appearance"
-        | "basket";
+        | "basket"
+        | "saveAs";
       item?: Entry;
     }
   | { type: "actions"; item: Entry; point?: { x: number; y: number } }
@@ -271,6 +274,7 @@ export function useFileBrowser({
   selectionScope,
   selectionEntries,
   selectionBasket,
+  saveAs,
   onSelectionChange,
   view,
   onViewChange,
@@ -1665,6 +1669,7 @@ export function useFileBrowser({
     selectedEntries,
     selectionBasket,
     canConfirm,
+    saveAs,
     getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),
     resetVisibleSelection,
     setSelected,

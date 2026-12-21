@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "기존 파일 바꾸기",
+  "saveFolder": "저장할 폴더",
+  "saveAs": "다른 이름으로 저장",
   "removeSelectionItem": "선택에서 {name} 제거",
   "selectionBasket": "선택 목록",
   "collapseSidebar": "사이드바 접기",

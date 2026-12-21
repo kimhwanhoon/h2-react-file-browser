@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "Remplacer le fichier existant",
+  "saveFolder": "Dossier de destination",
+  "saveAs": "Enregistrer sous",
   "removeSelectionItem": "Retirer {name} de la sélection",
   "selectionBasket": "Panier de sélection",
   "collapseSidebar": "Réduire le volet latéral",

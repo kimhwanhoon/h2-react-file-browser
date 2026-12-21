@@ -1,4 +1,7 @@
 {
+  "replaceExisting": "Reemplazar archivo existente",
+  "saveFolder": "Guardar en carpeta",
+  "saveAs": "Guardar como",
   "removeSelectionItem": "Quitar {name} de la selección",
   "selectionBasket": "Cesta de selección",
   "collapseSidebar": "Contraer barra lateral",

@@ -19,6 +19,7 @@ import {
   ChevronRight,
   X,
   FolderInput,
+  Save,
   PanelRight,
   ClipboardPaste,
   Copy,
@@ -46,6 +47,7 @@ export function Library() {
   const {
     t,
     pagination,
+    saveAs,
     detailsPanel,
     hoverPreview,
     gestures,
@@ -178,6 +180,16 @@ export function Library() {
           {canEdit ? (
             <div className="buttons">
               <CustomButtons ids={selected} />
+              {saveAs && (
+                <Icon
+                  icon={Save}
+                  label={t("saveAs")}
+                  onClick={(event) => {
+                    event.currentTarget.focus();
+                    show({ type: "saveAs" });
+                  }}
+                />
+              )}
               {folder &&
                 allowed(folder, "rename") &&
                 !toolbar?.hidden?.includes("rename") && (

@@ -166,3 +166,47 @@ root.render(<FileBrowser files={files} height={680} mode="picker" multiple maxSe
       );
     },
   );
+
+if (!only || only === "save")
+  await scenario(
+    "save as sends explicit host validation and replacement requests",
+    `window.requests=[];
+root.render(<form onSubmit={e=>{e.preventDefault();window.hostSubmitted=true}}><FileBrowser files={files} height={680}
+ saveAs={{defaultName:"Alpha.txt",allowOverwrite:true,validate:r=>r.name==="Denied.txt"?"Choose another name":undefined,
+ onSave:async r=>{window.requests.push(r);if(r.name==="Fail.txt")return "Host could not save"}}}/></form>);`,
+    async (page, root, button) => {
+      await button("Save as").click();
+      const dialog = root.getByRole("dialog", { name: "Save as" });
+      const name = dialog.getByLabel("Name", { exact: true });
+      await name.press("Enter");
+      assert.deepEqual(await page.evaluate(() => window.requests), []);
+      await dialog.getByLabel("Replace existing file").check();
+      await button("Save").click();
+      await dialog.waitFor({ state: "hidden" });
+      assert.deepEqual(await page.evaluate(() => window.requests), [
+        { folderId: "root", name: "Alpha.txt", replaceId: "a" },
+      ]);
+      await button("Save as").click();
+      await dialog.getByLabel("Save to folder").selectOption("folder");
+      await name.fill("Denied.txt");
+      await name.press("Enter");
+      await dialog
+        .getByRole("alert")
+        .getByText("Choose another name")
+        .waitFor();
+      await name.fill("Fail.txt");
+      await name.press("Enter");
+      await dialog
+        .getByRole("alert")
+        .getByText("Host could not save")
+        .waitFor();
+      await name.fill("Ok.txt");
+      await name.press("Enter");
+      await dialog.waitFor({ state: "hidden" });
+      assert.deepEqual(await page.evaluate(() => window.requests.at(-1)), {
+        folderId: "folder",
+        name: "Ok.txt",
+      });
+      assert.equal(await page.evaluate(() => !!window.hostSubmitted), false);
+    },
+  );
