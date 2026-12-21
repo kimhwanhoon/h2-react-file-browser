@@ -6,6 +6,53 @@ Start with the [open issues](https://github.com/kimhwanhoon/h2-react-file-browse
 
 H2 React File Browser is a React UI library. The host supplies file metadata and optional preview sources. The library handles presentation, navigation, selection and local interactions. The host decides whether to persist changes. All examples must run with local data. Storage services, authentication, synchronization and direct filesystem management are outside the project.
 
+## Upcoming releases
+
+### [v1.6.1 · Embedded Form Stability](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/13)
+
+- [#62 Prevent file browser controls from submitting the host form](https://github.com/kimhwanhoon/h2-react-file-browser/issues/62)
+- [#63 Make built-in dialogs work inside host forms](https://github.com/kimhwanhoon/h2-react-file-browser/issues/63)
+
+### [v1.7.0 · UI & Motion](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/14)
+
+- [#61 Add premium file browsing transitions with Motion for React](https://github.com/kimhwanhoon/h2-react-file-browser/issues/61)
+- [#64 Show layout-aware skeletons during loading](https://github.com/kimhwanhoon/h2-react-file-browser/issues/64)
+- [#65 Support a resizable sidebar](https://github.com/kimhwanhoon/h2-react-file-browser/issues/65)
+- [#66 Offer an optional file details panel](https://github.com/kimhwanhoon/h2-react-file-browser/issues/66)
+- [#67 Add optional hover previews](https://github.com/kimhwanhoon/h2-react-file-browser/issues/67)
+- [#68 Add visual presets for file views](https://github.com/kimhwanhoon/h2-react-file-browser/issues/68)
+- [#69 Improve mobile file browsing gestures](https://github.com/kimhwanhoon/h2-react-file-browser/issues/69)
+
+### [v1.8.0 · File Management & Scale](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/15)
+
+- [#70 Preserve folder structure in optional directory intake](https://github.com/kimhwanhoon/h2-react-file-browser/issues/70)
+- [#71 Allow selection across folders and pages](https://github.com/kimhwanhoon/h2-react-file-browser/issues/71)
+- [#72 Display a selection basket across locations](https://github.com/kimhwanhoon/h2-react-file-browser/issues/72)
+- [#73 Add a host-driven Save As dialog](https://github.com/kimhwanhoon/h2-react-file-browser/issues/73)
+- [#74 Copy selected names, paths and host-supplied links](https://github.com/kimhwanhoon/h2-react-file-browser/issues/74)
+- [#75 Save frequently used searches](https://github.com/kimhwanhoon/h2-react-file-browser/issues/75)
+- [#76 Provide duplicate and conflict resolution UI](https://github.com/kimhwanhoon/h2-react-file-browser/issues/76)
+- [#77 Virtualize large folder lists, sidebar trees and column panes](https://github.com/kimhwanhoon/h2-react-file-browser/issues/77)
+
+### [v1.9.0 · Developer Experience](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/16)
+
+- [#78 Define a headless file browser API](https://github.com/kimhwanhoon/h2-react-file-browser/issues/78)
+- [#79 Expose replaceable component slots](https://github.com/kimhwanhoon/h2-react-file-browser/issues/79)
+- [#80 Allow host-provided icons](https://github.com/kimhwanhoon/h2-react-file-browser/issues/80)
+- [#81 Expand documented CSS theme variables](https://github.com/kimhwanhoon/h2-react-file-browser/issues/81)
+- [#82 Add and test a Next.js App Router example](https://github.com/kimhwanhoon/h2-react-file-browser/issues/82)
+- [#83 Evaluate React 18 compatibility](https://github.com/kimhwanhoon/h2-react-file-browser/issues/83)
+- [#84 Show how to integrate pickers with React Hook Form](https://github.com/kimhwanhoon/h2-react-file-browser/issues/84)
+- [#85 Evaluate an extensible plugin API](https://github.com/kimhwanhoon/h2-react-file-browser/issues/85)
+
+### [v2.0.0 · Stable API & Documentation](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/17)
+
+- [#86 Audit and stabilize the public API for v2](https://github.com/kimhwanhoon/h2-react-file-browser/issues/86)
+- [#87 Publish an official documentation site](https://github.com/kimhwanhoon/h2-react-file-browser/issues/87)
+- [#88 Add a live playground and JSX export](https://github.com/kimhwanhoon/h2-react-file-browser/issues/88)
+- [#89 Add a theme builder with copyable configuration](https://github.com/kimhwanhoon/h2-react-file-browser/issues/89)
+- [#90 Publish a v2 migration guide and test upgrades](https://github.com/kimhwanhoon/h2-react-file-browser/issues/90)
+
 ## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
 
 Make file selection, navigation, presentation, access rules and local intake adaptable to an embedded React host.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+
+- File, navigation and picker buttons stay local when the browser is mounted inside an application form. Pressing Enter in search keeps the current search without submitting the host form (#62).
+- Create, rename, bulk rename, filters and invitations validate and apply inside the file browser. Use picker callbacks to store attachments in a host form (#63).
+
 ## 1.6.0
 
 - Import Japanese, Simplified Chinese, Spanish, French and German independently from the same package. English and Korean remain in the default bundle (#58).
