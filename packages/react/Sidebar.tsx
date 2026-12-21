@@ -292,7 +292,7 @@ function Sections() {
     t,
     places,
     labels,
-    canEdit,
+    canCreate,
     show,
     go,
     place,
@@ -359,7 +359,7 @@ function Sections() {
                 key={section}
                 label={t("myFolders")}
                 extra={
-                  canEdit && (
+                  canCreate && (
                     <Icon
                       icon={Plus}
                       label={t("addRootFolder")}

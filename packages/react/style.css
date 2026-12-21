@@ -2448,6 +2448,8 @@
   }
   .custom-icon {
     color: var(--accent);
+    /* Lets host images fill the thumbnail box. */
+    position: relative;
   }
   .branch-name .doc svg {
     width: 18px;

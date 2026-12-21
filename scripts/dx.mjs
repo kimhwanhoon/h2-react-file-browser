@@ -556,3 +556,101 @@ root.render(<Host/>);`,
       ]);
     },
   );
+
+if (!only || only === "hydration")
+  await scenario(
+    "system theme hydrates server markup without a mismatch",
+    `import {renderToString} from "react-dom/server";
+import {hydrateRoot} from "react-dom/client";
+root.render(<div className="h2fb"/>);
+const app=<FileBrowser initialFiles={files} height={400}/>;
+const host=document.createElement("div");host.id="ssr";document.body.append(host);
+window.serve=()=>{host.innerHTML=renderToString(app);};
+window.hydrate=()=>hydrateRoot(host,app,{onRecoverableError:e=>window.recoverable=String(e)});`,
+    async (page) => {
+      // A server cannot read the visitor's color scheme.
+      await page.evaluate(() => window.serve());
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.evaluate(() => window.hydrate());
+      await page.waitForFunction(
+        () => document.querySelector("#ssr > .h2fb")?.dataset.theme === "dark",
+      );
+      assert.equal(await page.evaluate(() => window.recoverable), undefined);
+    },
+  );
+
+if (!only || only === "thumbnail")
+  await scenario(
+    "cards load a host thumbnail while preview keeps the original",
+    `const svg=id=>"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" id="'+id+'" width="4" height="4"/>');
+root.render(<FileBrowser initialFiles={[...files,
+ {id:"big",name:"Big.jpg",parent:"root",date:5,size:9e9,mime:"image/jpeg",url:svg("big"),thumbnailUrl:svg("big-thumb")},
+ {id:"lake",name:"Lake.jpg",parent:"root",date:6,size:9,mime:"image/jpeg",url:svg("lake"),thumbnailUrl:svg("lake-thumb")}]}
+ fileIcon={file=>file.id==="a"?<span>Host icon</span>:null}/>);`,
+    async (page, root) => {
+      const sources = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("img")]
+            .map((i) => decodeURIComponent(i.src).match(/id="([^"]+)"/)?.[1])
+            .sort(),
+        );
+      await root.locator("main img").nth(1).waitFor();
+      assert.deepEqual(await sources(), ["big-thumb", "lake-thumb"]);
+      assert.equal(
+        await root
+          .locator(".custom-icon")
+          .evaluate((e) => getComputedStyle(e).position),
+        "relative",
+      );
+      await root.locator("main").getByText("Lake.jpg").click();
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll("img")].some((i) =>
+          decodeURIComponent(i.src).includes('id="lake"'),
+        ),
+      );
+      assert(!(await sources()).includes("big"));
+    },
+  );
+
+if (!only || only === "pickerActions")
+  await scenario(
+    "pickers offer only opted-in upload and folder creation",
+    `window.picked=[];window.actions=[];
+root.render(<><FileBrowser initialFiles={files} mode="picker" pickerActions={{upload:true,createFolder:true}}
+ uploadOptions={{accept:["image/*"]}} onFileAction={a=>window.actions.push(a.type)}
+ onConfirm={rows=>window.picked=rows.map(f=>f.name)} height={460}/>
+<FileBrowser initialFiles={files} mode="picker" uploadOptions={{accept:["image/*"]}} height={300}/></>);`,
+    async (page, root, button) => {
+      const plain = page.locator(".h2fb").nth(1);
+      await plain.locator(".card").first().waitFor();
+      for (const name of ["Upload", "New folder", "Add root folder"])
+        assert.equal(
+          await plain.getByRole("button", { name, exact: true }).count(),
+          0,
+        );
+      assert.equal(await plain.locator("input[type=file]").count(), 0);
+
+      await button("New folder").click();
+      const create = page.getByRole("dialog", { name: "New folder" });
+      await create.getByRole("textbox").fill("Uploads");
+      await create.getByRole("button", { name: "Create", exact: true }).click();
+      await root.locator(".folder-card").getByText("Uploads").waitFor();
+      await root.locator("input[type=file]").setInputFiles({
+        name: "new.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("x"),
+      });
+      const added = root.locator("main").getByText("new.png", { exact: true });
+      await added.click();
+      // Other edits stay unavailable in a picker.
+      await page.keyboard.press("Delete");
+      await added.waitFor();
+      assert.equal(await button("Undo last change").isEnabled(), false);
+      await button("Select").click();
+      assert.deepEqual(await page.evaluate(() => window.picked), ["new.png"]);
+      assert.deepEqual(await page.evaluate(() => window.actions), [
+        "create",
+        "import",
+      ]);
+    },
+  );

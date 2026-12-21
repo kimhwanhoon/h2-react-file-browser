@@ -82,21 +82,23 @@ export function Thumb({ item }: { item: Entry }) {
     code: FileCode,
     image: FileText,
   }[previewKind(item) ?? "image"];
+  // The size limit applies to the original file, not a host-supplied thumbnail.
+  const src =
+    item.thumbnailUrl ?? (tooLarge(item, "image") ? undefined : item.url);
   if (
     allowed(item, "preview") &&
     previewKind(item) === "image" &&
-    !tooLarge(item, "image") &&
-    item.url &&
-    item.url !== broken
+    src &&
+    src !== broken
   )
     return (
       <img
         loading="lazy"
         decoding="async"
-        src={item.url}
+        src={src}
         alt=""
         draggable="false"
-        onError={() => setBroken(item.url)}
+        onError={() => setBroken(src)}
       />
     );
   return (
@@ -192,7 +194,7 @@ export function FolderCard({
     activate,
     renderFolderCard,
     isDeletePending,
-    counts,
+    folderCount,
     dirs,
     open,
     destination,
@@ -201,7 +203,7 @@ export function FolderCard({
     selected,
     move,
   } = useDrive();
-  const count = counts.get(item.id) ?? 0;
+  const count = folderCount(item);
   const target = desk && selected.length > 0;
   const pending = isDeletePending(item);
   return (
@@ -237,7 +239,7 @@ export function FolderCard({
           renderFolderCard({
             folder: item,
             selected: selected.includes(item.id),
-            count,
+            count: count ?? 0,
           })
         ) : (
           <>
@@ -249,9 +251,11 @@ export function FolderCard({
                 </bdi>
               </strong>
               <small>
-                {t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
-                  count,
-                })}
+                {count === undefined
+                  ? "\u00A0"
+                  : t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
+                      count,
+                    })}
               </small>
             </div>
             {desk && <ChevronRight />}

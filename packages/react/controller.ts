@@ -89,6 +89,11 @@ import type { FileBrowserSlots } from "./slots";
 import type { FileBrowserPlugin } from "./extensions";
 import type { MotionEffectProps } from "./motionEffects";
 export type DeleteMode = "trash" | "permanent" | "disabled";
+/** Creation actions a picker may offer. Other edits stay unavailable. */
+export interface PickerActions {
+  upload?: boolean;
+  createFolder?: boolean;
+}
 
 export interface FileFeatures {
   favorites?: boolean;
@@ -156,6 +161,7 @@ export interface FileBrowserProps extends ProgressProps {
   accept?: readonly string[];
   onConfirm?: (files: Entry[]) => void;
   onCancel?: () => void;
+  pickerActions?: PickerActions;
   uploadOptions?: UploadOptions;
   onUploadRejected?: (errors: UploadRejection[]) => void;
   currentFolderId?: string;
@@ -291,6 +297,7 @@ export function useFileBrowser(
     accept,
     onConfirm,
     onCancel,
+    pickerActions,
     uploadOptions,
     onUploadRejected,
     currentFolderId,
@@ -374,6 +381,14 @@ export function useFileBrowser(
   const picker = variant === "picker";
   const readOnly = locked || picker;
   const canEdit = !readOnly && !disabled && status === "ready";
+  const pickerCan = (action: keyof PickerActions) =>
+    picker &&
+    !locked &&
+    !disabled &&
+    status === "ready" &&
+    !!pickerActions?.[action];
+  const canUpload = canEdit || pickerCan("upload");
+  const canCreate = canEdit || pickerCan("createFolder");
   const [saved] = useState(() => readPreferences(preferences));
   const defaults: Appearance = {
     theme: defaultAppearance?.theme ?? "system",
@@ -558,16 +573,23 @@ export function useFileBrowser(
 
   const tree = useMemo(() => folderIndex(items), [items]);
   const { folders } = tree;
-  const lazy = useLazyFolders(
-    !disabled && status === "ready" ? lazyFolders : undefined,
-    tree.byId,
-  );
+  const activeLazy = !disabled && status === "ready" ? lazyFolders : undefined;
+  const lazy = useLazyFolders(activeLazy, tree.byId);
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items)
       if (!item.deleted) map.set(item.parent, (map.get(item.parent) ?? 0) + 1);
     return map;
   }, [items]);
+  /** Undefined while a lazy folder's children are unknown. */
+  function folderCount(folder: Entry) {
+    const count = counts.get(folder.id) ?? 0;
+    return count ||
+      !activeLazy?.canLoad(folder) ||
+      lazy.states.get(folder.id) === "empty"
+      ? count
+      : undefined;
+  }
   function resolvePlace(id: string) {
     return validPlace(id) ? reconcileLocation(id, tree.byId) : "root";
   }
@@ -966,7 +988,13 @@ export function useFileBrowser(
     onFilesChange?.(next);
   }
   function commit(next: Entry[], message: string, details: ActionDetails) {
-    if (!canEdit) return;
+    const permitted =
+      details.type === "import"
+        ? canUpload
+        : details.type === "create"
+          ? canCreate
+          : canEdit;
+    if (!permitted) return;
     const feature =
       details.type === "favorite"
         ? "favorites"
@@ -987,7 +1015,7 @@ export function useFileBrowser(
       show(null);
       return;
     }
-    const reversible = details.type !== "delete";
+    const reversible = canEdit && details.type !== "delete";
     setEdits(reversible ? history : { undo: [], redo: [] });
     setItems(next);
     clear();
@@ -1288,7 +1316,7 @@ export function useFileBrowser(
     errors: UploadRejection[] = [],
     paths: ReadonlyMap<File, string> = new Map(),
   ) {
-    if (!canEdit || !incoming || modal) return;
+    if (!canUpload || !incoming || modal) return;
     const { files: accepted, rejected } = validateFiles(
       Array.from(incoming),
       uploadOptions,
@@ -1770,6 +1798,8 @@ export function useFileBrowser(
     places,
     labels,
     canEdit,
+    canUpload,
+    canCreate,
     readOnly,
     disabled,
     status,
@@ -1821,6 +1851,7 @@ export function useFileBrowser(
     items,
     folders,
     counts,
+    folderCount,
     tree,
     navigate,
     canGoBack: past.length > 0,

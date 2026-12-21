@@ -546,7 +546,7 @@ export function ImagePicker({ files, attach, close }: {
 }
 ```
 
-The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Escape dismisses an open overlay first and cancels from the list.
+The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Set `pickerActions={{ upload: true, createFolder: true }}` to let users add a missing file or folder without leaving the picker. Uploads follow `uploadOptions`, and other edits stay unavailable. Escape dismisses an open overlay first and cancels from the list.
 
 ## Embed in a host form
 
