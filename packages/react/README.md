@@ -145,6 +145,8 @@ export function StudioBrowser({ files, send }: { files: Entry[]; send: (ids: rea
 - **Slots.** Pass components for `header`, `toolbar`, `sidebar` and `status`. Use `defaultContent` to retain or wrap the built-in controls. The status slot receives `statusKind` inside the existing live region.
 - **Icons.** Use keys such as `search`, `folder` and `chevronLeft`. Spread the supplied SVG props onto the replacement to preserve size, decorative attributes and RTL direction. Buttons keep their accessible names.
 - **Plugins.** Plugins contribute toolbar and item menu actions in registration order. A custom menu group can select a plugin item with `plugin:studio:send`. Registration is local to the panel. The v2 contract covers toolbar and item menu actions. See the [plugin API](https://github.com/kimhwanhoon/h2-react-file-browser/blob/v2.0.0/docs/plugins.md).
+- **Read-only actions.** Set `allowInReadOnly: true` on an individual custom toolbar or item menu action to show it in a read-only browser. Use it for host actions that do not edit the displayed files, such as creating a separate resource from a folder. Picker, disabled and non-ready panels hide these actions.
+
 
 ```css
 .studio-browser {

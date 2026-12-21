@@ -230,3 +230,49 @@ if (!only || only === "api2")
       );
     },
   );
+
+if (!only || only === "readOnlyActions")
+  await scenario(
+    "read-only browsers keep opted-in host actions without unlocking edits",
+    `window.calls = [];
+function Host() {
+ const [panel,setPanel]=useState("readonly");
+ window.setPanel=setPanel;
+ const menuAction={id:"kb",label:"Create from folder",allowInReadOnly:true,onSelect:({ids})=>window.calls.push(ids)};
+ return <FileBrowser files={files} readOnly={panel==="readonly"} disabled={panel==="disabled"} status={panel==="error"?"error":"ready"} mode={panel==="picker"?"picker":"browser"}
+  height={480}
+  toolbar={{actions:()=>[{id:"audit",label:"Open audit",allowInReadOnly:true,onSelect:()=>window.calls.push("audit")},{id:"edit",label:"Host edit",onSelect(){}}]}}
+  plugins={[{id:"studio",itemMenu:({entries})=>entries[0]?.folder?[menuAction,{id:"edit",label:"Edit folder",onSelect(){}}]:[]}]}
+  itemMenu={{groups:[{items:["open","plugin:studio:kb","plugin:studio:edit","rename","trash"]}]}}/>;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      await button("Open audit").click();
+      assert.equal(await button("Host edit").count(), 0);
+      assert.equal(await button("Upload").count(), 0);
+      assert.notEqual(
+        await root.locator('[data-entry="folder"]').getAttribute("draggable"),
+        "true",
+      );
+      await root
+        .locator('[data-entry="folder"].folder-card')
+        .click({ button: "right" });
+      await button("Create from folder").click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [
+        "audit",
+        ["folder"],
+      ]);
+      await root
+        .locator('[data-entry="folder"].folder-card')
+        .click({ button: "right" });
+      await button("Create from folder").waitFor();
+      assert.equal(await button("Edit folder").count(), 0);
+      assert.equal(await button("Rename").count(), 0);
+      assert.equal(await button("Move to trash").count(), 0);
+      await page.keyboard.press("Escape");
+      for (const state of ["disabled", "error", "picker"]) {
+        await page.evaluate((value) => window.setPanel(value), state);
+        await button("Open audit").waitFor({ state: "hidden" });
+      }
+    },
+  );

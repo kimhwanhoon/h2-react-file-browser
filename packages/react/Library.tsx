@@ -251,7 +251,10 @@ export function Library() {
                 )}
               </div>
             ) : picker ? null : (
-              <small className="read-only">{t("readOnly")}</small>
+              <div className="buttons">
+                <CustomButtons ids={selected} />
+                <small className="read-only">{t("readOnly")}</small>
+              </div>
             )}
           </SurfaceSlot>
         </div>
