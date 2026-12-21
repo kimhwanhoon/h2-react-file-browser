@@ -558,16 +558,23 @@ export function useFileBrowser(
 
   const tree = useMemo(() => folderIndex(items), [items]);
   const { folders } = tree;
-  const lazy = useLazyFolders(
-    !disabled && status === "ready" ? lazyFolders : undefined,
-    tree.byId,
-  );
+  const activeLazy = !disabled && status === "ready" ? lazyFolders : undefined;
+  const lazy = useLazyFolders(activeLazy, tree.byId);
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items)
       if (!item.deleted) map.set(item.parent, (map.get(item.parent) ?? 0) + 1);
     return map;
   }, [items]);
+  /** Undefined while a lazy folder's children are unknown. */
+  function folderCount(folder: Entry) {
+    const count = counts.get(folder.id) ?? 0;
+    return count ||
+      !activeLazy?.canLoad(folder) ||
+      lazy.states.get(folder.id) === "empty"
+      ? count
+      : undefined;
+  }
   function resolvePlace(id: string) {
     return validPlace(id) ? reconcileLocation(id, tree.byId) : "root";
   }
@@ -1821,6 +1828,7 @@ export function useFileBrowser(
     items,
     folders,
     counts,
+    folderCount,
     tree,
     navigate,
     canGoBack: past.length > 0,

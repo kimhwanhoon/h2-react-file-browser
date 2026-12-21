@@ -18,7 +18,7 @@ export function QuickLook({ item }: { item: Entry }) {
     bytes,
     open,
     selectable: scope,
-    items,
+    folderCount,
     show,
     rtl,
     allowed,
@@ -63,13 +63,15 @@ export function QuickLook({ item }: { item: Entry }) {
       </div>
       <div className="quick-foot">
         <small>
-          {item.folder
-            ? t("itemCount", {
-                count: items.filter((x) => x.parent === item.id && !x.deleted)
-                  .length,
-              })
-            : bytes(item.size)}{" "}
-          · {stamp(item.date)}
+          {[
+            item.folder ? folderCount(item) : bytes(item.size),
+            stamp(item.date),
+          ]
+            .filter((part) => part !== undefined)
+            .map((part) =>
+              typeof part === "number" ? t("itemCount", { count: part }) : part,
+            )
+            .join(" · ")}
         </small>
         {!(item.folder && item.deleted) && (
           <button

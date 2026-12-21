@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Leave the item count blank on lazy folders whose children have not loaded, instead of showing 0 (#101).
+
 ## 2.1.1
 
 - Track asynchronous permanent deletions in controlled browsers. Only affected entries dim and become unavailable while the host request runs. Fulfillment and rejection clear the pending state (#97).

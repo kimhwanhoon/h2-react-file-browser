@@ -35,9 +35,15 @@ function App(){
  return <FileBrowser files={entries} datasetKey={n} lazyFolders={{canLoad:()=>true,load:(folder,signal)=>new Promise((resolve,reject)=>window.calls.push({signal,resolve,reject})),onLoaded:(folder,children)=>{window.loaded++;set(old=>[...old,...children])}}}/>
 }root.render(<App/>);window.child=files[3];`,
   async (page, root, button) => {
+    const count = root.locator("main .folder-card small");
+    // An unloaded lazy folder has an unknown count, not an empty one.
+    assert.equal((await count.textContent()).trim(), "");
     await button("Expand Photos").click();
     await root.locator("aside").getByText("Loading files…").waitFor();
-    await button("Photos").click();
+    const card = root
+      .locator("main")
+      .getByRole("button", { name: "Photos", exact: true });
+    await card.click();
     await root.locator("main .folder-feedback").waitFor();
     assert.equal(await page.evaluate(() => window.calls.length), 1);
     await page.evaluate(() => window.calls[0].reject());
@@ -51,13 +57,15 @@ function App(){
     await page.waitForFunction(() => window.calls[2].signal.aborted);
     await page.evaluate(() => window.calls[2].resolve([]));
     assert.equal(await page.evaluate(() => window.loaded), 1);
-    await button("Photos").click();
+    await card.click();
     await page.waitForFunction(() => window.calls.length === 4);
     await page.evaluate(() => window.calls[3].resolve([]));
     await root
       .locator("main .folder-feedback")
       .filter({ hasText: "No files to display" })
       .waitFor();
+    await button("Back").click();
+    await count.filter({ hasText: "0 files" }).waitFor();
   },
 );
 await scenario(
