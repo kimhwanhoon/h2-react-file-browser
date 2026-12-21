@@ -104,7 +104,47 @@ async function next() {
         .getByText("Notes.txt", { exact: true })
         .click();
       await page.getByText("A local example", { exact: true }).waitFor();
+      await page.goto(url + "/attachment-form");
+      await page.getByRole("button", { name: "Save article" }).click();
+      await page
+        .getByRole("alert")
+        .getByText("Select at least one image.")
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("textbox", { name: "Search files" })
+          .evaluate((el) => el === document.activeElement),
+        true,
+      );
+      await page.locator('[data-entry="cover"] .card').click();
+      await page.getByRole("button", { name: "Select", exact: true }).click();
+      await page.getByText("Changes pending", { exact: true }).waitFor();
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "Select at least one image." })
+        .waitFor({ state: "detached" });
+      assert.equal(
+        await page.getByText("Saved IDs: cover", { exact: true }).count(),
+        0,
+      );
+      await page.locator('[data-entry="banner"] .card').click();
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      await page.getByRole("button", { name: "Save article" }).click();
+      await page.getByText("Saved IDs: cover", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Reset attachments" }).click();
+      await page
+        .getByText("No confirmed attachments", { exact: true })
+        .waitFor();
+      await page.getByText("No changes", { exact: true }).waitFor();
+      assert.equal(await page.locator(".check[aria-checked=true]").count(), 0);
+      assert.equal(
+        await page.locator('[data-entry="notes"] .check').isDisabled(),
+        true,
+      );
       assert.deepEqual(errors, []);
+      console.log(
+        "React Hook Form picker validation, focus, cancellation, submission and reset passed",
+      );
       console.log(
         "Independent Next.js production build, SSR CSS, hydration, navigation and preview passed",
         version,

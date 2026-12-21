@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Entry } from "h2-react-file-browser";
 import { BrowserPanel } from "./panel";
 
@@ -18,6 +19,9 @@ export default function Page() {
   return (
     <>
       <h1>Project files</h1>
+      <p>
+        <Link href="/attachment-form">Attachment form example</Link>
+      </p>
       <BrowserPanel entries={entries} />
     </>
   );
