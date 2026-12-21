@@ -77,6 +77,7 @@ import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
 import type { HoverPreviewOptions } from "./useHoverPreview";
+import type { GestureOptions } from "./gestures";
 import type { DetailsPanelOptions } from "./DetailsPanel";
 import { viewPresets, type ViewPreset } from "./viewPresets";
 import type { MotionEffectProps } from "./motionEffects";
@@ -168,6 +169,7 @@ export interface FileBrowserProps extends ProgressProps {
   skeleton?: boolean;
   detailsPanel?: boolean | DetailsPanelOptions;
   hoverPreview?: boolean | HoverPreviewOptions;
+  gestures?: boolean | GestureOptions;
   onRetry?: () => void;
   toolbar?: ActionGroup<ToolbarAction>;
   itemMenu?: ItemMenuOptions;
@@ -279,6 +281,7 @@ export function useFileBrowser({
   skeleton,
   detailsPanel,
   hoverPreview,
+  gestures,
   onRetry,
   toolbar,
   itemMenu,
@@ -1503,6 +1506,11 @@ export function useFileBrowser({
     skeleton,
     detailsPanel,
     hoverPreview,
+    gestures: {
+      swipe: gestures !== false && (typeof gestures !== "object" || gestures.swipe !== false),
+      longPress: gestures === true || (typeof gestures === "object" && gestures.longPress === true),
+      pinch: gestures === true || (typeof gestures === "object" && gestures.pinch === true),
+    },
     onRetry,
     toolbar,
     itemMenu,

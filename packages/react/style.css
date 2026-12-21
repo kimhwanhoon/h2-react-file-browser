@@ -3069,3 +3069,13 @@
 .h2fb[data-view-preset="gallery"] .card .cover { border-radius: max(10px, var(--radius, 10px)); }
 .h2fb[data-view-preset="workspace"] .library .row { font-variant-numeric: tabular-nums; }
 .h2fb[data-view-preset="columns"] .pane h4 { border-bottom: 1px solid var(--line); }
+
+.h2fb main[data-long-press] [data-entry] :is(.card, .folder-card, .row-name, .branch-name) {
+  -webkit-touch-callout: none;
+}
+.h2fb .stage[data-pinch] { overflow: hidden; }
+.h2fb .stage[data-pinch] > img {
+  touch-action: pan-y;
+  scale: var(--preview-zoom, 1);
+}
+.h2fb .stage[data-pinch] > .icon { position: relative; z-index: 1; }

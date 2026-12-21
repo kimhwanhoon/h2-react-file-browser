@@ -60,3 +60,4 @@ export type { Entry, PreviewKind, Sort } from "@h2-internal/core";
 export type { DetailsPanelOptions } from "./DetailsPanel";
 export type { HoverPreviewOptions } from "./useHoverPreview";
 export { viewPresets, type ViewPreset } from "./viewPresets";
+export type { GestureOptions } from "./gestures";

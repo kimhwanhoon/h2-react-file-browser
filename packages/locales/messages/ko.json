@@ -138,6 +138,8 @@
   "shrink": "축소",
   "expand": "확대",
   "details": "파일 정보",
+  "zoomImage": "이미지 확대",
+  "resetZoom": "이미지 확대 초기화",
   "prev": "이전 파일",
   "unsupported": "이 파일 형식은 미리보기를 지원하지 않습니다.",
   "download": "다운로드",

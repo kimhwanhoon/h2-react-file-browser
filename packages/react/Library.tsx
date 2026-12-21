@@ -1,3 +1,4 @@
+import { useLongPress } from "./gestures";
 import { useHoverPreview } from "./useHoverPreview";
 import { useId, useRef, useState } from "react";
 import { DetailsPanel } from "./DetailsPanel";
@@ -46,6 +47,8 @@ export function Library() {
     pagination,
     detailsPanel,
     hoverPreview,
+    gestures,
+    disabled,
     lazyFolders,
     lazy,
     number,
@@ -83,6 +86,7 @@ export function Library() {
     folder &&
     lazyFolders?.canLoad(folder) &&
     lazy.states.get(folder.id) !== "ready";
+  const press = useLongPress(gestures.longPress && !disabled && !picker);
   const hover = useHoverPreview(hoverPreview);
   const marquee = useMarquee(selected, setSelected, files);
   const options = typeof detailsPanel === "object" ? detailsPanel : undefined;
@@ -98,7 +102,25 @@ export function Library() {
   return (
     <div className="library">
       {controls.sidebar && <Sidebar />}
-      <main ref={scrolling} {...marquee.handlers} {...hover.handlers}>
+      <main
+        ref={scrolling}
+        {...marquee.handlers}
+        {...hover.handlers}
+        data-long-press={(gestures.longPress && !picker) || undefined}
+        onPointerDownCapture={(e) => {
+          press.start(e);
+          hover.handlers.onPointerDownCapture?.();
+        }}
+        onPointerMoveCapture={press.move}
+        onPointerUpCapture={press.cancel}
+        onPointerCancelCapture={press.cancel}
+        onScrollCapture={() => {
+          press.cancel();
+          hover.handlers.onScrollCapture?.();
+        }}
+        onContextMenuCapture={press.contextMenu}
+        onClickCapture={press.click}
+      >
         {marquee.overlay}
         <div className="heading">
           <div className="path">

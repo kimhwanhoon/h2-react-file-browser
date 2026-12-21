@@ -147,6 +147,8 @@
   "shrink": "Quitter la vue agrandie",
   "expand": "Agrandir",
   "details": "Détails du fichier",
+  "zoomImage": "Agrandir l’image",
+  "resetZoom": "Réinitialiser le zoom de l’image",
   "prev": "Fichier précédent",
   "unsupported": "Aperçu indisponible pour ce type de fichier.",
   "download": "Télécharger",

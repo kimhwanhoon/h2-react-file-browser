@@ -138,6 +138,8 @@
   "shrink": "拡大表示を終了",
   "expand": "拡大",
   "details": "ファイルの詳細",
+  "zoomImage": "画像を拡大",
+  "resetZoom": "画像の拡大をリセット",
   "prev": "前のファイル",
   "unsupported": "この種類のファイルはプレビューできません。",
   "download": "ダウンロード",

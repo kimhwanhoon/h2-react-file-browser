@@ -1,3 +1,6 @@
+import { usePreviewGestures } from "./gestures";
+import { previewKind } from "@h2-internal/core";
+import type { CSSProperties } from "react";
 import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { useState, useRef, useEffect } from "react";
@@ -9,6 +12,8 @@ import {
   X,
   Ellipsis,
   Download,
+  ZoomIn,
+  ZoomOut,
   FileText,
   ArrowLeft,
   PanelRight,
@@ -24,6 +29,7 @@ import { Icon, Dot, Thumb } from "./shared";
 export function Lightbox() {
   const {
     rtl,
+    gestures,
     t,
     bytes,
     stamp,
@@ -56,7 +62,14 @@ export function Lightbox() {
   const [swatches, setSwatches] = useState<{ id: string; colors: string[] }>();
   const colors = swatches && swatches.id === item?.id ? swatches.colors : [];
   const strip = useRef<HTMLDivElement>(null);
-  const touch = useRef(0);
+  const pinch = gestures.pinch && !!item && previewKind(item) === "image";
+  const { scale, magnify, handlers } = usePreviewGestures({
+    id: item?.id,
+    rtl,
+    swipe: gestures.swipe,
+    pinch,
+    step,
+  });
   useEffect(() => {
     strip.current
       ?.querySelector("[aria-pressed=true]")
@@ -102,6 +115,13 @@ export function Lightbox() {
             {number(num)} / {number(files.length)}
           </span>
           <div className="spacer" />
+          {pinch && (
+            <Icon
+              icon={scale > 1 ? ZoomOut : ZoomIn}
+              label={t(scale > 1 ? "resetZoom" : "zoomImage")}
+              onClick={() => magnify(scale > 1 ? 1 : 2)}
+            />
+          )}
           <Icon
             icon={wide ? Minimize2 : Maximize2}
             label={wide ? t("shrink") : t("expand")}
@@ -118,19 +138,9 @@ export function Lightbox() {
         </div>
         <div
           className="stage"
-          onTouchStart={(e) => {
-            touch.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={(e) => {
-            if (
-              e.target instanceof Element &&
-              e.target.closest("video,audio,object,pre")
-            )
-              return;
-            const delta =
-              (rtl ? -1 : 1) * (touch.current - e.changedTouches[0].clientX);
-            if (Math.abs(delta) > 60) step(Math.sign(delta));
-          }}
+          data-pinch={pinch || undefined}
+          style={{ "--preview-zoom": scale } as CSSProperties}
+          {...handlers}
         >
           <Icon icon={ChevronLeft} label={t("prev")} onClick={() => step(-1)} />
           <Preview

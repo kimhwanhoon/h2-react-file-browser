@@ -141,6 +141,8 @@
   "shrink": "Exit expanded view",
   "expand": "Expand",
   "details": "File details",
+  "zoomImage": "Zoom image",
+  "resetZoom": "Reset image zoom",
   "prev": "Previous file",
   "unsupported": "Preview unavailable for this file type.",
   "download": "Download",

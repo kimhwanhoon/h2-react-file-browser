@@ -147,6 +147,8 @@
   "shrink": "Salir de la vista ampliada",
   "expand": "Ampliar",
   "details": "Detalles del archivo",
+  "zoomImage": "Ampliar imagen",
+  "resetZoom": "Restablecer el zoom de la imagen",
   "prev": "Archivo anterior",
   "unsupported": "No hay vista previa para este tipo de archivo.",
   "download": "Descargar",

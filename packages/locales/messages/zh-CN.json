@@ -138,6 +138,8 @@
   "shrink": "退出扩展视图",
   "expand": "展开",
   "details": "文件详情",
+  "zoomImage": "放大图片",
+  "resetZoom": "重置图片缩放",
   "prev": "上一个文件",
   "unsupported": "无法预览此类型的文件。",
   "download": "下载",
