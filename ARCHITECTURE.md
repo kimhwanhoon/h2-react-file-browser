@@ -60,7 +60,7 @@ export function Gallery() {
 | `onFileAction` | Receives one typed proposed action per effective command, followed by `onFilesChange` with the same snapshot. No events for no-ops, blocked transfers or staging the clipboard. |
 | `onFilesChange` | Receives a proposed snapshot in controlled mode. Accept by passing it back through `files` or decline by keeping the current array. In standalone mode it reports each applied mutation, undo or redo. This synchronous notification has no server persistence or conflict handling. |
 | `defaultAppearance` | Initial `{ theme, reduceMotion }`. Both fields are optional. Theme defaults to `system` and follows device changes. Choose `light` or `dark` to override. Device motion reduction always applies. |
-| `onAppearanceChange` | Receives the user preferences when changed. The playground persists them under `h2fb.appearance` when storage is available. Embedded instances keep their own settings. |
+| `appearance`, `defaultAppearance`, `onAppearanceChange` | Control the color scheme and reduced motion from the host or provide initial defaults. The change callback reports proposed settings. Instance preferences store local appearance only. |
 | `fileIcon` | Receives an entry and returns a decorative React node for the file thumbnail. Return null or undefined to retain the built-in thumbnail. |
 | `renderers` | Optional React components keyed by `image`, `pdf`, `video`, `audio` or `code`. Each receives `{ item, onError }` and unmounts on file changes. |
 | `toolbar`, `itemMenu` | Each accepts a typed `hidden` list and an `actions(context)` factory. The library toolbar receives selected IDs. The menu receives the active group or just its target. Hiding a button affects that surface only. |

@@ -4,6 +4,7 @@
 
 - Let individual host toolbar and item menu actions opt into read-only browsers (#93).
 - Add confirmed permanent deletion for file sources without a Trash location, including a distinct controlled delete proposal (#94).
+- Let the host control light mode, dark mode and reduced motion without remounting the panel (#95).
 
 ## 2.0.0
 

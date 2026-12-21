@@ -169,6 +169,10 @@ The [independent Next.js example](https://github.com/kimhwanhoon/h2-react-file-b
 
 React 19 remains required. An isolated React 18.3.1 host rendered the basic UI but could not attach the public imperative ref or apply the panel's native `inert` behavior. See [React 19's ref-as-prop contract](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop).
 
+### Follow the host theme
+
+Pass `appearance={{ theme: hostTheme, reduceMotion: false }}` to follow the host theme without remounting the browser. Use `onAppearanceChange` to apply changes from Settings to the host. A controlled appearance without a change handler disables its Settings controls. Use `theme` or the stylesheet tokens to customize the palette independently.
+
 ### Host-managed deletion
 
 Set `deleteMode="permanent"` for a file source that removes entries directly. The menu, selection bar and Delete shortcut open a confirmation, and the Trash location is hidden. Existing applications use `deleteMode="trash"` by default. Use `deleteMode="disabled"` to hide both deletion flows.

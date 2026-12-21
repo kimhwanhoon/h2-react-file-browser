@@ -405,3 +405,42 @@ if (!only || only === "permanentDelete")
         .waitFor();
     },
   );
+
+if (!only || only === "hostAppearance")
+  await scenario(
+    "host appearance follows theme changes without remounting or accepting uncommitted settings",
+    `import {flushSync} from "react-dom";
+function Host() {
+ const [appearance,setAppearance]=useState({theme:"light",reduceMotion:false});
+ const [editable,setEditable]=useState(true);
+ window.useDark=()=>flushSync(()=>setAppearance({theme:"dark",reduceMotion:false}));
+ window.acceptAppearance=()=>flushSync(()=>setAppearance(window.requestedAppearance));
+ window.lockAppearance=()=>flushSync(()=>setEditable(false));
+ return <FileBrowser files={files} height={480} settings={{items:["theme","reduceMotion"]}} appearance={appearance}
+   onAppearanceChange={editable?value=>{window.requestedAppearance=value}:undefined}/>;
+}
+root.render(<Host/>);`,
+    async (page, root, button) => {
+      const selected = root.getByRole("checkbox", { name: "Select Alpha.txt" });
+      await selected.click();
+      assert.equal(await root.getAttribute("data-theme"), "light");
+      await page.evaluate(() => window.useDark());
+      assert.equal(await root.getAttribute("data-theme"), "dark");
+      assert.equal(await selected.getAttribute("aria-checked"), "true");
+      await button("Settings").click();
+      await button("Light").click();
+      assert.equal(await root.getAttribute("data-theme"), "dark");
+      assert.deepEqual(await page.evaluate(() => window.requestedAppearance), {
+        theme: "light",
+        reduceMotion: false,
+      });
+      await page.evaluate(() => window.acceptAppearance());
+      assert.equal(await root.getAttribute("data-theme"), "light");
+      await page.evaluate(() => window.lockAppearance());
+      assert.equal(await button("Dark").isEnabled(), false);
+      assert.equal(
+        await root.getByRole("checkbox", { name: "Reduce motion" }).isEnabled(),
+        false,
+      );
+    },
+  );

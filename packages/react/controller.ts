@@ -198,6 +198,7 @@ export interface FileBrowserProps extends ProgressProps {
   itemMenu?: ItemMenuOptions;
   settings?: false | SettingsOptions;
   preferences?: Preferences;
+  appearance?: Appearance;
   defaultAppearance?: Partial<Appearance>;
   onAppearanceChange?: (appearance: Appearance) => void;
   fileIcon?: (item: Entry) => React.ReactNode;
@@ -331,6 +332,7 @@ export function useFileBrowser(
     experimentalPlugins,
     itemMenu,
     preferences,
+    appearance: controlledAppearance,
     defaultAppearance,
     onAppearanceChange,
     renderFileCard,
@@ -376,14 +378,16 @@ export function useFileBrowser(
     theme: defaultAppearance?.theme ?? "system",
     reduceMotion: defaultAppearance?.reduceMotion ?? false,
   };
-  const [appearance, setAppearance] = useState<Appearance>({
-    theme: saved.theme ?? defaults.theme,
-    reduceMotion: saved.reduceMotion ?? defaults.reduceMotion,
-  });
-  function changeAppearance(next: Appearance) {
-    setAppearance(next);
-    onAppearanceChange?.(next);
-  }
+  const [appearance, changeAppearance] = useBoundValue(
+    controlledAppearance,
+    {
+      theme: saved.theme ?? defaults.theme,
+      reduceMotion: saved.reduceMotion ?? defaults.reduceMotion,
+    },
+    onAppearanceChange,
+  );
+  const canChangeAppearance =
+    controlledAppearance === undefined || !!onAppearanceChange;
   const container = useRef<HTMLDivElement>(null);
   const [localLanguage, setLanguage] = useState(
     saved.locale &&
@@ -505,8 +509,9 @@ export function useFileBrowser(
   );
   const clearPreferences = useSavePreferences(preferences, {
     style: editor.persisted,
-    theme: appearance.theme,
-    reduceMotion: appearance.reduceMotion,
+    theme: controlledAppearance === undefined ? appearance.theme : undefined,
+    reduceMotion:
+      controlledAppearance === undefined ? appearance.reduceMotion : undefined,
     locale: locale === undefined ? localLanguage : undefined,
     sort: hostSort === undefined ? ordering : undefined,
     view: view === undefined ? layout : undefined,
@@ -520,7 +525,7 @@ export function useFileBrowser(
     editor.reset();
     if (searchOptions?.value === undefined)
       changeSearches(readSavedSearches(searchOptions?.defaultValue));
-    changeAppearance({ ...defaults });
+    if (controlledAppearance === undefined) changeAppearance({ ...defaults });
     if (locale === undefined && localLanguage !== "en") changeLanguage("en");
     if (hostSort === undefined) setSort(0);
     if (view === undefined) setLayout(initialView);
@@ -1681,6 +1686,7 @@ export function useFileBrowser(
     settings: settings || undefined,
     settingsTitle: settings ? t("settings") : t("appearance"),
     appearance,
+    canChangeAppearance,
     changeAppearance,
     renderFileCard,
     renderFolderCard,
