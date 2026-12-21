@@ -556,3 +556,25 @@ root.render(<Host/>);`,
       ]);
     },
   );
+
+if (!only || only === "hydration")
+  await scenario(
+    "system theme hydrates server markup without a mismatch",
+    `import {renderToString} from "react-dom/server";
+import {hydrateRoot} from "react-dom/client";
+root.render(<div className="h2fb"/>);
+const app=<FileBrowser initialFiles={files} height={400}/>;
+const host=document.createElement("div");host.id="ssr";document.body.append(host);
+window.serve=()=>{host.innerHTML=renderToString(app);};
+window.hydrate=()=>hydrateRoot(host,app,{onRecoverableError:e=>window.recoverable=String(e)});`,
+    async (page) => {
+      // A server cannot read the visitor's color scheme.
+      await page.evaluate(() => window.serve());
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.evaluate(() => window.hydrate());
+      await page.waitForFunction(
+        () => document.querySelector("#ssr > .h2fb")?.dataset.theme === "dark",
+      );
+      assert.equal(await page.evaluate(() => window.recoverable), undefined);
+    },
+  );

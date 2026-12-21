@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { Keyboard, Monitor, Moon, Sun, ArrowRight } from "./icons";
 import { ThemeControls } from "./ThemeControls";
 import type { ThemeEditorOptions } from "./themeEditor";
@@ -6,17 +6,20 @@ import { useDrive } from "./controller";
 import { resolveAppearance, type Appearance } from "./appearance";
 
 function useMedia(query: string) {
-  const [matches, setMatches] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  const subscribe = useCallback(
+    (sync: () => void) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", sync);
+      return () => media.removeEventListener("change", sync);
+    },
+    [query],
   );
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const sync = () => setMatches(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, [query]);
-  return matches;
+  // The server snapshot keeps hydration consistent; React then re-renders with the client value.
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 export function useAppearance(settings: Appearance) {
   return resolveAppearance(
