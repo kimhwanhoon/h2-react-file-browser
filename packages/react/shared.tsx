@@ -191,6 +191,7 @@ export function FolderCard({
     entryProps,
     activate,
     renderFolderCard,
+    isDeletePending,
     counts,
     dirs,
     open,
@@ -202,6 +203,7 @@ export function FolderCard({
   } = useDrive();
   const count = counts.get(item.id) ?? 0;
   const target = desk && selected.length > 0;
+  const pending = isDeletePending(item);
   return (
     <div
       className={
@@ -211,12 +213,17 @@ export function FolderCard({
       role={index === undefined ? undefined : "listitem"}
       aria-posinset={index === undefined ? undefined : index + 1}
       aria-setsize={index === undefined ? undefined : dirs.length}
-      {...(desk ? {} : entryProps(item))}
+      {...(desk
+        ? {
+            "data-delete-pending": pending || undefined,
+            "aria-busy": pending || undefined,
+          }
+        : entryProps(item))}
       {...(item.deleted ? {} : destination(item.id))}
     >
       <button
         type="button"
-        disabled={target && !canBatch(selected, "move")}
+        disabled={pending || (target && !canBatch(selected, "move"))}
         aria-label={!desk && renderFolderCard ? item.name : undefined}
         onClick={(e) =>
           desk
@@ -256,6 +263,7 @@ export function FolderCard({
         <Icon
           label={t("itemMenu", { name: item.name })}
           icon={Ellipsis}
+          disabled={pending}
           onClick={() => show({ type: "actions", item })}
         />
       )}
@@ -279,10 +287,11 @@ export function Select({ item }: { item: Entry }) {
   );
 }
 export function More({ item }: { item: Entry }) {
-  const { t, show } = useDrive();
+  const { t, show, isDeletePending } = useDrive();
   return (
     <Icon
       icon={Ellipsis}
+      disabled={isDeletePending(item)}
       label={t("itemMenu", { name: item.name })}
       onClick={() => show({ type: "actions", item })}
     />
@@ -299,6 +308,7 @@ export function Rows() {
     setSelected,
     activate,
     entryProps,
+    isDeletePending,
     list,
     choices: selectable,
     limit,
@@ -389,6 +399,7 @@ export function Rows() {
                     key={col.key}
                     style={col.style}
                     className="row-name"
+                    disabled={isDeletePending(item)}
                     aria-label={item.name}
                     onClick={(e) => activate(item, e)}
                   >
@@ -406,6 +417,7 @@ export function Rows() {
                 <button
                   type="button"
                   className="row-name"
+                  disabled={isDeletePending(item)}
                   onClick={(e) => activate(item, e)}
                 >
                   <Thumb item={item} />

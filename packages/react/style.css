@@ -1370,6 +1370,9 @@
   }
   [data-pointer] .popup { padding: 12px; }
   [data-pointer] .menu button { padding-block: 8px; }
+  [data-delete-pending] {
+    opacity: .64;
+  }
   .menu .danger,
   [role="alert"] {
     color: var(--danger, #b81d39);
@@ -2802,7 +2805,7 @@
   .picker-footer button:disabled { opacity:.45; cursor:not-allowed; }
   .check { opacity:1; }
   .check:disabled { opacity:.25; cursor:not-allowed; }
-  [data-entry]:has(> .check:disabled) :is(.card,.row-name) { opacity:.5; cursor:not-allowed; }
+  [data-entry]:not([data-delete-pending]):has(> .check:disabled) :is(.card,.row-name) { opacity:.5; cursor:not-allowed; }
   .toast { bottom:76px; }
 }
 

@@ -211,7 +211,8 @@ export interface FileBrowserProps extends ProgressProps {
   onLocaleChange?: (language: string) => void;
   translations?: Catalogs;
   onFileOpen?: (item: Entry) => void;
-  onFileAction?: (action: FileAction) => void;
+  /** For controlled permanent deletes, return the host request to track it until it settles. */
+  onFileAction?: (action: FileAction) => unknown;
   onFilesChange?: (items: readonly Entry[]) => void;
   previewHistory?: boolean;
   shortcuts?: Shortcuts;
@@ -442,7 +443,15 @@ export function useFileBrowser(
         : normalizeTree(controlledFiles),
     [controlledFiles, localItems],
   );
-  const { allowed, canBatch, canRestoreSnapshot } = useMemo(
+  const deletingIds = useRef(new Set<string>());
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const {
+    allowed,
+    canBatch: permittedBatch,
+    canRestoreSnapshot,
+  } = useMemo(
     () => permissionChecks(items, getPermissions),
     [items, getPermissions],
   );
@@ -583,6 +592,35 @@ export function useFileBrowser(
     [items],
   );
   const get = (id: string) => itemIndex.get(id);
+  function isDeletePending(item: Entry) {
+    return (
+      pendingDeleteIds.size > 0 &&
+      (pendingDeleteIds.has(item.id) ||
+        tree
+          .path(item.parent)
+          .some((folder) => pendingDeleteIds.has(folder.id)))
+    );
+  }
+  const pendingParents = new Set<string>();
+  for (const id of pendingDeleteIds) {
+    const item = get(id);
+    if (item)
+      for (const folder of tree.path(item.parent))
+        pendingParents.add(folder.id);
+  }
+  function canBatch(
+    ids: readonly string[],
+    action: "move" | "copy" | "delete",
+  ) {
+    if (!pendingDeleteIds.size) return permittedBatch(ids, action);
+    return (
+      ids.every((id) => {
+        const item = get(id);
+        return !pendingParents.has(id) && (!item || !isDeletePending(item));
+      }) && permittedBatch(ids, action)
+    );
+  }
+
   const filters = filterOptions === true ? {} : filterOptions;
   const [values, changeFilters] = useBoundValue<FileFilters>(
     controlledFilter,
@@ -651,19 +689,21 @@ export function useFileBrowser(
     : Infinity;
   function eligible(item: Entry) {
     return (
-      !picker ||
-      (!item.deleted &&
-        (item.folder
-          ? selectionMode !== "file"
-          : selectionMode !== "folder" &&
-            accepts(
-              item.name,
-              item.mime ?? (item.image ? "image/unknown" : undefined),
-              accept,
-            )))
+      !isDeletePending(item) &&
+      (!picker ||
+        (!item.deleted &&
+          (item.folder
+            ? selectionMode !== "file"
+            : selectionMode !== "folder" &&
+              accepts(
+                item.name,
+                item.mime ?? (item.image ? "image/unknown" : undefined),
+                accept,
+              ))))
     );
   }
-  const choices = picker ? selectable.filter(eligible) : selectable;
+  const choices =
+    picker || pendingDeleteIds.size ? selectable.filter(eligible) : selectable;
   const acrossLocations = selectionScope === "dataset";
   const datasetEntries = useMemo(() => {
     const byId = new Map<string, Entry>();
@@ -713,11 +753,17 @@ export function useFileBrowser(
   }
   function setSelected(value: React.SetStateAction<string[]>) {
     const requested = typeof value === "function" ? value(selected) : value;
+    const availableIds = pendingDeleteIds.size
+      ? requested.filter((id) => {
+          const item = get(id);
+          return !pendingDeleteIds.has(id) && (!item || !isDeletePending(item));
+        })
+      : requested;
     const valid = acrossLocations
-      ? [...new Set(requested)].filter((id) => selectionEntry(id))
+      ? [...new Set(availableIds)].filter((id) => selectionEntry(id))
       : picker
-        ? requested.filter((id) => picked.has(id))
-        : requested;
+        ? availableIds.filter((id) => picked.has(id))
+        : availableIds;
     const next = valid.slice(0, limit);
     if (
       next.length === rawSelection.length &&
@@ -872,6 +918,8 @@ export function useFileBrowser(
     setVisitId((value) => value + 1);
   }
   function go(next: string, retain = false) {
+    const target = get(next);
+    if (target && isDeletePending(target)) return;
     side.onNavigate?.(next);
     setDrawer(false);
     if (next === place && !query) {
@@ -912,7 +960,7 @@ export function useFileBrowser(
     if (hadFocus.current && document.activeElement === document.body)
       container.current?.focus({ preventScroll: true });
     hadFocus.current = false;
-  }, [items]);
+  }, [items, pendingDeleteIds]);
   function report(next: readonly Entry[], details: ActionDetails) {
     if (onFileAction) onFileAction(describeAction(items, next, details));
     onFilesChange?.(next);
@@ -1121,10 +1169,57 @@ export function useFileBrowser(
       return;
     }
     const next = deleteEntries(items, ids);
-    commit(next, t("permanentlyDeleted"), {
-      type: "delete",
-      requestedIds: ids,
-    });
+    const details = { type: "delete", requestedIds: ids } as const;
+    if (controlled && onFileAction) {
+      const action = describeAction(items, next, details);
+      if (
+        !action.ids.length ||
+        action.ids.some((id) => deletingIds.current.has(id))
+      ) {
+        show(null);
+        return;
+      }
+
+      const affected = new Set(action.ids);
+      for (const id of affected) deletingIds.current.add(id);
+      function release() {
+        for (const id of affected) deletingIds.current.delete(id);
+      }
+
+      hadFocus.current = !!container.current?.contains(document.activeElement);
+      show(null);
+      let result: unknown;
+      try {
+        result = onFileAction(action);
+      } catch {
+        release();
+        notify(t("deleteFailed"));
+        return;
+      }
+      if (
+        result !== null &&
+        (typeof result === "object" || typeof result === "function") &&
+        "then" in result &&
+        typeof result.then === "function"
+      ) {
+        setPendingDeleteIds(new Set(deletingIds.current));
+        if (selected.some((id) => affected.has(id)))
+          setSelected(selected.filter((id) => !affected.has(id)));
+        const settle = () => {
+          release();
+          setPendingDeleteIds(new Set(deletingIds.current));
+        };
+        void Promise.resolve(result).then(settle, () => {
+          settle();
+          notify(t("deleteFailed"));
+        });
+      } else {
+        release();
+      }
+      onFilesChange?.(next);
+      return;
+    }
+    commit(next, t("permanentlyDeleted"), details);
     if (!controlled && get(place) && !next.some((item) => item.id === place))
       go("root");
   }
@@ -1232,6 +1327,8 @@ export function useFileBrowser(
     setFocus(added[0].id);
   }
   function toggle(id: string, shift: boolean, additive: boolean) {
+    const entry = get(id);
+    if (entry && isDeletePending(entry)) return;
     if (picker) {
       if (!selectionEntry(id)) return;
       if (!multiple) {
@@ -1277,6 +1374,18 @@ export function useFileBrowser(
     else open(item);
   }
   function entryProps(item: Entry) {
+    if (isDeletePending(item)) {
+      return {
+        "data-entry": item.id,
+        "data-delete-pending": true,
+        "aria-busy": true,
+        "aria-disabled": true,
+        onClickCapture: (e: React.SyntheticEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+        },
+      };
+    }
     function actions(e: React.SyntheticEvent) {
       e.preventDefault();
       e.stopPropagation();
@@ -1322,6 +1431,7 @@ export function useFileBrowser(
     };
   }
   function open(item: Entry) {
+    if (isDeletePending(item)) return;
     if (item.folder) {
       if (item.deleted) {
         show({ type: "actions", item });
@@ -1407,7 +1517,8 @@ export function useFileBrowser(
     };
   }
   function destination(id: string) {
-    if (!canEdit) return {};
+    const target = get(id);
+    if (!canEdit || (target && isDeletePending(target))) return {};
     return {
       onDragOver: (e: DragEvent<HTMLElement>) => {
         if (
@@ -1481,7 +1592,8 @@ export function useFileBrowser(
       const targetId =
         e.target.closest<HTMLElement>("[data-entry]")?.dataset.entry ??
         selected.at(-1);
-      const item = targetId ? get(targetId) : undefined;
+      const entry = targetId ? get(targetId) : undefined;
+      const item = entry && !isDeletePending(entry) ? entry : undefined;
       if (shortcut === "commands") {
         e.preventDefault();
         show({ type: "commands", item });
@@ -1593,7 +1705,7 @@ export function useFileBrowser(
     },
     openPreview(id) {
       const item = previews.find((x) => x.id === id);
-      if (!ready || !item) return false;
+      if (!ready || !item || isDeletePending(item)) return false;
       open(item);
       return true;
     },
@@ -1776,6 +1888,8 @@ export function useFileBrowser(
     move,
     stage,
     deletionMode,
+    pendingDeleteCount: pendingDeleteIds.size,
+    isDeletePending,
     canRemove,
     requestRemoval,
     confirmDeletion,

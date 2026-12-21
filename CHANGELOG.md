@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+
+- Track asynchronous permanent deletions in controlled browsers. Only affected entries dim and become unavailable while the host request runs. Fulfillment and rejection clear the pending state (#97).
+
 ## 2.1.0
 
 - Let individual host toolbar and item menu actions opt into read-only browsers (#93).

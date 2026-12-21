@@ -218,7 +218,8 @@ function ColumnBranch({
   onHighlight: (id: string) => void;
   ref: Ref<BranchHandle>;
 }) {
-  const { rtl, selected, entryProps, activate, destination } = useDrive();
+  const { rtl, selected, entryProps, activate, destination, isDeletePending } =
+    useDrive();
   const window = useFixedWindow(rows.length, 42, ".branch");
   const { start, end } = window.range;
   const empty = useRef<HTMLDivElement>(null);
@@ -306,6 +307,7 @@ function ColumnBranch({
             <button
               type="button"
               className="branch-name"
+              disabled={isDeletePending(item)}
               aria-current={item.id === next ? "location" : undefined}
               title={item.name}
               onClick={(e) => {

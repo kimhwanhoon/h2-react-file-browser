@@ -46,6 +46,7 @@ function BrowserInstance(props: FileBrowserProps) {
     disabled,
     mode,
     selected,
+    pendingDeleteCount,
     wide,
     container,
     modal,
@@ -205,6 +206,10 @@ function BrowserInstance(props: FileBrowserProps) {
               >
                 {selected.length
                   ? t("selected", { count: selected.length })
+                  : ""}
+                {selected.length > 0 && pendingDeleteCount > 0 ? " " : ""}
+                {pendingDeleteCount > 0
+                  ? t("deletingEntries", { count: pendingDeleteCount })
                   : ""}
               </span>
               {!wide && drive.controls.visible && (
