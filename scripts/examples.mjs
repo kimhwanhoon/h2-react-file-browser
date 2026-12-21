@@ -173,10 +173,28 @@ try {
   await button("파일 작업").click();
   const workflow = page.locator(".workflow-panel .h2fb");
   await button("선택 목록").click();
-  await workflow.getByRole("dialog",{name:"선택 목록"}).getByText("2개 선택").waitFor();
+  await workflow
+    .getByRole("dialog", { name: "선택 목록" })
+    .getByText("2개 선택")
+    .waitFor();
   await page.keyboard.press("Escape");
   await button("폴더 10,000개").click();
   await workflow.locator(".windowed-branch .branch-name").first().waitFor();
+  await button("개발자").click();
+  const developer = page.locator(".developer-panel");
+  await developer
+    .getByRole("textbox", { name: "사용자 검색" })
+    .fill("Highlands");
+  await developer
+    .locator(".developer-custom")
+    .getByRole("button", { name: "Highlands.jpg", exact: true })
+    .click();
+  await developer.getByRole("button", { name: "미리보기 닫기" }).waitFor();
+  await button("선택 보기").click();
+  await developer
+    .locator(".developer-feedback")
+    .getByText("Highlands.jpg")
+    .waitFor();
   const stories = Object.keys(
     JSON.parse(readFileSync(resolve(local, "index.json"))).entries,
   );

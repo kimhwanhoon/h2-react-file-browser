@@ -369,3 +369,26 @@
 }
 
 .workflow-panel { max-width: 1240px; }
+
+.developer-panel { max-width: 1240px; }
+.developer-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: 20px; }
+.developer-grid > section > h3 { margin: 0 0 10px; font-size: 15px; }
+.developer-custom {
+  padding: 18px; border: 1px solid #dfe4ec; border-radius: 12px;
+  background: #fff; height: 510px; display: flex; flex-direction: column; gap: 12px;
+}
+.developer-custom-title, .developer-custom li { display: flex; align-items: center; gap: 10px; }
+.developer-custom-title { justify-content: space-between; }
+.developer-custom-title h3 { margin: 0; }
+.developer-custom input:not([type="checkbox"]) { font: inherit; border: 1px solid #cfd7e6; border-radius: 8px; padding: 8px 10px; }
+.developer-custom button { font: inherit; color: inherit; background: transparent; border: 0; padding: 6px; cursor: pointer; }
+.developer-custom button:disabled { opacity: .48; cursor: default; }
+.developer-custom ul { margin: 0; padding: 0; overflow: auto; list-style: none; }
+.developer-custom li { border-top: 1px solid #edf0f5; min-height: 36px; }
+.developer-custom li > button { text-align: start; flex: 1; }
+.developer-preview { display: grid; gap: 10px; }
+.developer-preview img { width: 100%; max-height: 250px; object-fit: cover; border-radius: 8px; }
+.developer-studio { --h2fb-grid-gap: 12px; --h2fb-pane-padding: 20px; --h2fb-card-radius: 11px; }
+.developer-toolbar .buttons { flex-wrap: wrap; }
+.developer-feedback { margin: 8px 0 0; }
+@media (max-width: 850px) { .developer-grid { grid-template-columns: minmax(0, 1fr); } }
