@@ -9,7 +9,8 @@
     "./core": "./core.ts",
     "./locales": "./locales.ts",
     "./locales/*": "./locale-*.ts",
-    "./logo.svg": "./assets/h2.svg"
+    "./logo.svg": "./assets/h2.svg",
+    "./motion": "./motion.tsx"
   },
   "dependencies": {
     "@h2-internal/core": "*",
@@ -19,8 +20,9 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "react": "19.2.8",
-    "lucide-react": "1.52.0"
+    "lucide-react": "1.52.0",
+    "motion": "15.0.3",
+    "react": "19.2.8"
   },
   "description": "H2 React File Browser for React 19. Browse, preview and organize files with controlled or local state and built-in English and Korean.",
   "license": "MIT",

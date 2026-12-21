@@ -2961,3 +2961,21 @@
   .appearance-dialog:has(.theme-editor) { width:min(440px,94vw); }
   .theme-options button { white-space:normal; overflow-wrap:anywhere; }
 }
+
+.h2fb .motion-image {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  object-fit: cover;
+  transform-origin: top left;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .h2fb[data-h2-motion][data-motion="normal"] :is(dialog[open], aside.shown, .lightbox .info) {
+    animation: h2fb-enter 160ms ease-out;
+  }
+}
+@keyframes h2fb-enter {
+  from { opacity: 0; }
+}

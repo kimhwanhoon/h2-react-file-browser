@@ -76,6 +76,7 @@ import {
 import type { Appearance } from "./appearance";
 import type { ManagerStatus, StatusContent } from "./StatusView";
 import type { ProgressProps } from "./progress";
+import type { MotionEffectProps } from "./motionEffects";
 export interface FileFeatures {
   favorites?: boolean;
   tags?: boolean;
@@ -113,6 +114,8 @@ export interface FolderCardContext {
   count: number;
 }
 export interface FileBrowserProps extends ProgressProps {
+  /** Optional animation effect used by the Motion entry point. */
+  motionEffect?: React.ComponentType<MotionEffectProps>;
   theme?: BrowserTheme | ThemePreset;
   bulkRename?: boolean;
   lazyFolders?: LazyFolders;

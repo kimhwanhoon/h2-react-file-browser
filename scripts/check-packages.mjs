@@ -79,6 +79,7 @@ try {
     entryPoints: {
       ...packsByLocale,
       index: "packages/react/index.ts",
+      motion: "packages/react/motion.tsx",
       core: "packages/react/core.ts",
       locales: "packages/react/locales.ts",
     },
@@ -105,7 +106,7 @@ try {
   };
   pkg.types = "./types/react/index.d.ts";
   pkg.main = "./index.js";
-  for (const entry of ["index", "core", "locales"]) {
+  for (const entry of ["index", "core", "locales", "motion"]) {
     pkg.exports[entry === "index" ? "." : "./" + entry] = {
       types: "./types/react/" + entry + ".d.ts",
       import: "./" + entry + ".js",
@@ -154,7 +155,7 @@ try {
   );
   assert(
     contents.every((path) =>
-      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|locales\/[\w-]+|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
+      /^package\/(?:types\/(?:core|locales|react)\/[\w-]+\.d\.ts|types\/locales\/messages\/[\w-]+\.json|LICENSE|README\.md|notices\.txt|package\.json|(?:index|core|locales|motion|locales\/[\w-]+|chunks\/[\w-]+)\.js|style\.css|assets\/(?:h2\.svg|geist-\d+\.woff2|Geist-LICENSE\.txt))$/.test(
         path,
       ),
     ),
@@ -314,6 +315,7 @@ try {
     "h2-react-file-browser/locales",
     "h2-react-file-browser",
     "h2-react-file-browser/style.css",
+    "h2-react-file-browser/motion",
   ]) {
     const css = pkg.endsWith(".css");
     const { outputFiles, metafile } = await build({
@@ -339,6 +341,13 @@ try {
       ),
       "Optional language in default bundle",
     );
+    if (!pkg.endsWith("/motion"))
+      assert(
+        !Object.keys(metafile.inputs).some((path) =>
+          path.includes("/motion.js"),
+        ),
+        "Motion in default bundle",
+      );
     const data = outputFiles[0].contents;
     assert.ok(data.length);
     if (css)

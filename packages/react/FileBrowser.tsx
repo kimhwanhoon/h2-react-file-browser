@@ -89,6 +89,7 @@ function BrowserInstance(props: FileBrowserProps) {
       drive.notify(t("fullscreenFailed"));
     }
   }
+  const MotionEffect = props.motionEffect;
   const compact = props.compact && !(enabled && fullscreen);
   const theme = drive.editor.theme;
   const height = props.height ?? (props.compact ? 420 : undefined);
@@ -104,6 +105,9 @@ function BrowserInstance(props: FileBrowserProps) {
         data-density={theme?.density}
         data-icons={theme?.iconStyle}
         data-radius={theme?.borderRadius !== undefined || undefined}
+        data-h2-motion={
+          MotionEffect && !resolved.reduceMotion ? true : undefined
+        }
         data-motion={resolved.reduceMotion ? "reduced" : "normal"}
         ref={container}
         data-compact={compact || undefined}
@@ -142,6 +146,18 @@ function BrowserInstance(props: FileBrowserProps) {
           });
         }}
       >
+        {MotionEffect && status === "ready" && (
+          <MotionEffect
+            container={container}
+            enabled={!resolved.reduceMotion && !disabled}
+            surface={mode}
+            location={drive.place}
+            parent={drive.folder?.parent}
+            layout={drive.layout}
+            activeId={drive.current?.id}
+            rtl={drive.rtl}
+          />
+        )}
         {status !== "ready" ? (
           <StatusView status={status} />
         ) : (
