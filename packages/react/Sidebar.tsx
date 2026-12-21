@@ -1,6 +1,9 @@
+import { useFixedWindow } from "./useFixedWindow";
+import type { Entry } from "@h2-internal/core";
 import { FolderFeedback } from "./FolderFeedback";
 import {
   useState,
+  useMemo,
   useId,
   useLayoutEffect,
   useRef,
@@ -62,9 +65,12 @@ const links = {
   favorites: ["stars", Star],
   trash: ["trash", Trash2],
 } as const;
-function FolderTree({ parent }: { parent: string }) {
+type FolderRow = { item: Entry; depth: number; feedback?: boolean };
+
+function FolderTree() {
   const {
     lazyFolders,
+    lazy,
     tree,
     place,
     go,
@@ -74,71 +80,138 @@ function FolderTree({ parent }: { parent: string }) {
     side,
     sideCollapsed,
   } = useDrive();
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
-    const ancestor = tree
-      .path(place)
-      .find((x) => x.parent === parent && x.id !== place);
-    if (ancestor)
-      setExpanded((ids) =>
-        ids.includes(ancestor.id) ? ids : [...ids, ancestor.id],
-      );
-  }, [place, parent, tree]);
+    const ancestors = tree.path(place).filter((folder) => folder.id !== place);
+    setExpanded((old) =>
+      ancestors.every((folder) => old.has(folder.id))
+        ? old
+        : new Set([...old, ...ancestors.map((folder) => folder.id)]),
+    );
+  }, [place, tree]);
+  const rows = useMemo(() => {
+    const result: FolderRow[] = [];
+    const stack: FolderRow[] = (tree.children.get("root") ?? [])
+      .map((item) => ({ item, depth: 0 }))
+      .reverse();
+    while (stack.length) {
+      const row = stack.pop()!;
+      result.push(row);
+      if (sideCollapsed || !expanded.has(row.item.id)) continue;
+      const children = tree.children.get(row.item.id) ?? [];
+      for (let i = children.length - 1; i >= 0; i--)
+        stack.push({ item: children[i], depth: row.depth + 1 });
+      const state = lazy.states.get(row.item.id);
+      if (
+        lazyFolders?.canLoad(row.item) &&
+        state !== "ready" &&
+        !(state === "empty" && children.length)
+      )
+        result.push({ item: row.item, depth: row.depth + 1, feedback: true });
+    }
+    return result;
+  }, [tree, expanded, sideCollapsed, lazy.states, lazyFolders]);
+  const window = useFixedWindow(rows.length, 44, ".side-scroll");
   return (
-    <div className="folder-tree">
-      {tree.children.get(parent)?.map((item) => {
-        const open = expanded.includes(item.id);
-        const lazy = lazyFolders?.canLoad(item);
-        const branch = lazy || tree.children.has(item.id);
-        return (
-          <div key={item.id}>
-            <div className="tree-line" {...destination(item.id)}>
-              {branch && !sideCollapsed && (
-                <Icon
-                  icon={ChevronRight}
-                  aria-expanded={open}
-                  label={t(open ? "collapseFolder" : "expandFolder", {
-                    name: item.name,
-                  })}
-                  onClick={() =>
-                    setExpanded(
-                      open
-                        ? expanded.filter((id) => id !== item.id)
-                        : [...expanded, item.id],
-                    )
-                  }
-                />
-              )}
-              <button
-                type="button"
-                className={!side.activeId && place === item.id ? "active" : ""}
-                aria-current={
-                  !side.activeId && place === item.id ? "location" : undefined
-                }
-                aria-label={item.name}
-                title={tree.label(item.id)}
-                onClick={() => go(item.id)}
-              >
-                <Folder
-                  className={
-                    features.colors ? (item.color ?? "blue") : "neutral"
-                  }
-                  fill="currentColor"
-                />
-                <span className="side-label">
-                  <bdi>{item.name}</bdi>
-                </span>
-              </button>
-            </div>
-            {branch && !sideCollapsed && open && (
-              <>
-                {lazy && <FolderFeedback folder={item} />}
-                <FolderTree parent={item.id} />
-              </>
-            )}
-          </div>
+    <div
+      ref={window.ref}
+      className={"folder-tree" + (window.windowed ? " windowed-tree" : "")}
+      style={window.style}
+      onKeyDown={(event) => {
+        if (
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          !(event.target instanceof HTMLElement) ||
+          !event.target.matches(".tree-name")
+        )
+          return;
+        const row = Number(
+          event.target.closest<HTMLElement>("[data-window-index]")?.dataset
+            .windowIndex,
         );
-      })}
+        const direction =
+          event.key === "ArrowDown" || event.key === "Home" ? 1 : -1;
+        const start =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? rows.length - 1
+              : event.key === "ArrowDown" || event.key === "ArrowUp"
+                ? row + direction
+                : undefined;
+        if (start === undefined) return;
+        event.preventDefault();
+        let index = start;
+        while (rows[index]?.feedback) index += direction;
+        window.focus(index, ".tree-name");
+      }}
+    >
+      {rows
+        .slice(window.range.start, window.range.end)
+        .map(({ item, depth, feedback }, index) => {
+          const open = expanded.has(item.id);
+          const branch =
+            lazyFolders?.canLoad(item) || tree.children.has(item.id);
+          return (
+            <div
+              key={item.id + (feedback ? ":loading" : ":folder")}
+              data-window-index={window.range.start + index}
+              className={feedback ? "tree-load" : "tree-line"}
+              style={{ paddingInlineStart: Math.min(depth, 12) * 14 }}
+              {...(feedback ? {} : destination(item.id))}
+            >
+              {feedback ? (
+                <FolderFeedback folder={item} />
+              ) : (
+                <>
+                  {branch && !sideCollapsed && (
+                    <Icon
+                      icon={ChevronRight}
+                      aria-expanded={open}
+                      label={t(open ? "collapseFolder" : "expandFolder", {
+                        name: item.name,
+                      })}
+                      onClick={() =>
+                        setExpanded((old) => {
+                          const next = new Set(old);
+                          if (next.has(item.id)) next.delete(item.id);
+                          else next.add(item.id);
+                          return next;
+                        })
+                      }
+                    />
+                  )}
+                  <button
+                    type="button"
+                    className={
+                      "tree-name" +
+                      (!side.activeId && place === item.id ? " active" : "")
+                    }
+                    aria-current={
+                      !side.activeId && place === item.id
+                        ? "location"
+                        : undefined
+                    }
+                    aria-label={item.name}
+                    title={tree.label(item.id)}
+                    onClick={() => go(item.id)}
+                  >
+                    <Folder
+                      className={
+                        features.colors ? (item.color ?? "blue") : "neutral"
+                      }
+                      fill="currentColor"
+                    />
+                    <span className="side-label">
+                      <bdi>{item.name}</bdi>
+                    </span>
+                  </button>
+                </>
+              )}
+            </div>
+          );
+        })}
     </div>
   );
 }
@@ -289,7 +362,7 @@ function Sections() {
                   )
                 }
               >
-                <FolderTree parent="root" />
+                <FolderTree />
               </Group>
             )
           );

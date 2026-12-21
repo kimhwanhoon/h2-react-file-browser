@@ -275,11 +275,11 @@ export function Library() {
             <h3>
               {t("folders")} <small>{number(dirs.length)}</small>
             </h3>
-            <div className="folders">
-              {dirs.map((x) => (
-                <FolderCard key={x.id} item={x} />
-              ))}
-            </div>
+            <FileWindow folders>
+              {(item, index) => (
+                <FolderCard key={item.id} item={item} index={index} />
+              )}
+            </FileWindow>
           </section>
         )}
         <div className="file-head">

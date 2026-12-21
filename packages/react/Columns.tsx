@@ -1,6 +1,14 @@
+import { useFixedWindow } from "./useFixedWindow";
+import type { Entry } from "@h2-internal/core";
 import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { ChevronRight } from "lucide-react";
 import { useDrive } from "./controller";
 import { More, Select, Thumb } from "./shared";
@@ -97,9 +105,6 @@ export function Columns() {
     query,
     title,
     get,
-    entryProps,
-    activate,
-    destination,
     pane,
     setPane,
   } = useDrive();
@@ -110,6 +115,7 @@ export function Columns() {
     columns.at(-1)?.rows[0];
   const wrap = useRef<HTMLDivElement>(null);
   const follow = useRef(false);
+  const branches = useRef(new Map<string, BranchHandle>());
   function enter(id: string) {
     if (id === place && !query) {
       focusLast();
@@ -119,8 +125,8 @@ export function Columns() {
     go(id, true);
   }
   function focusLast() {
-    const last = wrap.current?.children[columns.length - 1];
-    last?.querySelector<HTMLElement>(".branch-name, .pane-empty")?.focus();
+    const last = columns.at(-1);
+    if (last) branches.current.get(last.parent)?.focus();
   }
   useLayoutEffect(() => {
     const area = wrap.current;
@@ -137,99 +143,30 @@ export function Columns() {
           ? title
           : (get(parent)?.name ?? (parent === "root" ? t("root") : title));
         const next = columns[index + 1]?.parent;
-        const up = () =>
-          wrap.current?.children[index - 1]
-            ?.querySelector<HTMLElement>('[aria-current="location"]')
-            ?.focus();
+        const previous = columns[index - 1]?.parent;
         return (
           <section
             className="pane"
             key={parent}
             aria-label={name}
             style={{ width: (pane[index] ?? 262) + "px" }}
-            onKeyDown={(e) => {
-              if (
-                e.altKey ||
-                e.ctrlKey ||
-                e.metaKey ||
-                e.target === e.currentTarget ||
-                !(e.target instanceof Element) ||
-                e.target.closest(".splitter")
-              )
-                return;
-              const buttons = Array.from(
-                e.currentTarget.querySelectorAll<HTMLButtonElement>(
-                  ".branch-name",
-                ),
-              );
-              const row = buttons.findIndex((b) => b === e.target);
-              if (e.key === (rtl ? "ArrowRight" : "ArrowLeft") && index > 0) {
-                e.preventDefault();
-                up();
-              }
-              if (row < 0) return;
-              if (
-                e.key === (rtl ? "ArrowLeft" : "ArrowRight") &&
-                rows[row].folder &&
-                !rows[row].deleted
-              ) {
-                e.preventDefault();
-                enter(rows[row].id);
-              }
-              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                e.preventDefault();
-                buttons[row + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
-              }
-            }}
           >
             <h4 title={name}>{name}</h4>
-            <div className="branch">
-              {!rows.length && (
-                <div tabIndex={-1} className="pane-empty">
-                  <StatusMessage kind="empty" />
-                </div>
-              )}
-              {rows.map((item) => (
-                <div
-                  key={item.id}
-                  className={
-                    "branch-row" + (selected.includes(item.id) ? " picked" : "")
-                  }
-                  onFocus={() => setHighlight(item.id)}
-                  onPointerEnter={() => setHighlight(item.id)}
-                  {...entryProps(item)}
-                  {...(item.folder && !item.deleted
-                    ? destination(item.id)
-                    : {})}
-                >
-                  <Select item={item} />
-                  <button
-                    type="button"
-                    className="branch-name"
-                    aria-current={item.id === next ? "location" : undefined}
-                    title={item.name}
-                    onClick={(e) => {
-                      if (
-                        item.folder &&
-                        !item.deleted &&
-                        !e.metaKey &&
-                        !e.ctrlKey &&
-                        !e.shiftKey
-                      )
-                        enter(item.id);
-                      else activate(item, e);
-                    }}
-                  >
-                    <Thumb item={item} />
-                    <span>
-                      <FileName name={item.name} />
-                    </span>
-                    {item.folder && <ChevronRight />}
-                  </button>
-                  <More item={item} />
-                </div>
-              ))}
-            </div>
+            <ColumnBranch
+              rows={rows}
+              next={next}
+              enter={enter}
+              up={
+                previous
+                  ? () => branches.current.get(previous)?.focus(parent)
+                  : undefined
+              }
+              onHighlight={setHighlight}
+              ref={(branch) => {
+                if (branch) branches.current.set(parent, branch);
+                else branches.current.delete(parent);
+              }}
+            />
             <Splitter
               value={pane[index] ?? 262}
               change={(n) =>
@@ -257,6 +194,141 @@ export function Columns() {
             </small>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+interface BranchHandle {
+  focus: (id?: string) => void;
+}
+
+function ColumnBranch({
+  rows,
+  next,
+  enter,
+  up,
+  onHighlight,
+  ref,
+}: {
+  rows: readonly Entry[];
+  next?: string;
+  enter: (id: string) => void;
+  up?: () => void;
+  onHighlight: (id: string) => void;
+  ref: Ref<BranchHandle>;
+}) {
+  const { rtl, selected, entryProps, activate, destination } = useDrive();
+  const window = useFixedWindow(rows.length, 42, ".branch");
+  const { start, end } = window.range;
+  const empty = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => ({
+    focus(id) {
+      if (!rows.length) empty.current?.focus();
+      else
+        window.focus(
+          id ? rows.findIndex((item) => item.id === id) : 0,
+          ".branch-name",
+        );
+    },
+  }));
+  return (
+    <div className="branch">
+      {!rows.length && (
+        <div
+          ref={empty}
+          tabIndex={-1}
+          className="pane-empty"
+          onKeyDown={(event) => {
+            if (up && event.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
+              event.preventDefault();
+              up();
+            }
+          }}
+        >
+          <StatusMessage kind="empty" />
+        </div>
+      )}
+      <div
+        ref={window.ref}
+        className={window.windowed ? "windowed-branch" : undefined}
+        style={window.style}
+        onKeyDown={(e) => {
+          if (
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            !(e.target instanceof Element) ||
+            !e.target.matches(".branch-name")
+          )
+            return;
+          const index = Number(
+            e.target.closest<HTMLElement>("[data-window-index]")?.dataset
+              .windowIndex,
+          );
+          const item = rows[index];
+          if (!item) return;
+          if (e.key === (rtl ? "ArrowRight" : "ArrowLeft") && up) {
+            e.preventDefault();
+            up();
+          } else if (
+            e.key === (rtl ? "ArrowLeft" : "ArrowRight") &&
+            item.folder &&
+            !item.deleted
+          ) {
+            e.preventDefault();
+            enter(item.id);
+          } else if (["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+            e.preventDefault();
+            const next =
+              e.key === "Home"
+                ? 0
+                : e.key === "End"
+                  ? rows.length - 1
+                  : index + (e.key === "ArrowUp" ? -1 : 1);
+            window.focus(next, ".branch-name");
+          }
+        }}
+      >
+        {rows.slice(start, end).map((item, index) => (
+          <div
+            key={item.id}
+            data-window-index={start + index}
+            className={
+              "branch-row" + (selected.includes(item.id) ? " picked" : "")
+            }
+            onFocus={() => onHighlight(item.id)}
+            onPointerEnter={() => onHighlight(item.id)}
+            {...entryProps(item)}
+            {...(item.folder && !item.deleted ? destination(item.id) : {})}
+          >
+            <Select item={item} />
+            <button
+              type="button"
+              className="branch-name"
+              aria-current={item.id === next ? "location" : undefined}
+              title={item.name}
+              onClick={(e) => {
+                if (
+                  item.folder &&
+                  !item.deleted &&
+                  !e.metaKey &&
+                  !e.ctrlKey &&
+                  !e.shiftKey
+                )
+                  enter(item.id);
+                else activate(item, e);
+              }}
+            >
+              <Thumb item={item} />
+              <span>
+                <FileName name={item.name} />
+              </span>
+              {item.folder && <ChevronRight />}
+            </button>
+            <More item={item} />
+          </div>
+        ))}
       </div>
     </div>
   );

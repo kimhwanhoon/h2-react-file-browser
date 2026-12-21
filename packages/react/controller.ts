@@ -548,7 +548,11 @@ export function useFileBrowser({
   }, [features.favorites, features.tags, features.trash, features.colors]);
   const folder = folders.find((x) => x.id === place);
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
-  const get = (id: string) => items.find((x) => x.id === id);
+  const itemIndex = useMemo(
+    () => new Map(items.map((item) => [item.id, item])),
+    [items],
+  );
+  const get = (id: string) => itemIndex.get(id);
   const filters = filterOptions === true ? {} : filterOptions;
   const [values, changeFilters] = useBoundValue<FileFilters>(
     controlledFilter,

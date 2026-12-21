@@ -2,7 +2,11 @@ import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { ColumnHeading } from "./listColumns";
 import { FileWindow } from "./FileWindow";
-import { useState, type ComponentPropsWithRef, type ComponentType } from "react";
+import {
+  useState,
+  type ComponentPropsWithRef,
+  type ComponentType,
+} from "react";
 import {
   LayoutGrid,
   Columns3,
@@ -174,9 +178,11 @@ export function Controls() {
 }
 export function FolderCard({
   item,
+  index,
   desk = false,
 }: {
   item: Entry;
+  index?: number;
   desk?: boolean;
 }) {
   const {
@@ -186,6 +192,7 @@ export function FolderCard({
     activate,
     renderFolderCard,
     counts,
+    dirs,
     open,
     destination,
     canBatch,
@@ -200,6 +207,10 @@ export function FolderCard({
       className={
         "folder-card" + (!desk && selected.includes(item.id) ? " picked" : "")
       }
+      data-index={index}
+      role={index === undefined ? undefined : "listitem"}
+      aria-posinset={index === undefined ? undefined : index + 1}
+      aria-setsize={index === undefined ? undefined : dirs.length}
       {...(desk ? {} : entryProps(item))}
       {...(item.deleted ? {} : destination(item.id))}
     >

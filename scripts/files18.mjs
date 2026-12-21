@@ -327,3 +327,117 @@ if (!only || only === "conflicts")
       assert.equal(await button("Review file conflicts").count(), 0);
     },
   );
+
+if (!only || only === "scale")
+  await scenario(
+    "folder cards, tree and RTL columns window 1,000 and 10,000 entries",
+    `const make=n=>Array.from({length:n},(_,i)=>({id:"d"+i,parent:"root",name:"Folder "+String(i).padStart(5,"0"),date:n-i,folder:true}));
+function Host(){
+ const [count,countTo]=useState(1000);
+ const [view,setView]=useState("grid");
+ window.size=n=>{window.measureStart=performance.now();countTo(n);setView("grid")};
+ window.view=v=>{window.measureStart=performance.now();setView(v)};
+ const [selection,setSelection]=useState([]);
+ const files=React.useMemo(()=>make(count),[count]);
+ return <FileBrowser files={files} height={780} direction="rtl" view={view} sort="name" selectedIds={selection}
+ onSelectionChange={setSelection} onFileAction={action=>{window.move=action}}/>;
+}
+root.render(<Host/>);
+import * as React from "react";`,
+    async (page, root, button) => {
+      for (const count of [1000, 10000]) {
+        const atEnd = "Folder " + String(count - 1).padStart(5, "0");
+        await page.evaluate((n) => window.size(n), count);
+        const folders = root.locator(".folders.windowed");
+        await folders.waitFor();
+        await folders.locator(".folder-card > button").first().press("Home");
+        const tree = root.locator(".windowed-tree");
+        const stats = {
+          count,
+          gridMs: await page.evaluate(() =>
+            Math.round(performance.now() - window.measureStart),
+          ),
+          cards: await folders.locator(".folder-card").count(),
+          tree: await tree.locator(".tree-line").count(),
+        };
+        assert(stats.cards > 0 && stats.cards < 100);
+        assert(stats.tree > 0 && stats.tree < 100);
+        await folders.locator(".folder-card > button").first().press("End");
+        await folders
+          .locator("button:focus")
+          .filter({ hasText: atEnd })
+          .waitFor();
+        await page.keyboard.press("Enter");
+
+        await root.getByRole("heading", { name: atEnd, level: 1 }).waitFor();
+        await button("Back").click();
+        await root
+          .getByRole("heading", { name: "All files", level: 1 })
+          .waitFor();
+        await page.waitForFunction(
+          () => document.querySelector(".library main").scrollTop > 1000,
+        );
+        await tree.locator(".tree-name").first().press("End");
+
+        await tree
+          .getByRole("button", { name: atEnd, exact: true })
+          .and(tree.locator(":focus"))
+          .waitFor();
+        await tree.locator(".tree-name:focus").press("Home");
+        await tree
+          .getByRole("button", { name: "Folder 00000", exact: true })
+          .and(tree.locator(":focus"))
+          .waitFor();
+
+        await page.evaluate(() => window.view("columns"));
+        const columns = root.locator(".pane");
+        const branch = columns.first().locator(".windowed-branch");
+        await branch.waitFor();
+        const mounted = await branch.locator(".branch-row").count();
+        assert(mounted > 0 && mounted < 100);
+        await branch.locator(".branch-name").first().press("End");
+        const last = branch
+          .locator(".branch-name:focus")
+          .filter({ hasText: atEnd });
+        await last.waitFor();
+        await last.press("ArrowLeft");
+        await columns.nth(1).locator(".pane-empty:focus").waitFor();
+        await page.keyboard.press("ArrowRight");
+        await last.waitFor();
+        assert.equal(await last.getAttribute("aria-current"), "location");
+        await button("Back").click();
+        await root
+          .getByRole("heading", { name: "All files", level: 1 })
+          .waitFor();
+        await branch.locator(".branch-name").first().press("Home");
+        const move = await branch.evaluate((node) => {
+          const [source, target] = node.querySelectorAll(".branch-row");
+          if (!source || !target) return null;
+          const dt = new DataTransfer();
+          source.dispatchEvent(
+            new DragEvent("dragstart", {
+              dataTransfer: dt,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+          target.dispatchEvent(
+            new DragEvent("drop", {
+              dataTransfer: dt,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+          return [source.dataset.entry, target.dataset.entry];
+        });
+        assert.deepEqual(
+          await page.evaluate(() => [
+            window.move?.ids[0],
+            window.move?.targetId,
+          ]),
+          move,
+        );
+        console.log("Virtualized surfaces", { ...stats, column: mounted });
+      }
+    },
+  );
