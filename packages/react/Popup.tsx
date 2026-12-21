@@ -1,3 +1,4 @@
+import { SavedSearches } from "./SavedSearches";
 import { CopyDetails } from "./CopyDetails";
 import { SaveAs } from "./SaveAs";
 import { SelectionBasket } from "./SelectionBasket";
@@ -113,6 +114,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     sharing: t("sharing"),
     versions: t("versions"),
     basket: t("selectionBasket"),
+    savedSearches: t("savedSearches"),
     saveAs: t("saveAs"),
     copyDetails: t("copyDetails"),
     bulkRename: t("bulkRename"),
@@ -176,6 +178,7 @@ export function Popup({ modal }: { modal: DialogState }) {
             options={typeof copyDetails === "object" ? copyDetails : {}}
           />
         )}
+        {type === "savedSearches" && <SavedSearches close={close} />}
         {type === "basket" && <SelectionBasket close={close} />}
         {type === "bulkRename" && <BulkRename />}
         {type === "filters" && <FiltersPanel />}

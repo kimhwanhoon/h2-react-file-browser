@@ -1,4 +1,7 @@
 {
+  "removeSavedSearch": "Eliminar búsqueda guardada {name}",
+  "saveSearch": "Guardar búsqueda actual",
+  "savedSearches": "Búsquedas guardadas",
   "clipboardManual": "Selecciona y copia el texto de abajo.",
   "clipboardCopied": "Copiado al portapapeles",
   "copyLinks": "Copiar enlaces",

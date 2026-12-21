@@ -1,4 +1,7 @@
 {
+  "removeSavedSearch": "إزالة البحث المحفوظ {name}",
+  "saveSearch": "حفظ البحث الحالي",
+  "savedSearches": "عمليات البحث المحفوظة",
   "clipboardManual": "حدد النص أدناه وانسخه.",
   "clipboardCopied": "تم النسخ إلى الحافظة",
   "copyLinks": "نسخ الروابط",

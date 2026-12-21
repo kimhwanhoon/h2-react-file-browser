@@ -1,4 +1,7 @@
 {
+  "removeSavedSearch": "保存済みの検索 {name} を削除",
+  "saveSearch": "現在の検索を保存",
+  "savedSearches": "保存済みの検索",
   "clipboardManual": "以下のテキストを選択してコピーしてください。",
   "clipboardCopied": "クリップボードにコピーしました",
   "copyLinks": "リンクをコピー",

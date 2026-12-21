@@ -1,3 +1,4 @@
+import { SavedSearchButton } from "./SavedSearches";
 import {
   Columns2,
   Undo2,
@@ -132,6 +133,7 @@ export function Header({
             )}
           </label>
         )}
+        {controls.search && <SavedSearchButton />}
         <div className="edit-history">
           <Icon
             icon={Command}

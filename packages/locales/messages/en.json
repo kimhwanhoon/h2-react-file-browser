@@ -1,4 +1,7 @@
 {
+  "removeSavedSearch": "Remove saved search {name}",
+  "saveSearch": "Save current search",
+  "savedSearches": "Saved searches",
   "clipboardManual": "Select and copy the text below.",
   "clipboardCopied": "Copied to clipboard",
   "copyLinks": "Copy links",

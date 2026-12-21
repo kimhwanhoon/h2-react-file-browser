@@ -242,3 +242,46 @@ if (!only || only === "clipboard")
       assert.equal(await text.inputValue(), "Child.jpg");
     },
   );
+
+if (!only || only === "searches")
+  await scenario(
+    "saved searches restore a query and filters across a preferences remount",
+    `const data={};
+ const preferences={key:"searches",storage:{getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v,removeItem:k=>delete data[k]}};
+ function App(){const [n,set]=useState(0);window.remount=()=>set(n+1);return <FileBrowser key={n} files={files} height={680} filters
+  savedSearches preferences={preferences}/>;}
+ root.render(<App/>);`,
+    async (page, root, button) => {
+      const search = root.getByRole("textbox", { name: "Search files" });
+      await search.fill("Beta");
+      await button("Filters").click();
+      await root.getByLabel("File type").selectOption("image");
+      await button("Apply filters").click();
+      await button("Saved searches").click();
+      const dialog = root.getByRole("dialog", { name: "Saved searches" });
+      await dialog.getByLabel("Name", { exact: true }).fill("Review images");
+      await button("Save current search").click();
+      await dialog
+        .getByRole("button", { name: "Review images", exact: true })
+        .waitFor();
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.remount());
+      await root.locator('.search input[value=""]').waitFor();
+      await button("Saved searches").click();
+      await dialog
+        .getByRole("button", { name: "Review images", exact: true })
+        .click();
+      assert.equal(await search.inputValue(), "Beta");
+      await root.locator(".filter-chip").getByText("Images").waitFor();
+      await button("Saved searches").click();
+      await dialog
+        .getByRole("button", { name: "Remove saved search Review images" })
+        .click();
+      assert.equal(
+        await dialog
+          .getByRole("button", { name: "Review images", exact: true })
+          .count(),
+        0,
+      );
+    },
+  );

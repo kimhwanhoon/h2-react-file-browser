@@ -79,6 +79,7 @@ import type { HoverPreviewOptions } from "./useHoverPreview";
 import type { GestureOptions } from "./gestures";
 import type { DetailsPanelOptions } from "./DetailsPanel";
 import { viewPresets, type ViewPreset } from "./viewPresets";
+import { readSavedSearches, type SavedSearchOptions } from "./savedSearchData";
 import type { CopyDetailsOptions } from "./CopyDetails";
 import type { SaveAsOptions } from "./SaveAs";
 import type { MotionEffectProps } from "./motionEffects";
@@ -156,6 +157,7 @@ export interface FileBrowserProps extends ProgressProps {
   selectionBasket?: boolean;
   saveAs?: SaveAsOptions;
   copyDetails?: boolean | CopyDetailsOptions;
+  savedSearches?: boolean | SavedSearchOptions;
   onSelectionChange?: (ids: string[]) => void;
   view?: Layout;
   onViewChange?: (view: Layout) => void;
@@ -217,7 +219,8 @@ export type DialogState =
         | "commands"
         | "appearance"
         | "basket"
-        | "saveAs";
+        | "saveAs"
+        | "savedSearches";
       item?: Entry;
     }
   | { type: "copyDetails"; ids: readonly string[]; item?: undefined }
@@ -279,6 +282,7 @@ export function useFileBrowser({
   selectionBasket,
   saveAs,
   copyDetails,
+  savedSearches,
   onSelectionChange,
   view,
   onViewChange,
@@ -464,6 +468,13 @@ export function useFileBrowser({
     settings && settings.themeEditor,
     saved.style,
   );
+  const searchOptions =
+    typeof savedSearches === "object" ? savedSearches : undefined;
+  const [searches, changeSearches] = useBoundValue(
+    searchOptions?.value,
+    saved.searches ?? readSavedSearches(searchOptions?.defaultValue),
+    searchOptions?.onChange,
+  );
   const clearPreferences = useSavePreferences(preferences, {
     style: editor.persisted,
     theme: appearance.theme,
@@ -474,10 +485,13 @@ export function useFileBrowser({
     thumbnail,
     collapsed,
     width: sidebar,
+    searches: searchOptions?.value === undefined ? searches : undefined,
   });
   function resetPreferences() {
     if (!clearPreferences()) return false;
     editor.reset();
+    if (searchOptions?.value === undefined)
+      changeSearches(readSavedSearches(searchOptions?.defaultValue));
     changeAppearance({ ...defaults });
     if (locale === undefined && localLanguage !== "en") changeLanguage("en");
     if (hostSort === undefined) setSort(0);
@@ -1675,6 +1689,9 @@ export function useFileBrowser({
     canConfirm,
     saveAs,
     copyDetails,
+    savedSearches,
+    searches,
+    changeSearches,
     getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),
     resetVisibleSelection,
     setSelected,

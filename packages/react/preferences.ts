@@ -1,3 +1,4 @@
+import { readSavedSearches, type SavedSearch } from "./savedSearchData";
 import { useEffect, useRef } from "react";
 import type { Sort } from "@h2-internal/core";
 import { readChoice, type ThemeChoice } from "./themeEditor";
@@ -16,13 +17,19 @@ interface Values extends Partial<Appearance> {
   thumbnail?: number;
   collapsed?: boolean;
   width?: number;
+  searches?: readonly SavedSearch[];
 }
 export function readPreferences(adapter?: Preferences): Values {
   if (!adapter?.key) return {};
   try {
     const data = JSON.parse(adapter.storage.getItem(adapter.key) ?? "null");
     if (data?.version !== 1) return {};
-    const result: Values = { style: readChoice(data.style) };
+    const result: Values = {
+      style: readChoice(data.style),
+      searches: Array.isArray(data.searches)
+        ? readSavedSearches(data.searches)
+        : undefined,
+    };
     if (["dark", "light", "system"].includes(data.theme))
       result.theme = data.theme;
     if (typeof data.reduceMotion === "boolean")

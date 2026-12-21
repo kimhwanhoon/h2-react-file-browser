@@ -108,6 +108,7 @@ export function Gallery() {
 | `selectionBasket` | Adds a dialog for reviewing, removing and clearing selected IDs. A picker or a browser with the basket enabled can confirm through the host callback. |
 | `saveAs` | Adds a host-driven save dialog. Hosts can restrict folders, validate a proposed name, find conflicts and permit explicit replacement. The callback receives the chosen folder, name and optional replacement ID. |
 | `copyDetails` | Adds optional text clipboard actions for names, paths and host-supplied links. Respects file copy permissions and exposes selectable text when browser clipboard writes fail. |
+| `savedSearches` | Adds a manager for named query and filter presets. An uncontrolled list is optionally saved through the instance preference adapter. Hosts can supply `value` and `onChange` to own the list. |
 | `skeleton` | Opt into placeholders that match the current grid, list or column view during panel or folder loading. Status labels and host slots remain available. |
 | `className` | Extra class on the manager root for sizing and theme overrides. |
 | `previewHistory` | Defaults to false. Enable on one standalone, page-owning instance to give file preview a single same-URL history entry. Leave off when the host router controls history. Folder visits and edit history remain local. |
