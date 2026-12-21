@@ -16,6 +16,7 @@ export function FolderFeedback({ folder }: { folder: Entry }) {
         <>
           {t("loadFailed")}
           <button
+            type="button"
             className="outline"
             onClick={() => void lazy.request(folder, true)}
           >

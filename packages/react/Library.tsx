@@ -102,7 +102,7 @@ export function Library() {
             </div>
             {folder && !query && (
               <>
-                <button onClick={() => go("root")}>
+                <button type="button" onClick={() => go("root")}>
                   {t("root")}
                   <ChevronRight />
                 </button>
@@ -110,7 +110,11 @@ export function Library() {
                   .path(folder.id)
                   .slice(0, -1)
                   .map((ancestor) => (
-                    <button key={ancestor.id} onClick={() => go(ancestor.id)}>
+                    <button
+                      type="button"
+                      key={ancestor.id}
+                      onClick={() => go(ancestor.id)}
+                    >
                       <bdi>{ancestor.name}</bdi>
                       <ChevronRight />
                     </button>
@@ -180,7 +184,7 @@ export function Library() {
               })}
             </span>
             {pasteTarget && (
-              <button onClick={() => paste()}>
+              <button type="button" onClick={() => paste()}>
                 <ClipboardPaste />
                 {t("paste")}
               </button>
@@ -269,6 +273,7 @@ function Card({
       {...entryProps(item)}
     >
       <button
+        type="button"
         className="card"
         aria-label={renderFileCard ? item.name : undefined}
         onClick={(e) => activate(item, e)}
@@ -333,6 +338,7 @@ function Selection() {
       {t("selected", { count: selected.length })}
       {!canEdit ? null : place === "trash" ? (
         <button
+          type="button"
           disabled={!canBatch(selected, "delete")}
           onClick={() => restore(selected)}
         >
@@ -375,6 +381,7 @@ function Selection() {
             onClick={() => stage(selected, true)}
           />
           <button
+            type="button"
             disabled={!canBatch(selected, "move")}
             onClick={() => show({ type: "move" })}
           >
@@ -382,7 +389,7 @@ function Selection() {
             {t("move")}
           </button>
           {features.trash && canBatch(selected, "delete") && (
-            <button onClick={() => trash(selected)}>
+            <button type="button" onClick={() => trash(selected)}>
               <Trash2 />
               {t("delete")}
             </button>

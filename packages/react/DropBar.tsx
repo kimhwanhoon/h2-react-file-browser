@@ -62,6 +62,7 @@ export function DropBar({ config }: { config: Transfers }) {
         }
         return (
           <button
+            type="button"
             key={target.id}
             className="outline"
             aria-disabled={!ok}
@@ -95,7 +96,11 @@ export function DropBar({ config }: { config: Transfers }) {
         );
       })}
       {source && (
-        <button className="outline" onClick={() => channel.cancel()}>
+        <button
+          type="button"
+          className="outline"
+          onClick={() => channel.cancel()}
+        >
           {t("cancelPick")}
         </button>
       )}

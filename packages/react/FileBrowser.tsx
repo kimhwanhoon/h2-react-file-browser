@@ -204,10 +204,15 @@ function BrowserInstance(props: FileBrowserProps) {
             {drive.picker && mode === "library" && (
               <div className="picker-footer">
                 <strong>{t("selected", { count: selected.length })}</strong>
-                <button className="outline" onClick={drive.cancel}>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={drive.cancel}
+                >
                   {t("cancelPick")}
                 </button>
                 <button
+                  type="button"
                   className="primary"
                   disabled={!selected.length || !props.onConfirm}
                   onClick={drive.confirm}
@@ -222,7 +227,7 @@ function BrowserInstance(props: FileBrowserProps) {
                 <Check />
                 {toast.message}
                 {toast.undoable && (
-                  <button onClick={undo}>
+                  <button type="button" onClick={undo}>
                     <Undo2 />
                     {t("undo")}
                   </button>

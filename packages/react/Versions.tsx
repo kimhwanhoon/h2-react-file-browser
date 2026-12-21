@@ -46,6 +46,7 @@ export function Versions({ item }: { item: Entry }) {
           <span role="alert">{data.error}</span>
           {onRetry && (
             <button
+              type="button"
               className="outline"
               disabled={pending}
               onClick={() => submit(onRetry)}
@@ -73,6 +74,7 @@ export function Versions({ item }: { item: Entry }) {
                   allowed(file, "preview") &&
                   v.permissions?.preview !== false && (
                     <button
+                      type="button"
                       className="outline"
                       disabled={pending}
                       onClick={() => submit(() => onPreview(v))}
@@ -84,6 +86,7 @@ export function Versions({ item }: { item: Entry }) {
                   allowed(file, "download") &&
                   v.permissions?.download !== false && (
                     <button
+                      type="button"
                       className="outline"
                       disabled={pending}
                       onClick={() => submit(() => onDownload(v))}
@@ -97,6 +100,7 @@ export function Versions({ item }: { item: Entry }) {
                   allowed(file, "restoreVersion") &&
                   v.permissions?.restore !== false && (
                     <button
+                      type="button"
                       className="outline"
                       disabled={pending}
                       onClick={() => submit(() => onRestore(v))}

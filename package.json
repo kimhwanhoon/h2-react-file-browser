@@ -12,7 +12,7 @@
     "check:packages": "node scripts/check-packages.mjs",
     "storybook": "npm run storybook --workspace @h2-internal/playground",
     "build-storybook": "npm run build-storybook --workspace @h2-internal/playground",
-    "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/embed.mjs && node scripts/navigation.mjs && node scripts/integration.mjs && node scripts/personalization.mjs && node scripts/advanced.mjs && node scripts/languages.mjs && node scripts/sidebar.mjs && node scripts/settings.mjs && node scripts/branding.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
+    "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/embed.mjs && node scripts/forms.mjs && node scripts/navigation.mjs && node scripts/integration.mjs && node scripts/personalization.mjs && node scripts/advanced.mjs && node scripts/languages.mjs && node scripts/sidebar.mjs && node scripts/settings.mjs && node scripts/branding.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
     "release:check": "npm run check && npm run build-storybook && npm run test:browser && npm run check:packages && node scripts/release-check.mjs"
   },
   "devDependencies": {

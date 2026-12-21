@@ -22,7 +22,11 @@ export function ProgressPanel({
   return (
     <section className="progress-panel" aria-label={t("activity")}>
       <div className="progress-head">
-        <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
           <ChevronDown />
           <span role="status">
             {t("activitySummary", {
@@ -33,7 +37,7 @@ export function ProgressPanel({
           </span>
         </button>
         {!!failed.length && onRetryFiles && (
-          <button onClick={() => onRetryFiles(failed)}>
+          <button type="button" onClick={() => onRetryFiles(failed)}>
             <RotateCw />
             {t("retryFailed")}
           </button>

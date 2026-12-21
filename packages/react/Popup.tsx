@@ -232,6 +232,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           {type === "move" &&
             [{ id: "root", name: t("root") }, ...folders].map((x) => (
               <button
+                type="button"
                 key={x.id}
                 onClick={() => {
                   move(item ? [item.id] : selected, x.id);
@@ -245,6 +246,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           {type === "tag" &&
             [...labels, t("noTag")].map((name, i) => (
               <button
+                type="button"
                 key={i}
                 onClick={() => tag(item, i === labels.length ? undefined : i)}
               >

@@ -75,7 +75,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   if (single) {
     buttons.set(
       "quick",
-      <button onClick={() => show({ type: "quick", item })}>
+      <button type="button" onClick={() => show({ type: "quick", item })}>
         <Eye />
         {t("quick")}
       </button>,
@@ -84,7 +84,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       if (!item.deleted)
         buttons.set(
           "open",
-          <button onClick={() => open(item)}>
+          <button type="button" onClick={() => open(item)}>
             <Folder />
             {t("openFolder")}
           </button>,
@@ -92,7 +92,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     } else {
       buttons.set(
         "preview",
-        <button onClick={() => open(item)}>
+        <button type="button" onClick={() => open(item)}>
           <Eye />
           {t("preview")}
         </button>,
@@ -110,7 +110,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   if (canEdit && item.deleted) {
     buttons.set(
       "restore",
-      <button onClick={() => restore(ids)}>
+      <button type="button" onClick={() => restore(ids)}>
         <ArchiveRestore />
         {t("restore")}
       </button>,
@@ -118,14 +118,14 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   } else if (canEdit) {
     buttons.set(
       "copy",
-      <button onClick={() => stage(ids, false)}>
+      <button type="button" onClick={() => stage(ids, false)}>
         <Copy />
         {t("copyItem")}
       </button>,
     );
     buttons.set(
       "cut",
-      <button onClick={() => stage(ids, true)}>
+      <button type="button" onClick={() => stage(ids, true)}>
         <Scissors />
         {t("cut")}
       </button>,
@@ -134,6 +134,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       buttons.set(
         "paste",
         <button
+          type="button"
           onClick={() => {
             paste(item.id);
             show(null);
@@ -146,14 +147,14 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     if (single && !item.folder) {
       buttons.set(
         "favorite",
-        <button onClick={() => star(item)}>
+        <button type="button" onClick={() => star(item)}>
           <Star />
           {t(item.star ? "removeFavorite" : "favorite")}
         </button>,
       );
       buttons.set(
         "tag",
-        <button onClick={() => show({ type: "tag", item })}>
+        <button type="button" onClick={() => show({ type: "tag", item })}>
           <Tag />
           {t("editTag")}
         </button>,
@@ -162,7 +163,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     if (single)
       buttons.set(
         "rename",
-        <button onClick={() => show({ type: "rename", item })}>
+        <button type="button" onClick={() => show({ type: "rename", item })}>
           <Pencil />
           {t("rename")}
         </button>,
@@ -170,6 +171,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     buttons.set(
       "move",
       <button
+        type="button"
         onClick={() => show(single ? { type: "move", item } : { type: "move" })}
       >
         <FolderInput />
@@ -178,7 +180,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     );
     buttons.set(
       "trash",
-      <button className="danger" onClick={() => trash(ids)}>
+      <button type="button" className="danger" onClick={() => trash(ids)}>
         <Trash2 />
         {t("toTrash")}
       </button>,
@@ -193,7 +195,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   )
     buttons.set(
       "versions",
-      <button onClick={() => show({ type: "versions", item })}>
+      <button type="button" onClick={() => show({ type: "versions", item })}>
         <History />
         {t("versions")}
       </button>,
@@ -201,7 +203,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
   if (single && !item.deleted && allowed(item, "share") && sharing?.(item))
     buttons.set(
       "sharing",
-      <button onClick={() => show({ type: "sharing", item })}>
+      <button type="button" onClick={() => show({ type: "sharing", item })}>
         <Users />
         {t("sharing")}
       </button>,

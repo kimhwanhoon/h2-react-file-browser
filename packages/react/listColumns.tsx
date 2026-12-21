@@ -114,6 +114,7 @@ export function ColumnHeading({
       }}
     >
       <button
+        type="button"
         draggable
         onDragStart={(e) =>
           e.dataTransfer.setData("application/x-h2fb-column", col.key)

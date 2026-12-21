@@ -42,7 +42,11 @@ export function Desk() {
           <h1>{t("deskTitle")}</h1>
           <p>{place === "trash" ? t("restoreHint") : t("moveHint")}</p>
         </div>
-        <button className="outline" onClick={() => show({ type: "create" })}>
+        <button
+          type="button"
+          className="outline"
+          onClick={() => show({ type: "create" })}
+        >
           <FolderPlus />
           {t("newFolder")}
         </button>
@@ -108,6 +112,7 @@ export function Desk() {
             </div>
             {place === "trash" ? (
               <button
+                type="button"
                 className="primary"
                 disabled={!selected.length || !canBatch(selected, "delete")}
                 onClick={() => restore(selected)}

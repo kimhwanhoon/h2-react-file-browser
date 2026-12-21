@@ -66,7 +66,11 @@ export function Lightbox() {
     return (
       <div className="empty">
         <StatusMessage kind="empty" />
-        <button className="outline" onClick={() => switchMode(previewOrigin)}>
+        <button
+          type="button"
+          className="outline"
+          onClick={() => switchMode(previewOrigin)}
+        >
           {t(previewOrigin === "organize" ? "backDesk" : "back")}
         </button>
       </div>
@@ -145,6 +149,7 @@ export function Lightbox() {
           <div className="strip" ref={strip}>
             {files.slice(Math.max(0, num - 41), num + 40).map((x) => (
               <button
+                type="button"
                 key={x.id}
                 aria-label={x.name}
                 aria-pressed={item === x}
@@ -186,6 +191,7 @@ export function Lightbox() {
             <dt>{t("location")}</dt>
             <dd>
               <button
+                type="button"
                 onClick={() => {
                   go(item.deleted ? "trash" : item.parent);
                   switchMode("library");
@@ -208,7 +214,10 @@ export function Lightbox() {
                   {!canEdit || item.deleted ? (
                     labels[item.tag ?? -1] || t("none")
                   ) : (
-                    <button onClick={() => show({ type: "tag", item })}>
+                    <button
+                      type="button"
+                      onClick={() => show({ type: "tag", item })}
+                    >
                       <Dot tag={item.tag} />
                       {labels[item.tag ?? -1] || t("addTag")}
                     </button>
@@ -223,6 +232,7 @@ export function Lightbox() {
               <div>
                 {colors.map((color) => (
                   <button
+                    type="button"
                     aria-label={t("copy", { color })}
                     title={t("copy", { color })}
                     key={color}
@@ -242,6 +252,7 @@ export function Lightbox() {
             )}
             {!canEdit ? null : item.deleted ? (
               <button
+                type="button"
                 disabled={!canBatch([item.id], "delete")}
                 className="outline"
                 onClick={() => restore([item.id])}
@@ -251,6 +262,7 @@ export function Lightbox() {
               </button>
             ) : (
               <button
+                type="button"
                 className="outline"
                 onClick={() => show({ type: "actions", item })}
               >

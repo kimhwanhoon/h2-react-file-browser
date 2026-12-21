@@ -201,6 +201,7 @@ export function Columns() {
                 >
                   <Select item={item} />
                   <button
+                    type="button"
                     className="branch-name"
                     aria-current={item.id === next ? "location" : undefined}
                     title={item.name}

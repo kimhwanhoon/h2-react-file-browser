@@ -73,6 +73,7 @@ export function QuickLook({ item }: { item: Entry }) {
         </small>
         {!(item.folder && item.deleted) && (
           <button
+            type="button"
             className="primary"
             onClick={() => {
               show(null);

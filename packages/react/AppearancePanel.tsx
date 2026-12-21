@@ -140,6 +140,7 @@ export function AppearancePanel() {
                   ];
                   return (
                     <button
+                      type="button"
                       key={theme}
                       aria-pressed={appearance.theme === theme}
                       onClick={() => changeAppearance({ ...appearance, theme })}
@@ -230,6 +231,7 @@ export function AppearancePanel() {
           case "shortcuts":
             return (
               <button
+                type="button"
                 key={item}
                 className="shortcut-link"
                 onClick={() => show({ type: "help" })}
@@ -242,7 +244,11 @@ export function AppearancePanel() {
         }
       })}
       {resetPreferences && (
-        <button className="shortcut-link" onClick={resetPreferences}>
+        <button
+          type="button"
+          className="shortcut-link"
+          onClick={resetPreferences}
+        >
           {t("resetPreferences")}
         </button>
       )}

@@ -39,6 +39,7 @@ export function FilterBar() {
   const titles = caption(value);
   const chip = (key: string, label: string, next: FileFilters) => (
     <button
+      type="button"
       key={key}
       className="filter-chip"
       aria-label={t("removeFilter", { name: label })}
@@ -51,6 +52,7 @@ export function FilterBar() {
   return (
     <div className="filter-bar">
       <button
+        type="button"
         className="outline"
         aria-haspopup="dialog"
         onClick={() => show({ type: "filters" })}
@@ -72,7 +74,11 @@ export function FilterBar() {
           }),
       )}
       {!!Object.keys(value).length && (
-        <button className="clear-filters" onClick={() => applyFilters({})}>
+        <button
+          type="button"
+          className="clear-filters"
+          onClick={() => applyFilters({})}
+        >
           {t("resetFilters")}
         </button>
       )}

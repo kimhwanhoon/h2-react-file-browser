@@ -130,6 +130,7 @@ export function Sharing({ item }: { item: Entry }) {
                 )}
                 {!m.locked && permit("remove") && (
                   <button
+                    type="button"
                     className="outline"
                     aria-label={t("removeMember", { name: m.name })}
                     disabled={pending}

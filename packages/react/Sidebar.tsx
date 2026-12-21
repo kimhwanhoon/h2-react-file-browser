@@ -107,6 +107,7 @@ function FolderTree({ parent }: { parent: string }) {
                 />
               )}
               <button
+                type="button"
                 className={!side.activeId && place === item.id ? "active" : ""}
                 aria-current={
                   !side.activeId && place === item.id ? "location" : undefined
@@ -184,6 +185,7 @@ function Group({
         <h4>
           {toggle ? (
             <button
+              type="button"
               className="side-group"
               aria-expanded={open}
               onClick={() => setOpen(!open)}
@@ -227,6 +229,7 @@ function Sections() {
         : !custom && id === place;
     return (
       <button
+        type="button"
         key={id}
         title={label}
         aria-label={label}
@@ -377,6 +380,7 @@ export function Sidebar() {
             {!rail && side.bottom}
             {showDemoInfo && (
               <button
+                type="button"
                 className="local"
                 title={t("demo")}
                 aria-label={t("demo")}

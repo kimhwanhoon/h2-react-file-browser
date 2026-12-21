@@ -120,6 +120,7 @@ export function PageControls({ options }: { options: Pagination }) {
         <>
           <span role="alert">{error}</span>
           <button
+            type="button"
             className="outline"
             disabled={busy}
             onClick={() => send(retry ?? { ...scope, page, reason: "reset" })}
@@ -131,6 +132,7 @@ export function PageControls({ options }: { options: Pagination }) {
         <>
           {!infinite && (
             <button
+              type="button"
               className="outline"
               disabled={busy || page <= 1}
               onClick={() => move(-1)}
@@ -149,6 +151,7 @@ export function PageControls({ options }: { options: Pagination }) {
           </span>
           {(!infinite || hasMore) && (
             <button
+              type="button"
               className="outline"
               disabled={busy || !hasMore}
               onClick={() => move(1)}

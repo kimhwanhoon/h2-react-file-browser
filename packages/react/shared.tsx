@@ -204,6 +204,7 @@ export function FolderCard({
       {...(item.deleted ? {} : destination(item.id))}
     >
       <button
+        type="button"
         disabled={target && !canBatch(selected, "move")}
         aria-label={!desk && renderFolderCard ? item.name : undefined}
         onClick={(e) =>
@@ -254,6 +255,7 @@ export function Select({ item }: { item: Entry }) {
   const { t, selected, activate, eligible } = useDrive();
   return (
     <button
+      type="button"
       className="check"
       role="checkbox"
       disabled={!eligible(item)}
@@ -299,6 +301,7 @@ export function Rows() {
     <div className="rows" data-custom-list={list ? true : undefined}>
       <div className="row columns" style={list?.style}>
         <button
+          type="button"
           role="checkbox"
           className="check"
           aria-label={t("selectAll")}
@@ -371,6 +374,7 @@ export function Rows() {
                 ) : null;
                 return name ? (
                   <button
+                    type="button"
                     key={col.key}
                     style={col.style}
                     className="row-name"
@@ -388,7 +392,11 @@ export function Rows() {
             ) : (
               <>
                 {" "}
-                <button className="row-name" onClick={(e) => activate(item, e)}>
+                <button
+                  type="button"
+                  className="row-name"
+                  onClick={(e) => activate(item, e)}
+                >
                   <Thumb item={item} />
                   <strong>
                     <FileName name={item.name} />
@@ -413,7 +421,7 @@ export function Empty() {
   return (
     <div className="empty">
       <StatusMessage kind="empty" />
-      <button className="outline" onClick={() => go("root")}>
+      <button type="button" className="outline" onClick={() => go("root")}>
         {t("showAll")}
       </button>
     </div>

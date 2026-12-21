@@ -105,6 +105,14 @@ export function Header({
               placeholder={t("search")}
               ref={search}
               value={query}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.nativeEvent.isComposing &&
+                  e.keyCode !== 229
+                )
+                  e.preventDefault();
+              }}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSelected([]);
