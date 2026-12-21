@@ -77,6 +77,24 @@ try {
       await page
         .getByRole("heading", { name: "A file browser for your React app" })
         .waitFor();
+      const start = page.getByRole("link", {
+        name: "Get started",
+        exact: true,
+      });
+      const startColor = () =>
+        start.evaluate((link) => getComputedStyle(link).color);
+      assert.equal(
+        await startColor(),
+        "rgb(255, 255, 255)",
+        "Primary link text color",
+      );
+      await start.hover();
+      assert.equal(
+        await startColor(),
+        "rgb(255, 255, 255)",
+        "Hovered primary link text color",
+      );
+      await page.mouse.move(0, 0);
       const demo = page.getByRole("region", {
         name: "Interactive file browser example",
       });
@@ -95,7 +113,7 @@ try {
         });
       }
       const docs = page.getByRole("navigation", { name: "Documentation" });
-      await docs.getByRole("link", { name: "Install", exact: true }).click();
+      await start.click();
       await page.getByRole("heading", { name: "Install and embed" }).waitFor();
       await page
         .getByText("npm install h2-react-file-browser@" + version, {
@@ -190,6 +208,11 @@ try {
           () => document.documentElement.scrollWidth <= window.innerWidth,
         ),
         true,
+      );
+      assert.equal(
+        await startColor(),
+        "rgb(255, 255, 255)",
+        "Mobile primary link text color",
       );
       assert.deepEqual(errors, []);
       console.log(

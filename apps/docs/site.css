@@ -10,7 +10,7 @@
 }
 body { margin: 0; }
 .docs-shell { min-height: 100dvh; display: flex; flex-direction: column; }
-.docs-shell a:not(.h2fb a) { color: var(--docs-blue); text-underline-offset: .15em; }
+.docs-shell a:not(:where(.h2fb a)) { color: var(--docs-blue); text-underline-offset: .15em; }
 .docs-shell .skip { position: absolute; transform: translateY(-150%); padding: 10px 14px; background: white; z-index: 20; }
 .docs-shell .skip:focus { transform: none; }
 .docs-shell :is(a, input, select, button, textarea):not(.h2fb *):focus-visible {
