@@ -20,7 +20,7 @@ const data = {
   version,
   api,
   changelog: text("CHANGELOG.md").replace(/^# Changelog\s*/, ""),
-  migration: "",
+  migration: text("docs/MIGRATION-v2.md").replace(/^# [^\n]+\s*/, ""),
 };
 await build({
   entryPoints: { site: "apps/docs/main.tsx" },

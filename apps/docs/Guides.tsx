@@ -243,3 +243,21 @@ export function Changelog() {
     </>
   );
 }
+
+export function Migration() {
+  return (
+    <>
+      <PageTitle eyebrow="Upgrade guide" title="Migrate from v1.9 to v2">
+        Update your integration and verify the upgrade in your own React app.
+      </PageTitle>
+      <div className="article">
+        <p>
+          <a href={repo + "/blob/v" + docs.version + "/docs/MIGRATION-v2.md"}>
+            Migration guide on GitHub
+          </a>
+        </p>
+        <Notes text={docs.migration} />
+      </div>
+    </>
+  );
+}

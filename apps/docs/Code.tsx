@@ -73,7 +73,12 @@ export function Notes({ text }: { text: string }) {
     <article className="notes">
       {text
         .trim()
-        .split(/\n\n+/)
+        .split(/(```[^\n]*\n[\s\S]*?\n```)/g)
+        .flatMap((part) =>
+          part.startsWith("```")
+            ? [part]
+            : part.trim().split(/\n\n+/).filter(Boolean),
+        )
         .map((part, i) => {
           if (part.startsWith("#")) {
             const content = part.replace(/^#+ /, "");

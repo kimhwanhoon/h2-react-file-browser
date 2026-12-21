@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "h2-react-file-browser/style.css";
 import "./site.css";
-import { Api, Changelog, Examples, Install, Overview } from "./Guides";
+import {
+  Api,
+  Changelog,
+  Examples,
+  Install,
+  Migration,
+  Overview,
+} from "./Guides";
 import { docs, repo } from "./data";
 
 const pages = [
@@ -14,10 +21,18 @@ const pages = [
   ["examples", "Examples", Examples],
   ["playground", "Playground", Playground],
   ["theme", "Theme builder", ThemeBuilder],
+  ["migration", "Migration", Migration],
   ["changelog", "Changelog", Changelog],
 ] as const;
 
 const topics = [
+  {
+    title: "Migrate from v1.9 to v2",
+    path: "migration",
+    keywords:
+      "upgrade rollback React 19 useHeadlessFileBrowser experimentalPlugins FileBrowserPlugin",
+    category: "Guide",
+  },
   {
     title: "Theme builder",
     path: "theme",

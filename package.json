@@ -1,6 +1,6 @@
 {
   "name": "h2-react-file-browser-workspace",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,11 +11,12 @@
     "check-types": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check": "npm run check-types && npm test && npm run build",
+    "test:upgrade": "node scripts/check-upgrade.mjs",
     "check:packages": "node scripts/check-packages.mjs",
     "storybook": "npm run storybook --workspace @h2-internal/playground",
     "build-storybook": "npm run build-storybook --workspace @h2-internal/playground",
     "test:browser": "node scripts/features.mjs && node scripts/isolation.mjs && node scripts/embed.mjs && node scripts/forms.mjs && node scripts/motion.mjs && node scripts/ui17.mjs && node scripts/files18.mjs && node scripts/dx.mjs && node scripts/touch.mjs && node scripts/navigation.mjs && node scripts/integration.mjs && node scripts/personalization.mjs && node scripts/advanced.mjs && node scripts/languages.mjs && node scripts/sidebar.mjs && node scripts/settings.mjs && node scripts/branding.mjs && node scripts/progress.mjs && node scripts/accessibility.mjs && node scripts/examples.mjs && node scripts/benchmark.mjs --verify",
-    "release:check": "npm run check && npm run build-storybook && npm run test:browser && npm run test:docs && npm run check:packages && node scripts/release-check.mjs"
+    "release:check": "npm run check && npm run build-storybook && npm run test:browser && npm run test:docs && npm run check:packages && npm run test:upgrade && node scripts/release-check.mjs"
   },
   "devDependencies": {
     "@types/react": "19.2.18",

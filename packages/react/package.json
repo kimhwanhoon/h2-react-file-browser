@@ -1,6 +1,6 @@
 {
   "name": "h2-react-file-browser",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -33,7 +33,7 @@
     "url": "git+https://github.com/kimhwanhoon/h2-react-file-browser.git",
     "directory": "packages/react"
   },
-  "homepage": "https://github.com/kimhwanhoon/h2-react-file-browser#readme",
+  "homepage": "https://kimhwanhoon.github.io/h2-react-file-browser/",
   "bugs": {
     "url": "https://github.com/kimhwanhoon/h2-react-file-browser/issues"
   },

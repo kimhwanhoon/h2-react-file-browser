@@ -160,6 +160,21 @@ try {
       await page.getByRole("button", { name: "Copy Theme JSX" }).click();
       const themeCode = await page.evaluate(() => window.copiedDocumentation);
       assert.match(themeCode, /preset: "corporate", primaryColor: "#8a4180"/);
+      await docs.getByRole("link", { name: "Migration", exact: true }).click();
+      await page
+        .getByRole("heading", { name: "Migrate from v1.9 to v2" })
+        .waitFor();
+      await page
+        .getByText("experimentalPlugins", { exact: true })
+        .first()
+        .waitFor();
+      await page
+        .getByText("npm install h2-react-file-browser@1.9.0", { exact: true })
+        .waitFor();
+      assert.match(
+        await page.locator(".notes pre").nth(1).textContent(),
+        /plugins=\{\[plugin\]\}/,
+      );
       await docs.getByRole("link", { name: "Changelog", exact: true }).click();
       await page
         .locator(".notes")

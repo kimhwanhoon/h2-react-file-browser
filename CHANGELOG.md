@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Stabilize the headless controller and action plugin APIs. Use `plugins` and `FileBrowserPlugin` for new integrations. The v1 plugin aliases remain supported (#86).
+- Publish official, searchable installation guides, API reference, examples and release history (#87).
+- Try embedded and read-only panels or Arabic RTL in the live playground and copy a React example (#88).
+- Preview a color and preset in light, dark and compact panels and copy the theme props (#89).
+- Follow the v1.9-to-v2 migration guide and verify a clean host upgrade (#90).
+
 ## 1.9.0
 
 - Prototype a typed headless controller for host-rendered navigation, selection, previews and edit proposals (#78).
