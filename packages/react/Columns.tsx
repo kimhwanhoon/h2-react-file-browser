@@ -220,7 +220,7 @@ function ColumnBranch({
 }) {
   const { rtl, selected, entryProps, activate, destination, isDeletePending } =
     useDrive();
-  const window = useFixedWindow(rows.length, 42, ".branch");
+  const window = useFixedWindow(rows.length, 44, ".branch");
   const { start, end } = window.range;
   const empty = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => ({

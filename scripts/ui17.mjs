@@ -395,3 +395,63 @@ if (!cli || cli === "audit")
       void button;
     },
   );
+
+for (const touch of !cli || cli === "hit" ? [false, true] : [])
+  await scenario(
+    `${touch ? "44px touch" : "24px mouse"} hit areas and the shared preview accent`,
+    `const all=[...files,{id:"sub",name:"Sub",folder:true,parent:"folder",date:0}];
+  root.render(<FileBrowser initialFiles={all} defaultView="list" height={800} settings/>);`,
+    async (page, root) => {
+      // Click extent around each control's center, stopping at other elements.
+      const small = (selector) =>
+        root.evaluate((el, selector) => {
+          const min = matchMedia("(pointer: coarse)").matches ? 44 : 24;
+          const found = [];
+          let count = 0;
+          for (const e of el.querySelectorAll(selector)) {
+            if (!e.checkVisibility()) continue;
+            e.scrollIntoView({ block: "center" });
+            const r = e.getBoundingClientRect();
+            const x = r.x + r.width / 2;
+            const y = r.y + r.height / 2;
+            const hit = (dx, dy) =>
+              e.contains(document.elementFromPoint(x + dx, y + dy));
+            const reach = (dx, dy) => {
+              let n = 0;
+              while (n < 60 && hit(dx * (n + 0.5), dy * (n + 0.5))) n += 0.5;
+              return n;
+            };
+            const w = reach(-1, 0) + reach(1, 0);
+            const h = reach(0, -1) + reach(0, 1);
+            count++;
+            // Half-pixel probes lose up to 1px in total.
+            if (w < min - 1 || h < min - 1)
+              found.push(`${e.ariaLabel ?? e.className} ${w}x${h}`);
+          }
+          return { count, found };
+        }, selector);
+      const accent = () =>
+        root.evaluate((e) => getComputedStyle(e).getPropertyValue("--accent"));
+      for (const view of ["Grid view", "Column view", "List view"]) {
+        await root.getByRole("button", { name: view }).click();
+        const { count, found } = await small(
+          ":is(.icon, .check, .sort select)",
+        );
+        assert.ok(count > 10);
+        assert.deepEqual(found, [], view);
+      }
+      assert.equal(
+        await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+        touch,
+      );
+      const library = await accent();
+      await root.locator('[data-entry="b"] .row-name').click();
+      await root.locator(".info-title").waitFor();
+      assert.equal(await accent(), library);
+      assert.deepEqual(
+        (await small(touch ? ".icon" : ".icon, dd button")).found,
+        [],
+      );
+    },
+    touch ? { hasTouch: true, isMobile: true } : {},
+  );
