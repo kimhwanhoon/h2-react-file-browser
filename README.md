@@ -1,4 +1,4 @@
-<img src="packages/react/assets/h2.svg" width="68" alt="H2">
+<img src="packages/react/assets/h2.svg" width="64" alt="H2">
 
 # H2 React File Browser
 

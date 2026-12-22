@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Replace the lettered folder logo with a path mark: two slashes on a dark tile. `logo.svg` keeps its path and is now square (#132).
 - Keep files out of preview navigation while permanent deletion is pending (#114).
 - Anchor desktop folder actions to their button, preserve host clicks after canceled menu presses and fit menus into narrow panels (#115, #118, #120).
 - Hide the Undo button after partially rejected picker uploads (#116).
