@@ -292,5 +292,13 @@
   "rejectFolder": "folders not allowed",
   "rejectUnreadable": "could not be read",
   "numberSeparator": "Separator",
-  "numberDigits": "Digits"
+  "numberDigits": "Digits",
+  "emptyTrash": "Empty Trash",
+  "cannotDelete": "“{name}” is protected and cannot be deleted.",
+  "editColor": "Change color",
+  "colorChanged": "Color updated",
+  "blue": "Blue",
+  "orange": "Orange",
+  "green": "Green",
+  "violet": "Violet"
 }

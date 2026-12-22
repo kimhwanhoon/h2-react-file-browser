@@ -17,6 +17,8 @@ export function Desk() {
     folders,
     tree,
     place,
+    title,
+    trashed,
     go,
     show,
     query,
@@ -45,7 +47,7 @@ export function Desk() {
       <div className="heading">
         <div>
           <h1>{t("deskTitle")}</h1>
-          <p>{place === "trash" ? t("restoreHint") : t("moveHint")}</p>
+          <p>{trashed ? t("restoreHint") : t("moveHint")}</p>
         </div>
         {addHere && (
           <button
@@ -78,6 +80,9 @@ export function Desk() {
                   {tree.label(x.id)}
                 </option>
               ))}
+              {trashed && !places[place] && (
+                <option value={place}>{title}</option>
+              )}
               {labels.map((label, i) => (
                 <option key={i} value={"tag" + i}>
                   {label}
@@ -101,7 +106,7 @@ export function Desk() {
         </div>
         <section className="targets">
           <div className="board-top">
-            <h3>{place === "trash" ? t("restore") : t("destination")}</h3>
+            <h3>{trashed ? t("restore") : t("destination")}</h3>
           </div>
           <div className="scroll">
             <div className="summary">
@@ -123,7 +128,7 @@ export function Desk() {
                 />
               )}
             </div>
-            {place === "trash" ? (
+            {trashed ? (
               <button
                 type="button"
                 className="primary"

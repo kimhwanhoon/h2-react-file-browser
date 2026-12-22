@@ -301,5 +301,13 @@
   "rejectFolder": "carpetas no permitidas",
   "rejectUnreadable": "no se pudo leer",
   "numberSeparator": "Separador",
-  "numberDigits": "Dígitos"
+  "numberDigits": "Dígitos",
+  "emptyTrash": "Vaciar papelera",
+  "cannotDelete": "«{name}» está protegido y no se puede eliminar.",
+  "editColor": "Cambiar color",
+  "colorChanged": "Color actualizado",
+  "blue": "Azul",
+  "orange": "Naranja",
+  "green": "Verde",
+  "violet": "Violeta"
 }

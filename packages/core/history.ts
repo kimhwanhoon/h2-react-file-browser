@@ -2,7 +2,7 @@ import type { Entry } from "./entries.ts";
 
 export interface EditSnapshot {
   /** Optional operation required to replay this step in either direction. */
-  feature?: "favorites" | "tags" | "trash";
+  feature?: "favorites" | "tags" | "colors" | "trash";
   items: readonly Entry[];
   place: string;
   query: string;

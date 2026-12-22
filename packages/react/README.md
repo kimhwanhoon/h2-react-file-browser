@@ -179,6 +179,8 @@ Pass `appearance={{ theme: hostTheme, reduceMotion: false }}` to follow the host
 
 ### Host-managed deletion
 
+People can open a trashed folder, restore one file from it, delete trashed items for good or empty the Trash. Each permanent deletion asks for confirmation and sends a `delete` action. With `files` loaded in pages, **Empty Trash** covers the loaded entries. Set `features={{ emptyTrash: false }}` to offer only restore.
+
 Set `deleteMode="permanent"` for a file source that removes entries directly. The menu, selection bar and Delete shortcut open a confirmation, and the Trash location is hidden. Existing applications use `deleteMode="trash"` by default. Use `deleteMode="disabled"` to hide both deletion flows.
 
 With controlled `files`, handle `onFileAction` with `type: "delete"`. Use `requestedIds` for the items the user selected. `ids` includes the descendants present in the browser snapshot, and `nextFiles` is the proposed view after removal. Apply the server result through `files`. The host must authorize the operation and handle descendants it has not loaded. A permanent deletion can be requested for entries loaded into the browser and, with `onFileAction`, for selected entries that `selectionEntries` supplies from other pages. With local `initialFiles`, confirmation removes the entries and clears local edit history.

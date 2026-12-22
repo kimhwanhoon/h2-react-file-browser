@@ -323,5 +323,13 @@
   "rejectFolder": "المجلدات غير مسموحة",
   "rejectUnreadable": "تعذرت القراءة",
   "numberSeparator": "الفاصل",
-  "numberDigits": "عدد الأرقام"
+  "numberDigits": "عدد الأرقام",
+  "emptyTrash": "إفراغ سلة المهملات",
+  "cannotDelete": "العنصر «{name}» محمي ولا يمكن حذفه.",
+  "editColor": "تغيير اللون",
+  "colorChanged": "تم تحديث اللون",
+  "blue": "أزرق",
+  "orange": "برتقالي",
+  "green": "أخضر",
+  "violet": "بنفسجي"
 }

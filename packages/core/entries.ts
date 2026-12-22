@@ -22,7 +22,7 @@ export interface Entry<TMetadata = unknown> {
 }
 
 export type FileChanges = Partial<
-  Pick<Entry, "name" | "date" | "tag" | "star" | "deleted">
+  Pick<Entry, "name" | "date" | "tag" | "star" | "color" | "deleted">
 >;
 export type Sort = "newest" | "name" | "size";
 
@@ -33,6 +33,11 @@ export interface Query {
   sort: Sort;
 }
 
+/** The place that lists what a trashed folder holds. */
+export const trashPlace = (id: string) => "trash:" + id;
+export const inTrash = (place: string) =>
+  place === "trash" || place.startsWith("trash:");
+
 /** Compare names by this. macOS often decomposes accents and Hangul. */
 export const nameKey = (name: string) => name.normalize("NFC");
 
@@ -41,9 +46,13 @@ export function visibleEntries(
   { place, query, language, sort }: Query,
 ) {
   const needle = nameKey(query.trim()).toLocaleLowerCase(language);
+  const trash = inTrash(place);
   const visible = items.filter((item) => {
-    if (item.trashRoot && item.trashRoot !== item.id) return false;
-    if (Boolean(item.deleted) !== (place === "trash")) return false;
+    if (Boolean(item.deleted) !== trash) return false;
+    const nested = !!item.trashRoot && item.trashRoot !== item.id;
+    if (trash && place !== "trash" && !needle)
+      return nested && trashPlace(item.parent) === place;
+    if (nested) return false;
     if (needle)
       return nameKey(item.name).toLocaleLowerCase(language).includes(needle);
     if (place === "trash") return true;

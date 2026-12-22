@@ -274,5 +274,13 @@
   "rejectFolder": "不允许文件夹",
   "rejectUnreadable": "无法读取",
   "numberSeparator": "分隔符",
-  "numberDigits": "位数"
+  "numberDigits": "位数",
+  "emptyTrash": "清空回收站",
+  "cannotDelete": "“{name}”受保护，无法删除。",
+  "editColor": "更改颜色",
+  "colorChanged": "颜色已更新",
+  "blue": "蓝色",
+  "orange": "橙色",
+  "green": "绿色",
+  "violet": "紫色"
 }

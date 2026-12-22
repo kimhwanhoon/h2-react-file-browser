@@ -4,7 +4,9 @@ import {
   transferEntries,
   trashEntries,
   deleteEntries,
+  purgeEntries,
   restoreFiles,
+  totalSize,
   visibleEntries,
 } from "../packages/core/index.ts";
 const root = { id: "a", parent: "root", name: "Books", folder: true, date: 1 };
@@ -63,4 +65,57 @@ test("permanent deletion removes the branch even when a descendant was already t
   assert.equal(withTrash.length, 4);
   assert.equal(withTrash[0].deleted, true);
   assert.deepEqual(deleteEntries(withTrash, ["c"]), withTrash);
+});
+
+test("Trash keeps its folders whole except for the entries taken out", () => {
+  const row = (id, parent, trashRoot, extra) => ({
+    id,
+    name: id,
+    parent,
+    date: 1,
+    deleted: true,
+    trashRoot,
+    ...extra,
+  });
+  const trash = [
+    row("top", "root", "top", { folder: true }),
+    row("sub", "top", "top", { folder: true }),
+    row("x", "sub", "top"),
+    row("y", "top", "top"),
+    // Trashed on its own before the folder.
+    row("own", "top", "own"),
+  ];
+  const ids = (items) => items.map((item) => item.id);
+  assert.deepEqual(ids(purgeEntries(trash, ["top"])), ["own"]);
+  assert.deepEqual(ids(purgeEntries(trash, ["sub"])), ["top", "y", "own"]);
+  const live = [{ ...trash[0], deleted: false }];
+  assert.deepEqual(purgeEntries(live, ["top"]), live);
+  const restored = restoreFiles(trash, ["sub"]);
+  assert.deepEqual(
+    restored.map((item) => [item.id, item.parent, !!item.deleted]),
+    [
+      ["top", "root", true],
+      ["sub", "root", false],
+      ["x", "sub", false],
+      ["y", "top", true],
+      ["own", "top", true],
+    ],
+  );
+  const list = (place) =>
+    ids(
+      visibleEntries(trash, { place, query: "", language: "en", sort: "name" }),
+    );
+  assert.deepEqual(list("trash"), ["own", "top"]);
+  assert.deepEqual(list("trash:top"), ["sub", "y"]);
+});
+
+test("the total size covers folders and is unknown when a size is", () => {
+  const items = [
+    { id: "f", name: "f", parent: "root", date: 1, folder: true },
+    { id: "a", name: "a", parent: "f", date: 1, size: 3 },
+    { id: "b", name: "b", parent: "root", date: 1, size: 4 },
+    { id: "c", name: "c", parent: "root", date: 1 },
+  ];
+  assert.equal(totalSize(items, ["f", "a", "b"]), 7);
+  assert.equal(totalSize(items, ["b", "c"]), undefined);
 });

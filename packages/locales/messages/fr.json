@@ -301,5 +301,13 @@
   "rejectFolder": "dossiers non autorisés",
   "rejectUnreadable": "lecture impossible",
   "numberSeparator": "Séparateur",
-  "numberDigits": "Chiffres"
+  "numberDigits": "Chiffres",
+  "emptyTrash": "Vider la corbeille",
+  "cannotDelete": "« {name} » est protégé et ne peut pas être supprimé.",
+  "editColor": "Changer la couleur",
+  "colorChanged": "Couleur mise à jour",
+  "blue": "Bleu",
+  "orange": "Orange",
+  "green": "Vert",
+  "violet": "Violet"
 }

@@ -17,6 +17,7 @@ export type ItemMenuAction =
   | "paste"
   | "favorite"
   | "tag"
+  | "color"
   | "rename"
   | "move"
   | "trash"

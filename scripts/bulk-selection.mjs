@@ -142,7 +142,10 @@ function App(){
         window.set.setAccess((item) => ({ delete: item.id !== "p1a" }));
       });
       await root.locator(".selection").getByText("3 selected").waitFor();
-      assert.equal(await button("Delete permanently").count(), 0);
+      assert.equal(
+        await button("Delete permanently").getAttribute("aria-disabled"),
+        "true",
+      );
     },
   );
 

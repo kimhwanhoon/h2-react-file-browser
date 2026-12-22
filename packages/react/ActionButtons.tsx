@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { DeniedDelete } from "./shared";
 import {
   Folder,
   Star,
@@ -8,6 +9,7 @@ import {
   ClipboardPaste,
   Download,
   FolderInput,
+  Palette,
   Pencil,
   Tag,
   Eye,
@@ -84,12 +86,17 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     t,
     show,
     star,
+    starred,
+    canDownload,
+    download,
+    getSelectionItem,
     stage,
     requestRemoval,
     canRemove,
     deletionMode,
     allowed,
     canBatch,
+    canAdd,
     clipIds,
     paste,
     open,
@@ -112,14 +119,13 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       </button>,
     );
     if (item.folder) {
-      if (!item.deleted)
-        buttons.set(
-          "open",
-          <button type="button" onClick={() => open(item)}>
-            <Folder />
-            {t("openFolder")}
-          </button>,
-        );
+      buttons.set(
+        "open",
+        <button type="button" onClick={() => open(item)}>
+          <Folder />
+          {t("openFolder")}
+        </button>,
+      );
     } else {
       buttons.set(
         "preview",
@@ -143,6 +149,20 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         );
     }
   }
+  if (!buttons.has("download") && canDownload(ids))
+    buttons.set(
+      "download",
+      <button
+        type="button"
+        onClick={() => {
+          show(null);
+          download(ids);
+        }}
+      >
+        <Download />
+        {t("download")}
+      </button>,
+    );
   if (canEdit && item.deleted) {
     buttons.set(
       "restore",
@@ -151,6 +171,18 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("restore")}
       </button>,
     );
+    if (canRemove(ids))
+      buttons.set(
+        "delete",
+        <button
+          type="button"
+          className="danger"
+          onClick={() => requestRemoval(ids)}
+        >
+          <Trash2 />
+          {t("deletePermanently")}
+        </button>,
+      );
   } else if (canEdit) {
     buttons.set(
       "copy",
@@ -166,7 +198,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         {t("cut")}
       </button>,
     );
-    if (single && item.folder && clipIds.length)
+    if (single && item.folder && clipIds.length && canAdd(item.id))
       buttons.set(
         "paste",
         <button
@@ -180,22 +212,32 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
           {t("pasteInto")}
         </button>,
       );
-    if (single && !item.folder) {
+    const target = single ? { item } : {};
+    buttons.set(
+      "favorite",
+      <button type="button" onClick={() => star(ids)}>
+        <Star />
+        {t(starred(ids) ? "removeFavorite" : "favorite")}
+      </button>,
+    );
+    buttons.set(
+      "tag",
+      <button type="button" onClick={() => show({ type: "tag", ...target })}>
+        <Tag />
+        {t("editTag")}
+      </button>,
+    );
+    if (features.colors && ids.every((id) => getSelectionItem(id)?.folder))
       buttons.set(
-        "favorite",
-        <button type="button" onClick={() => star(item)}>
-          <Star />
-          {t(item.star ? "removeFavorite" : "favorite")}
+        "color",
+        <button
+          type="button"
+          onClick={() => show({ type: "color", ...target })}
+        >
+          <Palette />
+          {t("editColor")}
         </button>,
       );
-      buttons.set(
-        "tag",
-        <button type="button" onClick={() => show({ type: "tag", item })}>
-          <Tag />
-          {t("editTag")}
-        </button>,
-      );
-    }
     if (single)
       buttons.set(
         "rename",
@@ -206,10 +248,7 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       );
     buttons.set(
       "move",
-      <button
-        type="button"
-        onClick={() => show(single ? { type: "move", item } : { type: "move" })}
-      >
+      <button type="button" onClick={() => show({ type: "move", ...target })}>
         <FolderInput />
         {t("move")}
       </button>,
@@ -225,6 +264,11 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
           <Trash2 />
           {t(deletionMode === "permanent" ? "deletePermanently" : "toTrash")}
         </button>,
+      );
+    else if (!single)
+      buttons.set(
+        deletionMode === "permanent" ? "delete" : "trash",
+        <DeniedDelete ids={ids} />,
       );
   }
   if (
