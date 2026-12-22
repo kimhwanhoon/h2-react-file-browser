@@ -1,6 +1,6 @@
 import { browsers, fixture } from "./browser.mjs";
 import assert from "node:assert/strict";
-export async function scenario(name, jsx, exercise) {
+export async function scenario(name, jsx, exercise, context = {}) {
   const mount = await fixture(`
  const files=[
  {id:"folder",name:"Photos",folder:true,parent:"root",date:1},
@@ -11,10 +11,13 @@ export async function scenario(name, jsx, exercise) {
   for (const engine of process.env.H2_TEST_ENGINE
     ? [process.env.H2_TEST_ENGINE]
     : ["chromium", "firefox", "webkit"]) {
+    // Firefox has no mobile emulation.
+    if (context.isMobile && engine === "firefox") continue;
     const browser = await browsers[engine].launch();
     try {
       const page = await browser.newPage({
         viewport: { width: 1280, height: 840 },
+        ...context,
       });
       page.setDefaultTimeout(4000);
       const errors = [];

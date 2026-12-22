@@ -10,6 +10,11 @@
 - Let hosts hide header commands and history controls independently (#121).
 - Let hosts handle file activation through `fileOpenMode="host"` (#122).
 - Include the original directory path alongside the allocated upload path (#123).
+- Show an outline star in the preview for files that are not favorites (#124).
+- Match empty states to their context: Upload in empty folders and Clear search without matches (#125).
+- Leave New folder and Upload out of Trash and search results (#126).
+- Enlarge small hit areas to 24px, and to 44px for icon buttons and checkboxes on touch screens (#127).
+- Use the library accent in the preview, lower the toast below the last row and enlarge shortcut hints (#128).
 
 ## 2.2.0
 

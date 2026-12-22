@@ -144,7 +144,7 @@ The host owns data access, authorization and any durable storage. H2 React File 
 
 ## Styling and localization
 
-The [stylesheet](packages/react/style.css) scopes element selectors to `.h2fb`. Library variables are `--h2fb-bg`, `--h2fb-ink`, `--h2fb-muted`, `--h2fb-line`, `--h2fb-tint`, `--h2fb-hover`, `--h2fb-accent`, `--h2fb-light` and `--h2fb-on-accent`. Lightbox and Organize use their own palettes. The height token applies across views. Each manager uses a named inline-size container so nested layout breakpoints follow the component width. The root exposes resolved `data-theme` and `data-motion` attributes. Check custom text, backgrounds and focus indicators together in both color schemes.
+The [stylesheet](packages/react/style.css) scopes element selectors to `.h2fb`. Library variables are `--h2fb-bg`, `--h2fb-ink`, `--h2fb-muted`, `--h2fb-line`, `--h2fb-tint`, `--h2fb-hover`, `--h2fb-accent`, `--h2fb-light` and `--h2fb-on-accent`. Organize uses its own palette. Lightbox shares the library accent and has neutral dark surfaces. Hit areas are at least 24px, and 44px for icon buttons and checkboxes under `(pointer: coarse)`; the 10px resize splitters stay narrow to keep adjacent scrollbars usable, and Safari sizes native menus itself. The height token applies across views. Each manager uses a named inline-size container so nested layout breakpoints follow the component width. The root exposes resolved `data-theme` and `data-motion` attributes. Check custom text, backgrounds and focus indicators together in both color schemes.
 
 ```css
 .gallery {

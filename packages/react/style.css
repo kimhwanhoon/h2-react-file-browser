@@ -993,14 +993,7 @@
     --tint: #222327;
     --line: #303136;
     --muted: #b6b8c2;
-    --on-accent: var(--h2fb-on-accent, var(--theme-on-accent, #1d2116));
-    --accent: var(--h2fb-accent, var(--theme-accent, #c6f572));
-    --light: var(--h2fb-light, var(--theme-light, #323b21));
     color-scheme: dark;
-  }
-  &.h2fb-preview[data-theme="light"] {
-    --accent: var(--h2fb-accent, var(--theme-accent, #4b469f));
-    --light: var(--h2fb-light, var(--theme-light, #eeeefe));
   }
   &.h2fb-preview[data-theme="dark"] .viewer {
     background: #101113;
@@ -3130,7 +3123,7 @@
   .windowed-tree .tree-load { overflow: hidden; }
   .windowed-tree .tree-load .loading-skeleton { display: none; }
   .windowed-tree .tree-load .folder-feedback { padding-block: 0; margin: 0; }
-  .windowed-branch > .branch-row { height: 42px; }
+  .windowed-branch > .branch-row { height: 44px; }
 }
 
 .h2fb .folders.windowed { grid-auto-rows: 80px; }
@@ -3308,5 +3301,104 @@
   from {
     opacity: 0;
     transform: scale(0.96) translateY(-4px);
+  }
+}
+
+/* Hit areas: at least 24px for a mouse, 44px for icon buttons and checkboxes on touch. */
+.h2fb {
+  .sort select,
+  .thumb-size,
+  .board-top select,
+  dd button,
+  label:has(> input[type="checkbox"]) {
+    min-height: 24px;
+  }
+  dd button {
+    margin-block: -4px;
+  }
+  /* Safari ignores the height of native menus. */
+  .sort select {
+    appearance: none;
+  }
+  .branch-row > .icon {
+    width: 24px;
+  }
+  .branch-row > .check::after {
+    inset: -7px;
+  }
+  @media (pointer: coarse) {
+    .icon::after,
+    .check::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+    .check {
+      z-index: 1;
+    }
+    .check::after,
+    .branch-row > .check::after {
+      inset: 50% auto auto 50%;
+      width: 46px;
+      height: 46px;
+    }
+    .sort select {
+      inset-block: 50% auto;
+      height: 44px;
+      translate: 0 -50%;
+    }
+    /* Packed buttons need real width so their hit areas do not overlap. */
+    .edit-history .icon,
+    .nav-steps .icon,
+    .selection .icon,
+    .branch-row > .icon {
+      width: 44px;
+    }
+    .switch .icon,
+    .switch::before {
+      width: 42px;
+    }
+    .branch-row,
+    .row.columns,
+    aside h4,
+    label:has(> input[type="checkbox"]) {
+      min-height: 44px;
+    }
+    .tools > .icon,
+    .viewer-bar > .icon {
+      margin-inline: 2px;
+    }
+    .branch-row {
+      padding-inline-start: 8px;
+    }
+    .tree-line .icon {
+      width: 44px;
+    }
+    aside .tree-line button:not(.icon) {
+      min-height: 44px;
+      padding-inline-start: 44px;
+    }
+    .selection {
+      gap: 3px;
+    }
+    /* Grow inward, so neighbouring cards keep their own corners. */
+    .folder-card > .icon::after {
+      inset-inline: auto 0;
+      translate: 0 -50%;
+    }
+    .folder-card > .check::after {
+      inset-block: -7px auto;
+      inset-inline: -7px auto;
+      translate: none;
+    }
+  }
+}
+@media (pointer: coarse) {
+  /* No specificity, so buttons that are already positioned stay where they are. */
+  :where(.h2fb .icon) {
+    position: relative;
   }
 }
