@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Entry } from "@h2-internal/core";
+import { type Entry, nameError, nameKey } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { useIntent, type IntentResult } from "./useIntent";
 import { useDialogFields } from "./useDialogFields";
@@ -47,7 +47,9 @@ export function SaveAs({
     ? (options.findConflict?.(target) ??
       items.find(
         (item) =>
-          !item.deleted && item.parent === folderId && item.name === name,
+          !item.deleted &&
+          item.parent === folderId &&
+          nameKey(item.name) === nameKey(name),
       ))
     : undefined;
   const mayReplace =
@@ -64,14 +66,7 @@ export function SaveAs({
   const fields = useDialogFields(() => {
     if (!canEdit || pending) return;
     if (!destinations.includes(folderId)) return setError(t("unavailableItem"));
-    if (
-      !name ||
-      name === "." ||
-      name === ".." ||
-      name.includes("/") ||
-      name.includes("\\")
-    )
-      return setError(t("invalidName"));
+    if (nameError([], name, folderId)) return setError(t("invalidName"));
     if (existing && !replaceId) return setError(t("duplicate"));
     const request = replaceId ? { ...target, replaceId } : target;
     const rejected = options.validate?.(request);
@@ -116,7 +111,7 @@ export function SaveAs({
           form={fields.formId}
           value={text}
           onChange={(event) => change(() => setName(event.target.value))}
-          maxLength={120}
+          maxLength={Math.max(120, options.defaultName?.length ?? 0)}
           required
           disabled={pending}
         />

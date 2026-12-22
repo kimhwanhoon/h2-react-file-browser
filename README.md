@@ -275,7 +275,7 @@ export function ExperienceBrowser({ files }: { files: Entry[] }) {
 - **Sidebar.** Resize the desktop sidebar with its separator or the arrow keys. Use Home and End for the limits. Set `sidebar={{ resizable: false }}` to remove the handle, or `onWidthChange` to observe the new width. The optional preferences adapter saves width per panel.
 - **Details and hover.** Enable `detailsPanel` for selected metadata. Supply `open` and `onOpenChange` to control it, and `render(file)` to add app metadata. Set `hoverPreview` for a delayed image preview on mouse hover or keyboard focus. Set `keyboard: false` in its options to disable the focus trigger. Quick Look is still available from the item menu.
 - **Presets.** Choose `"gallery"`, `"workspace"` or `"columns"` to seed a grid, list or column view. A controlled `view`, a saved preference or an explicit `defaultView` takes precedence in that order. Presets work alongside colors and themes.
-- **Touch.** Set `gestures` for long press and pinch on compatible touch screens. The item menu and the zoom button provide the same actions without gestures. Tune `swipe`, `longPress` and `pinch` individually with `GestureOptions`.
+- **Touch.** Set `gestures` for long press and pinch on compatible touch screens. The item menu and the zoom button provide the same actions without gestures. Pan a zoomed image by dragging, with the wheel or with the arrow keys. Tune `swipe`, `longPress` and `pinch` individually with `GestureOptions`.
 
 The standard `FileBrowser` entry supports the same loading, sidebar, details, hover, preset and gesture props.
 
@@ -918,7 +918,7 @@ function handleAction(action: FileAction) {
 }
 ```
 
-Import the `FileAction` type from `h2-react-file-browser`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files in the same order as the new IDs. File bytes stay in the browser.
+Import the `FileAction` type from `h2-react-file-browser`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files. With `preserveStructure`, `ids` also names the new folders, so match files through `uploads`, which pairs each `entryId` with its file. File bytes stay in the browser.
 
 ### Extend the toolbar and item menu
 

@@ -11,6 +11,13 @@ export type Catalog = Partial<Record<MessageKey, string | PluralForms>> & {
 export type Catalogs = Record<string, Catalog>;
 export const catalogs: Catalogs = { en, ko };
 
+export function isLanguageTag(code: string) {
+  try {
+    return !!Intl.getCanonicalLocales(code).length;
+  } catch {
+    return false;
+  }
+}
 export function localeDirection(code: string): "ltr" | "rtl" {
   const script = new Intl.Locale(code).maximize().script;
   return script &&
@@ -35,7 +42,10 @@ export function createI18n(
   /** Defaults to the time zone of the runtime. */
   timeZone?: string,
 ) {
-  const language = Object.hasOwn(available, requested) ? requested : "en";
+  const language =
+    Object.hasOwn(available, requested) && isLanguageTag(requested)
+      ? requested
+      : "en";
   const messages: Catalog = available[language] ?? en;
   const plural = new Intl.PluralRules(language);
   const englishPlural = new Intl.PluralRules("en");
@@ -71,7 +81,7 @@ export function createI18n(
   const units =
     language === "en" || language === "ko"
       ? null
-      : ["byte", "kilobyte", "megabyte"].map(
+      : ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"].map(
           (unit, index) =>
             new Intl.NumberFormat(formatLocale, {
               style: "unit",
@@ -81,14 +91,16 @@ export function createI18n(
               maximumFractionDigits: index ? 1 : 0,
             }),
         );
-  function bytes(size = 0) {
-    if (units) {
-      const index = size < 1024 ? 0 : size < 1048576 ? 1 : 2;
-      return units[index].format(size / 1024 ** index);
-    }
-    if (size < 1024) return number(size) + " B";
-    if (size < 1048576) return sizes.format(size / 1024) + " KB";
-    return sizes.format(size / 1048576) + " MB";
+  /** An unknown size is a dash, so it does not read as an empty file. */
+  function bytes(size?: number) {
+    if (size === undefined || !Number.isFinite(size)) return "—";
+    let index = 0;
+    while (index < 4 && size >= 1024 ** (index + 1)) index++;
+    const value = size / 1024 ** index;
+    if (units) return units[index].format(value);
+    return index
+      ? sizes.format(value) + " " + "KMGT"[index - 1] + "B"
+      : number(value) + " B";
   }
   const places: Record<string, string> = {
     root: t("root"),

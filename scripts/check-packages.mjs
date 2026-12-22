@@ -61,12 +61,19 @@ try {
       writeFileSync(path, source);
     }
   }
-  // Only the English messages define the public MessageKey type.
-  mkdirSync(join(declarations, "locales/messages"), { recursive: true });
-  cpSync(
-    "packages/locales/messages/en.json",
-    join(declarations, "locales/messages/en.json"),
+  // NodeNext rejects a JSON import without attributes, so list the keys instead.
+  const localeTypes = join(declarations, "locales/index.d.ts");
+  const keys = Object.keys(
+    JSON.parse(readFileSync("packages/locales/messages/en.json", "utf8")),
   );
+  const inlined = readFileSync(localeTypes, "utf8")
+    .replace(/^import en from .*\n/m, "")
+    .replace(
+      "keyof typeof en;",
+      keys.map((key) => JSON.stringify(key)).join(" | ") + ";",
+    );
+  assert.doesNotMatch(inlined, /\.json|typeof en\b/);
+  writeFileSync(localeTypes, inlined);
   const packsByLocale = Object.fromEntries(
     readdirSync("packages/react")
       .filter((name) => /^locale-[\w-]+\.ts$/.test(name))

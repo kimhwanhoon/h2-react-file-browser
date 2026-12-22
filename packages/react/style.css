@@ -33,6 +33,16 @@
   p {
     margin: 0;
   }
+  /* Host resets change the weight of headings and show hidden inputs. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+  }
+  > input[hidden] {
+    display: none;
+  }
   & {
     font:
       var(--h2fb-font-size, 14px) H2BrowserGeist,
@@ -469,6 +479,7 @@
     flex-wrap: wrap;
   }
   .path button {
+    min-height: 24px;
     white-space: nowrap;
     color: var(--muted);
   }
@@ -742,6 +753,10 @@
     width: 13px;
     stroke-width: 3;
   }
+  /* Forced colors replace a transparent color, so hide the mark itself. */
+  .check[aria-checked="false"] svg {
+    visibility: hidden;
+  }
   /* Grow the hit area past 24px without changing the box (WCAG 2.5.8). */
   .check::after {
     content: "";
@@ -876,7 +891,7 @@
   .columns {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
     font-size: 12px;
   }
   .row-name {
@@ -3076,6 +3091,8 @@
   @container h2fb (max-width: 760px) {
     .library:has(> .file-details) { flex-direction: column; min-height: 0; }
     .file-details { flex: 0 1 auto; max-height: 36%; border-inline-start: 0; border-top: 1px solid var(--line); padding: 8px 14px; }
+    /* Let the last details scroll above the selection bar. */
+    .library:has(> .selection) > .file-details { padding-bottom: 116px; }
   }
   &[data-h2-motion][data-motion="normal"] .file-details { animation: h2fb-enter 160ms ease-out; }
   @media (prefers-reduced-motion: reduce) {
@@ -3110,10 +3127,14 @@
   -webkit-touch-callout: none;
 }
 .h2fb .stage[data-pinch] { overflow: hidden; }
+.h2fb .stage[data-pinch] { position: relative; }
 .h2fb .stage[data-pinch] > img {
   touch-action: pan-y;
   scale: var(--preview-zoom, 1);
+  translate: var(--preview-x, 0) var(--preview-y, 0);
 }
+.h2fb .stage[data-zoomed] > img { cursor: grab; touch-action: none; }
+.h2fb .stage[data-zoomed] > img:active { cursor: grabbing; }
 .h2fb .stage[data-pinch] > .icon { position: relative; z-index: 1; }
 
 .h2fb .basket-files { max-height: 45vh; overflow: auto; }

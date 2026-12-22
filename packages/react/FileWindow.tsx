@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -20,7 +21,14 @@ export function FileWindow({
   lead?: ReactNode;
   children: (file: Entry, index: number) => ReactNode;
 }) {
-  const { files: fileItems, dirs, scrolling, thumbnail, rtl } = useDrive();
+  const {
+    files: fileItems,
+    dirs,
+    scrolling,
+    thumbnail,
+    rtl,
+    reveal,
+  } = useDrive();
   const files = folders ? dirs : fileItems;
   const itemSelector = folders
     ? ".folder-card > button:first-child"
@@ -108,6 +116,28 @@ export function FileWindow({
       el.focus({ preventScroll: true });
       pending.current = undefined;
     }
+  });
+  useEffect(() => {
+    const area = scrolling.current;
+    const index = reveal.current
+      ? files.findIndex((file) => file.id === reveal.current)
+      : -1;
+    if (index < 0 || !area) return;
+    reveal.current = null;
+    const row = wrap.current
+      ?.querySelector(`[data-index="${index}"]`)
+      ?.getBoundingClientRect();
+    if (!row) {
+      const top = Math.floor(index / size.columns) * size.stride;
+      area.scrollTop += top - size.offset - size.height / 2;
+      return;
+    }
+    // Leave room for the sticky header above and the notification below.
+    const top = area.getBoundingClientRect().top + 48;
+    const bottom = top + area.clientHeight - 128;
+    if (row.top < top) area.scrollTop += row.top - top;
+    else if (row.bottom > bottom)
+      area.scrollTop += Math.min(row.bottom - bottom, row.top - top);
   });
   function navigate(e: KeyboardEvent<HTMLDivElement>) {
     if (

@@ -1,4 +1,10 @@
-import { type Entry, folderIndex, reserveName, usedNames } from "./entries.ts";
+import {
+  type Entry,
+  folderIndex,
+  nameKey,
+  reserveName,
+  usedNames,
+} from "./entries.ts";
 
 // A selection can contain both an ancestor and its descendants after a search.
 function selectionRoots(items: readonly Entry[], ids: readonly string[]) {
@@ -54,7 +60,7 @@ export function transferEntries(
   const names = new Map<string, string>();
   for (const root of roots) {
     if (copyId || root.parent !== target)
-      names.set(root.id, reserveName(root.name, used));
+      names.set(root.id, reserveName(root.name, used, root.folder));
   }
   if (!copyId) {
     const next = items.map((item) => {
@@ -125,11 +131,11 @@ export function restoreFiles(items: readonly Entry[], ids: readonly string[]) {
     return used;
   }
   for (const item of items)
-    if (!item.deleted) scope(item.parent).add(item.name);
+    if (!item.deleted) scope(item.parent).add(nameKey(item.name));
   return items.map((item) => {
     if (!restoring(item)) return item;
     const parent = parents.has(item.parent) ? item.parent : "root";
-    const name = reserveName(item.name, scope(parent));
+    const name = reserveName(item.name, scope(parent), item.folder);
     return { ...item, name, parent, deleted: false, trashRoot: undefined };
   });
 }

@@ -267,7 +267,9 @@ export function FolderCard({
                   {count === undefined
                     ? "\u00A0"
                     : t(
-                        tree.children.has(item.id) ? "itemCount" : "fileCount",
+                        tree.children.has(item.id) || item.deleted
+                          ? "itemCount"
+                          : "fileCount",
                         {
                           count,
                         },

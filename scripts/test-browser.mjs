@@ -13,6 +13,7 @@ const suites = [
   "bulk-selection",
   "host-input",
   "host-runtime",
+  "polish",
   "dx",
   "host-feedback",
   "touch",
