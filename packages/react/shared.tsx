@@ -2,6 +2,7 @@ import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { ColumnHeading } from "./listColumns";
 import { FileWindow } from "./FileWindow";
+import { NameField } from "./NameField";
 import {
   useState,
   type ComponentPropsWithRef,
@@ -50,7 +51,7 @@ export function Dot({ tag }: { tag?: number }) {
   if (!features.colors) return null;
   return <i className={"dot tag" + tag} title={labels[tag ?? -1]} />;
 }
-export function FolderArt({ item }: { item: Entry }) {
+export function FolderArt({ item }: { item: Pick<Entry, "color"> }) {
   const { features } = useDrive();
   return (
     <div
@@ -202,6 +203,7 @@ export function FolderCard({
     canBatch,
     selected,
     move,
+    naming,
   } = useDrive();
   const count = folderCount(item);
   const target = desk && selected.length > 0;
@@ -223,50 +225,60 @@ export function FolderCard({
         : entryProps(item))}
       {...(item.deleted ? {} : destination(item.id))}
     >
-      <button
-        type="button"
-        disabled={pending || (target && !canBatch(selected, "move"))}
-        aria-label={!desk && renderFolderCard ? item.name : undefined}
-        onClick={(e) =>
-          desk
-            ? target
-              ? move(selected, item.id)
-              : open(item)
-            : activate(item, e)
-        }
-      >
-        {!desk && renderFolderCard ? (
-          renderFolderCard({
-            folder: item,
-            selected: selected.includes(item.id),
-            count: count ?? 0,
-            countKnown: count !== undefined,
-          })
-        ) : (
-          <>
-            <FolderArt item={item} />
-            <div className="truncate">
-              <strong>
-                <bdi>
-                  {desk && item.id !== "root" ? tree.label(item.id) : item.name}
-                </bdi>
-              </strong>
-              <small>
-                {count === undefined
-                  ? "\u00A0"
-                  : t(tree.children.has(item.id) ? "itemCount" : "fileCount", {
-                      count,
-                    })}
-              </small>
-            </div>
-            {desk && <ChevronRight />}
-          </>
-        )}
-      </button>
-      {!desk && <Select item={item} />}
-      {!desk && (
-        <More item={item} />
+      {!desk && naming?.item?.id === item.id ? (
+        <div className="naming">
+          <FolderArt item={item} />
+          <NameField item={item} />
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={pending || (target && !canBatch(selected, "move"))}
+          aria-label={!desk && renderFolderCard ? item.name : undefined}
+          onClick={(e) =>
+            desk
+              ? target
+                ? move(selected, item.id)
+                : open(item)
+              : activate(item, e)
+          }
+        >
+          {!desk && renderFolderCard ? (
+            renderFolderCard({
+              folder: item,
+              selected: selected.includes(item.id),
+              count: count ?? 0,
+              countKnown: count !== undefined,
+            })
+          ) : (
+            <>
+              <FolderArt item={item} />
+              <div className="truncate">
+                <strong>
+                  <bdi>
+                    {desk && item.id !== "root"
+                      ? tree.label(item.id)
+                      : item.name}
+                  </bdi>
+                </strong>
+                <small>
+                  {count === undefined
+                    ? "\u00A0"
+                    : t(
+                        tree.children.has(item.id) ? "itemCount" : "fileCount",
+                        {
+                          count,
+                        },
+                      )}
+                </small>
+              </div>
+              {desk && <ChevronRight />}
+            </>
+          )}
+        </button>
       )}
+      {!desk && <Select item={item} />}
+      {!desk && <More item={item} />}
     </div>
   );
 }
@@ -314,6 +326,7 @@ export function Rows() {
     list,
     choices: selectable,
     limit,
+    naming,
   } = useDrive();
   const selectedIds = new Set(selected);
   const all =
@@ -395,7 +408,16 @@ export function Rows() {
                 ) : col.key === "date" || col.key === "modified" ? (
                   stamp(item.date)
                 ) : null;
-                return name ? (
+                return name && naming?.item?.id === item.id ? (
+                  <div
+                    key={col.key}
+                    style={col.style}
+                    className="naming row-name"
+                  >
+                    <Thumb item={item} />
+                    <NameField item={item} />
+                  </div>
+                ) : name ? (
                   <button
                     type="button"
                     key={col.key}
@@ -416,20 +438,27 @@ export function Rows() {
             ) : (
               <>
                 {" "}
-                <button
-                  type="button"
-                  className="row-name"
-                  disabled={isDeletePending(item)}
-                  onClick={(e) => activate(item, e)}
-                >
-                  <Thumb item={item} />
-                  <strong>
-                    <FileName name={item.name} />
-                  </strong>
-                  {features.favorites && item.star && (
-                    <Star className="gold" fill="currentColor" />
-                  )}
-                </button>
+                {naming?.item?.id === item.id ? (
+                  <div className="naming row-name">
+                    <Thumb item={item} />
+                    <NameField item={item} />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="row-name"
+                    disabled={isDeletePending(item)}
+                    onClick={(e) => activate(item, e)}
+                  >
+                    <Thumb item={item} />
+                    <strong>
+                      <FileName name={item.name} />
+                    </strong>
+                    {features.favorites && item.star && (
+                      <Star className="gold" fill="currentColor" />
+                    )}
+                  </button>
+                )}
                 <span className="date">{stamp(item.date)}</span>
                 <span>{bytes(item.size)}</span>
               </>
@@ -453,6 +482,9 @@ export function Empty() {
     canUpload,
     toolbar,
     input,
+    place,
+    mode,
+    folders,
   } = useDrive();
   const upload =
     !!folder && addHere && canUpload && !toolbar?.hidden?.includes("upload");
@@ -482,10 +514,13 @@ export function Empty() {
             {t("upload")}
           </button>
         </>
-      ) : (
+      ) : place !== "root" ? (
         <button type="button" className="outline" onClick={() => go("root")}>
           {t("showAll")}
         </button>
+      ) : (
+        mode === "organize" &&
+        folders.length > 0 && <small>{t("chooseSource")}</small>
       )}
     </div>
   );

@@ -240,13 +240,17 @@ export interface FileBrowserProps extends ProgressProps {
 /** Where a context menu opens. `top` is where it flips above when there is no room below. */
 type MenuPoint = { x: number; y: number; top: number };
 export type DialogState =
-  | { type: "create"; parent?: string; item?: undefined }
+  | {
+      type: "create";
+      parent?: string;
+      point?: MenuPoint;
+      item?: undefined;
+    }
   | {
       type:
         | "bulkRename"
         | "filters"
         | "help"
-        | "move"
         | "commands"
         | "appearance"
         | "basket"
@@ -258,7 +262,9 @@ export type DialogState =
   | { type: "copyDetails" | "delete"; ids: readonly string[]; item?: undefined }
   | { type: "actions"; item: Entry; point?: MenuPoint }
   | { type: "space"; point?: MenuPoint; item?: undefined }
-  | { type: "sharing" | "versions" | "rename" | "tag" | "quick"; item: Entry };
+  | { type: "move"; item?: Entry; point?: MenuPoint }
+  | { type: "rename" | "tag"; item: Entry; point?: MenuPoint }
+  | { type: "sharing" | "versions" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
 interface Visit {
@@ -503,7 +509,18 @@ export function useFileBrowser(
   };
   const [localSelection, saveSelection] = useState<string[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
-  const [modal, show] = useState<DialogState | null>(null);
+  const [modal, setModal] = useState<DialogState | null>(null);
+  function show(next: DialogState | null) {
+    // A step chosen in a popover opens where that popover was.
+    if (
+      next &&
+      modal &&
+      "point" in modal &&
+      ["create", "rename", "move", "tag"].includes(next.type)
+    )
+      setModal({ point: modal.point, ...next } as DialogState);
+    else setModal(next);
+  }
   const [toast, setToast] = useState<{
     message: string;
     undoable: boolean;
@@ -623,6 +640,13 @@ export function useFileBrowser(
     setToast(null);
   }, [features.favorites, features.tags, features.colors, deletionMode]);
   const folder = folders.find((x) => x.id === place);
+  /** The open folder until its lazy children arrive. */
+  const waitingFolder =
+    folder &&
+    activeLazy?.canLoad(folder) &&
+    lazy.states.get(folder.id) !== "ready"
+      ? folder
+      : undefined;
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const itemIndex = useMemo(
     () => new Map(items.map((item) => [item.id, item])),
@@ -820,9 +844,12 @@ export function useFileBrowser(
     changeLayout(next);
   }
   const anchor = useRef<string | null>(null);
-  const previews = getPermissions || pendingDeleteIds.size
-    ? files.filter((item) => !isDeletePending(item) && allowed(item, "preview"))
-    : files;
+  const previews =
+    getPermissions || pendingDeleteIds.size
+      ? files.filter(
+          (item) => !isDeletePending(item) && allowed(item, "preview"),
+        )
+      : files;
   const current = previews.find((x) => x.id === focus) || previews[0];
   const [previewOrigin, setPreviewOrigin] =
     useState<Exclude<Mode, "preview">>("library");
@@ -992,6 +1019,24 @@ export function useFileBrowser(
     if (next === "organize" && layout === "columns") keepLocal();
     setMode(next);
   }
+  const naming =
+    mode === "library" &&
+    ((modal?.type === "create" &&
+      !query &&
+      (modal.parent ?? folder?.id ?? "root") === place) ||
+      (modal?.type === "rename" &&
+        selectable.some((x) => x.id === modal.item.id) &&
+        !(layout === "columns"
+          ? undefined
+          : modal.item.folder
+            ? renderFolderCard
+            : layout === "grid"
+              ? renderFileCard
+              : list?.cells.some((c) => c.key === "name" && c.render))))
+      ? modal
+      : undefined;
+  /** Entry to focus once inline naming ends. */
+  const refocus = useRef<string | null>(null);
   // A deleted row or dismissed dialog can take the shortcut target with it.
   const hadFocus = useRef(false);
   useLayoutEffect(() => {
@@ -999,6 +1044,21 @@ export function useFileBrowser(
       container.current?.focus({ preventScroll: true });
     hadFocus.current = false;
   }, [items, pendingDeleteIds]);
+  useLayoutEffect(() => {
+    if (!refocus.current || modal) return;
+    const root = container.current;
+    const active = document.activeElement;
+    // A host may add the folder later. Leave focus alone if it moved on.
+    if (active !== document.body && active !== root) refocus.current = null;
+    else {
+      const target = root?.querySelector<HTMLElement>(
+        `main [data-entry="${CSS.escape(refocus.current)}"] :is(.card,.row-name,.branch-name,button)`,
+      );
+      if (!target) return;
+      target.focus();
+      refocus.current = null;
+    }
+  }, [items, modal]);
   function report(next: readonly Entry[], details: ActionDetails) {
     if (onFileAction) onFileAction(describeAction(items, next, details));
     onFilesChange?.(next);
@@ -1087,7 +1147,8 @@ export function useFileBrowser(
       { type: "favorite", star: !item.star },
     );
   }
-  function rename(item: Entry | undefined, name: string) {
+  const nextColor = ["blue", "orange", "green", "violet"][folders.length % 4];
+  function rename(item: Entry | undefined, name: string, keepFocus = false) {
     if (item && !allowed(item, "rename")) return;
     const parent =
       item?.parent ??
@@ -1096,6 +1157,8 @@ export function useFileBrowser(
       "root";
     const error = nameError(items, name, parent, item?.id);
     if (error) return t(error);
+    const id = item?.id ?? newEntryId();
+    refocus.current = keepFocus ? id : null;
     if (item?.name === name) {
       show(null);
       return;
@@ -1111,18 +1174,12 @@ export function useFileBrowser(
         [
           ...items,
           {
-            id: newEntryId(),
+            id,
             parent,
             name,
             folder: true,
             date: Date.now(),
-            ...(features.colors
-              ? {
-                  color: ["blue", "orange", "green", "violet"][
-                    folders.length % 4
-                  ],
-                }
-              : {}),
+            ...(features.colors ? { color: nextColor } : {}),
           },
         ],
         t("created"),
@@ -1541,7 +1598,13 @@ export function useFileBrowser(
     if (mode === "preview" || mode === "organize") setMode("library");
   }, [status, canEdit, disabled]);
   function dragProps(item: Entry) {
-    if (!canEdit || item.deleted || !allowed(item, "move")) return {};
+    if (
+      !canEdit ||
+      item.deleted ||
+      !allowed(item, "move") ||
+      naming?.item?.id === item.id
+    )
+      return {};
     return {
       draggable: true,
       onDragEnd: () => {
@@ -1735,12 +1798,17 @@ export function useFileBrowser(
   });
   // Context menus open as popovers at the pointer, or under the invoking element
   // for keyboard and buttons. Touch buttons and placement "center" keep the dialog.
-  function menuPoint(target: HTMLElement, event?: Event): MenuPoint | undefined {
+  function menuPoint(
+    target: HTMLElement,
+    event?: Event,
+  ): MenuPoint | undefined {
     menuOpener.current = target;
     if (itemMenu?.placement === "center") return;
     if (event instanceof MouseEvent && (event.clientX || event.clientY))
       return { x: event.clientX, y: event.clientY, top: event.clientY };
-    if (target.ownerDocument.defaultView?.matchMedia("(pointer: coarse)").matches)
+    if (
+      target.ownerDocument.defaultView?.matchMedia("(pointer: coarse)").matches
+    )
       return;
     const box = target.getBoundingClientRect();
     const rtl = getComputedStyle(target).direction === "rtl";
@@ -1890,6 +1958,10 @@ export function useFileBrowser(
     place,
     title,
     folder,
+    waitingFolder,
+    naming,
+    refocus,
+    nextColor,
     go,
     mode,
     switchMode,

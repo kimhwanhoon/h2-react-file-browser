@@ -54,6 +54,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     title,
     input,
     toolbar,
+    itemMenu,
     paste,
     clipIds,
     pasteTarget,
@@ -82,9 +83,8 @@ export function Popup({ modal }: { modal: DialogState }) {
       setError(rename(item, nameInput.current.value.trim()) ?? "");
   });
   const close = () => show(null);
-  const point =
-    modal.type === "actions" || modal.type === "space" ? modal.point : undefined;
-  // A context menu at a point is a non-modal popover; everything else is modal.
+  const point = "point" in modal ? modal.point : undefined;
+  // A dialog at a point is a non-modal popover; everything else is modal.
   const popover = !!point;
   const restoreFocus = useRef(true);
   const opener = useRef<Element | null>(null);
@@ -114,9 +114,11 @@ export function Popup({ modal }: { modal: DialogState }) {
         ".menu button:not(:disabled), .menu a[href]",
       )
       ?.focus();
-    dialog
-      .querySelector<HTMLInputElement>("input:not([type=checkbox])")
-      ?.select();
+    const field = dialog.querySelector<HTMLInputElement>(
+      "input:not([type=checkbox])",
+    );
+    field?.focus();
+    field?.select();
     return () => {
       dialog.close();
       if (!restoreFocus.current) return;
@@ -143,7 +145,12 @@ export function Popup({ modal }: { modal: DialogState }) {
         top = Math.max(0, panel?.top ?? 0) + 8,
         right = Math.min(view.innerWidth, panel?.right ?? Infinity) - 8,
         bottom = Math.min(view.innerHeight, panel?.bottom ?? Infinity) - 8;
-      const room = Math.max(0, bottom - top);
+      const room = Math.min(
+        Math.max(0, bottom - top),
+        itemMenu?.maxHeight ?? Infinity,
+      );
+      dialog.style.width =
+        itemMenu?.width === undefined ? "" : itemMenu.width + "px";
       dialog.style.maxWidth = Math.max(0, right - left) + "px";
       dialog.style.maxHeight = room + "px";
       // Layout sizes ignore the entrance animation's transform.
@@ -193,11 +200,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       if (!popover || (target && dialog?.contains(target))) return;
       // Keep focus in the menu until the trigger click completes. A press
       // canceled outside the trigger leaves no click handler behind.
-      if (
-        e instanceof PointerEvent &&
-        e.button === 0 &&
-        onTrigger(target)
-      ) {
+      if (e instanceof PointerEvent && e.button === 0 && onTrigger(target)) {
         triggerPress = e.pointerId;
         e.preventDefault();
         return;
@@ -224,7 +227,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       doc.removeEventListener("pointerdown", dismiss, true);
       doc.removeEventListener("wheel", dismiss, true);
     };
-  }, [point]);
+  }, [point, itemMenu?.width, itemMenu?.maxHeight]);
   const titles = {
     sharing: t("sharing"),
     versions: t("versions"),
@@ -271,7 +274,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           return;
         }
         if (
-          (type !== "actions" && type !== "space") ||
+          !["actions", "space", "move", "tag"].includes(type) ||
           !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
         )
           return;
@@ -289,7 +292,10 @@ export function Popup({ modal }: { modal: DialogState }) {
             : e.key === "End"
               ? entries.length - 1
               : index + (e.key === "ArrowDown" ? 1 : -1);
-        entries[(next + entries.length) % entries.length]?.focus();
+        const target = entries[(next + entries.length) % entries.length];
+        target.focus();
+        // Firefox leaves a partly clipped item where it is on focus.
+        target.scrollIntoView({ block: "nearest" });
       }}
       onCancel={close}
       onClick={(e) => {

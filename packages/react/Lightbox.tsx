@@ -49,6 +49,7 @@ export function Lightbox() {
     setWide,
     star,
     show,
+    menuPoint,
     get,
     switchMode,
     go,
@@ -226,7 +227,13 @@ export function Lightbox() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => show({ type: "tag", item })}
+                      onClick={(e) =>
+                        show({
+                          type: "tag",
+                          item,
+                          point: menuPoint(e.currentTarget),
+                        })
+                      }
                     >
                       <Dot tag={item.tag} />
                       {labels[item.tag ?? -1] || t("addTag")}
@@ -254,8 +261,12 @@ export function Lightbox() {
             </div>
           )}
           <div className="actions">
-            {item.url && allowed(item, "download") && (
-              <a href={item.url} download={item.name} className="primary">
+            {(item.downloadUrl ?? item.url) && allowed(item, "download") && (
+              <a
+                href={item.downloadUrl ?? item.url}
+                download={item.name}
+                className="primary"
+              >
                 <Download />
                 {t("download")}
               </a>

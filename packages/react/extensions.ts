@@ -90,6 +90,10 @@ export function actionContext(
 export interface ItemMenuOptions extends ActionGroup<ItemMenuAction> {
   /** Default "pointer": a non-modal popover at the pointer or invoking element. "center" keeps the modal dialog. */
   placement?: "center" | "pointer";
+  /** Preferred popover width in CSS pixels. The panel and viewport still limit it. */
+  width?: number;
+  /** Tallest popover in CSS pixels before it scrolls. The panel and viewport still limit it. */
+  maxHeight?: number;
   /** Ordered allowlist. Use "custom:id" or "plugin:pluginId:actionId" for contributions. */
   groups?: readonly {
     label?: string;

@@ -46,17 +46,18 @@ sharing={()=>({roles:[{id:"viewer",label:"Viewer"}],members:[],onChange:i=>windo
     const saves = () => page.evaluate(() => window.saves);
     await button("New folder").click();
     assert.equal(await page.locator("form").count(), 1);
-    const name = dialog.getByLabel("Name", { exact: true });
+    const name = browser.locator("[name=filename]");
     assert.equal(await name.evaluate((input) => input.form), null);
+    await name.fill("");
     await name.press("Enter");
-    await dialog.waitFor();
+    await name.waitFor();
     assert.equal(
       await page.locator("#article").evaluate((form) => form.checkValidity()),
       true,
     );
     await name.fill("Brand assets");
     await name.press("Enter");
-    await dialog.waitFor({ state: "hidden" });
+    await name.waitFor({ state: "hidden" });
     await browser
       .locator("main")
       .getByText("Brand assets", { exact: true })
@@ -66,8 +67,8 @@ sharing={()=>({roles:[{id:"viewer",label:"Viewer"}],members:[],onChange:i=>windo
     await alpha.click({ button: "right" });
     await button("Rename").click();
     await name.fill("Article.txt");
-    await button("Save").click();
-    await dialog.waitFor({ state: "hidden" });
+    await name.press("Enter");
+    await name.waitFor({ state: "hidden" });
     await alpha.getByText("Article.txt").waitFor();
 
     await alpha.focus();

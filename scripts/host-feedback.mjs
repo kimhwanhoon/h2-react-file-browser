@@ -162,3 +162,310 @@ root.render(<FileBrowser ref={ref} initialFiles={files} fileOpenMode="host"
     await root.locator(".lightbox").waitFor();
   },
 );
+
+await scenario(
+  "text files preview from a body or URL and failures explain themselves",
+  `import {createRef} from "react";
+const ref = createRef();
+window.api = ref;
+const text = "data:text/plain,From%20a%20URL";
+const row = (id, rest) => ({id, name: id, parent: "root", date: 1, ...rest});
+root.render(<FileBrowser ref={ref} height={640} defaultAppearance={{reduceMotion:true}}
+ getPermissions={item=>({download: item.id !== "denied.md"})}
+ initialFiles={[
+  row("body.md", {body:"From a body"}), row("README", {body:"From a body"}), row("body.txt", {body:"From a body"}),
+  row("url.md", {url:text}), row("LICENSE", {url:text}), row("url.txt", {url:text}),
+  row("missing.md"), row("missing.png"),
+  row("broken.md", {url:"data:text/plain,%00"}), row("denied.md", {url:"data:text/plain,%00"}),
+ ]} />);`,
+  async (page, root) => {
+    async function check(expected, links) {
+      const paper = root.locator(".paper");
+      await paper.getByText(expected, { exact: true }).waitFor();
+      assert.equal(await paper.getByRole("link").count(), links);
+    }
+    for (const [id, expected, links] of [
+      ["body.md", "From a body", 0],
+      ["README", "From a body", 0],
+      ["body.txt", "From a body", 0],
+      ["url.md", "From a URL", 0],
+      ["LICENSE", "From a URL", 0],
+      ["url.txt", "From a URL", 0],
+      ["missing.md", "No preview content was provided for this file.", 0],
+      ["missing.png", "No preview content was provided for this file.", 0],
+      ["broken.md", "Couldn’t load the preview. Try downloading the original.", 1],
+      ["denied.md", "Couldn’t load the preview.", 0],
+    ]) {
+      await root.locator(`[data-entry="${id}"] .card`).press("Space");
+      await root.locator("dialog.quick-dialog").waitFor();
+      await check(expected, links);
+      await page.keyboard.press("Escape");
+      await root.locator("dialog").waitFor({ state: "hidden" });
+      await page.evaluate((x) => window.api.current.openPreview(x), id);
+      await root.locator(".lightbox").waitFor();
+      await check(expected, links);
+      await page.keyboard.press("Escape");
+      await root.locator(".lightbox").waitFor({ state: "hidden" });
+    }
+  },
+);
+
+await scenario(
+  "download links use downloadUrl and fall back to url",
+  `import {createRef} from "react";
+const ref = createRef();
+window.api = ref;
+root.render(<FileBrowser ref={ref} height={640} defaultAppearance={{reduceMotion:true}} initialFiles={[
+ {id:"signed",name:"Signed.zip",parent:"root",date:1,url:"data:,view",downloadUrl:"data:,save"},
+ {id:"only",name:"Only.md",parent:"root",date:1,downloadUrl:"data:,save"},
+ {id:"plain",name:"Plain.zip",parent:"root",date:1,url:"data:,view"}]} />);`,
+  async (page, root, button) => {
+    for (const [id, name, href] of [
+      ["signed", "Signed.zip", "data:,save"],
+      ["only", "Only.md", "data:,save"],
+      ["plain", "Plain.zip", "data:,view"],
+    ]) {
+      await button(`Actions for ${name}`).click();
+      const menu = root.locator("dialog[data-pointer][open]");
+      const link = menu.getByRole("link", { name: "Download" });
+      assert.equal(await link.getAttribute("href"), href);
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+      await page.evaluate((x) => window.api.current.openPreview(x), id);
+      const links = root.locator("a[download]");
+      await links.nth(1).waitFor();
+      assert.deepEqual(
+        await links.evaluateAll((all) => all.map((a) => a.getAttribute("href"))),
+        [href, href],
+      );
+      await page.keyboard.press("Escape");
+      await root.locator(".lightbox").waitFor({ state: "hidden" });
+    }
+  },
+);
+
+await scenario(
+  "hosts size context popovers per instance",
+  `window.setMenu = (itemMenu, width = 900, direction = "ltr") => root.render(<>
+ <div className="embed" style={{width}}><FileBrowser initialFiles={files} height={640} itemMenu={itemMenu}
+  direction={direction} defaultAppearance={{reduceMotion:true}} /></div>
+ <FileBrowser initialFiles={files} height={640} defaultAppearance={{reduceMotion:true}} /></>);
+window.setMenu({width:240,maxHeight:200});`,
+  async (page, root, button) => {
+    const menu = root.locator("dialog[data-pointer][open]");
+    const size = () =>
+      menu.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+    async function close() {
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+    }
+    for (const open of [
+      () => button("Actions for Alpha.txt").click(),
+      () => button("Actions for Photos").click(),
+      () => root.locator('[data-entry="a"] .card').click({ button: "right" }),
+      () => root.locator("main h1").click({ button: "right" }),
+    ]) {
+      await open();
+      await menu.waitFor();
+      assert.deepEqual(await size(), [240, 200]);
+      await close();
+    }
+    // Every action stays reachable by keyboard while the menu scrolls.
+    await button("Actions for Alpha.txt").click();
+    await menu.waitFor();
+    const count = await menu.locator(".menu button, .menu a[href]").count();
+    for (const key of ["Home", ...Array(count - 1).fill("ArrowDown"), "Home", "End"]) {
+      await page.keyboard.press(key);
+      assert(
+        await menu.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const item = document.activeElement.getBoundingClientRect();
+          return (
+            el.contains(document.activeElement) &&
+            item.top >= box.top - 1 &&
+            item.bottom <= box.bottom + 1
+          );
+        }),
+        key,
+      );
+    }
+    // Props update an open menu.
+    await page.evaluate(() => window.setMenu({ width: 320, maxHeight: 260 }));
+    await page.waitForFunction(() => {
+      const el = document.querySelector("dialog[data-pointer]");
+      return el.offsetWidth === 320 && el.offsetHeight === 260;
+    });
+    await page.evaluate(() => window.setMenu(undefined));
+    await page.waitForFunction(
+      () => document.querySelector("dialog[data-pointer]").offsetWidth === 292,
+    );
+    await close();
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate((d) => window.setMenu({ width: 600 }, 240, d), dir);
+      await page.locator(`.embed .h2fb[dir=${dir}]`).waitFor();
+      await button("Actions for Alpha.txt").click();
+      await menu.waitFor();
+      const box = await menu.boundingBox();
+      const panel = await root.boundingBox();
+      assert(box.x >= panel.x && box.x + box.width <= panel.x + panel.width, dir);
+      await close();
+    }
+    const other = page.locator(".h2fb").nth(1);
+    await other
+      .getByRole("button", { name: "Actions for Alpha.txt", exact: true })
+      .click();
+    const dialog = other.locator("dialog[data-pointer][open]");
+    await dialog.waitFor();
+    assert.equal(await dialog.evaluate((el) => el.offsetWidth), 292);
+  },
+);
+
+await scenario(
+  "an empty root offers no way back to itself",
+  `window.show = (rows) => root.render(<FileBrowser key={rows.length} initialFiles={rows} height={640} />);
+window.show(files.filter(f => f.id === "folder" || f.id === "c"));`,
+  async (page, root, button) => {
+    const empty = root.locator(".empty");
+    const hint = empty.getByText("Choose another source folder to see its files.");
+    await button("Organize").click();
+    await hint.waitFor();
+    assert.equal(await button("View all files").count(), 0);
+    await root.getByLabel("Source folder").selectOption("trash");
+    await button("View all files").click();
+    await hint.waitFor();
+    await page.evaluate(() => window.show([]));
+    await hint.waitFor({ state: "detached" });
+    await empty.waitFor();
+    assert.equal(await button("View all files").count(), 0);
+  },
+);
+
+await scenario(
+  "folders and files are named in place",
+  `window.actions=[];
+function Host({controlled}){
+ const [entries, setEntries] = useState(files);
+ const source = controlled ? {files:entries.map(f=>({...f})), onFilesChange:setEntries} : {initialFiles:files};
+ const [,tick] = useState(0); window.rerender = () => tick(n=>n+1);
+ return <form onSubmit={e=>{e.preventDefault();window.submitted=true}}><FileBrowser {...source} height={640}
+  direction={controlled?"rtl":"ltr"} onFileAction={a=>window.actions.push([a.type,a.name])} defaultAppearance={{reduceMotion:true}}/></form>;
+}
+window.mount = controlled => root.render(<Host key={controlled} controlled={controlled}/>);
+window.mount(false);`,
+  async (page, root, button) => {
+    const field = root.locator("[name=filename]");
+    const main = root.locator("main");
+    const gone = () => field.waitFor({ state: "detached" });
+    const actions = () => page.evaluate(() => window.actions.splice(0));
+    const selection = () =>
+      field.evaluate((el) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      );
+    const focused = () =>
+      page.evaluate(
+        () =>
+          document.activeElement.closest("[data-entry]")?.textContent ??
+          document.activeElement.textContent,
+      );
+    for (const controlled of [false, true]) {
+      await page.evaluate((x) => window.mount(x), controlled);
+      await root
+        .locator(`xpath=self::*[@dir="${controlled ? "rtl" : "ltr"}"]`)
+        .waitFor();
+      for (const view of ["Grid view", "List view", "Column view"]) {
+        const name = view.split(" ")[0];
+        await button(view).click();
+        // Escape leaves nothing behind.
+        await button("New folder").click();
+        assert.equal(await root.locator("dialog").count(), 0);
+        assert.equal(await selection(), "New folder");
+        await page.keyboard.press("Escape");
+        await gone();
+        assert.deepEqual(await actions(), []);
+        // Conflicts keep the field open.
+        await button("New folder").click();
+        await field.fill("Photos");
+        await page.keyboard.press("Enter");
+        await root.getByRole("alert").waitFor();
+        if (controlled) {
+          // New entry objects from the host do not discard typed text.
+          await page.evaluate(() => window.rerender());
+          assert.equal(await field.inputValue(), "Photos");
+        }
+        await field.fill(name);
+        await page.keyboard.press("Enter");
+        await gone();
+        assert.deepEqual(await actions(), [["create", name]]);
+        await main.getByText(name, { exact: true }).first().waitFor();
+        assert.match(await focused(), new RegExp(name));
+        // Rename selects the stem and saves when focus leaves.
+        const file = main.locator('[data-entry="a"]');
+        await file.click({ button: "right" });
+        await button("Rename").click();
+        assert.equal(await root.locator("dialog").count(), 0);
+        assert.match(await field.inputValue(), /[.]txt$/);
+        assert(!(await selection()).includes("."));
+        await field.fill(name + ".txt");
+        await field.blur();
+        await gone();
+        assert.deepEqual(await actions(), [["rename", name + ".txt"]]);
+        // An invalid name is dropped when focus leaves.
+        await file.click({ button: "right" });
+        await button("Rename").click();
+        await field.fill("");
+        await field.blur();
+        await gone();
+        assert.deepEqual(await actions(), []);
+        await file.getByText(name + ".txt").waitFor();
+        // Folders are renamed in place too.
+        const folder = main.locator('[data-entry="folder"]');
+        await folder.click({ button: "right" });
+        await button("Rename").click();
+        assert.equal(await selection(), "Photos");
+        await page.keyboard.press("Escape");
+        await gone();
+        assert.match(await focused(), /Photos/);
+      }
+    }
+    assert.equal(await page.evaluate(() => window.submitted), undefined);
+  },
+);
+
+await scenario(
+  "naming, tag and move open as popovers away from an editable item",
+  `root.render(<div style={{padding:"60px 0 0 90px",width:900}}><FileBrowser initialFiles={files} height={640}
+ renderFileCard={({file})=><span>{file.name}</span>} defaultAppearance={{reduceMotion:true}}/></div>);`,
+  async (page, root, button) => {
+    const popover = root.locator("dialog[data-pointer][open]");
+    const card = root.locator('[data-entry="a"]');
+    async function inside() {
+      await popover.waitFor();
+      const box = await popover.boundingBox();
+      const panel = await root.boundingBox();
+      assert(box.x >= panel.x && box.x + box.width <= panel.x + panel.width);
+      assert(box.y >= panel.y && box.y + box.height <= panel.y + panel.height);
+    }
+    for (const action of ["Rename", "Change tag", "Move"]) {
+      await card.click({ button: "right" });
+      const before = await popover.boundingBox();
+      await button(action).click();
+      await root.locator("dialog:not(.actions-dialog)").waitFor();
+      await inside();
+      assert(Math.abs((await popover.boundingBox()).x - before.x) <= 1, action);
+      await page.keyboard.press("Escape");
+      await popover.waitFor({ state: "hidden" });
+    }
+    await card.click({ button: "right" });
+    await button("Rename").click();
+    await root.locator("dialog [name=filename]").fill("Custom.txt");
+    await page.keyboard.press("Enter");
+    await card.getByText("Custom.txt").waitFor();
+    // Organize names a folder beside its button.
+    await button("Organize").click();
+    await button("New folder").click();
+    await inside();
+    await root.locator("dialog [name=filename]").fill("Desk folder");
+    await page.keyboard.press("Enter");
+    await root.locator(".targets").getByText("Desk folder").waitFor();
+  },
+);

@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ChevronRight } from "./icons";
 import { useDrive } from "./controller";
+import { NameField, NewFolder } from "./NameField";
 import { More, Select, Thumb } from "./shared";
 
 export function Splitter({
@@ -107,6 +108,7 @@ export function Columns() {
     get,
     pane,
     setPane,
+    naming,
   } = useDrive();
   const [highlight, setHighlight] = useState<string>();
   const active =
@@ -162,6 +164,7 @@ export function Columns() {
                   : undefined
               }
               onHighlight={setHighlight}
+              creating={naming?.type === "create" && parent === place}
               ref={(branch) => {
                 if (branch) branches.current.set(parent, branch);
                 else branches.current.delete(parent);
@@ -209,6 +212,7 @@ function ColumnBranch({
   enter,
   up,
   onHighlight,
+  creating,
   ref,
 }: {
   rows: readonly Entry[];
@@ -216,10 +220,18 @@ function ColumnBranch({
   enter: (id: string) => void;
   up?: () => void;
   onHighlight: (id: string) => void;
+  creating: boolean;
   ref: Ref<BranchHandle>;
 }) {
-  const { rtl, selected, entryProps, activate, destination, isDeletePending } =
-    useDrive();
+  const {
+    rtl,
+    selected,
+    entryProps,
+    activate,
+    destination,
+    isDeletePending,
+    naming,
+  } = useDrive();
   const window = useFixedWindow(rows.length, 44, ".branch");
   const { start, end } = window.range;
   const empty = useRef<HTMLDivElement>(null);
@@ -235,7 +247,8 @@ function ColumnBranch({
   }));
   return (
     <div className="branch">
-      {!rows.length && (
+      {creating && <NewFolder branch />}
+      {!rows.length && !creating && (
         <div
           ref={empty}
           tabIndex={-1}
@@ -304,30 +317,37 @@ function ColumnBranch({
             {...(item.folder && !item.deleted ? destination(item.id) : {})}
           >
             <Select item={item} />
-            <button
-              type="button"
-              className="branch-name"
-              disabled={isDeletePending(item)}
-              aria-current={item.id === next ? "location" : undefined}
-              title={item.name}
-              onClick={(e) => {
-                if (
-                  item.folder &&
-                  !item.deleted &&
-                  !e.metaKey &&
-                  !e.ctrlKey &&
-                  !e.shiftKey
-                )
-                  enter(item.id);
-                else activate(item, e);
-              }}
-            >
-              <Thumb item={item} />
-              <span>
-                <FileName name={item.name} />
-              </span>
-              {item.folder && <ChevronRight />}
-            </button>
+            {naming?.item?.id === item.id ? (
+              <div className="branch-name">
+                <Thumb item={item} />
+                <NameField item={item} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="branch-name"
+                disabled={isDeletePending(item)}
+                aria-current={item.id === next ? "location" : undefined}
+                title={item.name}
+                onClick={(e) => {
+                  if (
+                    item.folder &&
+                    !item.deleted &&
+                    !e.metaKey &&
+                    !e.ctrlKey &&
+                    !e.shiftKey
+                  )
+                    enter(item.id);
+                  else activate(item, e);
+                }}
+              >
+                <Thumb item={item} />
+                <span>
+                  <FileName name={item.name} />
+                </span>
+                {item.folder && <ChevronRight />}
+              </button>
+            )}
             <More item={item} />
           </div>
         ))}

@@ -69,6 +69,30 @@ function App(){
   },
 );
 await scenario(
+  "Organize loads a lazy source folder with retry",
+  `window.calls=[];
+function App(){
+ const [entries,set]=useState(files.slice(0,3));
+ return <FileBrowser files={entries} lazyFolders={{canLoad:()=>true,load:()=>new Promise((resolve,reject)=>window.calls.push({resolve,reject})),onLoaded:(folder,children)=>set(old=>[...old,...children])}}/>
+}root.render(<App/>);window.child=files[3];`,
+  async (page, root, button) => {
+    await button("Organize").click();
+    await root.getByLabel("Source folder").selectOption("folder");
+    const board = root.locator(".board > section").first();
+    await board.getByText("Loading files…").waitFor();
+    assert.equal(await board.locator(".empty").count(), 0);
+    assert.equal(await board.locator(".board-top > small").textContent(), "");
+    assert.equal(await page.evaluate(() => window.calls.length), 1);
+    await page.evaluate(() => window.calls[0].reject());
+    await board.getByText("Try again").click();
+    await page.evaluate(() => window.calls[1].resolve([window.child]));
+    await board.getByText("Child.jpg").waitFor();
+    assert.equal(await board.locator(".board-top > small").textContent(), "1");
+    assert.equal(await board.locator(".folder-feedback").count(), 0);
+    assert.equal(await page.evaluate(() => window.calls.length), 2);
+  },
+);
+await scenario(
   "controlled pages and infinite window",
   `window.requests=[];const rows=Array.from({length:350},(_,i)=>({...files[1],id:"i"+i,name:i+".txt"}));
 function Host(){const [options,set]=useState({page:2,hasMore:true,nextCursor:"p3"});window.change=set;return <FileBrowser files={options.mode?rows:files} height={500} filters pagination={{...options,onRequest:r=>window.requests.push(r)}}/>}

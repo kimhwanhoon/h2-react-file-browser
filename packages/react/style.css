@@ -500,12 +500,41 @@
   .folder-card.over {
     background: var(--light);
   }
-  .folder-card > button:first-child {
+  .folder-card > :is(button, .naming):first-child {
     width: 100%;
     justify-content: flex-start;
     padding-block: 21px; padding-inline: 17px 34px;
     text-align: start;
     gap: 15px;
+  }
+  .naming {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .name-field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .name-field input {
+    width: 100%;
+    padding: 4px 6px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--bg);
+    font-weight: 500;
+  }
+  .name-field p {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 4px);
+    inset-inline: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 12px;
   }
   .folder-card > .icon {
     position: absolute;
@@ -905,7 +934,7 @@
     .grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .folder-card > button:first-child {
+    .folder-card > :is(button, .naming):first-child {
       gap: 10px;
       padding-inline-start: 12px;
       padding-inline-end: 24px;
@@ -923,7 +952,7 @@
     .folders {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .folder-card > button:first-child {
+    .folder-card > :is(button, .naming):first-child {
       padding-block: 14px; padding-inline: 15px 26px;
     }
     .folder-card > .icon {
@@ -958,7 +987,7 @@
     .caption strong {
       padding-inline-end: 25px;
     }
-    .folder-card > button:first-child {
+    .folder-card > :is(button, .naming):first-child {
       padding-inline-start: 10px;
     }
     .folder-art {
@@ -1270,7 +1299,7 @@
   .targets .folder-card {
     margin-bottom: 10px;
   }
-  .targets .folder-card > button:first-child {
+  .targets .folder-card > :is(button, .naming):first-child {
     padding: 17px;
     gap: 16px;
   }
@@ -1540,7 +1569,7 @@
       margin-top: 12px;
       gap: 9px;
     }
-    .folder-card > button:first-child {
+    .folder-card > :is(button, .naming):first-child {
       gap: 7px;
     }
     .grid {
@@ -1649,7 +1678,7 @@
       min-width: 156px;
       margin: 0;
     }
-    .targets .folder-card > button:first-child {
+    .targets .folder-card > :is(button, .naming):first-child {
       padding: 10px;
       gap: 8px;
     }
@@ -2662,7 +2691,7 @@
   .folder-card {
     border-radius: 10px;
   }
-  .folder-card > button:first-child {
+  .folder-card > :is(button, .naming):first-child {
     padding-block: 10px; padding-inline: 10px 32px;
     gap: 7px;
   }
@@ -3127,7 +3156,7 @@
 }
 
 .h2fb .folders.windowed { grid-auto-rows: 80px; }
-.h2fb .folders.windowed .folder-card > button:first-child { height: 100%; padding-block: 0; min-width: 0; }
+.h2fb .folders.windowed .folder-card > :is(button, .naming):first-child { height: 100%; padding-block: 0; min-width: 0; }
 .h2fb .folders.windowed .folder-card strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h2fb :is(main:has(.windowed),.branch:has(.windowed-branch),.side-scroll:has(.windowed-tree)) { overflow-anchor: none; }
 
