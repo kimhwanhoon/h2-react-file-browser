@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.0
 
 - Replace the lettered folder logo with a path mark: two slashes on a dark tile. `logo.svg` keeps its path and is now square (#132).
 - Keep files out of preview navigation while permanent deletion is pending (#114).

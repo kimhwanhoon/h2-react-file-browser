@@ -8,19 +8,6 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 
 ## Upcoming releases
 
-### [Next release · QA & Host Integration](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/21)
-
-- [#114 Keep pending deletions out of previews](https://github.com/kimhwanhoon/h2-react-file-browser/issues/114)
-- [#115 Anchor the folder actions button menu](https://github.com/kimhwanhoon/h2-react-file-browser/issues/115)
-- [#116 Hide unavailable Undo after picker uploads](https://github.com/kimhwanhoon/h2-react-file-browser/issues/116)
-- [#117 Ship stylesheet type declarations](https://github.com/kimhwanhoon/h2-react-file-browser/issues/117)
-- [#118 Keep canceled menu gestures from blocking host clicks](https://github.com/kimhwanhoon/h2-react-file-browser/issues/118)
-- [#119 Distinguish unknown lazy folder counts from zero](https://github.com/kimhwanhoon/h2-react-file-browser/issues/119)
-- [#120 Fit context menus in narrow panels](https://github.com/kimhwanhoon/h2-react-file-browser/issues/120)
-- [#121 Add header controls for commands and history](https://github.com/kimhwanhoon/h2-react-file-browser/issues/121)
-- [#122 Support host-owned file opening](https://github.com/kimhwanhoon/h2-react-file-browser/issues/122)
-- [#123 Preserve original directory upload paths](https://github.com/kimhwanhoon/h2-react-file-browser/issues/123)
-
 ### [v1.6.1 · Embedded Form Stability](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/13)
 
 - [#62 Prevent file browser controls from submitting the host form](https://github.com/kimhwanhoon/h2-react-file-browser/issues/62)
@@ -87,6 +74,26 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 - [#107 Float the library panels and slide the view switch](https://github.com/kimhwanhoon/h2-react-file-browser/issues/107)
 - [#109 Open a folder menu when right-clicking empty space](https://github.com/kimhwanhoon/h2-react-file-browser/issues/109)
 - [#112 Center modal dialogs when the host resets margins](https://github.com/kimhwanhoon/h2-react-file-browser/issues/112)
+
+### [v2.3.0 · QA & Host Integration](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/21)
+
+- [#114 Keep pending deletions out of previews](https://github.com/kimhwanhoon/h2-react-file-browser/issues/114)
+- [#115 Anchor the folder actions button menu](https://github.com/kimhwanhoon/h2-react-file-browser/issues/115)
+- [#116 Hide unavailable Undo after picker uploads](https://github.com/kimhwanhoon/h2-react-file-browser/issues/116)
+- [#117 Ship stylesheet type declarations](https://github.com/kimhwanhoon/h2-react-file-browser/issues/117)
+- [#118 Keep canceled menu gestures from blocking host clicks](https://github.com/kimhwanhoon/h2-react-file-browser/issues/118)
+- [#119 Distinguish unknown lazy folder counts from zero](https://github.com/kimhwanhoon/h2-react-file-browser/issues/119)
+- [#120 Fit context menus in narrow panels](https://github.com/kimhwanhoon/h2-react-file-browser/issues/120)
+- [#121 Add header controls for commands and history](https://github.com/kimhwanhoon/h2-react-file-browser/issues/121)
+- [#122 Support host-owned file opening](https://github.com/kimhwanhoon/h2-react-file-browser/issues/122)
+- [#123 Preserve original directory upload paths](https://github.com/kimhwanhoon/h2-react-file-browser/issues/123)
+- [#124 Show the favorite state as an outline or filled star](https://github.com/kimhwanhoon/h2-react-file-browser/issues/124)
+- [#125 Match empty states to their context](https://github.com/kimhwanhoon/h2-react-file-browser/issues/125)
+- [#126 Hide add actions in Trash and search results](https://github.com/kimhwanhoon/h2-react-file-browser/issues/126)
+- [#127 Enlarge small hit areas](https://github.com/kimhwanhoon/h2-react-file-browser/issues/127)
+- [#128 Unify the preview accent, toast position and shortcut hints](https://github.com/kimhwanhoon/h2-react-file-browser/issues/128)
+- [#132 Replace the lettered folder logo](https://github.com/kimhwanhoon/h2-react-file-browser/issues/132)
+- [#134 Open context menus at the pointer in offset panels](https://github.com/kimhwanhoon/h2-react-file-browser/issues/134)
 
 ## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
 
