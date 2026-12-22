@@ -56,6 +56,7 @@ export type {
   SearchScope,
   DeleteMode,
   PickerActions,
+  ConfirmDetails,
   Branding,
   HeaderOptions,
 } from "./controller";

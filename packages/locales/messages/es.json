@@ -319,5 +319,6 @@
   "findFolder": "Buscar una carpeta",
   "savingEntries": {"one": "Guardando {count} elemento…", "other": "Guardando {count} elementos…"},
   "saveFailed": "No se guardó el cambio. Inténtalo de nuevo.",
-  "stillSaving": "Aún se está guardando el último cambio."
+  "stillSaving": "Aún se está guardando el último cambio.",
+  "confirmOpen": "Seleccionar «{name}»"
 }

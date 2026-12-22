@@ -58,6 +58,8 @@
 - Show server search results as they are with `searchResults`, and wait for a pause in typing with `searchDelay` (#197).
 - Show entries as saving while the promise from `onFileAction` is pending, report a rejected one and refuse a second edit of the same entry until then. Merge overlapping requests with `applyFileAction` (#196).
 - Keep cut and copied entries when their folder is no longer in `files`. Entries without their folder keep the host's `parent` and `name` in `nextFiles`, and development builds warn about them (#198).
+- Move, copy, trash, restore, tag, favorite, upload, sort, undo and redo from the headless API. The ref gains `upload`, `createFolder`, `undo` and `notify`. Start with `defaultFolderId`, `defaultSort` and `defaultSelectedIds` (#200).
+- Choose the open folder or All files in a folder picker with `pickerActions.openFolder`. `onConfirm` also receives the uploaded `File` objects, and their object URLs stay valid after the picker closes (#201).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

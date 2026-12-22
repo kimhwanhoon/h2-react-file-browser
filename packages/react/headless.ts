@@ -14,6 +14,7 @@ export type HeadlessFileBrowserOptions = Pick<
   | "onFileAction"
   | "onFilesChange"
   | "currentFolderId"
+  | "defaultFolderId"
   | "onFolderChange"
   | "searchQuery"
   | "onSearchChange"
@@ -22,6 +23,7 @@ export type HeadlessFileBrowserOptions = Pick<
   | "onSearchScopeChange"
   | "recent"
   | "selectedIds"
+  | "defaultSelectedIds"
   | "onSelectionChange"
   | "selectionScope"
   | "selectionEntries"
@@ -46,6 +48,10 @@ export type HeadlessFileBrowserOptions = Pick<
   | "onFilterChange"
   | "customFilters"
   | "sort"
+  | "defaultSort"
+  | "uploadOptions"
+  | "onUploadRejected"
+  | "pickerActions"
   | "onSortChange"
 >;
 

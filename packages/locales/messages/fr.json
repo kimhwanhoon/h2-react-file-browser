@@ -319,5 +319,6 @@
   "findFolder": "Rechercher un dossier",
   "savingEntries": {"one": "Enregistrement de {count} élément…", "other": "Enregistrement de {count} éléments…"},
   "saveFailed": "La modification n’a pas été enregistrée. Réessayez.",
-  "stillSaving": "La dernière modification est encore en cours d’enregistrement."
+  "stillSaving": "La dernière modification est encore en cours d’enregistrement.",
+  "confirmOpen": "Sélectionner « {name} »"
 }
