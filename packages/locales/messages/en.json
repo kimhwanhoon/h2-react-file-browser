@@ -285,5 +285,12 @@
   "readOnly": "Read only",
   "enterFullscreen": "Enter fullscreen",
   "exitFullscreen": "Exit fullscreen",
-  "fullscreenFailed": "Fullscreen is unavailable here."
+  "fullscreenFailed": "Fullscreen is unavailable here.",
+  "rejectType": "type not allowed",
+  "rejectSize": "too large",
+  "rejectCount": "too many files",
+  "rejectFolder": "folders not allowed",
+  "rejectUnreadable": "could not be read",
+  "numberSeparator": "Separator",
+  "numberDigits": "Digits"
 }

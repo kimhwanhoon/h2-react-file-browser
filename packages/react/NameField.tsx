@@ -3,6 +3,7 @@ import { type Entry, reserveName, usedNames } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { useDialogFields } from "./useDialogFields";
 import { FolderArt } from "./shared";
+import { activeElement, isElement } from "./dom";
 
 /** Edits a name where it is shown. Without an item it names a new folder. */
 export function NameField({ item }: { item?: Entry }) {
@@ -21,8 +22,8 @@ export function NameField({ item }: { item?: Entry }) {
   useLayoutEffect(() => {
     const field = input.current;
     if (!field) return;
-    if (document.activeElement !== field)
-      opener.current = menuOpener.current ?? document.activeElement;
+    if (activeElement(field) !== field)
+      opener.current = menuOpener.current ?? activeElement(field);
     menuOpener.current = null;
     field.focus();
     const dot = item && !item.folder ? initial.lastIndexOf(".") : -1;
@@ -53,7 +54,7 @@ export function NameField({ item }: { item?: Entry }) {
           e.preventDefault();
           cancel();
           if (item) refocus.current = item.id;
-          else if (opener.current instanceof HTMLElement)
+          else if (isElement(opener.current))
             opener.current.focus({ preventScroll: true });
         } else fields.onKeyDown(e);
       }}
@@ -72,7 +73,7 @@ export function NameField({ item }: { item?: Entry }) {
         defaultValue={initial}
         onBlur={(e) => {
           // The field keeps focus when only the window loses it.
-          if (document.activeElement !== e.currentTarget) save(false);
+          if (activeElement(e.currentTarget) !== e.currentTarget) save(false);
         }}
       />
       {error && (

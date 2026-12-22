@@ -316,5 +316,12 @@
   "readOnly": "للقراءة فقط",
   "enterFullscreen": "الدخول في وضع ملء الشاشة",
   "exitFullscreen": "الخروج من وضع ملء الشاشة",
-  "fullscreenFailed": "وضع ملء الشاشة غير متاح هنا."
+  "fullscreenFailed": "وضع ملء الشاشة غير متاح هنا.",
+  "rejectType": "نوع غير مسموح",
+  "rejectSize": "كبير جدًا",
+  "rejectCount": "عدد كبير جدًا من الملفات",
+  "rejectFolder": "المجلدات غير مسموحة",
+  "rejectUnreadable": "تعذرت القراءة",
+  "numberSeparator": "الفاصل",
+  "numberDigits": "عدد الأرقام"
 }

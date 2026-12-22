@@ -23,6 +23,7 @@ import {
   collectBrowserActions,
   type ItemMenuAction,
 } from "./extensions";
+import { attempt } from "./attempt";
 
 function useCustomActions(ids: readonly string[], menu: boolean) {
   const {
@@ -50,7 +51,7 @@ function useCustomActions(ids: readonly string[], menu: boolean) {
   const context = actionContext(known, ids, place, language);
   const contributed = collectBrowserActions(
     context,
-    actions?.(context) ?? [],
+    attempt(() => actions?.(context)) ?? [],
     plugins ?? [],
     menu ? "itemMenu" : "toolbar",
   );

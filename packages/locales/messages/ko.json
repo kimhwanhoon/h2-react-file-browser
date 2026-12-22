@@ -267,5 +267,12 @@
   "readOnly": "읽기 전용",
   "enterFullscreen": "전체 화면 보기",
   "exitFullscreen": "전체 화면 종료",
-  "fullscreenFailed": "여기서는 전체 화면을 사용할 수 없습니다."
+  "fullscreenFailed": "여기서는 전체 화면을 사용할 수 없습니다.",
+  "rejectType": "허용되지 않는 형식",
+  "rejectSize": "너무 큼",
+  "rejectCount": "파일 수 초과",
+  "rejectFolder": "폴더 업로드 불가",
+  "rejectUnreadable": "읽을 수 없음",
+  "numberSeparator": "구분자",
+  "numberDigits": "자릿수"
 }

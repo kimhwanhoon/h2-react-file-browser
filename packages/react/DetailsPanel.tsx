@@ -4,6 +4,8 @@ import { X } from "./icons";
 import { FileName } from "./FileName";
 import { useDrive } from "./controller";
 import { Icon } from "./shared";
+import { attempt } from "./attempt";
+import { HostBoundary } from "./HostContent";
 
 export interface DetailsPanelOptions {
   open?: boolean;
@@ -48,7 +50,11 @@ export function DetailsPanel({
             <dt>{t("modified")}</dt>
             <dd>{stamp(item.date)}</dd>
           </dl>
-          {options.render?.(item)}
+          {options.render && (
+            <HostBoundary reset={item}>
+              {attempt(() => options.render!(item))}
+            </HostBoundary>
+          )}
         </>
       ) : (
         <p>{t("selected", { count: selected.length })}</p>

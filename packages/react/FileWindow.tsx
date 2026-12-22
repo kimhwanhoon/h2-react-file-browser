@@ -9,6 +9,7 @@ import {
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { fileWindow, keyboardIndex } from "./windowing";
+import { isElement } from "./dom";
 
 export function FileWindow({
   grid = false,
@@ -146,7 +147,7 @@ export function FileWindow({
       e.ctrlKey ||
       e.metaKey ||
       e.nativeEvent.isComposing ||
-      !(e.target instanceof Element) ||
+      !isElement(e.target) ||
       !e.target.matches(itemSelector)
     )
       return;
@@ -176,7 +177,7 @@ export function FileWindow({
           : size.offset;
     pending.current = next;
     if (offset !== size.offset) {
-      e.target instanceof HTMLElement && e.target.blur();
+      e.target.blur();
       area.scrollTop += offset - size.offset;
     }
     setSize({ ...size, offset });

@@ -62,7 +62,7 @@ export function imported(
       id,
       parent: target,
       name,
-      date,
+      date: file.lastModified || date,
       size: file.size,
       mime: file.type,
       url: URL.createObjectURL(file),

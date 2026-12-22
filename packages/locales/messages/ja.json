@@ -267,5 +267,12 @@
   "readOnly": "読み取り専用",
   "enterFullscreen": "全画面表示",
   "exitFullscreen": "全画面表示を終了",
-  "fullscreenFailed": "ここでは全画面表示を利用できません。"
+  "fullscreenFailed": "ここでは全画面表示を利用できません。",
+  "rejectType": "許可されていない形式",
+  "rejectSize": "サイズ超過",
+  "rejectCount": "ファイル数超過",
+  "rejectFolder": "フォルダー不可",
+  "rejectUnreadable": "読み取り不可",
+  "numberSeparator": "区切り文字",
+  "numberDigits": "桁数"
 }

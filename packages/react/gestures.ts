@@ -10,6 +10,7 @@ import {
   type PointerEvent,
   type TouchEvent,
 } from "react";
+import { eventTarget, isElement, isNode } from "./dom";
 
 export interface GestureOptions {
   swipe?: boolean;
@@ -36,8 +37,8 @@ function guardTouchRelease(panel: HTMLElement) {
   function suppress(event: MouseEvent) {
     if (
       event.detail === 0 ||
-      !(event.target instanceof Node) ||
-      !panel.contains(event.target)
+      !isNode(eventTarget(event)) ||
+      !panel.contains(eventTarget(event) as Node)
     )
       return;
     event.preventDefault();
@@ -82,7 +83,7 @@ export function useLongPress(enabled: boolean) {
       !enabled ||
       event.pointerType !== "touch" ||
       !event.isPrimary ||
-      !(event.target instanceof Element) ||
+      !isElement(event.target) ||
       !event.target.closest(".card, .folder-card, .row-name, .branch-name")
     )
       return;
@@ -125,10 +126,9 @@ export function useLongPress(enabled: boolean) {
   }
 
   function contextMenu(event: ReactMouseEvent<HTMLElement>) {
-    const hit =
-      event.target instanceof Element
-        ? event.target.closest("[data-entry]")
-        : null;
+    const hit = isElement(event.target)
+      ? event.target.closest("[data-entry]")
+      : null;
     cancel();
     if (event.nativeEvent.isTrusted && hit && hit === consumed.current) {
       event.preventDefault();
@@ -229,7 +229,7 @@ export function usePreviewGestures({
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        (event.target instanceof Element &&
+        (isElement(event.target) &&
           event.target.closest("dialog,input,select,textarea,.strip"))
       )
         return;
@@ -249,14 +249,14 @@ export function usePreviewGestures({
 
   function onTouchStart(event: TouchEvent<HTMLElement>) {
     if (
-      !(event.target instanceof Element) ||
+      !isElement(event.target) ||
       event.target.closest("button, a, video, audio, object, pre")
     )
       return;
     if (event.touches.length === 2) {
       one.current = null;
       const distance = separation(event.touches);
-      if (pinch && event.target instanceof HTMLImageElement && distance > 0)
+      if (pinch && event.target.matches("img") && distance > 0)
         two.current = { distance, scale };
     } else if (swipe && scale === 1 && event.touches.length === 1) {
       const touch = event.touches[0];
@@ -295,7 +295,8 @@ export function usePreviewGestures({
       !zoomed ||
       event.button !== 0 ||
       !event.isPrimary ||
-      !(event.target instanceof HTMLImageElement)
+      !isElement(event.target) ||
+      !event.target.matches("img")
     )
       return;
     drag.current = {

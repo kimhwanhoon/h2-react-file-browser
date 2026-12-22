@@ -20,6 +20,7 @@ import { ProgressPanel } from "./ProgressPanel";
 import { DropBar } from "./DropBar";
 import { Popup } from "./Popup";
 import { useHydrated } from "./useHydrated";
+import { activeElement, isElement, isNode } from "./dom";
 export function FileBrowser(props: FileBrowserProps) {
   // The server cannot read saved preferences. Apply them after hydration.
   const preferences = useHydrated() ? props.preferences : undefined;
@@ -144,7 +145,7 @@ function BrowserInstance(props: FileBrowserProps) {
           }}
           onDragLeave={(e) => {
             if (
-              !(e.relatedTarget instanceof Node) ||
+              !isNode(e.relatedTarget) ||
               !e.currentTarget.contains(e.relatedTarget)
             )
               setDragging(false);
@@ -156,6 +157,21 @@ function BrowserInstance(props: FileBrowserProps) {
             drive.receiveDrop(e.dataTransfer);
           }}
           onKeyDown={drive.handleEscape}
+          onPaste={(e) => {
+            const pasted = e.clipboardData.files;
+            if (
+              !pasted.length ||
+              !drive.canUpload ||
+              !drive.addHere ||
+              mode === "preview" ||
+              modal ||
+              (isElement(e.target) &&
+                e.target.closest("input,textarea,[contenteditable]"))
+            )
+              return;
+            e.preventDefault();
+            upload(pasted);
+          }}
         >
           {MotionEffect && status === "ready" && (
             <MotionEffect
@@ -211,6 +227,16 @@ function BrowserInstance(props: FileBrowserProps) {
                 {pendingDeleteCount > 0
                   ? t("deletingEntries", { count: pendingDeleteCount })
                   : ""}
+              </span>
+              <span className="selection-status" role="status">
+                {/* Named after a search or a folder change, not on arrival. */}
+                {drive.query
+                  ? t("results") +
+                    " · " +
+                    t("itemCount", { count: drive.openRows.length })
+                  : mode === "library"
+                    ? drive.title
+                    : ""}
               </span>
               {!wide && drive.controls.visible && (
                 <SurfaceSlot name="header">
@@ -271,7 +297,9 @@ function BrowserInstance(props: FileBrowserProps) {
                   onMouseEnter={() => holdToast(true)}
                   onFocus={() => holdToast(true)}
                   onMouseLeave={(e) =>
-                    holdToast(e.currentTarget.contains(document.activeElement))
+                    holdToast(
+                      e.currentTarget.contains(activeElement(e.currentTarget)),
+                    )
                   }
                   onBlur={(e) =>
                     holdToast(
@@ -281,7 +309,7 @@ function BrowserInstance(props: FileBrowserProps) {
                   }
                 >
                   <Check />
-                  {toast.message}
+                  <span>{toast.message}</span>
                   {toast.undoable && (
                     <button type="button" onClick={undo}>
                       <Undo2 />

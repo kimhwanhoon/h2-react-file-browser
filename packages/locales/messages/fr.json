@@ -294,5 +294,12 @@
   "readOnly": "Lecture seule",
   "enterFullscreen": "Activer le plein écran",
   "exitFullscreen": "Quitter le plein écran",
-  "fullscreenFailed": "Le plein écran est indisponible ici."
+  "fullscreenFailed": "Le plein écran est indisponible ici.",
+  "rejectType": "type non autorisé",
+  "rejectSize": "trop volumineux",
+  "rejectCount": "trop de fichiers",
+  "rejectFolder": "dossiers non autorisés",
+  "rejectUnreadable": "lecture impossible",
+  "numberSeparator": "Séparateur",
+  "numberDigits": "Chiffres"
 }

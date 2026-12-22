@@ -36,20 +36,46 @@ export function localeDirection(code: string): "ltr" | "rtl" {
     ? "rtl"
     : "ltr";
 }
+/**
+ * The catalog for a requested tag: an exact key, or the same language in the
+ * same script. `ko-KR` uses `ko` and `zh-TW` does not use `zh-CN`.
+ */
+export function matchLocale(requested: string, available: Catalogs) {
+  if (!isLanguageTag(requested)) return "en";
+  if (Object.hasOwn(available, requested)) return requested;
+  const wanted = new Intl.Locale(requested).maximize();
+  const matches = Object.keys(available).filter((key) => {
+    if (!isLanguageTag(key)) return false;
+    const other = new Intl.Locale(key).maximize();
+    return other.language === wanted.language && other.script === wanted.script;
+  });
+  return (
+    matches.find(
+      (key) => new Intl.Locale(key).maximize().region === wanted.region,
+    ) ??
+    matches[0] ??
+    "en"
+  );
+}
 export function createI18n(
   requested: string,
   available: Catalogs = catalogs,
   /** Defaults to the time zone of the runtime. */
   timeZone?: string,
 ) {
-  const language =
-    Object.hasOwn(available, requested) && isLanguageTag(requested)
-      ? requested
-      : "en";
+  const language = matchLocale(requested, available);
   const messages: Catalog = available[language] ?? en;
   const plural = new Intl.PluralRules(language);
   const englishPlural = new Intl.PluralRules("en");
-  const formatLocale = language === "ar" ? "ar-u-nu-arab" : language;
+  // Words come from the catalog. Dates and numbers follow the requested region.
+  const region =
+    isLanguageTag(requested) &&
+    (language !== "en" || new Intl.Locale(requested).language === "en")
+      ? requested
+      : language;
+  const formatLocale = /^ar\b(?!.*-u-)/i.test(region)
+    ? region + "-u-nu-arab"
+    : region;
   const number = new Intl.NumberFormat(formatLocale).format;
   const sizes = new Intl.NumberFormat(formatLocale, {
     minimumFractionDigits: 1,

@@ -1,33 +1,38 @@
 import { FileName } from "./FileName";
-import {
-  Component,
-  useState,
-  useRef,
-  useEffect,
-  type ReactNode,
-  type ComponentType,
-} from "react";
+import { useState, useRef, useEffect, type ComponentType } from "react";
 import { Download, FileWarning, Headphones } from "./icons";
 import {
   type Entry,
   type PreviewKind,
   previewKind,
-  previewLimits,
   tooLarge,
 } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { DownloadLink } from "./DownloadLink";
+import { HostBoundary } from "./HostContent";
 
 export interface PreviewProps {
   item: Entry;
   onError: () => void;
 }
 export type PreviewRenderers = Partial<
-  Record<PreviewKind, ComponentType<PreviewProps>>
+  Record<
+    /** `other` receives files without a built-in preview, such as docx or zip. */
+    PreviewKind | "other",
+    ComponentType<PreviewProps>
+  >
 >;
 type Reason =
   "previewFailed" | "previewMissing" | "previewLarge" | "unsupported";
-function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
+function Fallback({
+  item,
+  reason,
+  retry,
+}: {
+  item: Entry;
+  reason: Reason;
+  retry?: () => void;
+}) {
   const { t, allowed } = useDrive();
   const source = allowed(item, "download")
     ? (item.downloadUrl ?? item.url)
@@ -41,6 +46,21 @@ function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
       <p>
         {t(reason === "previewFailed" && !source ? "previewError" : reason)}
       </p>
+      {retry && item.url && (
+        <button
+          type="button"
+          className="outline"
+          onClick={(e) => {
+            // The button leaves with the message. Keep the keyboard here.
+            e.currentTarget
+              .closest<HTMLElement>(".quick-body,.h2fb")
+              ?.focus({ preventScroll: true });
+            retry();
+          }}
+        >
+          {t("retry")}
+        </button>
+      )}
       {source && (
         <DownloadLink className="outline" href={source} download={item.name}>
           <Download />
@@ -49,18 +69,6 @@ function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
       )}
     </div>
   );
-}
-class RendererBoundary extends Component<{
-  children: ReactNode;
-  fallback: ReactNode;
-}> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
 }
 function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
   const { allowed } = useDrive();
@@ -102,8 +110,8 @@ function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
 }
 
 class LimitExceeded extends Error {}
-async function readFile(url: string, limit: number, signal: AbortSignal) {
-  const response = await fetch(url, { signal });
+async function readFile(url: string, limit: number, init: RequestInit) {
+  const response = await fetch(url, init);
   if (!response.ok || !response.body) throw Error();
   const reader = response.body.getReader();
   const parts: BlobPart[] = [];
@@ -123,8 +131,16 @@ async function readFile(url: string, limit: number, signal: AbortSignal) {
   }
   return new Blob(parts);
 }
-function DocumentView({ item, pdf }: { item: Entry; pdf: boolean }) {
-  const { t } = useDrive();
+function DocumentView({
+  item,
+  pdf,
+  retry,
+}: {
+  item: Entry;
+  pdf: boolean;
+  retry: () => void;
+}) {
+  const { t, limits, previewRequest } = useDrive();
   const [value, setValue] = useState(pdf ? undefined : item.body);
   const [reason, setReason] = useState<Reason>();
   useEffect(() => {
@@ -133,11 +149,10 @@ function DocumentView({ item, pdf }: { item: Entry; pdf: boolean }) {
     let url: string | undefined;
     async function load() {
       if (!item.url) throw Error();
-      const data = await readFile(
-        item.url,
-        pdf ? previewLimits.pdf : previewLimits.code,
-        abort.signal,
-      );
+      const data = await readFile(item.url, pdf ? limits.pdf : limits.code, {
+        ...previewRequest?.(item),
+        signal: abort.signal,
+      });
       if (pdf) {
         if (
           navigator.pdfViewerEnabled === false ||
@@ -165,7 +180,14 @@ function DocumentView({ item, pdf }: { item: Entry; pdf: boolean }) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [item.url, item.body, pdf]);
-  if (reason) return <Fallback item={item} reason={reason} />;
+  if (reason)
+    return (
+      <Fallback
+        item={item}
+        reason={reason}
+        retry={reason === "previewFailed" ? retry : undefined}
+      />
+    );
   if (value === undefined)
     return <small role="status">{t("previewLoading")}</small>;
   if (pdf)
@@ -196,40 +218,59 @@ interface ContentProps {
 export function Preview(props: ContentProps) {
   const { url, body } = props.item;
   const [source, setSource] = useState({ url, body, revision: 0 });
-  if (source.url !== url || source.body !== body)
-    setSource({ url, body, revision: source.revision + 1 });
-  return <PreviewContent key={source.revision} {...props} />;
+  const renew = () => setSource({ url, body, revision: source.revision + 1 });
+  if (source.url !== url || source.body !== body) renew();
+  return <PreviewContent key={source.revision} {...props} retry={renew} />;
 }
-function PreviewContent({ item, onImage, expand }: ContentProps) {
-  const { renderers } = useDrive();
+function PreviewContent({
+  item,
+  onImage,
+  expand,
+  retry,
+}: ContentProps & { retry: () => void }) {
+  const { renderers, limits, t } = useDrive();
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const kind = previewKind(item);
-  if (!kind) return <Fallback item={item} reason="unsupported" />;
-  if (tooLarge(item, kind))
+  const Custom = renderers?.[kind ?? "other"];
+  if (!kind && !Custom) return <Fallback item={item} reason="unsupported" />;
+  if (kind && tooLarge(item, kind, limits))
     return <Fallback item={item} reason="previewLarge" />;
-  const fallback = <Fallback item={item} reason="previewFailed" />;
-  const Custom = renderers?.[kind];
+  const fallback = (
+    <Fallback item={item} reason="previewFailed" retry={retry} />
+  );
   const onError = () => setFailed(true);
   if (failed) return fallback;
   if (Custom)
     return (
-      <RendererBoundary fallback={fallback}>
+      <HostBoundary fallback={fallback}>
         <Custom item={item} onError={onError} />
-      </RendererBoundary>
+      </HostBoundary>
     );
   if (!item.url && !(kind === "code" && item.body !== undefined))
     return <Fallback item={item} reason="previewMissing" />;
   if (kind === "image")
     return (
-      <img
-        alt={item.name}
-        src={item.url}
-        onClick={expand}
-        onError={onError}
-        onLoad={(e) => onImage?.(e.currentTarget)}
-      />
+      <>
+        <img
+          alt={item.name}
+          src={item.url}
+          data-loading={!loaded || undefined}
+          onClick={expand}
+          onError={onError}
+          onLoad={(e) => {
+            setLoaded(true);
+            onImage?.(e.currentTarget);
+          }}
+        />
+        {!loaded && (
+          <small role="status" className="image-loading">
+            {t("previewLoading")}
+          </small>
+        )}
+      </>
     );
   if (kind === "video" || kind === "audio")
     return <Playback item={item} video={kind === "video"} onError={onError} />;
-  return <DocumentView item={item} pdf={kind === "pdf"} />;
+  return <DocumentView item={item} pdf={kind === "pdf"} retry={retry} />;
 }

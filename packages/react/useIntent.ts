@@ -1,10 +1,11 @@
 import { useEffect, useState, useRef } from "react";
 import { useDrive } from "./controller";
+import { activeElement, isElement } from "./dom";
 
 // A host can return a localized validation message. Never expose a raw rejection.
 export type IntentResult = void | string | Promise<void | string>;
 export function useIntent(failure: string) {
-  const { notify } = useDrive();
+  const { notify, container } = useDrive();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
@@ -16,13 +17,13 @@ export function useIntent(failure: string) {
     const from = origin.current;
     if (pending || !from) return;
     origin.current = null;
-    const active = document.activeElement;
-    if (active !== document.body && active !== surface.current) return;
-    if (from instanceof HTMLElement) from.focus({ preventScroll: true });
+    const active = activeElement(container.current);
+    if (active && active !== surface.current) return;
+    if (isElement(from)) from.focus({ preventScroll: true });
     // A removed member takes its button along.
-    if (document.activeElement === document.body)
+    if (!activeElement(container.current))
       surface.current?.focus({ preventScroll: true });
-  }, [pending]);
+  }, [pending, container]);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -37,7 +38,7 @@ export function useIntent(failure: string) {
   async function submit(action: () => IntentResult, done?: () => void) {
     if (lock.current) return;
     lock.current = true;
-    origin.current = document.activeElement;
+    origin.current = activeElement(container.current);
     surface.current = origin.current?.closest("dialog") ?? null;
     setPending(true);
     setMessage("");

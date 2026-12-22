@@ -105,3 +105,47 @@ test("a key that is not a language tag falls back to English", () => {
   assert.equal(i18n.language, "en");
   assert.equal(i18n.t("files"), "Files");
 });
+
+test("regional tags use the catalog of the same language and script", () => {
+  const catalog = (languageName) => ({ languageName });
+  const available = {
+    en: catalog("English"),
+    ko: catalog("한국어"),
+    "zh-CN": catalog("简体中文"),
+    "pt-BR": catalog("Português (Brasil)"),
+    "pt-PT": catalog("Português"),
+    ar: catalog("العربية"),
+  };
+  for (const [requested, expected] of [
+    ["ko-KR", "ko"],
+    ["zh-Hans-CN", "zh-CN"],
+    ["zh-TW", "en"],
+    ["zh-Hant-HK", "en"],
+    ["pt-PT", "pt-PT"],
+    ["pt", "pt-BR"],
+    ["fr-CA", "en"],
+    ["en_US", "en"],
+    ["en-", "en"],
+  ])
+    assert.equal(
+      createI18n(requested, available).language,
+      expected,
+      requested,
+    );
+  const stamp = (tag) =>
+    createI18n(tag, available, "UTC").stamp(Date.UTC(2026, 0, 2));
+  assert.equal(stamp("en-GB"), "2 Jan 2026");
+  assert.equal(stamp("en"), "Jan 2, 2026");
+  assert.equal(stamp("fr-CA"), "Jan 2, 2026");
+  assert.match(stamp("ar-EG"), /٢٠٢٦/);
+});
+
+test("numbers can be separated and padded", () => {
+  const items = [file("a", "photo2.jpg"), file("b", "clip.mov")];
+  assert.deepEqual(
+    planRename(items, ["a", "b"], { start: 9, separator: "-", digits: 2 }).map(
+      (row) => row.name,
+    ),
+    ["photo2-09.jpg", "clip-10.mov"],
+  );
+});

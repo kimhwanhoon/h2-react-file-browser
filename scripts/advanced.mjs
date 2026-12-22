@@ -10,7 +10,7 @@ await scenario(
     const dialog = root.locator("dialog");
     await dialog.getByLabel("Prefix").fill("Raw-");
     await dialog.getByLabel("Start numbering at").fill("4");
-    assert.match(await dialog.innerText(), /Raw-Alpha\d.txt/);
+    assert.match(await dialog.innerText(), /Raw-Alpha-\d.txt/);
     await dialog.locator(".primary").click();
     await root.getByText(/^Raw-Alpha/).waitFor();
     await root.focus();

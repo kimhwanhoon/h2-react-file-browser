@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Entry } from "@h2-internal/core";
+import { attempt } from "./attempt.ts";
 
 export type ToolbarAction = "create" | "rename" | "upload";
 export type ItemMenuAction =
@@ -63,7 +64,7 @@ export function collectBrowserActions(
   for (const plugin of plugins) {
     if (!pluginSegment.test(plugin.id) || registered.has(plugin.id)) continue;
     registered.add(plugin.id);
-    for (const action of plugin[surface]?.(context) ?? []) {
+    for (const action of attempt(() => plugin[surface]?.(context)) ?? []) {
       const key = "plugin:" + plugin.id + ":" + action.id;
       if (pluginSegment.test(action.id) && !result.has(key))
         result.set(key, action);

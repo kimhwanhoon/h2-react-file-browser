@@ -14,6 +14,7 @@ const suites = [
   "host-input",
   "host-runtime",
   "polish",
+  "host-content",
   "dx",
   "host-feedback",
   "touch",

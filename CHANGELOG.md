@@ -38,6 +38,16 @@
 - Return to the trashed folder on undo, keep focus in the Sharing dialog, scroll long preview lines with the arrow keys and give breadcrumbs a 24px hit area (#184).
 - Keep heading weight, hidden inputs and menu positions intact under host resets, transforms and `zoom` (#185).
 - Store the first change after a preference reset, ignore invalid translation keys, apply edits when a host callback throws and fix TS1543 under NodeNext (#186).
+- Name each rejected upload and its reason, upload files pasted into the panel and keep their modified date (#192).
+- Set a separator and minimum digits in bulk rename, and number items in the listed order (#193).
+- Preview other types with `renderers.other`, change size limits with `previewLimits` and add credentials with `previewRequest` (#194).
+- Retry a failed preview, show progress while an image loads and use `thumbnailUrl` for every type and in hover previews (#195).
+- Hide New folder and Upload in Recent, Favorites, tags and Trash, where new items would not appear (#199).
+- Contain errors thrown by host render functions, slots and plugins. A throwing `getPermissions` denies every action on that entry (#203).
+- Accept regional locales such as `en-GB` and keep the region in dates and sizes (#204).
+- Work inside a shadow root and an iframe portal (#205).
+- Resolve the package with `require` in Jest and other tools that skip the `import` condition (#206).
+- Announce search results and the open folder to screen readers (#208).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

@@ -843,6 +843,14 @@
     background: #ffffff34;
     color: white;
   }
+  /* A rejected upload lists one file per line. */
+  .toast > span {
+    max-width: min(420px, 60cqw);
+    max-height: 30vh;
+    overflow: auto;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
   .selection .icon,
   .toast .icon {
     color: white;
@@ -3126,8 +3134,19 @@
 .h2fb main[data-long-press] [data-entry] :is(.card, .folder-card, .row-name, .branch-name) {
   -webkit-touch-callout: none;
 }
+.h2fb :is(.stage, .peek) { position: relative; }
+.h2fb .image-loading {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  pointer-events: none;
+  /* A local image is ready before this shows. */
+  animation: h2fb-appear 0.01s 0.3s both;
+}
+@keyframes h2fb-appear { from { opacity: 0; } }
 .h2fb .stage[data-pinch] { overflow: hidden; }
-.h2fb .stage[data-pinch] { position: relative; }
 .h2fb .stage[data-pinch] > img {
   touch-action: pan-y;
   scale: var(--preview-zoom, 1);
