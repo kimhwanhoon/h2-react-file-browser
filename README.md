@@ -1021,7 +1021,7 @@ Open a folder from the sidebar or breadcrumb path. Use Alt+Left and Alt+Right fo
 
 In standalone mode, use Ctrl/⌘+Z to undo and Ctrl/⌘+Shift+Z or Ctrl+Y to redo. The header buttons work on touch screens. Each successful batch counts as one of up to 50 steps. A new edit clears redo. Reloading clears history.
 
-Press Space on a focused item for Quick Look. Arrow keys step through items. Escape closes the overlay. Ctrl/⌘+K opens the command palette. Type part of a command and use arrows and Enter to run it. Press / outside text fields for file search.
+Press Space on a focused item for Quick Look. Arrow keys step through items. Escape closes the overlay. Ctrl/⌘+K opens the command palette inside the panel. Type part of a command and use arrows and Enter to run it. Press / outside text fields for file search.
 
 ## Large file collections
 

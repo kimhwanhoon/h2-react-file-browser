@@ -66,8 +66,12 @@ await scenario(
     await page.mouse.move(10, 800);
     await page.mouse.up();
     await menu.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Host", exact: true }).press("Enter");
-    await page.getByRole("button", { name: "Activated", exact: true }).waitFor();
+    await page
+      .getByRole("button", { name: "Host", exact: true })
+      .press("Enter");
+    await page
+      .getByRole("button", { name: "Activated", exact: true })
+      .waitFor();
   },
 );
 
@@ -77,8 +81,16 @@ await scenario(
  pickerActions={{upload:true}} uploadOptions={{accept:[".txt"]}} />);`,
   async (page, root, button) => {
     await root.locator("input[type=file]").setInputFiles([
-      { name: "Accepted.txt", mimeType: "text/plain", buffer: Buffer.from("ok") },
-      { name: "Rejected.png", mimeType: "image/png", buffer: Buffer.from("no") },
+      {
+        name: "Accepted.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("ok"),
+      },
+      {
+        name: "Rejected.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("no"),
+      },
     ]);
     await root.getByText("Accepted.txt", { exact: true }).waitFor();
     await root.getByText("Files rejected · 1", { exact: true }).waitFor();
@@ -104,11 +116,19 @@ await scenario(
     await root.getByText("Child.jpg", { exact: true }).waitFor();
     await button("Actions for Child.jpg").click();
     const remove = (dialog) =>
-      root.locator(dialog).getByRole("button", { name: "Delete permanently", exact: true });
+      root
+        .locator(dialog)
+        .getByRole("button", { name: "Delete permanently", exact: true });
     await remove("dialog.actions-dialog").click();
     await remove("dialog.delete-dialog").click();
-    await root.getByText("Child.jpg", { exact: true }).waitFor({ state: "hidden" });
-    await root.locator("aside").getByText("All files", { exact: true }).first().click();
+    await root
+      .getByText("Child.jpg", { exact: true })
+      .waitFor({ state: "hidden" });
+    await root
+      .locator("aside")
+      .getByText("All files", { exact: true })
+      .first()
+      .click();
     await folder.getByText("Photos 0").waitFor();
     await page.getByRole("button", { name: "Default cards" }).click();
     await folder.getByText("0 files", { exact: true }).waitFor();
@@ -193,7 +213,11 @@ root.render(<FileBrowser ref={ref} height={640} defaultAppearance={{reduceMotion
       ["url.txt", "From a URL", 0],
       ["missing.md", "No preview content was provided for this file.", 0],
       ["missing.png", "No preview content was provided for this file.", 0],
-      ["broken.md", "Couldn’t load the preview. Try downloading the original.", 1],
+      [
+        "broken.md",
+        "Couldn’t load the preview. Try downloading the original.",
+        1,
+      ],
       ["denied.md", "Couldn’t load the preview.", 0],
     ]) {
       await root.locator(`[data-entry="${id}"] .card`).press("Space");
@@ -235,7 +259,9 @@ root.render(<FileBrowser ref={ref} height={640} defaultAppearance={{reduceMotion
       const links = root.locator("a[download]");
       await links.nth(1).waitFor();
       assert.deepEqual(
-        await links.evaluateAll((all) => all.map((a) => a.getAttribute("href"))),
+        await links.evaluateAll((all) =>
+          all.map((a) => a.getAttribute("href")),
+        ),
         [href, href],
       );
       await page.keyboard.press("Escape");
@@ -253,8 +279,7 @@ await scenario(
 window.setMenu({width:240,maxHeight:200});`,
   async (page, root, button) => {
     const menu = root.locator("dialog[data-pointer][open]");
-    const size = () =>
-      menu.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+    const size = () => menu.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
     async function close() {
       await page.keyboard.press("Escape");
       await menu.waitFor({ state: "hidden" });
@@ -274,7 +299,12 @@ window.setMenu({width:240,maxHeight:200});`,
     await button("Actions for Alpha.txt").click();
     await menu.waitFor();
     const count = await menu.locator(".menu button, .menu a[href]").count();
-    for (const key of ["Home", ...Array(count - 1).fill("ArrowDown"), "Home", "End"]) {
+    for (const key of [
+      "Home",
+      ...Array(count - 1).fill("ArrowDown"),
+      "Home",
+      "End",
+    ]) {
       await page.keyboard.press(key);
       assert(
         await menu.evaluate((el) => {
@@ -307,7 +337,10 @@ window.setMenu({width:240,maxHeight:200});`,
       await menu.waitFor();
       const box = await menu.boundingBox();
       const panel = await root.boundingBox();
-      assert(box.x >= panel.x && box.x + box.width <= panel.x + panel.width, dir);
+      assert(
+        box.x >= panel.x && box.x + box.width <= panel.x + panel.width,
+        dir,
+      );
       await close();
     }
     const other = page.locator(".h2fb").nth(1);
@@ -326,7 +359,9 @@ await scenario(
 window.show(files.filter(f => f.id === "folder" || f.id === "c"));`,
   async (page, root, button) => {
     const empty = root.locator(".empty");
-    const hint = empty.getByText("Choose another source folder to see its files.");
+    const hint = empty.getByText(
+      "Choose another source folder to see its files.",
+    );
     await button("Organize").click();
     await hint.waitFor();
     assert.equal(await button("View all files").count(), 0);
@@ -468,4 +503,131 @@ await scenario(
     await page.keyboard.press("Enter");
     await root.locator(".targets").getByText("Desk folder").waitFor();
   },
+);
+
+await scenario(
+  "the command palette stays inside its panel",
+  `window.hostClicks=0;window.opened=[];
+root.render(<><button id="host" onClick={()=>window.hostClicks++}>Host</button>
+<div style={{margin:"40px 0 1400px 300px",width:700}}><FileBrowser initialFiles={files} height={360}
+ onItemOpen={(item)=>window.opened.push(item.id)} defaultAppearance={{reduceMotion:true}}/></div></>);`,
+  async (page, root, button) => {
+    const palette = page.getByRole("dialog", { name: "Command palette" });
+    const input = palette.getByRole("combobox");
+    const trigger = button("Command palette");
+    const focused = (target) =>
+      target.evaluate((el) => el === document.activeElement);
+    async function open() {
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      await palette.waitFor();
+      assert.equal(await focused(input), true);
+      const box = await palette.boundingBox();
+      const panel = await root.boundingBox();
+      assert(
+        box.x >= panel.x &&
+          box.x + box.width <= panel.x + panel.width &&
+          box.y >= Math.max(0, panel.y) &&
+          box.y + box.height <= panel.y + panel.height,
+        JSON.stringify([box, panel]),
+      );
+      assert(
+        Math.abs(box.x + box.width / 2 - panel.x - panel.width / 2) < 2,
+        JSON.stringify([box, panel]),
+      );
+      return panel;
+    }
+    let panel = await open();
+    // The last command stays reachable while the input keeps its place.
+    await page.keyboard.press("ArrowUp");
+    const last = palette.getByRole("option").last();
+    assert.equal(await last.getAttribute("aria-selected"), "true");
+    const row = await last.boundingBox();
+    assert(row.y + row.height <= panel.y + panel.height);
+    assert((await input.boundingBox()).y >= panel.y);
+    await page.keyboard.press("Escape");
+    await palette.waitFor({ state: "hidden" });
+    assert.equal(await focused(trigger), true);
+
+    // A press on the backdrop closes the palette without reaching the files.
+    panel = await open();
+    await page.mouse.click(panel.x + 20, panel.y + panel.height - 30);
+    await palette.waitFor({ state: "hidden" });
+    assert.equal(await focused(trigger), true);
+    assert.deepEqual(await page.evaluate(() => window.opened), []);
+    assert.equal(await root.locator("dialog,.shade").count(), 0);
+
+    // The host page stays usable; pressing it closes the palette.
+    await open();
+    await page.locator("#host").click();
+    await palette.waitFor({ state: "hidden" });
+    assert.equal(await page.evaluate(() => window.hostClicks), 1);
+
+    // Leaving with Tab closes it too.
+    await open();
+    const stops = [];
+    // Firefox can also stop on a scroll container inside the palette.
+    while (stops.length < 4 && (await palette.isVisible())) {
+      await page.keyboard.press("Shift+Tab");
+      stops.push(
+        await page.evaluate(() =>
+          document.activeElement?.outerHTML.slice(0, 80),
+        ),
+      );
+    }
+    assert.equal(await palette.count(), 0, JSON.stringify(stops));
+
+    // Commands still run and open their own dialogs.
+    await open();
+    await input.fill("Appearance");
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog", { name: "Appearance" }).waitFor();
+    await page.keyboard.press("Escape");
+
+    // With part of the panel scrolled away, it uses the visible part.
+    await trigger.focus();
+    await page.evaluate(() =>
+      window.scrollTo(
+        0,
+        document.querySelector(".h2fb").getBoundingClientRect().top +
+          scrollY +
+          80,
+      ),
+    );
+    const scrolled = await page.evaluate(() => scrollY);
+    await root
+      .locator(".card")
+      .first()
+      .evaluate((card) => card.focus({ preventScroll: true }));
+    await page.keyboard.press("Control+k");
+    await palette.waitFor();
+    assert.equal(await page.evaluate(() => scrollY), scrolled);
+    const box = await palette.boundingBox();
+    panel = await root.boundingBox();
+    assert(box.y >= 0 && box.y + box.height <= panel.y + panel.height);
+  },
+);
+
+await scenario(
+  "popovers and the palette stay open under StrictMode in development",
+  `root.render(<StrictMode><FileBrowser initialFiles={files} height={480}/></StrictMode>);`,
+  async (page, root, button) => {
+    const dialog = root.locator("dialog[open]");
+    for (const name of ["Actions for Photos", "Command palette"])
+      for (let i = 0; i < 3; i++) {
+        await button(name).click();
+        await dialog.waitFor();
+        // Two frames let a wrongly queued close render.
+        await page.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(done)),
+            ),
+        );
+        assert.equal(await dialog.count(), 1, name);
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached" });
+      }
+  },
+  { dev: true },
 );

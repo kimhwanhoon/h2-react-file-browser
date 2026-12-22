@@ -65,7 +65,7 @@ export function Overview() {
               (file) => !file.folder && file.parent === "root",
             )}
             theme="soft"
-            height={385}
+            height="clamp(520px, 100dvh - 465px, 900px)"
             branding={{ name: "Library" }}
             sidebar={false}
             readOnly

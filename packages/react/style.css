@@ -1211,27 +1211,6 @@
     color: var(--muted);
     margin: 18px 0 30px;
   }
-  &.h2fb-organize[data-theme="dark"] {
-    --bg: #151f1d;
-    --ink: #f1faf6;
-    --tint: #101815;
-    --hover: #253933;
-    --line: #344741;
-    --muted: #aec7be;
-    --light: var(--h2fb-light, var(--theme-light, #1d3e35));
-    --accent: var(--h2fb-accent, var(--theme-accent, #79debb));
-    --on-accent: var(--h2fb-on-accent, var(--theme-on-accent, #10241d));
-  }
-  &.h2fb-organize[data-theme="light"] {
-    --bg: #fffefa;
-    --ink: #21332d;
-    --tint: #f6f6f0;
-    --accent: var(--h2fb-accent, var(--theme-accent, #12684f));
-    --hover: #ecefe9;
-    --muted: #50665e;
-    --line: #e2e5dd;
-    --light: var(--h2fb-light, var(--theme-light, #e2f4eb));
-  }
   .desk {
     background: var(--tint);
     flex: 1;
@@ -3319,6 +3298,31 @@
   z-index: 30;
   overflow: auto;
   transform-origin: top left;
+}
+.h2fb .shade.contained {
+  z-index: 29;
+}
+/* Popup centers the palette in the visible part of the panel. */
+.h2fb dialog[data-contained][open] {
+  position: absolute;
+  z-index: 30;
+  inset: auto;
+  margin: 0;
+  overflow: auto;
+  display: flex;
+}
+.h2fb [data-contained] .popup {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h2fb [data-contained] .popup > * {
+  flex: none;
+}
+.h2fb [data-contained] .command-list {
+  flex: 0 1 auto;
+  min-height: 80px;
 }
 .h2fb[dir="rtl"] dialog[data-pointer]:not(:modal) {
   transform-origin: top right;

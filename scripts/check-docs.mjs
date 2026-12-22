@@ -210,6 +210,32 @@ try {
         .locator(".h2fb[data-theme=light][data-compact=true]")
         .waitFor();
       await dark.locator(".h2fb[data-theme=dark][data-compact=true]").waitFor();
+      for (const preview of [light, dark]) {
+        const palette = () =>
+          preview.locator(".h2fb").evaluate((root) => {
+            const style = getComputedStyle(root);
+            return [
+              "bg",
+              "ink",
+              "muted",
+              "line",
+              "tint",
+              "hover",
+              "accent",
+              "light",
+              "on-accent",
+            ].map((name) => style.getPropertyValue("--" + name));
+          });
+        const library = await palette();
+        await preview
+          .getByRole("button", { name: "Organize", exact: true })
+          .click();
+        await preview.locator(".h2fb-organize").waitFor();
+        assert.deepEqual(await palette(), library, "Organize keeps the theme");
+        await preview
+          .getByRole("button", { name: "Done", exact: true })
+          .click();
+      }
       await page.getByLabel("Theme preset").selectOption("corporate");
       await page.getByLabel("Hex color").fill("#8a4180");
       for (const preview of [light, dark]) {
