@@ -95,6 +95,15 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 - [#132 Replace the lettered folder logo](https://github.com/kimhwanhoon/h2-react-file-browser/issues/132)
 - [#134 Open context menus at the pointer in offset panels](https://github.com/kimhwanhoon/h2-react-file-browser/issues/134)
 
+### [v2.4.0 · Naming & Previews](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/22)
+
+- [#137 Support a separate download URL](https://github.com/kimhwanhoon/h2-react-file-browser/issues/137)
+- [#138 Hide View all files at the root](https://github.com/kimhwanhoon/h2-react-file-browser/issues/138)
+- [#139 Preview common text files and explain missing sources](https://github.com/kimhwanhoon/h2-react-file-browser/issues/139)
+- [#140 Set the context popover size through props](https://github.com/kimhwanhoon/h2-react-file-browser/issues/140)
+- [#141 Load lazy source folders in Organize](https://github.com/kimhwanhoon/h2-react-file-browser/issues/141)
+- [#142 Name folders and files in place](https://github.com/kimhwanhoon/h2-react-file-browser/issues/142)
+
 ## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
 
 Make file selection, navigation, presentation, access rules and local intake adaptable to an embedded React host.
