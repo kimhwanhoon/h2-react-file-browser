@@ -292,5 +292,6 @@
   "findFolder": "フォルダーを検索",
   "savingEntries": "{count}件を保存中…",
   "saveFailed": "変更を保存できませんでした。もう一度お試しください。",
-  "stillSaving": "前の変更をまだ保存しています。"
+  "stillSaving": "前の変更をまだ保存しています。",
+  "confirmOpen": "「{name}」を選択"
 }

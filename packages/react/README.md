@@ -97,7 +97,7 @@ export function HeadlessPicker({
 }
 ```
 
-The snapshot includes visible entries, selected IDs, folder, search, direction, status and previewed entry. The actions include navigation, selection, search, preview, folder creation and rename. Controlled changes use the same host callbacks as `FileBrowser`.
+The snapshot includes visible entries, selected IDs, folder, search, direction, status and previewed entry. The actions include navigation, selection, search, preview, folder creation, rename, move, copy, trash, restore, tags, favorites, uploads, sorting and undo. Edits return `{ accepted }` with a `message` that says why one was refused. One edit is accepted per tick, so pass several IDs in one call. Controlled changes use the same host callbacks as `FileBrowser`.
 
 ### Extend the standard component
 
@@ -559,7 +559,7 @@ export function ImagePicker({ files, attach, close }: {
 }
 ```
 
-The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Set `pickerActions={{ upload: true, createFolder: true }}` to let users add a missing file or folder without leaving the picker. Uploads follow `uploadOptions`, and other edits stay unavailable. Escape dismisses an open overlay first and cancels from the list.
+The default is one file. Use `selectionMode="folder"` or `"both"` for directories. Supply MIME types on entries when filtering by MIME, or use extensions. Confirmation returns eligible entries from the current view. Changing folders normally clears selection. The picker disables built-in edits. Set `pickerActions={{ upload: true, createFolder: true }}` to let users add a missing file or folder without leaving the picker. Uploads follow `uploadOptions`, and other edits stay unavailable. The second argument of `onConfirm` holds the added files as `uploads`, a map from entry ID to `File`. Confirmed uploads keep their object URL after the picker closes, so call `URL.revokeObjectURL` when you no longer need it. In a folder picker, `pickerActions={{ openFolder: true }}` lets people choose the open folder without selecting anything. All files arrives as an entry with the ID `root`. Escape dismisses an open overlay first and cancels from the list.
 
 ## Embed in a host form
 
@@ -636,7 +636,7 @@ export function LinkedBrowser({ files }: { files: Entry[] }) {
 }
 ```
 
-The same ref offers `openPreview(id)` for a visible file, `selectAll()` and `clearSelection()`. Commands return a boolean indicating whether the request was accepted. Bind folder changes to your router if needed. Embedded instances leave browser history alone by default.
+The same ref offers `openPreview(id)` for a visible file, `selectAll()` and `clearSelection()`. Use `upload(files, folderId)`, `createFolder(name, parentId)`, `undo()` and `notify(message)` from your own buttons. Commands return a boolean indicating whether the request was accepted. Bind folder changes to your router if needed. Embedded instances leave browser history alone by default. To set only the starting point, use `defaultFolderId`, `defaultSelectedIds` and `defaultSort`.
 
 ## Customize lists and cards
 

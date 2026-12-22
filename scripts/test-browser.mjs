@@ -18,6 +18,7 @@ const suites = [
   "actions",
   "finding",
   "saving",
+  "host-api",
   "dx",
   "host-feedback",
   "touch",

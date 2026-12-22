@@ -2939,6 +2939,7 @@
     background:var(--bg);
   }
   .picker-footer strong { margin-inline-end:auto; font-size:13px; }
+  .picker-footer .primary { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .picker-footer button:disabled { opacity:.45; cursor:not-allowed; }
   .check { opacity:1; }
   .check:disabled { opacity:.25; cursor:not-allowed; }

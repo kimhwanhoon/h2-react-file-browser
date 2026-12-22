@@ -104,10 +104,19 @@ import type { FileBrowserPlugin } from "./extensions";
 import type { MotionEffectProps } from "./motionEffects";
 import { activeElement, eventTarget, isElement, isNode } from "./dom";
 export type DeleteMode = "trash" | "permanent" | "disabled";
-/** Creation actions a picker may offer. Other edits stay unavailable. */
+/** What a picker may offer. Other edits stay unavailable. */
 export interface PickerActions {
   upload?: boolean;
   createFolder?: boolean;
+  /**
+   * With nothing selected, confirm the open folder. All files is reported as
+   * an entry with the ID "root". Requires folders in `selectionMode`.
+   */
+  openFolder?: boolean;
+}
+export interface ConfirmDetails {
+  /** Files added in this picker, by entry ID. */
+  readonly uploads: ReadonlyMap<string, File>;
 }
 
 export type SearchScope = "all" | "folder";
@@ -155,6 +164,13 @@ export interface FileBrowserHandle {
   clearSelection: () => boolean;
   resetPreferences: () => boolean;
   focusSearch: () => boolean;
+  /** Adds files to a folder, or to the open one. */
+  upload: (files: readonly File[], folderId?: string) => boolean;
+  /** A refused name is explained in the panel. */
+  createFolder: (name: string, parentId?: string) => boolean;
+  undo: () => boolean;
+  /** Shows a message in the panel for a few seconds. */
+  notify: (message: string) => boolean;
 }
 export interface FileCardContext {
   file: Entry;
@@ -195,14 +211,19 @@ export interface FileBrowserProps extends ProgressProps {
   multiple?: boolean;
   maxSelection?: number;
   accept?: readonly string[];
-  onConfirm?: (files: Entry[]) => void;
+  /** An uploaded entry's object URL then belongs to the host. */
+  onConfirm?: (files: Entry[], details: ConfirmDetails) => void;
   onCancel?: () => void;
   pickerActions?: PickerActions;
   uploadOptions?: UploadOptions;
   onUploadRejected?: (errors: UploadRejection[]) => void;
   currentFolderId?: string;
+  /** The folder to start in while the browser keeps the location. */
+  defaultFolderId?: string;
   onFolderChange?: (id: string) => void;
   selectedIds?: readonly string[];
+  /** Entries selected at first while the browser keeps the selection. */
+  defaultSelectedIds?: readonly string[];
   selectionScope?: "visible" | "dataset";
   selectionEntries?: readonly Entry[];
   selectionBasket?: boolean;
@@ -226,6 +247,8 @@ export interface FileBrowserProps extends ProgressProps {
   tags?: readonly FileTag[];
   recent?: RecentOptions;
   sort?: Sort;
+  /** The first order while the browser keeps it. A saved preference wins. */
+  defaultSort?: Sort;
   onSortChange?: (sort: Sort) => void;
   sidebar?: false | SidebarOptions | React.ReactElement;
   branding?: Branding;
@@ -391,8 +414,10 @@ export function useFileBrowser(
     uploadOptions,
     onUploadRejected,
     currentFolderId,
+    defaultFolderId = "root",
     onFolderChange,
     selectedIds,
+    defaultSelectedIds = [],
     selectionScope,
     selectionEntries,
     selectionBasket,
@@ -412,6 +437,7 @@ export function useFileBrowser(
     tags: hostTags,
     recent,
     sort: hostSort,
+    defaultSort = "newest",
     onSortChange,
     initialFiles = [],
     sidebar: navigation,
@@ -666,7 +692,7 @@ export function useFileBrowser(
   const [mode, setMode] = useState<Mode>("library");
   const [requestedPlace, setPlace] = useBoundValue(
     currentFolderId,
-    "root",
+    defaultFolderId,
     onFolderChange,
   );
   const [filter, commitQuery] = useBoundValue(searchQuery, "", onSearchChange);
@@ -695,7 +721,7 @@ export function useFileBrowser(
   const query = controls.search ? filter : "";
   const [sort, setOrdering] = useBoundValue<Sort>(
     hostSort,
-    saved.sort ?? "newest",
+    saved.sort ?? defaultSort,
     onSortChange,
   );
   const list = useListColumns(customColumns, rtl);
@@ -707,7 +733,9 @@ export function useFileBrowser(
     setByRelevance(false);
     setOrdering(next);
   };
-  const [localSelection, saveSelection] = useState<string[]>([]);
+  const [localSelection, saveSelection] = useState<string[]>(() => [
+    ...defaultSelectedIds,
+  ]);
   const [focus, setFocus] = useState<string | null>(null);
   const [modal, setModal] = useState<DialogState | null>(null);
   function show(next: DialogState | null) {
@@ -780,7 +808,7 @@ export function useFileBrowser(
       changeSearches(readSavedSearches(searchOptions?.defaultValue));
     if (controlledAppearance === undefined) changeAppearance({ ...defaults });
     if (locale === undefined && localLanguage !== "en") changeLanguage("en");
-    if (hostSort === undefined) setSort("newest");
+    if (hostSort === undefined) setSort(defaultSort);
     if (view === undefined) setLayout(initialView);
     setThumbnail(presetThumbnail);
     setCollapsed(!!side.defaultCollapsed);
@@ -1061,9 +1089,36 @@ export function useFileBrowser(
   ).slice(0, limit);
   const selectedEntries = selected.flatMap((id) => selectionEntry(id) ?? []);
   const canConfirm = !!onConfirm && (picker || !!selectionBasket);
+  const openEntry: Entry | undefined =
+    folder ??
+    (place === "root"
+      ? {
+          id: "root",
+          name: places.root,
+          folder: true,
+          parent: "",
+          date: 0,
+        }
+      : undefined);
+  /** What confirming returns: the selection, or else the open folder. */
+  const confirming =
+    picker &&
+    pickerActions?.openFolder &&
+    status === "ready" &&
+    !query &&
+    !selectedEntries.length &&
+    openEntry &&
+    eligible(openEntry)
+      ? [openEntry]
+      : selectedEntries;
+  const uploaded = useRef(new Map<string, File>());
+  const objectUrls = useRef(new Set<string>());
   function confirm() {
-    if (canConfirm && !disabled && selectedEntries.length)
-      onConfirm?.(selectedEntries);
+    if (!canConfirm || disabled || !confirming.length) return;
+    // The host still needs these after the picker closes.
+    for (const item of confirming)
+      if (item.url) objectUrls.current.delete(item.url);
+    onConfirm?.(confirming, { uploads: new Map(uploaded.current) });
   }
   useLayoutEffect(() => {
     if (
@@ -1220,8 +1275,12 @@ export function useFileBrowser(
     if (mode === "organize")
       positions.current.desk = scrolling.current.scrollTop;
   }
-  const notify = (message: string, undoable = false) =>
+  /** The last message, for callers without the panel. */
+  const said = useRef<string>(undefined);
+  const notify = (message: string, undoable = false) => {
+    said.current = message;
     setToast({ message, undoable });
+  };
   function clear() {
     setSelected([]);
     setDrawer(false);
@@ -1389,6 +1448,12 @@ export function useFileBrowser(
     ids.some((id) => savingNow.current.has(id));
   /** An edit was made in this tick, so `known` is out of date. */
   const editing = useRef(false);
+  function beginEdit() {
+    editing.current = true;
+    queueMicrotask(() => {
+      editing.current = false;
+    });
+  }
   function commit(next: Entry[], message: string, details: ActionDetails) {
     const permitted =
       details.type === "import"
@@ -1419,10 +1484,7 @@ export function useFileBrowser(
       notify(t("stillSaving"));
       return;
     }
-    editing.current = true;
-    queueMicrotask(() => {
-      editing.current = false;
-    });
+    beginEdit();
     try {
       track(onFileAction?.(action), action.ids);
       onFilesChange?.(action.nextFiles);
@@ -1455,6 +1517,7 @@ export function useFileBrowser(
   function replay(direction: keyof EditHistory) {
     if (!canReplay(direction)) return;
     const feature = edits[direction].at(-1)?.feature;
+    beginEdit();
     const step = stepEdit(edits, { items, place, query, feature }, direction);
     if (!step) return;
     const { snapshot: next, history } = step;
@@ -1498,8 +1561,7 @@ export function useFileBrowser(
   /** Add all to favorites unless they already are. */
   const starred = (ids: readonly string[]) =>
     ids.every((id) => knownIndex.get(id)?.star);
-  function star(ids: string[]) {
-    const star = !starred(ids);
+  function star(ids: string[], star = !starred(ids)) {
     patch(ids, { star }, t(star ? "starred" : "unstarred"), {
       type: "favorite",
       star,
@@ -1516,12 +1578,18 @@ export function useFileBrowser(
       onDownload?.(ids.flatMap((id) => knownIndex.get(id) ?? []));
   }
   const nextColor = folderColors[folders.length % folderColors.length];
-  function rename(item: Entry | undefined, name: string, keepFocus = false) {
+  function rename(
+    item: Entry | undefined,
+    name: string,
+    keepFocus = false,
+    target?: string,
+  ) {
     if (item && !allowed(item, "rename")) return;
     if (item && item.name !== name && isSaving([item.id]))
       return t("stillSaving");
     const parent =
       item?.parent ??
+      target ??
       (modal?.type === "create" ? modal.parent : undefined) ??
       folder?.id ??
       "root";
@@ -1557,7 +1625,7 @@ export function useFileBrowser(
         t("created"),
         { type: "create", name, parentId: parent },
       );
-      if (!controlled && mode === "library") go(parent);
+      if (!controlled && mode === "library" && target === undefined) go(parent);
     }
   }
   const [clipboard, setClipboard] = useState<{
@@ -1674,10 +1742,11 @@ export function useFileBrowser(
   }
   function requestRemoval(ids: readonly string[]) {
     if (!canRemove(ids)) return;
-    if (deletionMode === "permanent" || trashed) {
+    if (deletionMode === "permanent" || trashed)
       show({ type: "delete", ids: [...new Set(ids)] });
-      return;
-    }
+    else trash(ids);
+  }
+  function trash(ids: readonly string[]) {
     const next = trashEntries(known, ids);
     commit(next, t("trashed"), { type: "trash" });
     if (!controlled && next.some((x) => x.id === place && x.deleted))
@@ -1802,7 +1871,6 @@ export function useFileBrowser(
     });
   }
   const [importRevision, setImportRevision] = useState(0);
-  const objectUrls = useRef(new Set<string>());
   useEffect(() => {
     const owned = objectUrls.current;
     const root = container.current;
@@ -1830,7 +1898,7 @@ export function useFileBrowser(
     }
   }, [items, edits, importRevision]);
   function upload(
-    incoming: FileList | File[] | null,
+    incoming: FileList | readonly File[] | null,
     errors: UploadRejection[] = [],
     paths: ReadonlyMap<File, string> = new Map(),
     target?: string,
@@ -1875,6 +1943,9 @@ export function useFileBrowser(
       preserve ? paths : undefined,
     );
     for (const entry of added) if (entry.url) objectUrls.current.add(entry.url);
+    if (picker)
+      for (const { entryId, file } of uploads)
+        uploaded.current.set(entryId, file);
     commit([...added, ...known], t("added", { count: accepted.length }), {
       type: "import",
       parentId: parent,
@@ -2445,6 +2516,26 @@ export function useFileBrowser(
       search.current.select();
       return true;
     },
+    upload(files, folderId) {
+      if (!ready || !canUpload || editing.current) return false;
+      upload(files, [], undefined, folderId);
+      return editing.current;
+    },
+    createFolder(name, parentId) {
+      if (!ready || !canCreate || editing.current) return false;
+      const error = rename(undefined, name.trim(), false, parentId);
+      if (error) notify(error);
+      return !error;
+    },
+    undo() {
+      if (!ready || editing.current || !canReplay("undo")) return false;
+      undo();
+      return true;
+    },
+    notify(message) {
+      notify(message);
+      return true;
+    },
   };
   const drive = {
     transfers,
@@ -2476,6 +2567,7 @@ export function useFileBrowser(
     previews,
     picker,
     eligible,
+    confirming,
     confirm,
     cancel,
     choices,
@@ -2643,7 +2735,9 @@ export function useFileBrowser(
     isDeletePending,
     canRemove,
     requestRemoval,
+    trash,
     confirmDeletion,
+    said,
     paste,
     clipIds,
     clipboard,

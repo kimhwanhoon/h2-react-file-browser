@@ -286,10 +286,12 @@ function BrowserInstance(props: FileBrowserProps) {
                   <button
                     type="button"
                     className="primary"
-                    disabled={!selected.length || !props.onConfirm}
+                    disabled={!drive.confirming.length || !props.onConfirm}
                     onClick={drive.confirm}
                   >
-                    {t("confirmPick")}
+                    {selected.length || !drive.confirming.length
+                      ? t("confirmPick")
+                      : t("confirmOpen", { name: drive.confirming[0].name })}
                   </button>
                 </div>
               )}

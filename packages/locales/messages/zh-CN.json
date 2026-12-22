@@ -292,5 +292,6 @@
   "findFolder": "查找文件夹",
   "savingEntries": "正在保存 {count} 项…",
   "saveFailed": "未能保存更改。请重试。",
-  "stillSaving": "上一次更改仍在保存中。"
+  "stillSaving": "上一次更改仍在保存中。",
+  "confirmOpen": "选择“{name}”"
 }
