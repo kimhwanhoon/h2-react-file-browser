@@ -1,3 +1,4 @@
+import { detached } from "./useDialogFields";
 import { useId, useState } from "react";
 import { Files, RotateCcw, Upload } from "./icons";
 import { useDrive } from "./controller";
@@ -81,6 +82,7 @@ export function ThemeControls() {
                 aria-label={t("primaryColor")}
                 disabled={!allowColor}
                 type="color"
+                form={detached}
                 value={validColor(primary) ? primary : "#254fd5"}
                 onChange={(e) => update(e.target.value)}
               />
@@ -88,6 +90,7 @@ export function ThemeControls() {
                 aria-label={t("hexColor")}
                 disabled={!allowColor}
                 type="text"
+                form={detached}
                 spellCheck={false}
                 autoComplete="off"
                 placeholder="#254fd5"

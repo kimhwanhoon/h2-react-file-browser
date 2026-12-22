@@ -49,6 +49,7 @@ import { shortcutMap, type Shortcuts } from "./shortcuts";
 import type { PreviewRenderers } from "./Preview";
 import { imported, newEntryId } from "./browser";
 
+import { useHydrated } from "./useHydrated";
 import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuOptions } from "./extensions";
 import {
@@ -436,9 +437,11 @@ export function useFileBrowser(
     () => ({ ...catalogs, ...translations }),
     [translations],
   );
+  // Server and browser time zones can differ, so hydrate with a fixed one.
+  const timeZone = useHydrated() ? undefined : "UTC";
   const i18n = useMemo(
-    () => createI18n(locale ?? localLanguage, available),
-    [locale, localLanguage, available],
+    () => createI18n(locale ?? localLanguage, available, timeZone),
+    [locale, localLanguage, available, timeZone],
   );
   const { language, t } = i18n;
   const rtl =
@@ -654,7 +657,9 @@ export function useFileBrowser(
       : undefined;
   }
   function resolvePlace(id: string) {
-    return validPlace(id) ? reconcileLocation(id, tree.byId) : "root";
+    if (!validPlace(id)) return "root";
+    // The list can be incomplete while the host is loading it.
+    return status === "loading" ? id : reconcileLocation(id, tree.byId);
   }
   const place = resolvePlace(requestedPlace);
   useLayoutEffect(() => {
@@ -831,8 +836,15 @@ export function useFileBrowser(
     setSelected([]);
     onCancel?.();
   }
+  // Two calls in one event share a render. The second one builds on the first.
+  const draft = useRef<string[] | undefined>(undefined);
+  const selection = () => draft.current ?? selected;
+  useLayoutEffect(() => {
+    draft.current = undefined;
+  });
   function setSelected(value: React.SetStateAction<string[]>) {
-    const requested = typeof value === "function" ? value(selected) : value;
+    const current = selection();
+    const requested = typeof value === "function" ? value(current) : value;
     const availableIds = pendingDeleteIds.size
       ? requested.filter((id) => {
           const item = get(id);
@@ -845,11 +857,14 @@ export function useFileBrowser(
         ? availableIds.filter((id) => picked.has(id))
         : availableIds;
     const next = valid.slice(0, limit);
-    if (
-      next.length === rawSelection.length &&
-      next.every((id, i) => rawSelection[i] === id)
-    )
+    const known = draft.current ?? rawSelection;
+    if (next.length === known.length && next.every((id, i) => known[i] === id))
       return;
+    draft.current = next;
+    // A controlled host may ignore the change without rendering.
+    queueMicrotask(() => {
+      if (draft.current === next) draft.current = undefined;
+    });
     if (selectedIds === undefined) saveSelection(next);
     onSelectionChange?.(next);
   }
@@ -1085,6 +1100,8 @@ export function useFileBrowser(
       nextFiles: proposed(next),
     };
   }
+  /** An edit was made in this tick, so `known` is out of date. */
+  const editing = useRef(false);
   function commit(next: Entry[], message: string, details: ActionDetails) {
     const permitted =
       details.type === "import"
@@ -1108,6 +1125,10 @@ export function useFileBrowser(
       return;
     }
     const action = describe(next, details);
+    editing.current = true;
+    queueMicrotask(() => {
+      editing.current = false;
+    });
     onFileAction?.(action);
     onFilesChange?.(action.nextFiles);
     if (controlled) {
@@ -1227,8 +1248,11 @@ export function useFileBrowser(
     }) ?? [];
   const previousItems = useRef(items);
   const previousKnown = useRef(known);
+  const previousStatus = useRef(status);
   useLayoutEffect(() => {
-    if (previousItems.current === items) return;
+    if (previousItems.current === items && previousStatus.current === status)
+      return;
+    previousStatus.current = status;
     const previous = previousKnown.current;
     previousItems.current = items;
     previousKnown.current = known;
@@ -1261,7 +1285,7 @@ export function useFileBrowser(
       if (ids.length !== clipboard.ids.length)
         setClipboard(ids.length ? { ...clipboard, ids } : null);
     }
-  }, [items]);
+  }, [items, status]);
   const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
   // Trash and search results have no visible target for new entries.
   const addHere = place !== "trash" && !query;
@@ -1399,7 +1423,12 @@ export function useFileBrowser(
   const objectUrls = useRef(new Set<string>());
   useEffect(() => {
     const owned = objectUrls.current;
+    const root = container.current;
     return () => {
+      // Activity and Strict Mode run this and keep the panel in the document.
+      // shortcut: a panel removed while hidden keeps its uploads in memory until
+      // the page closes. Watch for the removal if hosts report memory growth.
+      if (root?.isConnected) return;
       for (const url of owned) URL.revokeObjectURL(url);
       owned.clear();
     };
@@ -1484,6 +1513,7 @@ export function useFileBrowser(
     );
   }
   function toggle(id: string, shift: boolean, additive: boolean) {
+    const selected = selection();
     const entry = get(id);
     if (entry && isDeletePending(entry)) return;
     if (picker) {
@@ -2118,6 +2148,8 @@ export function useFileBrowser(
 
     selected,
     selectedEntries,
+    selection,
+    editing,
     selectionBasket,
     canConfirm,
     saveAs,

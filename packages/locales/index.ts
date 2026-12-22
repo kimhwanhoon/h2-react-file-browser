@@ -29,7 +29,12 @@ export function localeDirection(code: string): "ltr" | "rtl" {
     ? "rtl"
     : "ltr";
 }
-export function createI18n(requested: string, available: Catalogs = catalogs) {
+export function createI18n(
+  requested: string,
+  available: Catalogs = catalogs,
+  /** Defaults to the time zone of the runtime. */
+  timeZone?: string,
+) {
   const language = Object.hasOwn(available, requested) ? requested : "en";
   const messages: Catalog = available[language] ?? en;
   const plural = new Intl.PluralRules(language);
@@ -44,6 +49,7 @@ export function createI18n(requested: string, available: Catalogs = catalogs) {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone,
   });
   function t(
     key: MessageKey,

@@ -52,13 +52,22 @@ export function useLazyFolders(
         return next;
       });
   });
-  useLayoutEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    // Activity keeps the state of a request that hiding the panel aborted.
+    setStates((prev) => {
+      const idle = [...prev].filter(
+        ([id, state]) => state === "pending" && !requests.current.has(id),
+      );
+      if (!idle.length) return prev;
+      const next = new Map(prev);
+      for (const [id] of idle) next.delete(id);
+      return next;
+    });
+    return () => {
       for (const request of requests.current.values()) request.abort();
       requests.current.clear();
-    },
-    [],
-  );
+    };
+  }, []);
   async function request(folder: Entry, retry = false) {
     const id = folder.id;
     if (

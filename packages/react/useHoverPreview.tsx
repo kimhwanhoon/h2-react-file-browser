@@ -22,7 +22,15 @@ function entry(target: EventTarget | null) {
 
 export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
   const {
-    allowed, container, disabled, get, isDeletePending, layout, modal, place, query,
+    allowed,
+    container,
+    disabled,
+    get,
+    isDeletePending,
+    layout,
+    modal,
+    place,
+    query,
   } = useDrive();
   const active = !!options && !disabled && !modal;
   const config = typeof options === "object" ? options : undefined;

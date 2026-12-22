@@ -24,6 +24,7 @@ import {
 } from "./icons";
 import { useDrive } from "./controller";
 import { Preview } from "./Preview";
+import { DownloadLink } from "./DownloadLink";
 import { palette } from "./browser";
 import { Icon, Dot, Thumb } from "./shared";
 export function Lightbox() {
@@ -262,14 +263,14 @@ export function Lightbox() {
           )}
           <div className="actions">
             {(item.downloadUrl ?? item.url) && allowed(item, "download") && (
-              <a
-                href={item.downloadUrl ?? item.url}
+              <DownloadLink
+                href={(item.downloadUrl ?? item.url)!}
                 download={item.name}
                 className="primary"
               >
                 <Download />
                 {t("download")}
-              </a>
+              </DownloadLink>
             )}
             {!canEdit ? null : item.deleted ? (
               <button

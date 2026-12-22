@@ -16,6 +16,7 @@ import {
   tooLarge,
 } from "@h2-internal/core";
 import { useDrive } from "./controller";
+import { DownloadLink } from "./DownloadLink";
 
 export interface PreviewProps {
   item: Entry;
@@ -41,10 +42,10 @@ function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
         {t(reason === "previewFailed" && !source ? "previewError" : reason)}
       </p>
       {source && (
-        <a className="outline" href={source} download={item.name}>
+        <DownloadLink className="outline" href={source} download={item.name}>
           <Download />
           {t("download")}
-        </a>
+        </DownloadLink>
       )}
     </div>
   );
@@ -66,6 +67,8 @@ function Playback({ item, onError, video }: { video: boolean } & PreviewProps) {
   const node = useRef<HTMLMediaElement | null>(null);
   useEffect(() => {
     const el = node.current;
+    // Strict Mode and Activity run the cleanup and keep the element.
+    if (el && item.url && !el.hasAttribute("src")) el.src = item.url;
     return () => {
       if (el) {
         el.pause();

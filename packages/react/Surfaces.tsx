@@ -1,3 +1,4 @@
+import { detached } from "./useDialogFields";
 import { useId, useState, useRef, useLayoutEffect } from "react";
 import {
   ChevronLeft,
@@ -209,6 +210,7 @@ export function Commands({ item }: { item?: Entry }) {
         <Search />
         <input
           autoComplete="off"
+          form={detached}
           role="combobox"
           aria-controls={id}
           aria-expanded={true}

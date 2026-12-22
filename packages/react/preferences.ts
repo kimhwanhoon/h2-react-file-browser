@@ -7,8 +7,10 @@ import type { Layout } from "./controller";
 
 export interface Preferences {
   key: string;
-  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+  /** Defaults to localStorage, which is only read in the browser. */
+  storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
 }
+const store = (adapter: Preferences) => adapter.storage ?? window.localStorage;
 interface Values extends Partial<Appearance> {
   style?: ThemeChoice;
   locale?: string;
@@ -22,7 +24,7 @@ interface Values extends Partial<Appearance> {
 export function readPreferences(adapter?: Preferences): Values {
   if (!adapter?.key) return {};
   try {
-    const data = JSON.parse(adapter.storage.getItem(adapter.key) ?? "null");
+    const data = JSON.parse(store(adapter).getItem(adapter.key) ?? "null");
     if (data?.version !== 1) return {};
     const result: Values = {
       style: readChoice(data.style),
@@ -68,7 +70,7 @@ export function useSavePreferences(
     }
     if (!adapter?.key || !changed) return;
     try {
-      adapter.storage.setItem(adapter.key, snapshot);
+      store(adapter).setItem(adapter.key, snapshot);
     } catch {
       /* Storage is optional. */
     }
@@ -77,7 +79,7 @@ export function useSavePreferences(
     if (!adapter?.key) return false;
     reset.current = true;
     try {
-      adapter.storage.removeItem(adapter.key);
+      store(adapter).removeItem(adapter.key);
     } catch {
       /* Still restore the in-memory defaults. */
     }

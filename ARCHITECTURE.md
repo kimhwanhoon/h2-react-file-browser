@@ -135,7 +135,7 @@ Both Quick Look and Lightbox use the same renderer. Provide `mime` and byte `siz
 3. Copy and cut use an instance-local clipboard of stable IDs. Paste resolves live entries, collapses overlapping subtrees and rejects transfers into a selected branch. A copy remaps every active descendant ID. Moves preserve IDs. Existing names receive a numbered suffix. Trash groups descendants by deletion root and leaves earlier deletions independent. Restoration falls back to root when a parent is unavailable.
 4. Each standalone instance retains up to 50 edit snapshots of entries, location and query. Commands share unchanged entry objects across snapshots. A batch produces a single step, including when some entries were skipped. No-op and rejected commands leave both stacks intact. A successful edit clears redo. Undo and redo exchange the current snapshot with the top of the opposite stack and clear the selection. Navigation history is independent. Reloading the playground resets file state and history.
 
-Controlled replacements preserve visible selection and navigation by ID. Missing locations return to root. Removed preview items and invalid action targets close. Built-in history and its shortcuts are inactive in controlled mode. Accept local imports synchronously in the change handler to retain their temporary URLs. Hosts that need durable or deferred imports must supply their own URLs.
+Controlled replacements preserve visible selection and navigation by ID. Missing locations return to root, except while `status` is `loading`, when the current location is kept. Removed preview items and invalid action targets close. Built-in history and its shortcuts are inactive in controlled mode. Accept local imports synchronously in the change handler to retain their temporary URLs. Hosts that need durable or deferred imports must supply their own URLs.
 
 When embedded in a host form, built-in controls use explicit button types. Local dialog fields use an explicit form owner ID to stay outside the host form. The host receives picker results through callbacks and owns submission.
 
@@ -181,7 +181,7 @@ Fixed indices in the virtual sidebar and column rows keep their measured stride.
 
 ## App Router integration
 
-The independently installed [Next.js example](examples/next-app) imports CSS in the root layout and passes serializable entries from a server page into a client component. The npm build marks React entry points as client modules so the App Router can server-render the initial markup and hydrate the same panel.
+The independently installed [Next.js example](examples/next-app) imports CSS in the root layout and passes serializable entries from a server page into a client component. The npm build marks the component, motion and headless entry points as client modules so the App Router can server-render the initial markup and hydrate the same panel. The core and locales entries stay callable from server code. Dates render in UTC and stored preferences are ignored until hydration finishes, so both sides produce the same markup.
 
 ### React compatibility decision
 

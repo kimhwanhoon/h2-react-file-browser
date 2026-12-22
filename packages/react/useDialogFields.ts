@@ -1,5 +1,8 @@
 import { useId, useRef, type KeyboardEvent } from "react";
 
+/** No form has this ID, so Enter in the control cannot submit the host's form. */
+export const detached = "h2fb-detached";
+
 export function useDialogFields(onApply: () => void) {
   // A unique, unused form ID detaches these inputs from any surrounding form.
   const formId = useId();
