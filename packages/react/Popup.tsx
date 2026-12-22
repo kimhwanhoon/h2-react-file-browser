@@ -59,7 +59,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     clipIds,
     pasteTarget,
     addHere,
-    selectable,
+    openRows,
     selectVisible,
     menuOpener,
     canCreate,
@@ -501,7 +501,7 @@ export function Popup({ modal }: { modal: DialogState }) {
                     {t("paste")}
                   </button>
                 )}
-                {selectable.length > 0 && (
+                {openRows.length > 0 && (
                   <button
                     type="button"
                     onClick={() => {

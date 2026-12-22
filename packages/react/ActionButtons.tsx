@@ -25,7 +25,7 @@ import {
 
 function useCustomActions(ids: readonly string[], menu: boolean) {
   const {
-    items,
+    known,
     place,
     language,
     toolbar,
@@ -46,7 +46,7 @@ function useCustomActions(ids: readonly string[], menu: boolean) {
     (!actions && !plugins?.length)
   )
     return result;
-  const context = actionContext(items, ids, place, language);
+  const context = actionContext(known, ids, place, language);
   const contributed = collectBrowserActions(
     context,
     actions?.(context) ?? [],

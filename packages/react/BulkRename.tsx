@@ -5,10 +5,10 @@ import { planRename, type RenamePattern } from "@h2-internal/core";
 import { useDrive } from "./controller";
 
 export function BulkRename() {
-  const { t, items, selected, allowed, canEdit, bulkRename, applyNames } =
+  const { t, known, selected, allowed, canEdit, bulkRename, applyNames } =
     useDrive();
   const [pattern, set] = useState<RenamePattern>({});
-  const rows = planRename(items, selected, pattern).map((row) => ({
+  const rows = planRename(known, selected, pattern).map((row) => ({
     ...row,
     reason: allowed(row.item, "rename") ? row.error : ("renameDenied" as const),
   }));
