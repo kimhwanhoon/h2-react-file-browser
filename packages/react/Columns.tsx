@@ -12,7 +12,7 @@ import {
 import { ChevronRight } from "./icons";
 import { useDrive } from "./controller";
 import { NameField, NewFolder } from "./NameField";
-import { More, Select, Thumb } from "./shared";
+import { More, Select, Thumb, Where } from "./shared";
 import { isElement } from "./dom";
 
 export function Splitter({
@@ -110,6 +110,7 @@ export function Columns() {
     pane,
     setPane,
     naming,
+    destination,
   } = useDrive();
   const [highlight, setHighlight] = useState<string>();
   const active =
@@ -153,6 +154,9 @@ export function Columns() {
             key={parent}
             aria-label={name}
             style={{ width: (pane[index] ?? 262) + "px" }}
+            {...(!query && (parent === "root" || get(parent))
+              ? destination(parent)
+              : {})}
           >
             <h4 title={name}>{name}</h4>
             <ColumnBranch
@@ -346,6 +350,7 @@ function ColumnBranch({
                 <span>
                   <FileName name={item.name} />
                 </span>
+                <Where item={item} />
                 {item.folder && <ChevronRight />}
               </button>
             )}

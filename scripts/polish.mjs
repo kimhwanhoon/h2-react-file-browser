@@ -174,7 +174,7 @@ if (run("upload"))
 const many=Array.from({length:60},(_,i)=>({id:"f"+i,name:"File "+String(i).padStart(2,"0")+".txt",parent:"root",date:100-i,size:10}));
 root.render(<FileBrowser initialFiles={many} preferences={{key:"polish",storage}} defaultView="list" height={500}/>);`,
     async (page, root) => {
-      await root.getByRole("combobox", { name: "Sort" }).selectOption("1");
+      await root.getByRole("combobox", { name: "Sort" }).selectOption("name");
       await page.waitForFunction(() => window.saved().sort === "name");
       await root.locator('[data-entry="f1"]').click({ button: "right" });
       await root.getByRole("dialog").waitFor();

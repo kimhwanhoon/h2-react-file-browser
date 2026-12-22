@@ -607,7 +607,8 @@ Bind only the values your app owns. A controlled prop changes when its parent su
 | `selectedIds` | `onSelectionChange` | Array of entry IDs |
 | `view` | `onViewChange` | `grid`, `list`, `columns` |
 | `searchQuery` | `onSearchChange` | Search string |
-| `sort` | `onSortChange` | `newest`, `name`, `size` |
+| `searchScope` | `onSearchScopeChange` | `all`, `folder` |
+| `sort` | `onSortChange` | `newest`, `oldest`, `name`, `name-desc`, `size`, `smallest` |
 
 ```tsx
 import { useRef, useState } from "react";

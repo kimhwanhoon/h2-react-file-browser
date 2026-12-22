@@ -112,7 +112,7 @@ root.render(<Host/>);`,
     );
     await page.evaluate(() => window.change({ page: 3, hasMore: false }));
     await button("Previous page").click();
-    await root.getByRole("combobox", { name: "Sort by" }).selectOption("1");
+    await root.getByRole("combobox", { name: "Sort by" }).selectOption("name");
     await page.waitForFunction(() => window.requests.length === 3);
     assert.deepEqual(
       await page.evaluate(() => window.requests.at(-1).sort),

@@ -5,7 +5,7 @@ import { useDrive } from "./controller";
 import type { FileFilters } from "./filters";
 
 function useFilterLabels() {
-  const { t, labels, number } = useDrive();
+  const { t, tagLabel, number } = useDrive();
   const types = {
     image: t("filterImages"),
     pdf: "PDF",
@@ -22,7 +22,7 @@ function useFilterLabels() {
       maxSize: t("maxBytes") + " · " + number(v.maxSize ?? 0),
       from: t("dateFrom") + " · " + v.from,
       to: t("dateTo") + " · " + v.to,
-      tag: labels[v.tag ?? -1],
+      tag: tagLabel(v.tag) ?? "",
     }),
   };
 }
@@ -87,7 +87,7 @@ export function FilterBar() {
   );
 }
 export function FiltersPanel() {
-  const { t, filters, filterValue, customFilters, applyFilters, labels } =
+  const { t, filters, filterValue, customFilters, applyFilters, tags } =
     useDrive();
   const { types } = useFilterLabels();
   const [value, set] = useState(filterValue);
@@ -156,7 +156,7 @@ export function FiltersPanel() {
           ))}
         </div>
       )}
-      {filters.tags !== false && !!labels.length && (
+      {filters.tags !== false && !!tags.length && (
         <label>
           {t("tags")}
           <select
@@ -169,9 +169,9 @@ export function FiltersPanel() {
             }
           >
             <option value="">{t("filterAny")}</option>
-            {labels.map((label, i) => (
-              <option key={i} value={i}>
-                {label}
+            {tags.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                {tag.label}
               </option>
             ))}
           </select>

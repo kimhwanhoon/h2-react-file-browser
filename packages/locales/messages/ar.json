@@ -331,5 +331,12 @@
   "blue": "أزرق",
   "orange": "برتقالي",
   "green": "أخضر",
-  "violet": "بنفسجي"
+  "violet": "بنفسجي",
+  "oldest": "الأقدم أولاً",
+  "byNameDesc": "الاسم تنازليًا",
+  "smallest": "الأصغر أولاً",
+  "relevance": "الصلة",
+  "showInFolder": "إظهار في المجلد",
+  "searchScope": "البحث في",
+  "findFolder": "البحث عن مجلد"
 }

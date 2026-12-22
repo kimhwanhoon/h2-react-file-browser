@@ -309,5 +309,12 @@
   "blue": "Bleu",
   "orange": "Orange",
   "green": "Vert",
-  "violet": "Violet"
+  "violet": "Violet",
+  "oldest": "Les plus anciens d’abord",
+  "byNameDesc": "Nom, décroissant",
+  "smallest": "Les plus petits d’abord",
+  "relevance": "Pertinence",
+  "showInFolder": "Afficher dans le dossier",
+  "searchScope": "Rechercher dans",
+  "findFolder": "Rechercher un dossier"
 }

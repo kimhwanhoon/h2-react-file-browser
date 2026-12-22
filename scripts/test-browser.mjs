@@ -16,6 +16,7 @@ const suites = [
   "polish",
   "host-content",
   "actions",
+  "finding",
   "dx",
   "host-feedback",
   "touch",

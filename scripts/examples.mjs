@@ -140,7 +140,7 @@ try {
     .waitFor();
   await page.keyboard.press("Escape");
   await button("페이지").click();
-  await page.locator(".sort select").selectOption("1");
+  await page.locator(".sort select").selectOption("name");
   await button("다음 페이지").click();
   await page.getByText("2페이지", { exact: true }).waitFor();
   await button("언어").click();

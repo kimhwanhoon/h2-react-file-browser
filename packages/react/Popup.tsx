@@ -3,7 +3,8 @@ import { SavedSearches } from "./SavedSearches";
 import { CopyDetails } from "./CopyDetails";
 import { SaveAs } from "./SaveAs";
 import { SelectionBasket } from "./SelectionBasket";
-import { useDialogFields } from "./useDialogFields";
+import { detached, useDialogFields } from "./useDialogFields";
+import { nameKey } from "@h2-internal/core";
 import { FileName } from "./FileName";
 import { useState, useRef, useLayoutEffect } from "react";
 import {
@@ -14,6 +15,7 @@ import {
   LayoutGrid,
   List,
   ListChecks,
+  Search,
   Upload,
   X,
 } from "./icons";
@@ -41,12 +43,13 @@ export function Popup({ modal }: { modal: DialogState }) {
     controls,
     controlled,
     canEdit,
-    labels,
+    tags,
+    canPlace,
+    language,
     show,
     rename,
     tag,
     paint,
-    canAdd,
     folders,
     tree,
     selected,
@@ -79,6 +82,18 @@ export function Popup({ modal }: { modal: DialogState }) {
     selected.length > 1 &&
     selected.includes(item.id);
   const ids = bulk || !item ? selected : [item.id];
+  // Where a folder can go, without the folder itself and what is in it.
+  const targets =
+    type === "move"
+      ? [
+          { id: "root", label: t("root") },
+          ...folders
+            .filter((x) => !tree.path(x.id).some((f) => ids.includes(f.id)))
+            .map((x) => ({ id: x.id, label: tree.label(x.id) })),
+        ]
+      : [];
+  const [filter, setFilter] = useState("");
+  const key = nameKey(filter.trim()).toLocaleLowerCase(language);
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
@@ -337,7 +352,10 @@ export function Popup({ modal }: { modal: DialogState }) {
           }
           if (
             !["actions", "space", "move", "tag", "color"].includes(type) ||
-            !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
+            !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) ||
+            (["Home", "End"].includes(e.key) &&
+              isElement(e.target) &&
+              e.target.matches("input"))
           )
             return;
           const entries = Array.from(
@@ -478,6 +496,26 @@ export function Popup({ modal }: { modal: DialogState }) {
           {type === "delete" && (
             <p>{t("confirmPermanentDelete", { count: modal.ids.length })}</p>
           )}
+          {targets.length > 8 && (
+            <label className="menu-filter">
+              <Search />
+              <input
+                type="search"
+                form={detached}
+                aria-label={t("findFolder")}
+                placeholder={t("findFolder")}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  ref.current
+                    ?.querySelector<HTMLElement>(".menu button:not(:disabled)")
+                    ?.click();
+                }}
+              />
+            </label>
+          )}
           <div className="menu">
             {type === "delete" && (
               <>
@@ -569,31 +607,37 @@ export function Popup({ modal }: { modal: DialogState }) {
               </>
             )}
             {type === "move" &&
-              [{ id: "root", name: t("root") }, ...folders].map((x) => (
-                <button
-                  type="button"
-                  key={x.id}
-                  disabled={!canAdd(x.id)}
-                  onClick={() => {
-                    move(ids, x.id);
-                    close();
-                  }}
-                >
-                  <Folder />
-                  {x.id === "root" ? x.name : tree.label(x.id)}
-                </button>
-              ))}
+              targets
+                .filter((x) =>
+                  nameKey(x.label).toLocaleLowerCase(language).includes(key),
+                )
+                .map((x) => (
+                  <button
+                    type="button"
+                    key={x.id}
+                    disabled={!canPlace(ids, x.id)}
+                    onClick={() => {
+                      move(ids, x.id);
+                      close();
+                    }}
+                  >
+                    <Folder />
+                    {x.label}
+                  </button>
+                ))}
             {type === "tag" &&
-              [...labels, t("noTag")].map((name, i) => (
-                <button
-                  type="button"
-                  key={i}
-                  onClick={() => tag(ids, i === labels.length ? undefined : i)}
-                >
-                  <Dot tag={i} />
-                  {name}
-                </button>
-              ))}
+              [...tags, { id: undefined, label: t("noTag") }].map(
+                ({ id, label }) => (
+                  <button
+                    type="button"
+                    key={id ?? "none"}
+                    onClick={() => tag(ids, id)}
+                  >
+                    <Dot tag={id} />
+                    {label}
+                  </button>
+                ),
+              )}
             {type === "color" &&
               folderColors.map((color) => (
                 <button

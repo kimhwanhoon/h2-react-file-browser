@@ -31,6 +31,7 @@ import {
   restoreFiles,
   updateEntries,
   visibleEntries,
+  sortEntries,
   columnEntries,
   toggleSelection,
   rangeSelection,
@@ -109,6 +110,7 @@ export interface PickerActions {
   createFolder?: boolean;
 }
 
+export type SearchScope = "all" | "folder";
 export interface FileFeatures {
   favorites?: boolean;
   tags?: boolean;
@@ -116,6 +118,20 @@ export interface FileFeatures {
   trash?: boolean;
   /** Delete for good from Trash. Defaults to true while Trash is on. */
   emptyTrash?: boolean;
+}
+/** An entry carries the ID in `tag`. */
+export interface FileTag {
+  /** A whole number from 0. */
+  id: number;
+  label: string;
+  /** Any CSS color. */
+  color?: string;
+}
+export interface RecentOptions {
+  /** Most entries to list. Defaults to 100. */
+  limit?: number;
+  /** Leave out what is older. */
+  days?: number;
 }
 export type Branding =
   | false
@@ -199,6 +215,16 @@ export interface FileBrowserProps extends ProgressProps {
   onViewChange?: (view: Layout) => void;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  /** Milliseconds without typing before a search starts. Defaults to 0. */
+  searchDelay?: number;
+  /** IDs the server found, best first. They replace the name search. */
+  searchResults?: readonly string[];
+  /** Search everything, or the open folder with its subfolders. */
+  searchScope?: SearchScope;
+  onSearchScopeChange?: (scope: SearchScope) => void;
+  /** Replaces the three built-in tags. */
+  tags?: readonly FileTag[];
+  recent?: RecentOptions;
   sort?: Sort;
   onSortChange?: (sort: Sort) => void;
   sidebar?: false | SidebarOptions | React.ReactElement;
@@ -293,13 +319,12 @@ interface Visit {
   place: string;
   query: string;
   selected: string[];
-  sort: number;
+  sort: Sort;
   layout: Layout;
   offsets: { library: number; desk: number };
 }
 type Mode = "library" | "preview" | "organize";
 export const folderColors = ["blue", "orange", "green", "violet"] as const;
-const sortOrder: Sort[] = ["newest", "name", "size"];
 function useBoundValue<T>(
   value: T | undefined,
   initial: T,
@@ -363,6 +388,12 @@ export function useFileBrowser(
     onViewChange,
     searchQuery,
     onSearchChange,
+    searchDelay = 0,
+    searchResults,
+    searchScope,
+    onSearchScopeChange,
+    tags: hostTags,
+    recent,
     sort: hostSort,
     onSortChange,
     initialFiles = [],
@@ -499,11 +530,14 @@ export function useFileBrowser(
     trash: deletionMode === "trash",
     emptyTrash: deletionMode === "trash" && options?.emptyTrash !== false,
   };
-  const labels = features.tags ? i18n.labels : [];
+  const tags: readonly FileTag[] = !features.tags
+    ? []
+    : (hostTags ?? i18n.labels.map((label, id) => ({ id, label })));
+  const tagLabel = (id?: number) => tags.find((x) => x.id === id)?.label;
   function validPlace(id: string) {
     if (id === "stars") return features.favorites;
     if (inTrash(id)) return features.trash;
-    return features.tags || !/^tag\d+$/.test(id);
+    return !/^tag\d+$/.test(id) || tagLabel(+id.slice(3)) !== undefined;
   }
   const places = Object.fromEntries(
     Object.entries(i18n.places).filter(([id]) => validPlace(id)),
@@ -571,18 +605,43 @@ export function useFileBrowser(
     "root",
     onFolderChange,
   );
-  const [filter, setQuery] = useBoundValue(searchQuery, "", onSearchChange);
+  const [filter, commitQuery] = useBoundValue(searchQuery, "", onSearchChange);
+  /** Typed, but not searched for yet. */
+  const [typing, setTyping] = useState<string>();
+  const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const searchNow = useRef(commitQuery);
+  useLayoutEffect(() => {
+    searchNow.current = commitQuery;
+  });
+  useEffect(() => () => clearTimeout(typingTimer.current), []);
+  function setQuery(next: string) {
+    clearTimeout(typingTimer.current);
+    setTyping(undefined);
+    commitQuery(next);
+  }
+  function typeQuery(next: string) {
+    if (!searchDelay || !next) return setQuery(next);
+    clearTimeout(typingTimer.current);
+    setTyping(next);
+    typingTimer.current = setTimeout(() => {
+      setTyping(undefined);
+      searchNow.current(next);
+    }, searchDelay);
+  }
   const query = controls.search ? filter : "";
-  const [ordering, setOrdering] = useBoundValue<Sort>(
+  const [sort, setOrdering] = useBoundValue<Sort>(
     hostSort,
     saved.sort ?? "newest",
     onSortChange,
   );
-  const sort = sortOrder.indexOf(ordering);
   const list = useListColumns(customColumns, rtl);
-  const setSort = (index: number) => {
+  /** Search results given by the host stay in its order until people sort. */
+  const [byRelevance, setByRelevance] = useState(true);
+  const ranked = !!query && searchResults !== undefined && byRelevance;
+  const setSort = (next: Sort) => {
     list.setSort(undefined);
-    setOrdering(sortOrder[index]);
+    setByRelevance(false);
+    setOrdering(next);
   };
   const [localSelection, saveSelection] = useState<string[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
@@ -643,7 +702,7 @@ export function useFileBrowser(
     reduceMotion:
       controlledAppearance === undefined ? appearance.reduceMotion : undefined,
     locale: locale === undefined ? localLanguage : undefined,
-    sort: hostSort === undefined ? ordering : undefined,
+    sort: hostSort === undefined ? sort : undefined,
     view: view === undefined ? layout : undefined,
     thumbnail,
     collapsed,
@@ -657,7 +716,7 @@ export function useFileBrowser(
       changeSearches(readSavedSearches(searchOptions?.defaultValue));
     if (controlledAppearance === undefined) changeAppearance({ ...defaults });
     if (locale === undefined && localLanguage !== "en") changeLanguage("en");
-    if (hostSort === undefined) setSort(0);
+    if (hostSort === undefined) setSort("newest");
     if (view === undefined) setLayout(initialView);
     setThumbnail(presetThumbnail);
     setCollapsed(!!side.defaultCollapsed);
@@ -678,8 +737,18 @@ export function useFileBrowser(
   const [edits, setEdits] = useState<EditHistory>({ undo: [], redo: [] });
   const scrolling = useRef<HTMLDivElement>(null);
 
-  const tree = useMemo(() => folderIndex(items), [items]);
-  const { folders } = tree;
+  const tree = useMemo(() => folderIndex(items, language), [items, language]);
+  /** Every folder below its parent, for lists of destinations. */
+  const folders = useMemo(() => {
+    const result: Entry[] = [];
+    const stack = [...(tree.children.get("root") ?? [])].reverse();
+    while (stack.length) {
+      const item = stack.pop()!;
+      result.push(item);
+      stack.push(...[...(tree.children.get(item.id) ?? [])].reverse());
+    }
+    return result;
+  }, [tree]);
   const activeLazy = !disabled && status === "ready" ? lazyFolders : undefined;
   const lazy = useLazyFolders(activeLazy, tree.byId, items);
   const counts = useMemo(() => {
@@ -727,7 +796,7 @@ export function useFileBrowser(
     if (deletionMode !== "permanent" && modal?.type === "delete") show(null);
     setToast(null);
   }, [features.favorites, features.tags, features.colors, deletionMode]);
-  const folder = folders.find((x) => x.id === place);
+  const folder = tree.byId.get(place);
   /** The open folder until its lazy children arrive. */
   const waitingFolder =
     folder &&
@@ -748,7 +817,8 @@ export function useFileBrowser(
     folder?.name ||
     trashPath.at(-1)?.name ||
     places[place] ||
-    labels[Number(place.slice(3))];
+    tagLabel(+place.slice(3)) ||
+    "";
   function isDeletePending(item: Entry) {
     return (
       pendingDeleteIds.size > 0 &&
@@ -797,26 +867,78 @@ export function useFileBrowser(
   useLayoutEffect(() => {
     if (!filters && modal?.type === "filters") show(null);
   }, [filters, modal]);
-  const visible = useMemo(
-    () =>
-      visibleEntries(matching, {
-        place,
-        query,
-        language,
-        sort: sortOrder[sort],
-      }),
-    [matching, place, query, language, sort],
+  const [localScope, setSearchScope] = useBoundValue<SearchScope>(
+    searchScope,
+    "all",
+    onSearchScopeChange,
   );
+  const inFolder = !!query && !!folder && localScope === "folder";
+  /** What a search looks through. */
+  const searched = useMemo(() => {
+    if (!inFolder) return matching;
+    const inside = new Set([place]);
+    for (const id of inside)
+      for (const child of tree.children.get(id) ?? []) inside.add(child.id);
+    return matching.filter((item) => inside.has(item.parent));
+  }, [inFolder, matching, tree, place]);
+  useLayoutEffect(() => {
+    if (!query) setByRelevance(true);
+  }, [query]);
+  const results = query ? searchResults : undefined;
+  const { limit: recentLimit = 100, days: recentDays = Infinity } =
+    recent ?? {};
+  const visible = useMemo(() => {
+    if (results) {
+      // An empty name search keeps the rules for Trash and the sort order.
+      const ids = new Map(results.map((id, index) => [id, index]));
+      const found = searched.filter(
+        (item) => ids.has(item.id) && !!item.deleted === trashed,
+      );
+      return ranked
+        ? found.sort((a, b) => ids.get(a.id)! - ids.get(b.id)!)
+        : sortEntries(found, sort, language);
+    }
+    const rows = visibleEntries(searched, { place, query, language, sort });
+    if (place !== "recent" || query) return rows;
+    const oldest = Date.now() - recentDays * 864e5;
+    const latest = new Set(
+      sortEntries(rows, "newest", language)
+        .filter((item) => !(item.date < oldest))
+        .slice(0, recentLimit),
+    );
+    return rows.filter((item) => latest.has(item));
+  }, [
+    searched,
+    results,
+    ranked,
+    trashed,
+    place,
+    query,
+    language,
+    sort,
+    recentLimit,
+    recentDays,
+  ]);
   const columns = useMemo(
     () =>
       layout === "columns" && mode !== "organize"
-        ? columnEntries(
-            matching,
-            { place, query, language, sort: sortOrder[sort] },
-            tree.path(place),
-          )
+        ? folder && !query
+          ? columnEntries(
+              matching,
+              { place, query, language, sort },
+              tree.path(place),
+            )
+          : [
+              {
+                parent: place,
+                rows: [
+                  ...visible.filter((x) => x.folder),
+                  ...visible.filter((x) => !x.folder),
+                ],
+              },
+            ]
         : [],
-    [layout, mode, matching, place, query, language, sort, tree],
+    [layout, mode, matching, visible, folder, place, query, sort, tree],
   );
   const dirs = visible.filter((x) => x.folder);
   const localFiles = visible.filter((x) => !x.folder);
@@ -1058,7 +1180,7 @@ export function useFileBrowser(
       place: location,
       query: controls.search ? next.query : "",
       language,
-      sort: sortOrder[next.sort],
+      sort: next.sort,
     };
     const scope =
       next.layout === "columns" && mode === "library"
@@ -1098,6 +1220,22 @@ export function useFileBrowser(
       layout,
       offsets: { library: 0, desk: 0 },
     });
+  }
+  /** Open the folder an entry is in and mark the entry there. */
+  function showInFolder(item: Entry) {
+    side.onNavigate?.(item.parent);
+    setPast([...past, snapshot()]);
+    setFuture([]);
+    if (mode !== "library") switchMode("library");
+    visit({
+      place: item.parent,
+      query: "",
+      selected: [item.id],
+      sort,
+      layout,
+      offsets: { library: 0, desk: 0 },
+    });
+    reveal.current = item.id;
   }
   function navigate(back: boolean) {
     const destination = (back ? past : future).at(-1);
@@ -1832,11 +1970,26 @@ export function useFileBrowser(
         e.dataTransfer.setData("application/x-h2fb", "files");
         draggingIds.current = ids;
         transfers?.channel.begin(transfers.panelId, ids);
-        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.effectAllowed = "copyMove";
         setSelected(ids);
       },
     };
   }
+  /** Alt copies on macOS and Ctrl on Windows and Linux. */
+  const copies = (e: DragEvent) => e.altKey || e.ctrlKey;
+  /** Whether these can go there: not into themselves or where they already are. */
+  function canPlace(ids: readonly string[], id: string, copy = false) {
+    return (
+      canAdd(id) &&
+      !tree.path(id).some((folder) => ids.includes(folder.id)) &&
+      (copy || ids.some((x) => knownIndex.get(x)?.parent !== id))
+    );
+  }
+  const canDrop = (id: string, copy: boolean) =>
+    draggingIds.current.length > 0 &&
+    canPlace(draggingIds.current, id, copy) &&
+    // Moving was checked when the drag started.
+    (!copy || canBatch(draggingIds.current, "copy"));
   function destination(id: string) {
     const target = get(id);
     if ((!canEdit && !canUpload) || (target && isDeletePending(target)))
@@ -1862,10 +2015,15 @@ export function useFileBrowser(
           return;
         }
         if (
-          draggingIds.current.length &&
-          e.dataTransfer.types.includes("application/x-h2fb")
+          e.dataTransfer.types.includes("application/x-h2fb") &&
+          canDrop(id, copies(e))
         ) {
           e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = copies(e) ? "copy" : "move";
+          // A folder row inside a column marks itself, not the column.
+          for (const node of container.current?.querySelectorAll(".over") ?? [])
+            if (node !== e.currentTarget) node.classList.remove("over");
           e.currentTarget.classList.add("over");
         }
       },
@@ -1886,10 +2044,10 @@ export function useFileBrowser(
           return;
         }
         const data = e.dataTransfer.getData("application/x-h2fb");
-        if (data) {
+        if (data && canDrop(id, copies(e))) {
           e.preventDefault();
           e.stopPropagation();
-          if (draggingIds.current.length) move(draggingIds.current, id);
+          move(draggingIds.current, id, copies(e));
           draggingIds.current = [];
         }
       },
@@ -1908,7 +2066,7 @@ export function useFileBrowser(
     if (modal) return () => show(null);
     if (drawer) return () => setDrawer(false);
     if (wide) return () => setWide(false);
-    if (target === search.current && filter)
+    if (target === search.current && (filter || typing))
       return () => {
         setQuery("");
         resetVisibleSelection();
@@ -2158,7 +2316,6 @@ export function useFileBrowser(
     sharing,
     versionHistory,
     pagination,
-    ordering,
     lazyFolders: !disabled && status === "ready" ? lazyFolders : undefined,
     lazy,
     bulkRename,
@@ -2192,7 +2349,17 @@ export function useFileBrowser(
     controls,
     features,
     places,
-    labels,
+    tags,
+    tagLabel,
+    typing,
+    typeQuery,
+    ranked,
+    searchResults,
+    setByRelevance,
+    localScope,
+    setSearchScope,
+    showInFolder,
+    canPlace,
     canEdit,
     canUpload,
     canCreate,
@@ -2345,6 +2512,7 @@ export function useFileBrowser(
     clipIds,
     clipboard,
     setClipboard,
+    openFolder,
     pasteTarget,
     addHere,
     entryProps,

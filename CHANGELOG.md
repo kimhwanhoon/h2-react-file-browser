@@ -51,6 +51,11 @@
 - Open folders inside Trash, restore a single file from them, delete trashed items for good and empty the Trash. Hosts that must keep trashed files set `features.emptyTrash` to `false` (#187).
 - Change favorites and tags of several files and folders, set folder colors, see the total size of a selection and download it through `onDownload`. Delete stays visible when one entry is protected and says which (#188).
 - Add the `add` permission for folders that must not receive entries by create, upload, paste or move (#202).
+- Show the folder of each search result, open it with **Show in folder** and search only the open folder (#189).
+- Sort in both directions, also with the headers of the default list. `Sort` gains `oldest`, `name-desc` and `smallest`. The folder tree and destination lists are in name order (#190).
+- List the 100 latest files in Recent and change that with `recent`. Define your own tags with `tags` (#190).
+- Drop entries on the path, All files and empty column space, copy with Alt or Ctrl, and hold over a closed folder to open it. The Move list has a filter and leaves out the folder being moved (#191).
+- Show server search results as they are with `searchResults`, and wait for a pause in typing with `searchDelay` (#197).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).
