@@ -24,6 +24,30 @@ root.render(<div className="embed" style={{width: 500}}>
 );
 
 await scenario(
+  "context menus open at the pointer in an offset panel",
+  `window.setDir = (direction) => root.render(<div className="embed" style={{padding: "90px 0 0 120px", width: 900}}>
+ <FileBrowser initialFiles={files} height={640} direction={direction} defaultAppearance={{reduceMotion:true}} />
+</div>); window.setDir("ltr");`,
+  async (page, root) => {
+    const menu = root.locator("dialog[data-pointer][open]");
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate((value) => window.setDir(value), dir);
+      await page.locator(`.h2fb[dir=${dir}]`).waitFor();
+      const { x, y } = await root.locator("main h1").boundingBox();
+      const point = { x: Math.round(x) + 5, y: Math.round(y) + 5 };
+      await page.mouse.click(point.x, point.y, { button: "right" });
+      await menu.waitFor();
+      const box = await menu.boundingBox();
+      const edge = dir === "rtl" ? box.x + box.width : box.x;
+      assert(Math.abs(edge - point.x) <= 1, `${dir} ${edge} ${point.x}`);
+      assert(Math.abs(box.y - point.y) <= 1, `${dir} ${box.y} ${point.y}`);
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+    }
+  },
+);
+
+await scenario(
   "a canceled menu trigger press leaves the next host click intact",
   `root.render(<><button id="outside" onClick={e=>e.currentTarget.textContent="Activated"}>Host</button>
 <FileBrowser initialFiles={files} height={600} defaultAppearance={{reduceMotion:true}}/></>);`,

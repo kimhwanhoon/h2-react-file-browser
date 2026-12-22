@@ -3283,8 +3283,10 @@
   }
 }
 
-/* Context menus at a point are non-modal popovers inside the panel root. */
+/* Context menus at a point are non-modal popovers inside the panel root.
+   Absolute, because a size container is no containing block for fixed boxes. */
 .h2fb dialog[data-pointer]:not(:modal) {
+  position: absolute;
   z-index: 30;
   overflow: auto;
   transform-origin: top left;
