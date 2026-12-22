@@ -2,7 +2,7 @@
 
 Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with English and Korean built in and six optional language packs.
 
-![All files in grid view with four folders, photo thumbnails and a sidebar for favorites, trash and tags](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/library.jpg)
+![All files in grid view with four folders, photo thumbnails and a sidebar for favorites, trash and tags](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/library.jpg)
 
 Use the slider above the photos to resize thumbnails, or switch to list or column view. Press `/` to search by name.
 
@@ -12,7 +12,7 @@ Read the [installation and API guides](https://kimhwanhoon.github.io/h2-react-fi
 
 Try [host-controlled file operations](https://kimhwanhoon.github.io/h2-react-file-browser/#examples/host-controls) to see read-only actions, confirmed deletion and a theme controlled by the app.
 
-![Official documentation with a searchable navigation bar and an interactive file browser preview](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.2.0/docs/screenshots/documentation.jpg)
+![Official documentation with a searchable navigation bar and an interactive file browser preview](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/documentation.jpg)
 
 ## Install
 
@@ -40,9 +40,9 @@ Use `initialFiles` for local edits or `files` and `onFilesChange` to manage stat
 
 ## Developer extension API
 
-Open **Developer** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html) to compare a custom view from the headless controller with the standard component extended through slots, icons, CSS and an action plugin.
+Open **Developer** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html) to compare a custom view from the headless controller with the standard component extended through slots, icons, CSS and an action plugin.
 
-![A custom headless file list next to the standard file browser with replacement styling and a plugin action](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/0c793e634aebff7530f2ccd8eab0ab1c8015ce7a/docs/screenshots/developer.jpg)
+![A custom headless file list next to the standard file browser with replacement styling and a plugin action](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/developer.jpg)
 
 ### Render your own file picker
 
@@ -146,7 +146,7 @@ export function StudioBrowser({ files, send }: { files: Entry[]; send: (ids: rea
 
 - **Slots.** Pass components for `header`, `toolbar`, `sidebar` and `status`. Use `defaultContent` to retain or wrap the built-in controls. The status slot receives `statusKind` inside the existing live region.
 - **Icons.** Use keys such as `search`, `folder` and `chevronLeft`. Spread the supplied SVG props onto the replacement to preserve size, decorative attributes and RTL direction. Buttons keep their accessible names.
-- **Plugins.** Plugins contribute toolbar and item menu actions in registration order. A custom menu group can select a plugin item with `plugin:studio:send`. Registration is local to the panel. The v2 contract covers toolbar and item menu actions. See the [plugin API](https://github.com/kimhwanhoon/h2-react-file-browser/blob/v2.2.0/docs/plugins.md).
+- **Plugins.** Plugins contribute toolbar and item menu actions in registration order. A custom menu group can select a plugin item with `plugin:studio:send`. Registration is local to the panel. The v2 contract covers toolbar and item menu actions. See the [plugin API](https://github.com/kimhwanhoon/h2-react-file-browser/blob/v2.3.0/docs/plugins.md).
 - **Read-only actions.** Set `allowInReadOnly: true` on an individual custom toolbar or item menu action to show it in a read-only browser. Use it for host actions that do not edit the displayed files, such as creating a separate resource from a folder. Picker, disabled and non-ready panels hide these actions.
 
 
@@ -167,7 +167,7 @@ Set these variables on the panel's `className` to customize that instance. `--h2
 
 ### App Router and React Hook Form
 
-The [independent Next.js example](https://github.com/kimhwanhoon/h2-react-file-browser/tree/v2.2.0/examples/next-app) imports the package CSS in the root layout and passes serializable entries to a client component. The `/attachment-form` route uses React Hook Form's `Controller`. **Select** commits the field, **Cancel** restores its last confirmed value, and the host form owns validation, submission and reset.
+The [independent Next.js example](https://github.com/kimhwanhoon/h2-react-file-browser/tree/v2.3.0/examples/next-app) imports the package CSS in the root layout and passes serializable entries to a client component. The `/attachment-form` route uses React Hook Form's `Controller`. **Select** commits the field, **Cancel** restores its last confirmed value, and the host form owns validation, submission and reset.
 
 React 19 remains required. An isolated React 18.3.1 host rendered the basic UI but could not attach the public imperative ref or apply the panel's native `inert` behavior. See [React 19's ref-as-prop contract](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop).
 
@@ -186,9 +186,9 @@ Return the server request from the controlled `onFileAction` handler for permane
 
 ## File workflows
 
-Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
+Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
 
-![Selection basket listing a photo and a brand guide from different folders](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/f3ce3da4ea281c611a675fc1e7bb95cf503412bb/docs/screenshots/workflows.jpg)
+![Selection basket listing a photo and a brand guide from different folders](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/workflows.jpg)
 
 ```tsx
 import { FileBrowser, type DirectoryUpload, type Entry, type SaveAsRequest } from "h2-react-file-browser";
@@ -234,9 +234,9 @@ export function WorkflowBrowser({
 
 ## Browsing and motion
 
-Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html). Open a photo, return to its thumbnail, and toggle **Motion** to compare. Try **Show loading** and change the view preset to compare the placeholders. Watch the [thumbnail and folder transitions](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.7.0/H2-Motion.webm).
+Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html). Open a photo, return to its thumbnail, and toggle **Motion** to compare. Try **Show loading** and change the view preset to compare the placeholders. Watch the [thumbnail and folder transitions](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.7.0/H2-Motion.webm).
 
-![Embedded photo browser with the Gallery preset, adjustable sidebar and file details panel](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7701625968708465ca8764b06ac22dbe44df5961/docs/screenshots/browsing.jpg)
+![Embedded photo browser with the Gallery preset, adjustable sidebar and file details panel](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/browsing.jpg)
 
 ```tsx
 import { type Entry } from "h2-react-file-browser";
@@ -269,9 +269,9 @@ The standard `FileBrowser` entry supports the same loading, sidebar, details, ho
 
 ## Languages and themes
 
-Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
+Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
 
-![Arabic file browser with navigation on the right, localized dates and mixed-language file names](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/arabic.jpg)
+![Arabic file browser with navigation on the right, localized dates and mixed-language file names](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/arabic.jpg)
 
 ### Load only the languages you need
 
@@ -317,7 +317,7 @@ The default direction remains `"ltr"`. Use `"auto"` to follow the active locale�
 <details>
 <summary>French with left-to-right navigation</summary>
 
-![French file browser with local dates and file sizes](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/french.jpg)
+![French file browser with local dates and file sizes](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/french.jpg)
 
 </details>
 
@@ -325,7 +325,7 @@ The default direction remains `"ltr"`. Use `"auto"` to follow the active locale�
 
 Enable `settings={{ themeEditor: true }}` to show a color picker, editable six-digit HEX code, five presets and live light and dark previews. Changes apply immediately. **Reset colors** returns to the host’s `theme`. For a custom list of settings, include `"themeEditor"` in `settings.items`.
 
-![Theme settings with a teal primary color and two live previews](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/theme-editor.jpg)
+![Theme settings with a teal primary color and two live previews](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/theme-editor.jpg)
 
 ```tsx
 import { useState } from "react";
@@ -350,19 +350,19 @@ export function BrandPanel({ files }: { files: Entry[] }) {
 <details>
 <summary>Soft preset with a teal accent</summary>
 
-![File grid with the selected teal accent and rounded corners](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7d4b587d7abbab59bf6021497f41b482e5f91ffb/docs/screenshots/accent.jpg)
+![File grid with the selected teal accent and rounded corners](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/accent.jpg)
 
 </details>
 
 ## Advanced file management
 
-Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
+Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
 
 ### Rename a selection
 
 Enable `bulkRename`, select at least two files or folders and choose **Rename multiple items**. Replace literal text, add a prefix or suffix, or set a starting number. File extensions stay intact unless you select **Include extensions**. The preview checks the final names against siblings and flags entries without rename permission. Resolve all warnings before applying.
 
-![Three photos with a prefix and sequential numbers in the rename preview](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7fda1eaf0b9dacbf12b04a2a6f317bec2b7da2da/docs/screenshots/rename.jpg)
+![Three photos with a prefix and sequential numbers in the rename preview](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/rename.jpg)
 
 Local edits create one undo step. With controlled `files`, the `bulkRename` action includes a `names` map keyed by ID and the proposed `nextFiles`. Validate against the full dataset in your app, especially when only one page is loaded.
 
@@ -410,11 +410,11 @@ export function ProjectFiles({ files, load, versions, preview, access }: {
 
 **Version history.** Right-click a file or open its three-dot menu. Supply `versions`, optional `loading`, `error` and `onRetry`. Each version takes an ID, author, timestamp in milliseconds, size in bytes and optional label, metadata, current flag and permissions. Provide `onPreview`, `onDownload` and `onRestore` for available actions. Read-only mode hides restore. Use `getPermissions` to restrict `versions` and `restoreVersion` for a file.
 
-![Three revisions with author, date, size and available actions](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7fda1eaf0b9dacbf12b04a2a6f317bec2b7da2da/docs/screenshots/versions.jpg)
+![Three revisions with author, date, size and available actions](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/versions.jpg)
 
 **Manage access.** Supply members, roles and optional link choices. The host receives `invite`, `role`, `remove` and `link` intents. Return a localized error string to reject an intent. For a successful change, update your own state and pass the refreshed members and link choices. Use `share` and `manageAccess` permissions to restrict viewing and editing. Enforce all permissions in the host. H2 sends no invitations and grants no access.
 
-![Access dialog with a role picker, locked member and restricted link](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7fda1eaf0b9dacbf12b04a2a6f317bec2b7da2da/docs/screenshots/sharing.jpg)
+![Access dialog with a role picker, locked member and restricted link](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/sharing.jpg)
 
 When using custom `itemMenu.groups`, include `"versions"` and `"sharing"` in the desired order.
 
@@ -453,9 +453,9 @@ export function ConnectedPanels({ files, paging, receive }: {
 
 ## Personalize a panel
 
-Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
+Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
 
-![Soft preset with an active Images filter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a26580bd8c583399f330e33191a4f63335f512a1/docs/screenshots/personalize.jpg)
+![Soft preset with an active Images filter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/personalize.jpg)
 
 ```tsx
 import { useState } from "react";
@@ -500,13 +500,13 @@ export function MediaPanel({ files, preferences }: {
 
 Set `direction="rtl"` independently of `locale`. The sidebar, column navigation and preview controls mirror their positions. File names preserve their own text direction.
 
-![Minimal preset in a right-to-left layout with grouped folder actions](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a26580bd8c583399f330e33191a4f63335f512a1/docs/screenshots/rtl-menu.jpg)
+![Minimal preset in a right-to-left layout with grouped folder actions](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/rtl-menu.jpg)
 
 ## Pick files or folders
 
 Use the picker inside your own page or dialog. Clicking a file toggles selection. Click a folder name to navigate or its checkbox to choose it. The host decides what to do on confirmation and when to close the panel.
 
-![Image picker with two photos selected and a confirmation bar](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7b21db7e0dfe07cac2e96d5ceae1c2221a1ac158/docs/screenshots/picker.jpg)
+![Image picker with two photos selected and a confirmation bar](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/picker.jpg)
 
 ```tsx
 import { FileBrowser, type Entry } from "h2-react-file-browser";
@@ -614,7 +614,7 @@ The same ref offers `openPreview(id)` for a visible file, `selectAll()` and `cle
 
 ## Customize lists and cards
 
-![Team library showing file thumbnails, a sortable owner column and access badges](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/7b21db7e0dfe07cac2e96d5ceae1c2221a1ac158/docs/screenshots/team.jpg)
+![Team library showing file thumbnails, a sortable owner column and access badges](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/team.jpg)
 
 ```tsx
 import { FileBrowser, type Entry } from "h2-react-file-browser";
@@ -653,13 +653,13 @@ export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
 - **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
 - **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
 
-Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.2.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.3.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
 
 ## Customize the header
 
 Give each browser its own identity with `branding`. This example replaces the H2 logo and name, keeps search and fullscreen, and hides three controls.
 
-![Studio Drive with a green mountain logo, search, history and fullscreen above the file grid](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/108df5227f21dce1a5ce17a7ae5de2d668bb75ef/docs/screenshots/branding.jpg)
+![Studio Drive with a green mountain logo, search, history and fullscreen above the file grid](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/branding.jpg)
 
 ```tsx
 <FileBrowser
@@ -690,7 +690,7 @@ Try **Configure → Branding** and **Header controls** in [H2-Examples.html](htt
 
 Pass `sidebar={false}` to reclaim the full width, including the splitter and mobile menu button. Pass a React element such as `sidebar={<MyNavigation />}` to replace the contents. Leave the prop out for the original folder tree.
 
-![Studio Drive with a Photos collection, a badge showing nine images and a storage meter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a5619ec2a5f3bf7af962567301dd1922bd9fcc6b/docs/screenshots/sidebar.jpg)
+![Studio Drive with a Photos collection, a badge showing nine images and a storage meter](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/sidebar.jpg)
 
 The same panel can mix host collections and built-in links. This example filters the supplied files locally. Changing `datasetKey` resets the file browser when the collection changes.
 
@@ -736,7 +736,7 @@ export function Workspace({ files }: { files: Entry[] }) {
 
 Use `settings={{}}` for all built-in preferences. Omit the prop to keep the original Appearance dialog. Use `settings={false}`, `header={{ appearance: false }}` or `header={false}` to hide the entry and its command.
 
-![Settings with theme, motion, file view, thumbnail size, language and a custom Show storage usage switch](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/a5619ec2a5f3bf7af962567301dd1922bd9fcc6b/docs/screenshots/settings.jpg)
+![Settings with theme, motion, file view, thumbnail size, language and a custom Show storage usage switch](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/settings.jpg)
 
 Choose the items in display order. A custom section can render any React component. Here the host stores the checkbox value and passes it back to the sidebar.
 
@@ -776,13 +776,13 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v2.2.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v2.3.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 
 Use `compact` to move the folder tree into a drawer and leave more room for files. In this 720px-wide panel, the menu on the left opens the tree and the button on the right expands just the browser.
 
-![Compact file panel with one row of search and view controls, four folders and four photo thumbnails](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/compact.jpg)
+![Compact file panel with one row of search and view controls, four folders and four photo thumbnails](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/compact.jpg)
 
 ```tsx
 <FileBrowser initialFiles={entries} compact height={392} allowFullscreen />
@@ -796,19 +796,19 @@ By default, the component leaves browser history to your app. Keep this default 
 
 Open an image to see its size, tags and color palette. Use the arrow keys or the thumbnail strip to compare nearby files. Press `Escape` to return to the file you opened.
 
-![Casa Sol.jpg in the dark preview with a filmstrip, file details and five sampled colors](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/preview.jpg)
+![Casa Sol.jpg in the dark preview with a filmstrip, file details and five sampled colors](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/preview.jpg)
 
 ## Move several files at once
 
 Choose **Organize**, select files on the left, then choose a folder under **Move to**. The three photos shown here move together. In standalone mode, one undo restores all three.
 
-![Three photos selected in the organizer with a selection summary above the destination folders](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/organize.png)
+![Three photos selected in the organizer with a selection summary above the destination folders](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/organize.png)
 
 ## Localize a read-only list
 
 English is the default. Set `locale="ko"` for Korean labels and formatting. File names stay as supplied. Use `readOnly` to keep search and previews available while hiding editing controls.
 
-![Korean read-only list showing the original English file names, thumbnails and sizes](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/28367b2b791f71f2035693bce5fc86112e1fb19d/docs/screenshots/korean.png)
+![Korean read-only list showing the original English file names, thumbnails and sizes](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/korean.png)
 
 ```tsx
 <FileBrowser
