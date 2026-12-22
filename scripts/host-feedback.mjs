@@ -334,9 +334,9 @@ window.show(files.filter(f => f.id === "folder" || f.id === "c"));`,
     await button("View all files").click();
     await hint.waitFor();
     await page.evaluate(() => window.show([]));
+    await hint.waitFor({ state: "detached" });
     await empty.waitFor();
     assert.equal(await button("View all files").count(), 0);
-    assert.equal(await hint.count(), 0);
   },
 );
 
