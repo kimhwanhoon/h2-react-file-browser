@@ -47,6 +47,7 @@ import {
   Rows,
   Empty,
   DeniedDelete,
+  Where,
 } from "./shared";
 import { isElement } from "./dom";
 import { attempt } from "./attempt";
@@ -88,6 +89,10 @@ export function Library() {
     items,
     features,
     trashPath,
+    localScope,
+    setSearchScope,
+    resetVisibleSelection,
+    destination,
     canRemove,
     requestRemoval,
     show,
@@ -228,7 +233,11 @@ export function Library() {
             </div>
             {folder && !query && (
               <>
-                <button type="button" onClick={() => go("root")}>
+                <button
+                  type="button"
+                  onClick={() => go("root")}
+                  {...destination("root")}
+                >
                   {t("root")}
                   <ChevronRight />
                 </button>
@@ -240,6 +249,7 @@ export function Library() {
                       type="button"
                       key={ancestor.id}
                       onClick={() => go(ancestor.id)}
+                      {...destination(ancestor.id)}
                     >
                       <bdi>{ancestor.name}</bdi>
                       <ChevronRight />
@@ -344,6 +354,27 @@ export function Library() {
             )}
           </SurfaceSlot>
         </div>
+        {query && folder && controls.search && (
+          <div
+            className="search-scope"
+            role="group"
+            aria-label={t("searchScope")}
+          >
+            {(["all", "folder"] as const).map((scope) => (
+              <button
+                type="button"
+                key={scope}
+                aria-pressed={localScope === scope}
+                onClick={() => {
+                  setSearchScope(scope);
+                  resetVisibleSelection();
+                }}
+              >
+                <bdi>{scope === "all" ? t("root") : folder.name}</bdi>
+              </button>
+            ))}
+          </div>
+        )}
         <FilterBar />
         {waitingFolder && <FolderFeedback folder={waitingFolder} />}
         {!!clipIds.length && (
@@ -503,6 +534,7 @@ function Card({
                   <span>·</span>
                   {stamp(item.date)}
                 </small>
+                <Where item={item} />
               </div>
             </>
           )}

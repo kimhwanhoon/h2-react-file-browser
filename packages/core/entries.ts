@@ -24,7 +24,15 @@ export interface Entry<TMetadata = unknown> {
 export type FileChanges = Partial<
   Pick<Entry, "name" | "date" | "tag" | "star" | "color" | "deleted">
 >;
-export type Sort = "newest" | "name" | "size";
+export const sorts = [
+  "newest",
+  "oldest",
+  "name",
+  "name-desc",
+  "size",
+  "smallest",
+] as const;
+export type Sort = (typeof sorts)[number];
 
 export interface Query {
   place: string;
@@ -61,16 +69,36 @@ export function visibleEntries(
     if (/^tag\d+$/.test(place)) return item.tag === Number(place.slice(3));
     return item.parent === place;
   });
-  if (sort === "name") {
-    const collator = new Intl.Collator(language, {
-      numeric: true,
-      sensitivity: "base",
-    });
-    return visible.sort((a, b) => collator.compare(a.name, b.name));
+  return visible.sort(sortBy(sort, language));
+}
+
+export function sortEntries(
+  items: readonly Entry[],
+  sort: Sort,
+  language: string,
+) {
+  return [...items].sort(sortBy(sort, language));
+}
+
+function nameOrder(language: string) {
+  const collator = new Intl.Collator(language, {
+    numeric: true,
+    sensitivity: "base",
+  });
+  return (a: Entry, b: Entry) => collator.compare(a.name, b.name);
+}
+function sortBy(sort: Sort, language: string) {
+  if (sort === "name") return nameOrder(language);
+  if (sort === "name-desc") {
+    const order = nameOrder(language);
+    return (a: Entry, b: Entry) => order(b, a);
   }
-  if (sort === "size")
-    return visible.sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
-  return visible.sort((a, b) => (b.date || 0) - (a.date || 0));
+  if (sort === "size" || sort === "smallest") {
+    const sign = sort === "size" ? 1 : -1;
+    return (a: Entry, b: Entry) => sign * ((b.size ?? 0) - (a.size ?? 0));
+  }
+  const sign = sort === "oldest" ? -1 : 1;
+  return (a: Entry, b: Entry) => sign * ((b.date || 0) - (a.date || 0));
 }
 
 export function toggleSelection(selected: readonly string[], id: string) {
@@ -181,8 +209,10 @@ export function normalizeTree(entries: readonly Entry[]) {
   );
 }
 
-export function folderIndex(entries: readonly Entry[]) {
+/** With a language, folders are in name order. */
+export function folderIndex(entries: readonly Entry[], language?: string) {
   const folders = entries.filter((item) => item.folder && !item.deleted);
+  if (language) folders.sort(nameOrder(language));
   const byId = new Map(folders.map((item) => [item.id, item]));
   const children = new Map<string, Entry[]>();
   for (const folder of folders) {
@@ -255,7 +285,7 @@ export function reconcileLocation(
 ) {
   return folderIds.has(place) ||
     ["root", "recent", "stars", "trash"].includes(place) ||
-    /^tag[0-2]$/.test(place)
+    /^tag\d+$/.test(place)
     ? place
     : "root";
 }

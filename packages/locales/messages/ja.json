@@ -282,5 +282,12 @@
   "blue": "青",
   "orange": "オレンジ",
   "green": "緑",
-  "violet": "紫"
+  "violet": "紫",
+  "oldest": "古い順",
+  "byNameDesc": "名前（降順）",
+  "smallest": "サイズの小さい順",
+  "relevance": "関連度順",
+  "showInFolder": "フォルダーに表示",
+  "searchScope": "検索範囲",
+  "findFolder": "フォルダーを検索"
 }

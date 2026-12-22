@@ -300,5 +300,12 @@
   "blue": "Blue",
   "orange": "Orange",
   "green": "Green",
-  "violet": "Violet"
+  "violet": "Violet",
+  "oldest": "Oldest first",
+  "byNameDesc": "Name, Z to A",
+  "smallest": "Smallest first",
+  "relevance": "Relevance",
+  "showInFolder": "Show in folder",
+  "searchScope": "Search in",
+  "findFolder": "Find a folder"
 }

@@ -9,6 +9,7 @@ import {
   ClipboardPaste,
   Download,
   FolderInput,
+  FolderSearch,
   Palette,
   Pencil,
   Tag,
@@ -90,6 +91,9 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
     canDownload,
     download,
     getSelectionItem,
+    query,
+    openFolder,
+    showInFolder,
     stage,
     requestRemoval,
     canRemove,
@@ -149,6 +153,14 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
         );
     }
   }
+  if (single && !item.deleted && (query || item.parent !== openFolder))
+    buttons.set(
+      "showInFolder",
+      <button type="button" onClick={() => showInFolder(item)}>
+        <FolderSearch />
+        {t("showInFolder")}
+      </button>,
+    );
   if (!buttons.has("download") && canDownload(ids))
     buttons.set(
       "download",

@@ -1,6 +1,6 @@
 import { readSavedSearches, type SavedSearch } from "./savedSearchData";
 import { useEffect, useRef, useState } from "react";
-import type { Sort } from "@h2-internal/core";
+import { sorts, type Sort } from "@h2-internal/core";
 import { readChoice, type ThemeChoice } from "./themeEditor";
 import type { Appearance } from "./appearance";
 import type { Layout } from "./controller";
@@ -40,7 +40,7 @@ export function readPreferences(adapter?: Preferences): Values {
     if (typeof data.locale === "string") result.locale = data.locale;
     if (["list", "grid", "columns"].includes(data.view))
       result.view = data.view;
-    if (["name", "size", "newest"].includes(data.sort)) result.sort = data.sort;
+    if (sorts.includes(data.sort)) result.sort = data.sort;
     if (
       Number.isFinite(data.thumbnail) &&
       data.thumbnail >= 112 &&

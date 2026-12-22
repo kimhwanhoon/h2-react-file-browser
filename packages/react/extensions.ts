@@ -8,6 +8,7 @@ export type ItemMenuAction =
   | "versions"
   | "quick"
   | "open"
+  | "showInFolder"
   | "preview"
   | "download"
   | "restore"

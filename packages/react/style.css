@@ -855,6 +855,10 @@
   .toast .icon {
     color: white;
   }
+  .selection small {
+    display: inline;
+    color: inherit;
+  }
   .selection [aria-disabled="true"],
   .menu [aria-disabled="true"] {
     opacity: 0.55;
@@ -926,6 +930,69 @@
   }
   .row-name .doc svg {
     width: 20px;
+  }
+  .row-text {
+    display: grid;
+    min-width: 0;
+    text-align: start;
+  }
+  .where {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .branch-name .where {
+    max-width: 45%;
+  }
+  .row.columns > button:not(.check) {
+    justify-content: start;
+    color: inherit;
+    font-size: inherit;
+    min-height: 24px;
+  }
+  .search-scope {
+    display: flex;
+    gap: 6px;
+    margin-block: 4px 12px;
+  }
+  .search-scope button {
+    min-height: 28px;
+    max-width: 50%;
+    overflow: hidden;
+    padding-inline: 12px;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .search-scope button[aria-pressed="true"] {
+    background: var(--light);
+    color: var(--accent);
+  }
+  .menu-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  .menu-filter svg {
+    width: 16px;
+  }
+  .menu-filter input {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    border: 0;
+    background: none;
+    outline: 0;
+  }
+  .menu-filter:focus-within {
+    border-color: var(--accent);
   }
   .gold {
     width: 14px;
@@ -1754,6 +1821,11 @@
     transform: none;
   }
 
+  .pane.over {
+    background: var(--light);
+  }
+  .path button.over,
+  aside button.over,
   aside .over button:not(.icon) {
     background: var(--light);
     outline: 1px solid var(--accent);

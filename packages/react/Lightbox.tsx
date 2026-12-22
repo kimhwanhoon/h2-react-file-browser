@@ -35,7 +35,7 @@ export function Lightbox() {
     stamp,
     features,
     places,
-    labels,
+    tagLabel,
     number,
     previewOrigin,
     container,
@@ -226,7 +226,7 @@ export function Lightbox() {
                 <dt>{t("tags")}</dt>
                 <dd>
                   {!canEdit || item.deleted ? (
-                    labels[item.tag ?? -1] || t("none")
+                    tagLabel(item.tag) || t("none")
                   ) : (
                     <button
                       type="button"
@@ -239,7 +239,7 @@ export function Lightbox() {
                       }
                     >
                       <Dot tag={item.tag} />
-                      {labels[item.tag ?? -1] || t("addTag")}
+                      {tagLabel(item.tag) || t("addTag")}
                     </button>
                   )}
                 </dd>

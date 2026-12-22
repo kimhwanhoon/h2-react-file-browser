@@ -282,5 +282,12 @@
   "blue": "蓝色",
   "orange": "橙色",
   "green": "绿色",
-  "violet": "紫色"
+  "violet": "紫色",
+  "oldest": "最旧优先",
+  "byNameDesc": "名称（降序）",
+  "smallest": "最小优先",
+  "relevance": "相关性",
+  "showInFolder": "在文件夹中显示",
+  "searchScope": "搜索范围",
+  "findFolder": "查找文件夹"
 }

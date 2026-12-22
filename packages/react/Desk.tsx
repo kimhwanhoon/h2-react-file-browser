@@ -8,7 +8,7 @@ export function Desk() {
     t,
     number,
     places,
-    labels,
+    tags,
     scrolling,
     dirs,
     files,
@@ -83,9 +83,9 @@ export function Desk() {
               {trashed && !places[place] && (
                 <option value={place}>{title}</option>
               )}
-              {labels.map((label, i) => (
-                <option key={i} value={"tag" + i}>
-                  {label}
+              {tags.map((tag) => (
+                <option key={tag.id} value={"tag" + tag.id}>
+                  {tag.label}
                 </option>
               ))}
             </select>

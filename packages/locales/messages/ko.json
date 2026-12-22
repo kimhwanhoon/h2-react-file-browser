@@ -282,5 +282,12 @@
   "blue": "파랑",
   "orange": "주황",
   "green": "초록",
-  "violet": "보라"
+  "violet": "보라",
+  "oldest": "오래된 순",
+  "byNameDesc": "이름 역순",
+  "smallest": "작은 크기순",
+  "relevance": "관련도순",
+  "showInFolder": "폴더에서 보기",
+  "searchScope": "검색 범위",
+  "findFolder": "폴더 찾기"
 }

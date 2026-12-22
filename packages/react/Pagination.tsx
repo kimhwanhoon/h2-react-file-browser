@@ -23,7 +23,7 @@ export interface Pagination {
   onRequest: (request: PageRequest) => void;
 }
 export function PageControls({ options }: { options: Pagination }) {
-  const { t, number, place, query, ordering, list, filterValue, scrolling } =
+  const { t, number, place, query, sort, list, filterValue, scrolling } =
     useDrive();
   const { mode, page, nextCursor, hasMore, loading, error } = options;
   const infinite = mode === "infinite";
@@ -31,7 +31,7 @@ export function PageControls({ options }: { options: Pagination }) {
     folderId: place,
     query,
     filters: filterValue,
-    sort: ordering,
+    sort,
     columnSort: list?.sort,
   };
   const key = JSON.stringify(scope);

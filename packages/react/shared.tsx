@@ -26,7 +26,13 @@ import {
   Trash2,
   Upload,
 } from "./icons";
-import { type Entry, previewKind, tooLarge } from "@h2-internal/core";
+import {
+  type Entry,
+  type Sort,
+  previewKind,
+  sorts,
+  tooLarge,
+} from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { attempt } from "./attempt";
 import { HostBoundary } from "./HostContent";
@@ -51,9 +57,16 @@ export function Icon({
   );
 }
 export function Dot({ tag }: { tag?: number }) {
-  const { labels, features } = useDrive();
+  const { tags, features } = useDrive();
   if (!features.colors) return null;
-  return <i className={"dot tag" + tag} title={labels[tag ?? -1]} />;
+  const { label, color } = tags.find((x) => x.id === tag) ?? {};
+  return (
+    <i
+      className={"dot tag" + tag}
+      title={label}
+      style={color ? { background: color } : undefined}
+    />
+  );
 }
 export function FolderArt({ item }: { item: Pick<Entry, "color"> }) {
   const { features } = useDrive();
@@ -114,12 +127,62 @@ export function Thumb({ item }: { item: Entry }) {
     </div>
   );
 }
+/** Where a search result is. */
+export function Where({ item }: { item: Entry }) {
+  const { query, tree, t } = useDrive();
+  if (!query || item.deleted) return null;
+  return (
+    <small className="where">
+      <bdi>{tree.label(item.parent) || t("root")}</bdi>
+    </small>
+  );
+}
+const sortLabels = {
+  newest: "newest",
+  oldest: "oldest",
+  name: "byName",
+  "name-desc": "byNameDesc",
+  size: "bySize",
+  smallest: "smallest",
+} as const satisfies Record<Sort, string>;
+/** A header of the default list. Pressing it again reverses the order. */
+function SortHeading({
+  first,
+  second,
+  label,
+  className,
+}: {
+  first: Sort;
+  second: Sort;
+  label: string;
+  className?: string;
+}) {
+  const { sort, setSort, ranked } = useDrive();
+  const active = !ranked && (sort === first || sort === second);
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-pressed={active}
+      onClick={() => setSort(active && sort === first ? second : first)}
+    >
+      {label}
+      {active && (sort === "name" || sort === "oldest" || sort === "smallest")
+        ? " ↑"
+        : active && " ↓"}
+    </button>
+  );
+}
 export function Controls() {
   const {
     list,
     t,
     sort,
     setSort,
+    ranked,
+    query,
+    searchResults,
+    setByRelevance,
     mode,
     layout,
     setLayout,
@@ -144,20 +207,31 @@ export function Controls() {
       )}
       <label className="sort">
         <ArrowDownWideNarrow />
-        {list?.sort ? t("sort") : [t("newest"), t("byName"), t("bySize")][sort]}
+        {list?.sort
+          ? t("sort")
+          : t(ranked ? "relevance" : (sortLabels[sort] ?? "newest"))}
         <select
           aria-label={t("sort")}
-          value={list?.sort ? "" : sort}
-          onChange={(e) => setSort(+e.target.value)}
+          value={list?.sort ? "" : ranked ? "relevance" : sort}
+          onChange={(e) =>
+            e.target.value === "relevance"
+              ? setByRelevance(true)
+              : setSort(e.target.value as Sort)
+          }
         >
           {list?.sort && (
             <option value="" disabled>
               {t("sort")}
             </option>
           )}
-          <option value="0">{t("newest")}</option>
-          <option value="1">{t("byName")}</option>
-          <option value="2">{t("bySize")}</option>
+          {!!query && searchResults && (
+            <option value="relevance">{t("relevance")}</option>
+          )}
+          {sorts.map((value) => (
+            <option key={value} value={value}>
+              {t(sortLabels[value])}
+            </option>
+          ))}
         </select>
       </label>
       {mode === "library" && (
@@ -289,6 +363,7 @@ export function FolderCard({
                         },
                       )}
                 </small>
+                {!desk && <Where item={item} />}
               </div>
               {!desk && features.favorites && item.star && (
                 <Star className="gold" fill="currentColor" />
@@ -408,9 +483,18 @@ export function Rows() {
           })
         ) : (
           <>
-            <span>{t("fileName")}</span>
-            <span className="date">{t("modified")}</span>
-            <span>{t("size")}</span>
+            <SortHeading
+              first="name"
+              second="name-desc"
+              label={t("fileName")}
+            />
+            <SortHeading
+              className="date"
+              first="newest"
+              second="oldest"
+              label={t("modified")}
+            />
+            <SortHeading first="size" second="smallest" label={t("size")} />
           </>
         )}
       </div>
@@ -438,9 +522,12 @@ export function Rows() {
                 ) : name ? (
                   <>
                     <Thumb item={item} />
-                    <strong>
-                      <FileName name={item.name} />
-                    </strong>
+                    <span className="row-text">
+                      <strong>
+                        <FileName name={item.name} />
+                      </strong>
+                      <Where item={item} />
+                    </span>
                     {features.favorites && item.star && (
                       <Star className="gold" fill="currentColor" />
                     )}
@@ -493,9 +580,12 @@ export function Rows() {
                     onClick={(e) => activate(item, e)}
                   >
                     <Thumb item={item} />
-                    <strong>
-                      <FileName name={item.name} />
-                    </strong>
+                    <span className="row-text">
+                      <strong>
+                        <FileName name={item.name} />
+                      </strong>
+                      <Where item={item} />
+                    </span>
                     {features.favorites && item.star && (
                       <Star className="gold" fill="currentColor" />
                     )}

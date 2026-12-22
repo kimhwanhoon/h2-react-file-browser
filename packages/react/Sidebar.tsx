@@ -28,7 +28,7 @@ import {
 import { useDrive } from "./controller";
 import { Splitter } from "./Columns";
 import { Icon, Dot } from "./shared";
-import { activeElement, isElement } from "./dom";
+import { activeElement, isElement, isNode } from "./dom";
 
 export type SidebarLink = "allFiles" | "favorites" | "recent" | "trash";
 export interface SidebarItem {
@@ -114,11 +114,49 @@ function FolderTree() {
     return result;
   }, [tree, expanded, sideCollapsed, lazy.states, lazyFolders]);
   const window = useFixedWindow(rows.length, 44, ".side-scroll");
+  // Holding something over a closed folder opens it.
+  const hold = useRef<{ id: string; timer: ReturnType<typeof setTimeout> }>(
+    undefined,
+  );
+  function holdOver(id?: string) {
+    if (hold.current?.id === id) return;
+    clearTimeout(hold.current?.timer);
+    hold.current = id
+      ? {
+          id,
+          timer: setTimeout(
+            () => setExpanded((old) => new Set([...old, id])),
+            700,
+          ),
+        }
+      : undefined;
+  }
+  useEffect(() => () => clearTimeout(hold.current?.timer), []);
   return (
     <div
       ref={window.ref}
       className={"folder-tree" + (window.windowed ? " windowed-tree" : "")}
       style={window.style}
+      onDragOverCapture={(event) => {
+        const node = isElement(event.target)
+          ? event.target.closest<HTMLElement>("[data-window-index]")
+          : null;
+        const row = rows[Number(node?.dataset.windowIndex ?? -1)];
+        const closed =
+          row &&
+          !row.feedback &&
+          !expanded.has(row.item.id) &&
+          (lazyFolders?.canLoad(row.item) || tree.children.has(row.item.id));
+        holdOver(closed ? row.item.id : undefined);
+      }}
+      onDragLeave={(event) => {
+        if (
+          !isNode(event.relatedTarget) ||
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          holdOver();
+      }}
+      onDropCapture={() => holdOver()}
       onKeyDown={(event) => {
         if (
           event.altKey ||
@@ -292,7 +330,8 @@ function Sections() {
     side,
     t,
     places,
-    labels,
+    tags,
+    destination,
     canCreate,
     show,
     menuPoint,
@@ -315,6 +354,7 @@ function Sections() {
       <button
         type="button"
         key={id}
+        {...(id === "root" && !custom ? destination("root") : {})}
         title={label}
         aria-label={label}
         aria-current={active ? "location" : undefined}
@@ -383,13 +423,13 @@ function Sections() {
         if (section === "tags")
           return (
             side.tags !== false &&
-            labels.length > 0 && (
+            tags.length > 0 && (
               <Group key={section} label={t("tags")}>
-                {labels.map((label, i) =>
+                {tags.map((tag) =>
                   link(
-                    "tag" + i,
-                    label,
-                    features.colors ? <Dot tag={i} /> : <Tag />,
+                    "tag" + tag.id,
+                    tag.label,
+                    features.colors ? <Dot tag={tag.id} /> : <Tag />,
                   ),
                 )}
               </Group>

@@ -81,6 +81,8 @@ export function Header({
     show,
     query,
     setQuery,
+    typing,
+    typeQuery,
     search,
     selected,
     get,
@@ -105,21 +107,23 @@ export function Header({
               aria-label={t("search")}
               placeholder={t("search")}
               ref={search}
-              value={query}
+              value={typing ?? query}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&
                   !e.nativeEvent.isComposing &&
                   e.keyCode !== 229
-                )
+                ) {
                   e.preventDefault();
+                  if (typing !== undefined) setQuery(typing);
+                }
               }}
               onChange={(e) => {
-                setQuery(e.target.value);
+                typeQuery(e.target.value);
                 resetVisibleSelection();
               }}
             />
-            {query ? (
+            {(typing ?? query) ? (
               <Icon
                 icon={X}
                 label={t("clearSearch")}

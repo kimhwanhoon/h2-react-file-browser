@@ -13,7 +13,7 @@ root.render(<App/>);`,
     await button("List view").click();
     assert.equal(await page.evaluate(() => window.requested), "list");
     await root.locator(".card").first().waitFor();
-    await root.locator(".sort select").selectOption("2");
+    await root.locator(".sort select").selectOption("size");
     await root.locator("aside").getByText("Photos", { exact: true }).click();
     await root.locator('[data-entry="c"] .check').press("Enter");
     assert.deepEqual(JSON.parse(await page.locator("output").innerText()), [
