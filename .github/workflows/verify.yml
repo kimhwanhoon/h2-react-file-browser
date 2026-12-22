@@ -12,7 +12,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The Ubuntu mirror can take over 10 minutes to serve the browser packages.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -22,12 +23,7 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      # The download sometimes hangs, so stop it early and try again.
-      - run: |
-          for attempt in 1 2 3; do
-            timeout 240 npx playwright install --with-deps chromium firefox webkit && exit 0
-          done
-          exit 1
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run release:check
       - run: git diff --exit-code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
