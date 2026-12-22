@@ -126,10 +126,11 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
           {t("preview")}
         </button>,
       );
-      if (item.url)
+      const source = item.downloadUrl ?? item.url;
+      if (source)
         buttons.set(
           "download",
-          <a href={item.url} download={item.name} onClick={() => show(null)}>
+          <a href={source} download={item.name} onClick={() => show(null)}>
             <Download />
             {t("download")}
           </a>,

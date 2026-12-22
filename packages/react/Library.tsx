@@ -55,8 +55,7 @@ export function Library() {
     hoverPreview,
     gestures,
     disabled,
-    lazyFolders,
-    lazy,
+    waitingFolder,
     number,
     title,
     controls,
@@ -92,10 +91,6 @@ export function Library() {
     picker,
     menuPoint,
   } = useDrive();
-  const waiting =
-    folder &&
-    lazyFolders?.canLoad(folder) &&
-    lazy.states.get(folder.id) !== "ready";
   const press = useLongPress(gestures.longPress && !disabled && !picker);
   const hover = useHoverPreview(hoverPreview);
   const marquee = useMarquee(selected, setSelected, files);
@@ -286,7 +281,7 @@ export function Library() {
           </SurfaceSlot>
         </div>
         <FilterBar />
-        {waiting && <FolderFeedback folder={folder} />}
+        {waitingFolder && <FolderFeedback folder={waitingFolder} />}
         {!!clipIds.length && (
           <div className="clipboard">
             <span>
@@ -346,7 +341,7 @@ export function Library() {
             </FileWindow>
           )
         ) : (
-          !pagination?.loading && !waiting && !dirs.length && <Empty />
+          !pagination?.loading && !waitingFolder && !dirs.length && <Empty />
         )}
         {pagination && <PageControls options={pagination} />}
       </main>

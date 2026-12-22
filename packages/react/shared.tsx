@@ -453,6 +453,9 @@ export function Empty() {
     canUpload,
     toolbar,
     input,
+    place,
+    mode,
+    folders,
   } = useDrive();
   const upload =
     !!folder && addHere && canUpload && !toolbar?.hidden?.includes("upload");
@@ -482,10 +485,13 @@ export function Empty() {
             {t("upload")}
           </button>
         </>
-      ) : (
+      ) : place !== "root" ? (
         <button type="button" className="outline" onClick={() => go("root")}>
           {t("showAll")}
         </button>
+      ) : (
+        mode === "organize" &&
+        folders.length > 0 && <small>{t("chooseSource")}</small>
       )}
     </div>
   );

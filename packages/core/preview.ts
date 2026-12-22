@@ -8,6 +8,18 @@ export const previewLimits = {
   video: 256 * MiB,
   code: MiB,
 };
+const textExtensions = new RegExp(
+  "\\.(" +
+    [
+      "md|markdown|mdx|txt|text|tex|log|srt|vtt|diff|patch",
+      "csv|tsv|json|jsonl|ndjson|json5|ya?ml|xml|toml|graphql|proto",
+      "ini|conf|cfg|env|properties|gitignore|editorconfig",
+      "html?|svg|css|scss|sass|less|vue|svelte|astro|[cm]?[jt]sx?",
+      "py|rs|go|java|rb|php|kt|swift|cs|cpp|cc|c|hpp|h|lua|r|dart|scala|sql",
+      "sh|bash|zsh|ps1|bat|tf|gradle",
+    ].join("|") +
+    ")$",
+);
 export type PreviewKind = keyof typeof previewLimits;
 export function previewKind(item: Entry): PreviewKind | undefined {
   if (item.folder) return;
@@ -30,9 +42,11 @@ export function previewKind(item: Entry): PreviewKind | undefined {
   if (
     item.body !== undefined ||
     mime.startsWith("text/") ||
-    /\.(html?|svg|md|txt|css|scss|[cm]?[jt]sx?|py|rs|go|java|rb|sh|sql|ya?ml|json|xml|csv|toml|log|ini|cpp|c|h)$/.test(
-      name,
-    )
+    /^application\/(json|xml|yaml)$|^(application|image)\/[\w.-]+\+(json|xml)$/.test(
+      mime,
+    ) ||
+    textExtensions.test(name) ||
+    /^(readme|license|dockerfile|makefile)$/.test(name)
   )
     return "code";
 }

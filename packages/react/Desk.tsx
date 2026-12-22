@@ -1,6 +1,7 @@
 import { FolderPlus, X, ArrowRight, ArchiveRestore, Files } from "./icons";
 import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
+import { FolderFeedback } from "./FolderFeedback";
 import { Icon, Thumb, Controls, FolderCard, Rows, Empty } from "./shared";
 export function Desk() {
   const {
@@ -21,6 +22,8 @@ export function Desk() {
     query,
     restore,
     canBatch,
+    waitingFolder,
+    folderCount,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files);
   const selectedIds = new Set(selected);
@@ -75,12 +78,16 @@ export function Desk() {
                 </option>
               ))}
             </select>
-            <small>{number(files.length)}</small>
+            <small>
+              {(!waitingFolder || folderCount(waitingFolder) !== undefined) &&
+                number(files.length)}
+            </small>
             <Controls />
           </div>
           <div className="scroll" ref={scrolling} {...marquee.handlers}>
             {marquee.overlay}
-            {files.length ? <Rows /> : <Empty />}
+            {waitingFolder && <FolderFeedback folder={waitingFolder} />}
+            {files.length ? <Rows /> : !waitingFolder && <Empty />}
           </div>
         </section>
         <div className="bridge">

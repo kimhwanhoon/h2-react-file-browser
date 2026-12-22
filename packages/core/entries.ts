@@ -13,6 +13,8 @@ export interface Entry<TMetadata = unknown> {
   url?: string;
   /** Smaller image for cards and thumbnails. Preview and download keep using url. */
   thumbnailUrl?: string;
+  /** Address for the built-in download links. Defaults to url. */
+  downloadUrl?: string;
   size?: number;
   image?: boolean;
   mime?: string;

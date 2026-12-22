@@ -496,7 +496,7 @@ export function MediaPanel({ files, preferences }: {
 - **Filters** combine `fileType`, inclusive local dates `from` and `to` (YYYY-MM-DD), byte limits `minSize` and `maxSize`, a numeric `tag` and `custom` predicate IDs. Use `filters={{ tags: false }}` to omit tags. With `filters={{ manual: true }}`, handle changes in your app and pass matching `files`. H2 makes no requests.
 - **Shortcuts** accept a chord or `false` per command. Use `Mod` for Command or Ctrl. Explicit assignments win over defaults. The first matching command in this order wins a tie — `search`, `commands`, `quick`, `help`, `selectAll`, `copy`, `cut`, `paste`, `trash`, `undo`, `redo`, `back`, `forward`. Use `shortcuts={false}` to disable these bindings. Navigation, selection and dialog controls remain available.
 - **Preferences** are off by default. In a browser, pass `preferences={{ key: "studio:media", storage: window.localStorage }}` or provide your own synchronous `getItem`, `setItem` and `removeItem` methods. Use a stable key per user and panel. Changing the key remounts the browser. Version 1 stores appearance, sidebar width and collapse state, thumbnail size and uncontrolled locale, view and sort. Files, selections, searches and filters stay out of storage. Choose **Reset preferences** in settings or call `ref.current?.resetPreferences()`.
-- **Menus** use the groups as an ordered list of allowed actions. Reference actions from `itemMenu.actions` as `"custom:your-id"`. Permissions and hidden actions still apply. Right-click or press Shift+F10, then use the arrow keys and Escape. The three-dot button opens a centered dialog on touch screens.
+- **Menus** use the groups as an ordered list of allowed actions. Reference actions from `itemMenu.actions` as `"custom:your-id"`. Permissions and hidden actions still apply. Right-click or press Shift+F10, then use the arrow keys and Escape. The three-dot button opens a centered dialog on touch screens. Set the popover size in pixels with `itemMenu={{ width: 240, maxHeight: 320 }}`. It stays inside the panel and scrolls when the actions do not fit.
 
 Set `direction="rtl"` independently of `locale`. The sidebar, column navigation and preview controls mirror their positions. File names preserve their own text direction.
 
@@ -797,6 +797,17 @@ By default, the component leaves browser history to your app. Keep this default 
 Open an image to see its size, tags and color palette. Use the arrow keys or the thumbnail strip to compare nearby files. Press `Escape` to return to the file you opened.
 
 ![Casa Sol.jpg in the dark preview with a filmstrip, file details and five sampled colors](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.3.0/docs/screenshots/preview.jpg)
+
+Text, Markdown, data, config and source files show as plain text. Supply the text in `body`, or a `url` that your app can fetch. A URL on another origin must allow your app through CORS. To format Markdown, pass your own component as `renderers.code`.
+
+```tsx
+const files = [
+  { id: "notes", parent: "root", name: "notes.md", date: 1, body: "# Notes" },
+  { id: "photo", parent: "root", name: "photo.jpg", date: 2, url: photoUrl, downloadUrl: `${photoUrl}?download=photo.jpg` },
+];
+```
+
+Browsers ignore the `download` attribute on links to another origin. Set `downloadUrl` to an address that answers with `Content-Disposition: attachment` to save the file instead of opening it. The download links fall back to `url`.
 
 ## Move several files at once
 

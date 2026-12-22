@@ -24,18 +24,24 @@ export interface PreviewProps {
 export type PreviewRenderers = Partial<
   Record<PreviewKind, ComponentType<PreviewProps>>
 >;
-type Reason = "previewFailed" | "previewLarge" | "unsupported";
+type Reason =
+  "previewFailed" | "previewMissing" | "previewLarge" | "unsupported";
 function Fallback({ item, reason }: { item: Entry; reason: Reason }) {
   const { t, allowed } = useDrive();
+  const source = allowed(item, "download")
+    ? (item.downloadUrl ?? item.url)
+    : undefined;
   return (
     <div className="paper" role="status">
       <FileWarning />
       <h2>
         <FileName name={item.name} />
       </h2>
-      <p>{t(reason)}</p>
-      {item.url && allowed(item, "download") && (
-        <a className="outline" href={item.url} download={item.name}>
+      <p>
+        {t(reason === "previewFailed" && !source ? "previewError" : reason)}
+      </p>
+      {source && (
+        <a className="outline" href={source} download={item.name}>
           <Download />
           {t("download")}
         </a>
@@ -209,7 +215,7 @@ function PreviewContent({ item, onImage, expand }: ContentProps) {
       </RendererBoundary>
     );
   if (!item.url && !(kind === "code" && item.body !== undefined))
-    return fallback;
+    return <Fallback item={item} reason="previewMissing" />;
   if (kind === "image")
     return (
       <img

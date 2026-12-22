@@ -54,6 +54,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     title,
     input,
     toolbar,
+    itemMenu,
     paste,
     clipIds,
     pasteTarget,
@@ -143,7 +144,12 @@ export function Popup({ modal }: { modal: DialogState }) {
         top = Math.max(0, panel?.top ?? 0) + 8,
         right = Math.min(view.innerWidth, panel?.right ?? Infinity) - 8,
         bottom = Math.min(view.innerHeight, panel?.bottom ?? Infinity) - 8;
-      const room = Math.max(0, bottom - top);
+      const room = Math.min(
+        Math.max(0, bottom - top),
+        itemMenu?.maxHeight ?? Infinity,
+      );
+      dialog.style.width =
+        itemMenu?.width === undefined ? "" : itemMenu.width + "px";
       dialog.style.maxWidth = Math.max(0, right - left) + "px";
       dialog.style.maxHeight = room + "px";
       // Layout sizes ignore the entrance animation's transform.
@@ -224,7 +230,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       doc.removeEventListener("pointerdown", dismiss, true);
       doc.removeEventListener("wheel", dismiss, true);
     };
-  }, [point]);
+  }, [point, itemMenu?.width, itemMenu?.maxHeight]);
   const titles = {
     sharing: t("sharing"),
     versions: t("versions"),
@@ -289,7 +295,10 @@ export function Popup({ modal }: { modal: DialogState }) {
             : e.key === "End"
               ? entries.length - 1
               : index + (e.key === "ArrowDown" ? 1 : -1);
-        entries[(next + entries.length) % entries.length]?.focus();
+        const target = entries[(next + entries.length) % entries.length];
+        target.focus();
+        // Firefox leaves a partly clipped item where it is on focus.
+        target.scrollIntoView({ block: "nearest" });
       }}
       onCancel={close}
       onClick={(e) => {

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Preview more text files as source, including Markdown variants, data and config files, `README` and `Dockerfile`. Say when no preview content was provided, and suggest a download only when one is available (#139).
+- Use an optional `Entry.downloadUrl` for the built-in download links, falling back to `url` (#137).
+- Set the context popover size with `itemMenu.width` and `itemMenu.maxHeight` (#140).
+- Hide View all files when All files is already open, and point to the source menu in Organize (#138).
+- Load a lazy folder chosen as the source in Organize, with the same loading, error and retry states as the library (#141).
+
 ## 2.3.0
 
 - Replace the lettered folder logo with a path mark: two slashes on a dark tile. `logo.svg` keeps its path and is now square (#132).

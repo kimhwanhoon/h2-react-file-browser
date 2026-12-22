@@ -623,6 +623,13 @@ export function useFileBrowser(
     setToast(null);
   }, [features.favorites, features.tags, features.colors, deletionMode]);
   const folder = folders.find((x) => x.id === place);
+  /** The open folder until its lazy children arrive. */
+  const waitingFolder =
+    folder &&
+    activeLazy?.canLoad(folder) &&
+    lazy.states.get(folder.id) !== "ready"
+      ? folder
+      : undefined;
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
   const itemIndex = useMemo(
     () => new Map(items.map((item) => [item.id, item])),
@@ -1890,6 +1897,7 @@ export function useFileBrowser(
     place,
     title,
     folder,
+    waitingFolder,
     go,
     mode,
     switchMode,

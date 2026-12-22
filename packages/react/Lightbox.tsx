@@ -254,8 +254,12 @@ export function Lightbox() {
             </div>
           )}
           <div className="actions">
-            {item.url && allowed(item, "download") && (
-              <a href={item.url} download={item.name} className="primary">
+            {(item.downloadUrl ?? item.url) && allowed(item, "download") && (
+              <a
+                href={item.downloadUrl ?? item.url}
+                download={item.name}
+                className="primary"
+              >
                 <Download />
                 {t("download")}
               </a>
