@@ -12,10 +12,12 @@ import { fileWindow, keyboardIndex } from "./windowing";
 export function FileWindow({
   grid = false,
   folders = false,
+  lead,
   children,
 }: {
   grid?: boolean;
   folders?: boolean;
+  lead?: ReactNode;
   children: (file: Entry, index: number) => ReactNode;
 }) {
   const { files: fileItems, dirs, scrolling, thumbnail, rtl } = useDrive();
@@ -169,6 +171,7 @@ export function FileWindow({
           : {}),
       }}
     >
+      {lead}
       {files.slice(start, end).map((file, i) => children(file, start + i))}
     </div>
   );

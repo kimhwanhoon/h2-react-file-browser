@@ -7,6 +7,7 @@
 - Set the context popover size with `itemMenu.width` and `itemMenu.maxHeight` (#140).
 - Hide View all files when All files is already open, and point to the source menu in Organize (#138).
 - Load a lazy folder chosen as the source in Organize, with the same loading, error and retry states as the library (#141).
+- Name new folders and rename items in place in the library. Elsewhere, name, tag and move open as popovers instead of centered dialogs (#142).
 
 ## 2.3.0
 

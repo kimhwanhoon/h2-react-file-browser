@@ -45,7 +45,7 @@ try {
     });
   await button(left, "New folder").click();
   await left.locator("[name=filename]").fill("Local");
-  await button(left, "Create").click();
+  await key("Enter");
   await left.locator(".folders").getByText("Local").waitFor();
   assert(await button(left, "Undo last change").isEnabled());
   assert(await button(right, "Undo last change").isDisabled());
@@ -81,8 +81,9 @@ try {
   await card(right).press("Control+v");
   assert.equal(await card(right).count(), 1);
   await button(right, "New folder").click();
+  await right.locator("[name=filename]").waitFor();
   await toggle("read");
-  await right.locator("dialog").waitFor({ state: "detached" });
+  await right.locator("[name=filename]").waitFor({ state: "detached" });
   await toggle("off");
   await page.locator(".h2fb[inert]").waitFor();
   await drop(right);
@@ -93,7 +94,7 @@ try {
   await card(left).filter({ hasText: "new.txt" }).waitFor();
   assert.equal(
     await left
-      .locator("dialog,.selection,.clipboard,.folders .folder-card")
+      .locator("dialog,.name-field,.selection,.clipboard,.folders .folder-card")
       .count(),
     0,
   );

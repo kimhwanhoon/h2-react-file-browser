@@ -265,7 +265,7 @@ function BrowserInstance(props: FileBrowserProps) {
                   </button>
                 </div>
               )}
-              {!disabled && modal && <Popup key={modal.type} modal={modal} />}
+              {!disabled && modal && !drive.naming && <Popup key={modal.type} modal={modal} />}
               {toast && (
                 <div className="toast" role="status">
                   <Check />

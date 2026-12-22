@@ -339,3 +339,133 @@ window.show(files.filter(f => f.id === "folder" || f.id === "c"));`,
     assert.equal(await hint.count(), 0);
   },
 );
+
+await scenario(
+  "folders and files are named in place",
+  `window.actions=[];
+function Host({controlled}){
+ const [entries, setEntries] = useState(files);
+ const source = controlled ? {files:entries.map(f=>({...f})), onFilesChange:setEntries} : {initialFiles:files};
+ const [,tick] = useState(0); window.rerender = () => tick(n=>n+1);
+ return <form onSubmit={e=>{e.preventDefault();window.submitted=true}}><FileBrowser {...source} height={640}
+  direction={controlled?"rtl":"ltr"} onFileAction={a=>window.actions.push([a.type,a.name])} defaultAppearance={{reduceMotion:true}}/></form>;
+}
+window.mount = controlled => root.render(<Host key={controlled} controlled={controlled}/>);
+window.mount(false);`,
+  async (page, root, button) => {
+    const field = root.locator("[name=filename]");
+    const main = root.locator("main");
+    const gone = () => field.waitFor({ state: "detached" });
+    const actions = () => page.evaluate(() => window.actions.splice(0));
+    const selection = () =>
+      field.evaluate((el) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      );
+    const focused = () =>
+      page.evaluate(
+        () =>
+          document.activeElement.closest("[data-entry]")?.textContent ??
+          document.activeElement.textContent,
+      );
+    for (const controlled of [false, true]) {
+      await page.evaluate((x) => window.mount(x), controlled);
+      await root
+        .locator(`xpath=self::*[@dir="${controlled ? "rtl" : "ltr"}"]`)
+        .waitFor();
+      for (const view of ["Grid view", "List view", "Column view"]) {
+        const name = view.split(" ")[0];
+        await button(view).click();
+        // Escape leaves nothing behind.
+        await button("New folder").click();
+        assert.equal(await root.locator("dialog").count(), 0);
+        assert.equal(await selection(), "New folder");
+        await page.keyboard.press("Escape");
+        await gone();
+        assert.deepEqual(await actions(), []);
+        // Conflicts keep the field open.
+        await button("New folder").click();
+        await field.fill("Photos");
+        await page.keyboard.press("Enter");
+        await root.getByRole("alert").waitFor();
+        if (controlled) {
+          // New entry objects from the host do not discard typed text.
+          await page.evaluate(() => window.rerender());
+          assert.equal(await field.inputValue(), "Photos");
+        }
+        await field.fill(name);
+        await page.keyboard.press("Enter");
+        await gone();
+        assert.deepEqual(await actions(), [["create", name]]);
+        await main.getByText(name, { exact: true }).first().waitFor();
+        assert.match(await focused(), new RegExp(name));
+        // Rename selects the stem and saves when focus leaves.
+        const file = main.locator('[data-entry="a"]');
+        await file.click({ button: "right" });
+        await button("Rename").click();
+        assert.equal(await root.locator("dialog").count(), 0);
+        assert.match(await field.inputValue(), /[.]txt$/);
+        assert(!(await selection()).includes("."));
+        await field.fill(name + ".txt");
+        await field.blur();
+        await gone();
+        assert.deepEqual(await actions(), [["rename", name + ".txt"]]);
+        // An invalid name is dropped when focus leaves.
+        await file.click({ button: "right" });
+        await button("Rename").click();
+        await field.fill("");
+        await field.blur();
+        await gone();
+        assert.deepEqual(await actions(), []);
+        await file.getByText(name + ".txt").waitFor();
+        // Folders are renamed in place too.
+        const folder = main.locator('[data-entry="folder"]');
+        await folder.click({ button: "right" });
+        await button("Rename").click();
+        assert.equal(await selection(), "Photos");
+        await page.keyboard.press("Escape");
+        await gone();
+        assert.match(await focused(), /Photos/);
+      }
+    }
+    assert.equal(await page.evaluate(() => window.submitted), undefined);
+  },
+);
+
+await scenario(
+  "naming, tag and move open as popovers away from an editable item",
+  `root.render(<div style={{padding:"60px 0 0 90px",width:900}}><FileBrowser initialFiles={files} height={640}
+ renderFileCard={({file})=><span>{file.name}</span>} defaultAppearance={{reduceMotion:true}}/></div>);`,
+  async (page, root, button) => {
+    const popover = root.locator("dialog[data-pointer][open]");
+    const card = root.locator('[data-entry="a"]');
+    async function inside() {
+      await popover.waitFor();
+      const box = await popover.boundingBox();
+      const panel = await root.boundingBox();
+      assert(box.x >= panel.x && box.x + box.width <= panel.x + panel.width);
+      assert(box.y >= panel.y && box.y + box.height <= panel.y + panel.height);
+    }
+    for (const action of ["Rename", "Change tag", "Move"]) {
+      await card.click({ button: "right" });
+      const before = await popover.boundingBox();
+      await button(action).click();
+      await root.locator("dialog:not(.actions-dialog)").waitFor();
+      await inside();
+      assert(Math.abs((await popover.boundingBox()).x - before.x) <= 1, action);
+      await page.keyboard.press("Escape");
+      await popover.waitFor({ state: "hidden" });
+    }
+    await card.click({ button: "right" });
+    await button("Rename").click();
+    await root.locator("dialog [name=filename]").fill("Custom.txt");
+    await page.keyboard.press("Enter");
+    await card.getByText("Custom.txt").waitFor();
+    // Organize names a folder beside its button.
+    await button("Organize").click();
+    await button("New folder").click();
+    await inside();
+    await root.locator("dialog [name=filename]").fill("Desk folder");
+    await page.keyboard.press("Enter");
+    await root.locator(".targets").getByText("Desk folder").waitFor();
+  },
+);

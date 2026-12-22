@@ -83,9 +83,8 @@ export function Popup({ modal }: { modal: DialogState }) {
       setError(rename(item, nameInput.current.value.trim()) ?? "");
   });
   const close = () => show(null);
-  const point =
-    modal.type === "actions" || modal.type === "space" ? modal.point : undefined;
-  // A context menu at a point is a non-modal popover; everything else is modal.
+  const point = "point" in modal ? modal.point : undefined;
+  // A dialog at a point is a non-modal popover; everything else is modal.
   const popover = !!point;
   const restoreFocus = useRef(true);
   const opener = useRef<Element | null>(null);
@@ -115,9 +114,11 @@ export function Popup({ modal }: { modal: DialogState }) {
         ".menu button:not(:disabled), .menu a[href]",
       )
       ?.focus();
-    dialog
-      .querySelector<HTMLInputElement>("input:not([type=checkbox])")
-      ?.select();
+    const field = dialog.querySelector<HTMLInputElement>(
+      "input:not([type=checkbox])",
+    );
+    field?.focus();
+    field?.select();
     return () => {
       dialog.close();
       if (!restoreFocus.current) return;
@@ -199,11 +200,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       if (!popover || (target && dialog?.contains(target))) return;
       // Keep focus in the menu until the trigger click completes. A press
       // canceled outside the trigger leaves no click handler behind.
-      if (
-        e instanceof PointerEvent &&
-        e.button === 0 &&
-        onTrigger(target)
-      ) {
+      if (e instanceof PointerEvent && e.button === 0 && onTrigger(target)) {
         triggerPress = e.pointerId;
         e.preventDefault();
         return;
@@ -277,7 +274,7 @@ export function Popup({ modal }: { modal: DialogState }) {
           return;
         }
         if (
-          (type !== "actions" && type !== "space") ||
+          !["actions", "space", "move", "tag"].includes(type) ||
           !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
         )
           return;

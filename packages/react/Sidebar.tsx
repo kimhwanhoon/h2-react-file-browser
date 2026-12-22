@@ -294,6 +294,7 @@ function Sections() {
     labels,
     canCreate,
     show,
+    menuPoint,
     go,
     place,
     features,
@@ -363,7 +364,13 @@ function Sections() {
                     <Icon
                       icon={Plus}
                       label={t("addRootFolder")}
-                      onClick={() => show({ type: "create", parent: "root" })}
+                      onClick={(e) =>
+                        show({
+                          type: "create",
+                          parent: "root",
+                          point: menuPoint(e.currentTarget),
+                        })
+                      }
                     />
                   )
                 }

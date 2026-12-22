@@ -132,7 +132,7 @@ root.render(<><style>{css}</style><FileBrowser initialFiles={files} height={450}
       assert.equal(await css(card, "border-top-width"), "3px");
       assert.equal(await css(card, "border-top-left-radius"), "5px");
       assert.equal(await css(card, "box-shadow"), "none");
-      await button("New folder").click();
+      await button("Actions for Photos").click();
       assert.equal(await css(root.getByRole("dialog"), "box-shadow"), "none");
       assert.equal(
         await css(page.locator(".h2fb").last(), "font-size"),
@@ -381,9 +381,8 @@ if (!only || only === "permanentDelete")
     `root.render(<FileBrowser initialFiles={files} deleteMode="permanent" height={480}/>);`,
     async (page, root, button) => {
       await button("New folder").click();
-      const create = page.getByRole("dialog", { name: "New folder" });
-      await create.getByRole("textbox").fill("Test folder");
-      await create.getByRole("button", { name: "Create", exact: true }).click();
+      await root.locator("[name=filename]").fill("Test folder");
+      await page.keyboard.press("Enter");
       await root
         .locator(".folder-card")
         .getByText("Test folder", { exact: true })
@@ -645,9 +644,8 @@ root.render(<><FileBrowser initialFiles={files} mode="picker" pickerActions={{up
       assert.equal(await plain.locator("input[type=file]").count(), 0);
 
       await button("New folder").click();
-      const create = page.getByRole("dialog", { name: "New folder" });
-      await create.getByRole("textbox").fill("Uploads");
-      await create.getByRole("button", { name: "Create", exact: true }).click();
+      await root.locator("[name=filename]").fill("Uploads");
+      await page.keyboard.press("Enter");
       await root.locator(".folder-card").getByText("Uploads").waitFor();
       await root.locator("input[type=file]").setInputFiles({
         name: "new.png",
@@ -675,8 +673,8 @@ if (!only || only === "hostReset")
     `root.render(<><style>{"@layer base{*,::before,::after,::backdrop{margin:0}}"}</style>
 <FileBrowser initialFiles={files} height={480}/></>);`,
     async (page, root, button) => {
-      await button("New folder").click();
-      const dialog = page.getByRole("dialog", { name: "New folder" });
+      await button("Command palette").click();
+      const dialog = page.getByRole("dialog", { name: "Command palette" });
       const box = await dialog.boundingBox();
       const view = page.viewportSize();
       // Tailwind preflight and similar resets remove the browser's margin: auto.

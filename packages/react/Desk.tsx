@@ -23,6 +23,7 @@ export function Desk() {
     restore,
     canBatch,
     waitingFolder,
+    menuPoint,
     folderCount,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files);
@@ -48,7 +49,9 @@ export function Desk() {
         <button
           type="button"
           className="outline"
-          onClick={() => show({ type: "create" })}
+          onClick={(e) =>
+            show({ type: "create", point: menuPoint(e.currentTarget) })
+          }
         >
           <FolderPlus />
           {t("newFolder")}

@@ -6,6 +6,7 @@ import { useId, useRef, useState } from "react";
 import { DetailsPanel } from "./DetailsPanel";
 import { FileName } from "./FileName";
 import { FolderFeedback } from "./FolderFeedback";
+import { NameField, NewFolder } from "./NameField";
 import { PageControls } from "./Pagination";
 import { FilterBar } from "./FiltersPanel";
 import { FolderMenu } from "./Header";
@@ -56,6 +57,7 @@ export function Library() {
     gestures,
     disabled,
     waitingFolder,
+    naming,
     number,
     title,
     controls,
@@ -91,6 +93,7 @@ export function Library() {
     picker,
     menuPoint,
   } = useDrive();
+  const creating = naming?.type === "create";
   const press = useLongPress(gestures.longPress && !disabled && !picker);
   const hover = useHoverPreview(hoverPreview);
   const marquee = useMarquee(selected, setSelected, files);
@@ -112,7 +115,9 @@ export function Library() {
           className="outline compact-action"
           title={t("newFolder")}
           aria-label={t("newFolder")}
-          onClick={() => show({ type: "create" })}
+          onClick={(e) =>
+            show({ type: "create", point: menuPoint(e.currentTarget) })
+          }
         >
           <FolderPlus />
           {t("newFolder")}
@@ -176,7 +181,10 @@ export function Library() {
           )
             return;
           e.preventDefault();
-          show({ type: "space", point: menuPoint(e.currentTarget, e.nativeEvent) });
+          show({
+            type: "space",
+            point: menuPoint(e.currentTarget, e.nativeEvent),
+          });
         }}
       >
         {marquee.overlay}
@@ -263,7 +271,13 @@ export function Library() {
                     <Icon
                       label={t("renameFolder")}
                       icon={Pencil}
-                      onClick={() => show({ type: "rename", item: folder })}
+                      onClick={(e) =>
+                        show({
+                          type: "rename",
+                          item: folder,
+                          point: menuPoint(e.currentTarget),
+                        })
+                      }
                     />
                   )}
                 {intake}
@@ -302,12 +316,12 @@ export function Library() {
             />
           </div>
         )}
-        {layout !== "columns" && dirs.length > 0 && (
+        {layout !== "columns" && (creating || dirs.length > 0) && (
           <section>
             <h3>
               {t("folders")} <small>{number(dirs.length)}</small>
             </h3>
-            <FileWindow folders>
+            <FileWindow folders lead={creating && <NewFolder />}>
               {(item, index) => (
                 <FolderCard key={item.id} item={item} index={index} />
               )}
@@ -341,7 +355,10 @@ export function Library() {
             </FileWindow>
           )
         ) : (
-          !pagination?.loading && !waitingFolder && !dirs.length && <Empty />
+          !pagination?.loading &&
+          !waitingFolder &&
+          !dirs.length &&
+          !creating && <Empty />
         )}
         {pagination && <PageControls options={pagination} />}
       </main>
@@ -377,6 +394,7 @@ function Card({
     selected,
     entryProps,
     features,
+    naming,
   } = useDrive();
   return (
     <article
@@ -387,42 +405,53 @@ function Card({
       className={selected.includes(item.id) ? "picked" : ""}
       {...entryProps(item)}
     >
-      <button
-        type="button"
-        className="card"
-        disabled={isDeletePending(item)}
-        aria-label={renderFileCard ? item.name : undefined}
-        onClick={(e) => activate(item, e)}
-      >
-        {renderFileCard ? (
-          renderFileCard({ file: item, selected: selected.includes(item.id) })
-        ) : (
-          <>
-            <div className="cover">
-              <Thumb item={item} />
-              {features.favorites && item.star && (
-                <span className="star">
-                  <Star fill="currentColor" />
-                </span>
-              )}
-            </div>
-            <div className="caption">
-              <strong>
-                <FileName name={item.name} />
-              </strong>
-              <small>
-                {bytes(item.size)}
-                <span>·</span>
-                {stamp(item.date)}
-              </small>
-            </div>
-          </>
-        )}
-        {renderFileBadge && (
-          <span className="file-badge">{renderFileBadge(item)}</span>
-        )}
-        {renderFileFooter?.(item)}
-      </button>
+      {naming?.item?.id === item.id ? (
+        <div className="card">
+          <div className="cover">
+            <Thumb item={item} />
+          </div>
+          <div className="caption">
+            <NameField item={item} />
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="card"
+          disabled={isDeletePending(item)}
+          aria-label={renderFileCard ? item.name : undefined}
+          onClick={(e) => activate(item, e)}
+        >
+          {renderFileCard ? (
+            renderFileCard({ file: item, selected: selected.includes(item.id) })
+          ) : (
+            <>
+              <div className="cover">
+                <Thumb item={item} />
+                {features.favorites && item.star && (
+                  <span className="star">
+                    <Star fill="currentColor" />
+                  </span>
+                )}
+              </div>
+              <div className="caption">
+                <strong>
+                  <FileName name={item.name} />
+                </strong>
+                <small>
+                  {bytes(item.size)}
+                  <span>·</span>
+                  {stamp(item.date)}
+                </small>
+              </div>
+            </>
+          )}
+          {renderFileBadge && (
+            <span className="file-badge">{renderFileBadge(item)}</span>
+          )}
+          {renderFileFooter?.(item)}
+        </button>
+      )}
       <Select item={item} />
       <More item={item} />
     </article>
@@ -438,6 +467,7 @@ function Selection() {
     setSelected,
     selected,
     show,
+    menuPoint,
     canBatch,
     stage,
     deletionMode,
@@ -510,7 +540,9 @@ function Selection() {
           <button
             type="button"
             disabled={!canBatch(selected, "move")}
-            onClick={() => show({ type: "move" })}
+            onClick={(e) =>
+              show({ type: "move", point: menuPoint(e.currentTarget) })
+            }
           >
             <FolderInput />
             {t("move")}
