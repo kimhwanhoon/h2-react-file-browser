@@ -7,14 +7,14 @@ const require = createRequire(
 );
 export const browsers = require("playwright");
 
-export async function fixture(code) {
+export async function fixture(code, dev = false) {
   const { outputFiles } = await build({
     stdin: {
       resolveDir: resolve("apps/playground"),
       loader: "tsx",
       contents: `
  import {createRoot} from "react-dom/client";
- import {useState} from "react";
+ import {StrictMode, useState} from "react";
  import {FileBrowser} from "h2-react-file-browser";
  import "h2-react-file-browser/style.css";
  const root=createRoot(document.getElementById("root"));
@@ -23,7 +23,12 @@ export async function fixture(code) {
     write: false,
     bundle: true,
     jsx: "automatic",
-    minify: true,
+    minify: !dev,
+    define: {
+      "process.env.NODE_ENV": JSON.stringify(
+        dev ? "development" : "production",
+      ),
+    },
     outdir: "dist",
     loader: { ".woff2": "dataurl", ".svg": "dataurl" },
   });

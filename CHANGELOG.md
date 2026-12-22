@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
+- Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
+- Keep menus and other popovers open under React StrictMode in development (#145).
+- Show more files in the documentation overview demo, sized to the viewport (#146).
+
 ## 2.4.0
 
 - Preview more text files as source, including Markdown variants, data and config files, `README` and `Dockerfile`. Say when no preview content was provided, and suggest a download only when one is available (#139).

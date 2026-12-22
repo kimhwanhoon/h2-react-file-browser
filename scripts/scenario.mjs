@@ -1,13 +1,16 @@
 import { browsers, fixture } from "./browser.mjs";
 import assert from "node:assert/strict";
-export async function scenario(name, jsx, exercise, context = {}) {
-  const mount = await fixture(`
+export async function scenario(name, jsx, exercise, { dev, ...context } = {}) {
+  const mount = await fixture(
+    `
  const files=[
  {id:"folder",name:"Photos",folder:true,parent:"root",date:1},
  {id:"a",name:"Alpha.txt",body:"Alpha",parent:"root",date:3,size:5,mime:"text/plain",metadata:{owner:"Zoe"}},
  {id:"b",name:"Beta.png",parent:"root",date:2,size:8,mime:"image/png",metadata:{owner:"Amy"}},
  {id:"c",name:"Child.jpg",parent:"folder",date:4,mime:"image/jpeg"}];
- ${jsx}`);
+ ${jsx}`,
+    dev,
+  );
   for (const engine of process.env.H2_TEST_ENGINE
     ? [process.env.H2_TEST_ENGINE]
     : ["chromium", "firefox", "webkit"]) {

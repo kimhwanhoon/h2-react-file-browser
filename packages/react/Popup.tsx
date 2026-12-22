@@ -84,8 +84,10 @@ export function Popup({ modal }: { modal: DialogState }) {
   });
   const close = () => show(null);
   const point = "point" in modal ? modal.point : undefined;
-  // A dialog at a point is a non-modal popover; everything else is modal.
-  const popover = !!point;
+  // The command palette covers its own panel, not the host page around it.
+  const contained = type === "commands";
+  // Dialogs at a point and the palette are non-modal; everything else is modal.
+  const popover = !!point || contained;
   const restoreFocus = useRef(true);
   const opener = useRef<Element | null>(null);
   useLayoutEffect(() => {
@@ -104,6 +106,19 @@ export function Popup({ modal }: { modal: DialogState }) {
         )
           offsets.push({ node, x: node.scrollLeft, y: node.scrollTop });
       }
+    if (contained) {
+      const root = dialog.closest(".h2fb");
+      const box = root?.getBoundingClientRect();
+      const view = dialog.ownerDocument.defaultView ?? window;
+      // Too little of the panel is on screen to use the palette.
+      if (
+        box &&
+        Math.min(view.innerHeight, box.bottom) - Math.max(0, box.top) < 240
+      )
+        root?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      // Focus moves before the palette is placed; keep that from scrolling the page.
+      Object.assign(dialog.style, { position: "fixed", left: "0", top: "0" });
+    }
     if (popover) dialog.show();
     else dialog.showModal();
     dialog
@@ -119,6 +134,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     );
     field?.focus();
     field?.select();
+    if (contained) dialog.style.position = "";
     return () => {
       dialog.close();
       if (!restoreFocus.current) return;
@@ -132,10 +148,10 @@ export function Popup({ modal }: { modal: DialogState }) {
   }, []);
   useLayoutEffect(() => {
     const dialog = ref.current;
-    if (!point || !dialog) return;
+    if (!popover || !dialog) return;
     const view = dialog.ownerDocument.defaultView ?? window;
     function place() {
-      if (!dialog || !point) return;
+      if (!dialog) return;
       // A non-modal dialog is positioned against the panel root's padding box.
       const root = dialog.closest(".h2fb");
       const panel = root?.getBoundingClientRect();
@@ -147,15 +163,21 @@ export function Popup({ modal }: { modal: DialogState }) {
         bottom = Math.min(view.innerHeight, panel?.bottom ?? Infinity) - 8;
       const room = Math.min(
         Math.max(0, bottom - top),
-        itemMenu?.maxHeight ?? Infinity,
+        (point && itemMenu?.maxHeight) ?? Infinity,
       );
-      dialog.style.width =
-        itemMenu?.width === undefined ? "" : itemMenu.width + "px";
+      if (point)
+        dialog.style.width =
+          itemMenu?.width === undefined ? "" : itemMenu.width + "px";
       dialog.style.maxWidth = Math.max(0, right - left) + "px";
       dialog.style.maxHeight = room + "px";
       // Layout sizes ignore the entrance animation's transform.
       const width = dialog.offsetWidth,
         height = Math.min(dialog.offsetHeight, room);
+      if (!point) {
+        dialog.style.left = (left + right - width) / 2 - originX + "px";
+        dialog.style.top = (top + bottom - height) / 2 - originY + "px";
+        return;
+      }
       const rtl = getComputedStyle(dialog).direction === "rtl";
       const x = Math.max(
         left,
@@ -205,6 +227,8 @@ export function Popup({ modal }: { modal: DialogState }) {
         e.preventDefault();
         return;
       }
+      // The palette's backdrop closes on click, so the press cannot reach files.
+      if (contained && target && panel?.contains(target)) return;
       restoreFocus.current = false;
       close();
     }
@@ -217,7 +241,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     doc.addEventListener("pointerup", endPress, true);
     doc.addEventListener("pointercancel", endPress, true);
     doc.addEventListener("pointerdown", dismiss, true);
-    doc.addEventListener("wheel", dismiss, true);
+    if (point) doc.addEventListener("wheel", dismiss, true);
     return () => {
       observer.disconnect();
       view.removeEventListener("resize", place);
@@ -251,272 +275,294 @@ export function Popup({ modal }: { modal: DialogState }) {
     tag: t("editTag"),
   };
   return (
-    <dialog
-      ref={ref}
-      className={type + "-dialog"}
-      aria-label={titles[type]}
-      data-pointer={point ? true : undefined}
-      onBlur={(e) => {
-        if (
-          popover &&
-          e.relatedTarget instanceof Node &&
-          !e.currentTarget.contains(e.relatedTarget)
-        ) {
-          restoreFocus.current = false;
-          close();
-        }
-      }}
-      onKeyDown={(e) => {
-        if (popover && e.key === "Escape") {
+    <>
+      {contained && (
+        <div
+          className="shade contained"
+          // Keep focus in the palette until the click closes it.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={close}
+        />
+      )}
+      <dialog
+        ref={ref}
+        className={type + "-dialog"}
+        aria-label={titles[type]}
+        data-pointer={point ? true : undefined}
+        data-contained={contained || undefined}
+        onBlur={(e) => {
+          if (
+            popover &&
+            // StrictMode's simulated unmount closes the dialog and moves focus.
+            e.currentTarget.open &&
+            e.relatedTarget instanceof Node &&
+            !e.currentTarget.contains(e.relatedTarget)
+          ) {
+            restoreFocus.current = false;
+            close();
+          }
+        }}
+        onKeyDown={(e) => {
+          if (popover && e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            close();
+            return;
+          }
+          if (
+            !["actions", "space", "move", "tag"].includes(type) ||
+            !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
+          )
+            return;
+          const entries = Array.from(
+            e.currentTarget.querySelectorAll<HTMLElement>(
+              ".menu button:not(:disabled), .menu a[href]",
+            ),
+          );
+          if (!entries.length) return;
           e.preventDefault();
-          e.stopPropagation();
-          close();
-          return;
-        }
-        if (
-          !["actions", "space", "move", "tag"].includes(type) ||
-          !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
-        )
-          return;
-        const entries = Array.from(
-          e.currentTarget.querySelectorAll<HTMLElement>(
-            ".menu button:not(:disabled), .menu a[href]",
-          ),
-        );
-        if (!entries.length) return;
-        e.preventDefault();
-        const index = entries.indexOf(document.activeElement as HTMLElement);
-        const next =
-          e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? entries.length - 1
-              : index + (e.key === "ArrowDown" ? 1 : -1);
-        const target = entries[(next + entries.length) % entries.length];
-        target.focus();
-        // Firefox leaves a partly clipped item where it is on focus.
-        target.scrollIntoView({ block: "nearest" });
-      }}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
-    >
-      <div className="popup">
-        <h3>
-          {titles[type] && <FileName name={titles[type]} />}
-          <Icon label={t("close")} icon={X} onClick={close} />
-        </h3>
-        {type === "sharing" && <Sharing item={item} />}
-        {type === "versions" && <Versions item={item} />}
-        {type === "saveAs" && saveAs && canEdit && (
-          <SaveAs options={saveAs} close={close} />
-        )}
-        {type === "copyDetails" && copyDetails && (
-          <CopyDetails
-            ids={modal.ids}
-            options={typeof copyDetails === "object" ? copyDetails : {}}
-          />
-        )}
-        {type === "savedSearches" && <SavedSearches close={close} />}
-        {type === "conflicts" && conflicts && canEdit && (
-          <Conflicts options={conflicts} close={close} />
-        )}
-        {type === "basket" && <SelectionBasket close={close} />}
-        {type === "bulkRename" && <BulkRename />}
-        {type === "filters" && <FiltersPanel />}
-        {type === "appearance" && <AppearancePanel />}
-        {type === "commands" && <Commands item={item} />}
-        {type === "quick" && allowed(item, "preview") && (
-          <QuickLook item={item} />
-        )}
-        {type === "help" && (
-          <>
-            {showDemoInfo && <p>{t("helpText")}</p>}
-            {[
-              [t("commands"), keys.hint("commands")],
-              ...(controls.search ? [[t("search"), keys.hint("search")]] : []),
-              [t("quick"), keys.hint("quick")],
-              [t("toggleItem"), "Ctrl + Space"],
-              [t("rangeSelect"), "Shift + Space"],
-              [t("contextActions"), "Shift + F10"],
-              [t("selectFiles"), keys.hint("selectAll")],
-              ...(canEdit
-                ? [
-                    [t("copyItem"), keys.hint("copy")],
-                    [t("cut"), keys.hint("cut")],
-                    [t("paste"), keys.hint("paste")],
-                  ]
-                : []),
-              ...(!canEdit || controlled
-                ? []
-                : [
-                    [t("undoLast"), keys.hint("undo")],
-                    [t("redoLast"), keys.hint("redo")],
-                  ]),
-              [t("shortcuts"), keys.hint("help")],
-              [t("goBack"), keys.hint("back")],
-              [t("goForward"), keys.hint("forward")],
-              ...(canEdit && deletionMode !== "disabled"
-                ? [
-                    [
-                      t(
-                        deletionMode === "permanent"
-                          ? "deletePermanently"
-                          : "toTrash",
-                      ),
-                      keys.hint("trash"),
-                    ],
-                  ]
-                : []),
-              [t("navigate"), "←   →"],
-              [t("escape"), "Esc"],
-            ]
-              .filter(([, key]) => !!key)
-              .map(([label, key]) => (
-                <div className="hint" key={label}>
-                  {label}
-                  <kbd>{key}</kbd>
-                </div>
-              ))}
-          </>
-        )}
-        {["create", "rename"].includes(type) && (
-          <div className="dialog-fields" {...nameFields.fields}>
-            <input
-              name="filename"
-              ref={nameInput}
-              form={nameFields.formId}
-              aria-label={t("name")}
-              maxLength={120}
-              required
-              dir="auto"
-              defaultValue={item?.name}
-              placeholder={item ? t("name") : t("folderName")}
+          const index = entries.indexOf(document.activeElement as HTMLElement);
+          const next =
+            e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? entries.length - 1
+                : index + (e.key === "ArrowDown" ? 1 : -1);
+          const target = entries[(next + entries.length) % entries.length];
+          target.focus();
+          // Firefox leaves a partly clipped item where it is on focus.
+          target.scrollIntoView({ block: "nearest" });
+        }}
+        onCancel={close}
+        onClick={(e) => {
+          if (e.target === ref.current) close();
+        }}
+      >
+        <div className="popup">
+          <h3>
+            {titles[type] && <FileName name={titles[type]} />}
+            <Icon label={t("close")} icon={X} onClick={close} />
+          </h3>
+          {type === "sharing" && <Sharing item={item} />}
+          {type === "versions" && <Versions item={item} />}
+          {type === "saveAs" && saveAs && canEdit && (
+            <SaveAs options={saveAs} close={close} />
+          )}
+          {type === "copyDetails" && copyDetails && (
+            <CopyDetails
+              ids={modal.ids}
+              options={typeof copyDetails === "object" ? copyDetails : {}}
             />
-            {error && <p role="alert">{error}</p>}
-            <button
-              type="button"
-              className="primary"
-              onClick={nameFields.apply}
-            >
-              {item ? t("save") : t("create")}
-            </button>
-          </div>
-        )}
-        {type === "delete" && (
-          <p>{t("confirmPermanentDelete", { count: modal.ids.length })}</p>
-        )}
-        <div className="menu">
-          {type === "delete" && (
+          )}
+          {type === "savedSearches" && <SavedSearches close={close} />}
+          {type === "conflicts" && conflicts && canEdit && (
+            <Conflicts options={conflicts} close={close} />
+          )}
+          {type === "basket" && <SelectionBasket close={close} />}
+          {type === "bulkRename" && <BulkRename />}
+          {type === "filters" && <FiltersPanel />}
+          {type === "appearance" && <AppearancePanel />}
+          {type === "commands" && <Commands item={item} />}
+          {type === "quick" && allowed(item, "preview") && (
+            <QuickLook item={item} />
+          )}
+          {type === "help" && (
             <>
-              <button type="button" onClick={close}>
-                {t("cancelPick")}
-              </button>
-              <button
-                type="button"
-                className="danger"
-                disabled={!canRemove(modal.ids)}
-                onClick={() => confirmDeletion(modal.ids)}
-              >
-                {t("deletePermanently")}
-              </button>
+              {showDemoInfo && <p>{t("helpText")}</p>}
+              {[
+                [t("commands"), keys.hint("commands")],
+                ...(controls.search
+                  ? [[t("search"), keys.hint("search")]]
+                  : []),
+                [t("quick"), keys.hint("quick")],
+                [t("toggleItem"), "Ctrl + Space"],
+                [t("rangeSelect"), "Shift + Space"],
+                [t("contextActions"), "Shift + F10"],
+                [t("selectFiles"), keys.hint("selectAll")],
+                ...(canEdit
+                  ? [
+                      [t("copyItem"), keys.hint("copy")],
+                      [t("cut"), keys.hint("cut")],
+                      [t("paste"), keys.hint("paste")],
+                    ]
+                  : []),
+                ...(!canEdit || controlled
+                  ? []
+                  : [
+                      [t("undoLast"), keys.hint("undo")],
+                      [t("redoLast"), keys.hint("redo")],
+                    ]),
+                [t("shortcuts"), keys.hint("help")],
+                [t("goBack"), keys.hint("back")],
+                [t("goForward"), keys.hint("forward")],
+                ...(canEdit && deletionMode !== "disabled"
+                  ? [
+                      [
+                        t(
+                          deletionMode === "permanent"
+                            ? "deletePermanently"
+                            : "toTrash",
+                        ),
+                        keys.hint("trash"),
+                      ],
+                    ]
+                  : []),
+                [t("navigate"), "←   →"],
+                [t("escape"), "Esc"],
+              ]
+                .filter(([, key]) => !!key)
+                .map(([label, key]) => (
+                  <div className="hint" key={label}>
+                    {label}
+                    <kbd>{key}</kbd>
+                  </div>
+                ))}
             </>
           )}
-          {type === "actions" && <ItemActions item={item} ids={ids} />}
-          {type === "space" && (
-            <>
-              {addHere && canCreate && !toolbar?.hidden?.includes("create") && (
-                <button type="button" onClick={() => show({ type: "create" })}>
-                  <FolderPlus />
-                  {t("newFolder")}
+          {["create", "rename"].includes(type) && (
+            <div className="dialog-fields" {...nameFields.fields}>
+              <input
+                name="filename"
+                ref={nameInput}
+                form={nameFields.formId}
+                aria-label={t("name")}
+                maxLength={120}
+                required
+                dir="auto"
+                defaultValue={item?.name}
+                placeholder={item ? t("name") : t("folderName")}
+              />
+              {error && <p role="alert">{error}</p>}
+              <button
+                type="button"
+                className="primary"
+                onClick={nameFields.apply}
+              >
+                {item ? t("save") : t("create")}
+              </button>
+            </div>
+          )}
+          {type === "delete" && (
+            <p>{t("confirmPermanentDelete", { count: modal.ids.length })}</p>
+          )}
+          <div className="menu">
+            {type === "delete" && (
+              <>
+                <button type="button" onClick={close}>
+                  {t("cancelPick")}
                 </button>
-              )}
-              {addHere && canUpload && !toolbar?.hidden?.includes("upload") && (
                 <button
                   type="button"
-                  onClick={() => {
-                    close();
-                    input.current?.click();
-                  }}
+                  className="danger"
+                  disabled={!canRemove(modal.ids)}
+                  onClick={() => confirmDeletion(modal.ids)}
                 >
-                  <Upload />
-                  {t("upload")}
+                  {t("deletePermanently")}
                 </button>
-              )}
-              {canEdit && clipIds.length > 0 && pasteTarget && (
+              </>
+            )}
+            {type === "actions" && <ItemActions item={item} ids={ids} />}
+            {type === "space" && (
+              <>
+                {addHere &&
+                  canCreate &&
+                  !toolbar?.hidden?.includes("create") && (
+                    <button
+                      type="button"
+                      onClick={() => show({ type: "create" })}
+                    >
+                      <FolderPlus />
+                      {t("newFolder")}
+                    </button>
+                  )}
+                {addHere &&
+                  canUpload &&
+                  !toolbar?.hidden?.includes("upload") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        input.current?.click();
+                      }}
+                    >
+                      <Upload />
+                      {t("upload")}
+                    </button>
+                  )}
+                {canEdit && clipIds.length > 0 && pasteTarget && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      paste();
+                    }}
+                  >
+                    <ClipboardPaste />
+                    {t("paste")}
+                  </button>
+                )}
+                {selectable.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      selectVisible();
+                    }}
+                  >
+                    <ListChecks />
+                    {t("selectAll")}
+                  </button>
+                )}
+                {(
+                  [
+                    ["grid", LayoutGrid],
+                    ["list", List],
+                    ["columns", Columns3],
+                  ] as const
+                ).map(([view, Glyph]) => (
+                  <button
+                    type="button"
+                    key={view}
+                    aria-pressed={layout === view}
+                    onClick={() => {
+                      close();
+                      setLayout(view);
+                    }}
+                  >
+                    <Glyph />
+                    {t(view)}
+                  </button>
+                ))}
+              </>
+            )}
+            {type === "move" &&
+              [{ id: "root", name: t("root") }, ...folders].map((x) => (
                 <button
                   type="button"
+                  key={x.id}
                   onClick={() => {
+                    move(item ? [item.id] : selected, x.id);
                     close();
-                    paste();
                   }}
                 >
-                  <ClipboardPaste />
-                  {t("paste")}
-                </button>
-              )}
-              {selectable.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    selectVisible();
-                  }}
-                >
-                  <ListChecks />
-                  {t("selectAll")}
-                </button>
-              )}
-              {(
-                [
-                  ["grid", LayoutGrid],
-                  ["list", List],
-                  ["columns", Columns3],
-                ] as const
-              ).map(([view, Glyph]) => (
-                <button
-                  type="button"
-                  key={view}
-                  aria-pressed={layout === view}
-                  onClick={() => {
-                    close();
-                    setLayout(view);
-                  }}
-                >
-                  <Glyph />
-                  {t(view)}
+                  <Folder />
+                  {x.id === "root" ? x.name : tree.label(x.id)}
                 </button>
               ))}
-            </>
-          )}
-          {type === "move" &&
-            [{ id: "root", name: t("root") }, ...folders].map((x) => (
-              <button
-                type="button"
-                key={x.id}
-                onClick={() => {
-                  move(item ? [item.id] : selected, x.id);
-                  close();
-                }}
-              >
-                <Folder />
-                {x.id === "root" ? x.name : tree.label(x.id)}
-              </button>
-            ))}
-          {type === "tag" &&
-            [...labels, t("noTag")].map((name, i) => (
-              <button
-                type="button"
-                key={i}
-                onClick={() => tag(item, i === labels.length ? undefined : i)}
-              >
-                <Dot tag={i} />
-                {name}
-              </button>
-            ))}
+            {type === "tag" &&
+              [...labels, t("noTag")].map((name, i) => (
+                <button
+                  type="button"
+                  key={i}
+                  onClick={() => tag(item, i === labels.length ? undefined : i)}
+                >
+                  <Dot tag={i} />
+                  {name}
+                </button>
+              ))}
+          </div>
         </div>
-      </div>
-    </dialog>
+      </dialog>
+    </>
   );
 }

@@ -673,8 +673,8 @@ if (!only || only === "hostReset")
     `root.render(<><style>{"@layer base{*,::before,::after,::backdrop{margin:0}}"}</style>
 <FileBrowser initialFiles={files} height={480}/></>);`,
     async (page, root, button) => {
-      await button("Command palette").click();
-      const dialog = page.getByRole("dialog", { name: "Command palette" });
+      await button("Appearance").click();
+      const dialog = page.getByRole("dialog", { name: "Appearance" });
       const box = await dialog.boundingBox();
       const view = page.viewportSize();
       // Tailwind preflight and similar resets remove the browser's margin: auto.
