@@ -313,5 +313,8 @@
   "relevance": "Relevanz",
   "showInFolder": "Im Ordner anzeigen",
   "searchScope": "Suchen in",
-  "findFolder": "Ordner suchen"
+  "findFolder": "Ordner suchen",
+  "savingEntries": {"one": "{count} Element wird gespeichert…", "other": "{count} Elemente werden gespeichert…"},
+  "saveFailed": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
+  "stillSaving": "Die letzte Änderung wird noch gespeichert."
 }

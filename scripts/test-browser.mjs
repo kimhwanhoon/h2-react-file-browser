@@ -17,6 +17,7 @@ const suites = [
   "host-content",
   "actions",
   "finding",
+  "saving",
   "dx",
   "host-feedback",
   "touch",

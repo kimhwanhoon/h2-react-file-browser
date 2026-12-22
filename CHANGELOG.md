@@ -56,6 +56,8 @@
 - List the 100 latest files in Recent and change that with `recent`. Define your own tags with `tags` (#190).
 - Drop entries on the path, All files and empty column space, copy with Alt or Ctrl, and hold over a closed folder to open it. The Move list has a filter and leaves out the folder being moved (#191).
 - Show server search results as they are with `searchResults`, and wait for a pause in typing with `searchDelay` (#197).
+- Show entries as saving while the promise from `onFileAction` is pending, report a rejected one and refuse a second edit of the same entry until then. Merge overlapping requests with `applyFileAction` (#196).
+- Keep cut and copied entries when their folder is no longer in `files`. Entries without their folder keep the host's `parent` and `name` in `nextFiles`, and development builds warn about them (#198).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

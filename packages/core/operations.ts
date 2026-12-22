@@ -160,6 +160,32 @@ export function totalSize(items: readonly Entry[], ids: readonly string[]) {
   return total;
 }
 
+/**
+ * Put one action into the entries a host has now. Unlike taking `nextFiles`
+ * whole, this keeps changes that were accepted while the action was saving.
+ */
+export function applyFileAction(
+  files: readonly Entry[],
+  action: {
+    readonly ids: readonly string[];
+    readonly nextFiles: readonly Entry[];
+  },
+) {
+  const changed = new Set(action.ids);
+  const next = new Map(
+    action.nextFiles
+      .filter((item) => changed.has(item.id))
+      .map((item) => [item.id, item]),
+  );
+  const result: Entry[] = [];
+  for (const item of files) {
+    const update = changed.has(item.id) ? next.get(item.id) : item;
+    if (update) result.push(update);
+    next.delete(item.id);
+  }
+  return [...result, ...next.values()];
+}
+
 export function restoreFiles(items: readonly Entry[], ids: readonly string[]) {
   const chosen = trashedWith(items, ids);
   const restoring = (item: Entry) => chosen.has(item.id);

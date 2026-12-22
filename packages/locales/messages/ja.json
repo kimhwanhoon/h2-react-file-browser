@@ -289,5 +289,8 @@
   "relevance": "関連度順",
   "showInFolder": "フォルダーに表示",
   "searchScope": "検索範囲",
-  "findFolder": "フォルダーを検索"
+  "findFolder": "フォルダーを検索",
+  "savingEntries": "{count}件を保存中…",
+  "saveFailed": "変更を保存できませんでした。もう一度お試しください。",
+  "stillSaving": "前の変更をまだ保存しています。"
 }

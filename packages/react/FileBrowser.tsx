@@ -45,6 +45,7 @@ function BrowserInstance(props: FileBrowserProps) {
     mode,
     selected,
     pendingDeleteCount,
+    savingCount,
     wide,
     container,
     modal,
@@ -226,6 +227,11 @@ function BrowserInstance(props: FileBrowserProps) {
                 {selected.length > 0 && pendingDeleteCount > 0 ? " " : ""}
                 {pendingDeleteCount > 0
                   ? t("deletingEntries", { count: pendingDeleteCount })
+                  : ""}
+              </span>
+              <span className="selection-status" role="status">
+                {savingCount > 0
+                  ? t("savingEntries", { count: savingCount })
                   : ""}
               </span>
               <span className="selection-status" role="status">

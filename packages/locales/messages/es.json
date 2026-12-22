@@ -316,5 +316,8 @@
   "relevance": "Relevancia",
   "showInFolder": "Mostrar en la carpeta",
   "searchScope": "Buscar en",
-  "findFolder": "Buscar una carpeta"
+  "findFolder": "Buscar una carpeta",
+  "savingEntries": {"one": "Guardando {count} elemento…", "other": "Guardando {count} elementos…"},
+  "saveFailed": "No se guardó el cambio. Inténtalo de nuevo.",
+  "stillSaving": "Aún se está guardando el último cambio."
 }

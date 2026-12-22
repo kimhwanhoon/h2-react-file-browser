@@ -188,6 +188,25 @@ With controlled `files`, handle `onFileAction` with `type: "delete"`. Use `reque
 Return the server request from the controlled `onFileAction` handler for permanent deletes. H2 dims the affected entries and blocks their selection and overlapping deletes until the request resolves or rejects. Update `files` with the server result on success. A rejected request unlocks the entries and shows a localized error. `onFilesChange` still reports the proposal at confirmation, which can be used for optimistic updates.
 
 
+### Save edits on a server
+
+Return your request from `onFileAction`. With controlled `files` the entries show as saving until it settles, and a rejected request shows a message. `nextFiles` lacks edits that are still saving, so merge each result by ID:
+
+```tsx
+import { FileBrowser, applyFileAction, type FileAction } from "h2-react-file-browser";
+
+async function save(action: FileAction) {
+  await api.save(action);
+  setFiles(files => applyFileAction(files, action));
+}
+```
+
+### Load one folder at a time
+
+`files` may hold only the open folder. Include that folder and its ancestors too, so the path and folder tree stay complete. An entry whose folder is missing is shown at the root, and development builds log a warning. Its `parent` and `name` in `nextFiles` stay as you supplied them.
+
+Cut and copied entries stay available while their folder is not in `files`. On paste, `ids` names the moved entries or their copies. The browser cannot tell an unloaded entry from one deleted elsewhere, so check on the server that it still exists. Copying a folder lists only the contents that were loaded.
+
 ## File workflows
 
 Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
