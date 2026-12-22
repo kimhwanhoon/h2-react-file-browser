@@ -199,7 +199,8 @@ function App(){
 }root.render(<App/>);`,
     async (page, root, button) => {
       const go = (id) =>
-        page.evaluate((id) => window.api.current.navigateTo(id), id);
+        // The panel refuses to navigate until the last change is rendered.
+        page.waitForFunction((id) => window.api.current.navigateTo(id), id);
       const state = () =>
         page.evaluate(() => ({ loads: window.loads(), rows: window.rows() }));
       const loaded = { loads: 1, rows: ["folder", "a", "k1", "k2"] };
@@ -214,7 +215,11 @@ function App(){
       await root.locator('[data-entry="k1"]').waitFor();
       for (const change of [{ status: "loading" }, { disabled: true }]) {
         await page.evaluate((extra) => window.setExtra(extra), change);
+        await page
+          .locator('.h2fb:is([aria-busy="true"], [aria-disabled="true"])')
+          .waitFor();
         await page.evaluate(() => window.setExtra({}));
+        await page.locator(".h2fb main").waitFor();
         await reopen();
         assert.deepEqual(await state(), loaded);
       }
