@@ -274,5 +274,13 @@
   "rejectFolder": "フォルダー不可",
   "rejectUnreadable": "読み取り不可",
   "numberSeparator": "区切り文字",
-  "numberDigits": "桁数"
+  "numberDigits": "桁数",
+  "emptyTrash": "ゴミ箱を空にする",
+  "cannotDelete": "「{name}」は保護されているため削除できません。",
+  "editColor": "色を変更",
+  "colorChanged": "色を更新しました",
+  "blue": "青",
+  "orange": "オレンジ",
+  "green": "緑",
+  "violet": "紫"
 }

@@ -855,6 +855,10 @@
   .toast .icon {
     color: white;
   }
+  .selection [aria-disabled="true"],
+  .menu [aria-disabled="true"] {
+    opacity: 0.55;
+  }
   .toast {
     bottom: 94px;
     z-index: 8;

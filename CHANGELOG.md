@@ -48,6 +48,9 @@
 - Work inside a shadow root and an iframe portal (#205).
 - Resolve the package with `require` in Jest and other tools that skip the `import` condition (#206).
 - Announce search results and the open folder to screen readers (#208).
+- Open folders inside Trash, restore a single file from them, delete trashed items for good and empty the Trash. Hosts that must keep trashed files set `features.emptyTrash` to `false` (#187).
+- Change favorites and tags of several files and folders, set folder colors, see the total size of a selection and download it through `onDownload`. Delete stays visible when one entry is protected and says which (#188).
+- Add the `add` permission for folders that must not receive entries by create, upload, paste or move (#202).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

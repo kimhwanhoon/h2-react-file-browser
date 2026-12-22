@@ -18,7 +18,7 @@ import {
   X,
 } from "./icons";
 import { ItemActions } from "./ActionButtons";
-import { useDrive, type DialogState } from "./controller";
+import { folderColors, useDrive, type DialogState } from "./controller";
 import { Sharing } from "./Sharing";
 import { Versions } from "./Versions";
 import { BulkRename } from "./BulkRename";
@@ -45,6 +45,8 @@ export function Popup({ modal }: { modal: DialogState }) {
     show,
     rename,
     tag,
+    paint,
+    canAdd,
     folders,
     tree,
     selected,
@@ -295,6 +297,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     delete: t("deletePermanently"),
     move: t("destination"),
     tag: t("editTag"),
+    color: t("editColor"),
   };
   return (
     <>
@@ -333,7 +336,7 @@ export function Popup({ modal }: { modal: DialogState }) {
             return;
           }
           if (
-            !["actions", "space", "move", "tag"].includes(type) ||
+            !["actions", "space", "move", "tag", "color"].includes(type) ||
             !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)
           )
             return;
@@ -570,8 +573,9 @@ export function Popup({ modal }: { modal: DialogState }) {
                 <button
                   type="button"
                   key={x.id}
+                  disabled={!canAdd(x.id)}
                   onClick={() => {
-                    move(item ? [item.id] : selected, x.id);
+                    move(ids, x.id);
                     close();
                   }}
                 >
@@ -584,10 +588,25 @@ export function Popup({ modal }: { modal: DialogState }) {
                 <button
                   type="button"
                   key={i}
-                  onClick={() => tag(item, i === labels.length ? undefined : i)}
+                  onClick={() => tag(ids, i === labels.length ? undefined : i)}
                 >
                   <Dot tag={i} />
                   {name}
+                </button>
+              ))}
+            {type === "color" &&
+              folderColors.map((color) => (
+                <button
+                  type="button"
+                  key={color}
+                  onClick={() => paint(ids, color)}
+                >
+                  <Folder
+                    className={color}
+                    fill="currentColor"
+                    style={{ color: "var(--folder)" }}
+                  />
+                  {t(color)}
                 </button>
               ))}
           </div>

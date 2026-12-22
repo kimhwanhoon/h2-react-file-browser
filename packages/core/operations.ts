@@ -112,10 +112,57 @@ export function deleteEntries(items: readonly Entry[], ids: readonly string[]) {
   return items.filter((item) => !remove.has(item.id));
 }
 
+/**
+ * Trashed entries that go with the chosen ones. Something put in Trash on its
+ * own keeps its place there, even if its folder followed later.
+ */
+function trashedWith(items: readonly Entry[], ids: readonly string[]) {
+  const wanted = new Set(ids);
+  const children = new Map<string, Entry[]>();
+  const queue: Entry[] = [];
+  for (const item of items) {
+    if (!item.deleted) continue;
+    if (wanted.has(item.id) || wanted.has(item.trashRoot ?? ""))
+      queue.push(item);
+    if (!item.trashRoot || item.trashRoot === item.id) continue;
+    const group = children.get(item.parent) ?? [];
+    group.push(item);
+    children.set(item.parent, group);
+  }
+  const found = new Set<string>();
+  for (const item of queue) {
+    if (found.has(item.id)) continue;
+    found.add(item.id);
+    for (const child of children.get(item.id) ?? []) queue.push(child);
+  }
+  return found;
+}
+
+/** Remove chosen trashed entries for good, with what they were trashed with. */
+export function purgeEntries(items: readonly Entry[], ids: readonly string[]) {
+  const remove = trashedWith(items, ids);
+  return items.filter((item) => !remove.has(item.id));
+}
+
+/** Bytes in the chosen entries and their folders. Undefined if a size is unknown. */
+export function totalSize(items: readonly Entry[], ids: readonly string[]) {
+  const wanted = new Set(ids);
+  const roots = items.filter((item) => wanted.has(item.id));
+  const owners = roots.some((item) => item.folder)
+    ? subtreeOwners(items, roots, true)
+    : wanted;
+  let total = 0;
+  for (const item of items) {
+    if (item.folder || !owners.has(item.id)) continue;
+    if (item.size === undefined) return;
+    total += item.size;
+  }
+  return total;
+}
+
 export function restoreFiles(items: readonly Entry[], ids: readonly string[]) {
-  const selected = new Set(ids);
-  const restoring = (item: Entry) =>
-    item.deleted && selected.has(item.trashRoot ?? item.id);
+  const chosen = trashedWith(items, ids);
+  const restoring = (item: Entry) => chosen.has(item.id);
   const parents = new Set(
     items
       .filter((item) => item.folder && (!item.deleted || restoring(item)))

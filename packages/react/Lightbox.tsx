@@ -197,7 +197,7 @@ export function Lightbox() {
                 label={t("toggleFavorite")}
                 icon={Star}
                 aria-pressed={!!item.star}
-                onClick={() => star(item)}
+                onClick={() => star([item.id])}
               />
             )}
           </div>

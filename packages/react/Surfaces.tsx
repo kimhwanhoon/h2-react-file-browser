@@ -80,19 +80,17 @@ export function QuickLook({ item }: { item: Entry }) {
             )
             .join(" · ")}
         </small>
-        {!(item.folder && item.deleted) && (
-          <button
-            type="button"
-            className="primary"
-            onClick={() => {
-              show(null);
-              open(item);
-            }}
-          >
-            {t(item.folder ? "openFolder" : "preview")}
-            <ArrowUpRight />
-          </button>
-        )}
+        <button
+          type="button"
+          className="primary"
+          onClick={() => {
+            show(null);
+            open(item);
+          }}
+        >
+          {t(item.folder ? "openFolder" : "preview")}
+          <ArrowUpRight />
+        </button>
       </div>
     </div>
   );
@@ -121,7 +119,7 @@ export function Commands({ item }: { item?: Entry }) {
     canBatch,
     selected,
     stage,
-    place,
+    trashed,
     pasteTarget,
     addHere,
     clipIds,
@@ -159,7 +157,7 @@ export function Commands({ item }: { item?: Entry }) {
       keys.hint("search"),
     );
   if (canEdit && mode !== "preview") {
-    if (place !== "trash") {
+    if (!trashed) {
       if (addHere) add(t("newFolder"), () => show({ type: "create" }));
       if (selected.length) {
         if (canBatch(selected, "copy"))

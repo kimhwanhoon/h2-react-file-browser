@@ -298,5 +298,13 @@
   "rejectFolder": "Ordner nicht erlaubt",
   "rejectUnreadable": "nicht lesbar",
   "numberSeparator": "Trennzeichen",
-  "numberDigits": "Stellen"
+  "numberDigits": "Stellen",
+  "emptyTrash": "Papierkorb leeren",
+  "cannotDelete": "„{name}“ ist geschützt und kann nicht gelöscht werden.",
+  "editColor": "Farbe ändern",
+  "colorChanged": "Farbe aktualisiert",
+  "blue": "Blau",
+  "orange": "Orange",
+  "green": "Grün",
+  "violet": "Violett"
 }

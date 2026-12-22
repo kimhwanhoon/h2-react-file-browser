@@ -28,8 +28,10 @@ export function SaveAs({
   options: SaveAsOptions;
   close: () => void;
 }) {
-  const { t, items, folders, place, tree, canEdit, allowed } = useDrive();
-  const permitted = (id: string) => options.canUseFolder?.(id) !== false;
+  const { t, items, folders, place, tree, canEdit, canAdd, allowed } =
+    useDrive();
+  const permitted = (id: string) =>
+    canAdd(id) && options.canUseFolder?.(id) !== false;
   const destinations = [
     "root",
     ...folders.filter((f) => !f.deleted).map((f) => f.id),

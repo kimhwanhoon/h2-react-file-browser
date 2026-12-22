@@ -12,10 +12,13 @@ export type FilePermissions = Partial<
     | "rename"
     | "delete"
     | "move"
-    | "copy",
+    | "copy"
+    /** Put things in this folder: create, upload, paste or move. */
+    | "add",
     boolean
   >
 >;
+export type BatchAction = "move" | "copy" | "delete" | "download";
 export type PermissionResolver = (entry: Entry) => FilePermissions | undefined;
 
 export function permissionChecks(
@@ -38,20 +41,18 @@ export function permissionChecks(
     return !!answer && answer.value?.[action] !== false;
   }
   // Copying or deleting a parent must also respect its protected descendants.
-  function canBatch(
-    ids: readonly string[],
-    action: "move" | "copy" | "delete",
-  ) {
-    if (!resolve) return true;
+  function firstDenied(ids: readonly string[], action: BatchAction) {
+    if (!resolve) return;
     const queue = new Set(ids);
     for (const id of queue) {
       const item = index.get(id);
-      if (!item || !allowed(item, action)) return false;
+      if (!item || !allowed(item, action)) return id;
       if (item.folder)
         for (const child of children.get(id) ?? []) queue.add(child);
     }
-    return true;
   }
+  const canBatch = (ids: readonly string[], action: BatchAction) =>
+    firstDenied(ids, action) === undefined;
   function canRestoreSnapshot(snapshot: readonly Entry[]) {
     if (!resolve) return true;
     const before = new Map(snapshot.map((item) => [item.id, item]));
@@ -69,5 +70,5 @@ export function permissionChecks(
       (item) => index.has(item.id) || allowed(item, "copy"),
     );
   }
-  return { allowed, canBatch, canRestoreSnapshot };
+  return { allowed, canBatch, firstDenied, canRestoreSnapshot };
 }

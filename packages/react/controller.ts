@@ -25,6 +25,9 @@ import {
   transferEntries,
   trashEntries,
   deleteEntries,
+  purgeEntries,
+  inTrash,
+  trashPlace,
   restoreFiles,
   updateEntries,
   visibleEntries,
@@ -63,7 +66,11 @@ import {
   type UploadRejection,
 } from "./intake";
 import { useListColumns, type FileColumn } from "./listColumns";
-import { permissionChecks, type PermissionResolver } from "./permissions";
+import {
+  permissionChecks,
+  type BatchAction,
+  type PermissionResolver,
+} from "./permissions";
 import { useThemeEditor } from "./themeEditor";
 import type { BrowserTheme, ThemePreset } from "./theme";
 import {
@@ -107,6 +114,8 @@ export interface FileFeatures {
   tags?: boolean;
   colors?: boolean;
   trash?: boolean;
+  /** Delete for good from Trash. Defaults to true while Trash is on. */
+  emptyTrash?: boolean;
 }
 export type Branding =
   | false
@@ -232,6 +241,8 @@ export interface FileBrowserProps extends ProgressProps {
   onLocaleChange?: (language: string) => void;
   translations?: Catalogs;
   onFileOpen?: (item: Entry) => void;
+  /** Download folders and several entries at once, for example as an archive. */
+  onDownload?: (items: readonly Entry[]) => void;
   /** Delegate file activation to onFileOpen while keeping explicit previews. */
   fileOpenMode?: "preview" | "host";
   /** For controlled permanent deletes, return the host request to track it until it settles. */
@@ -273,8 +284,8 @@ export type DialogState =
   | { type: "copyDetails" | "delete"; ids: readonly string[]; item?: undefined }
   | { type: "actions"; item: Entry; point?: MenuPoint }
   | { type: "space"; point?: MenuPoint; item?: undefined }
-  | { type: "move"; item?: Entry; point?: MenuPoint }
-  | { type: "rename" | "tag"; item: Entry; point?: MenuPoint }
+  | { type: "move" | "tag" | "color"; item?: Entry; point?: MenuPoint }
+  | { type: "rename"; item: Entry; point?: MenuPoint }
   | { type: "sharing" | "versions" | "quick"; item: Entry };
 
 export type Layout = "grid" | "list" | "columns";
@@ -287,6 +298,7 @@ interface Visit {
   offsets: { library: number; desk: number };
 }
 type Mode = "library" | "preview" | "organize";
+export const folderColors = ["blue", "orange", "green", "violet"] as const;
 const sortOrder: Sort[] = ["newest", "name", "size"];
 function useBoundValue<T>(
   value: T | undefined,
@@ -395,6 +407,7 @@ export function useFileBrowser(
     onFilesChange,
     onFileAction,
     onFileOpen,
+    onDownload,
     fileOpenMode = "preview",
     previewHistory = false,
     shortcuts,
@@ -484,11 +497,12 @@ export function useFileBrowser(
     tags: options?.tags ?? true,
     colors: options?.colors ?? true,
     trash: deletionMode === "trash",
+    emptyTrash: deletionMode === "trash" && options?.emptyTrash !== false,
   };
   const labels = features.tags ? i18n.labels : [];
   function validPlace(id: string) {
     if (id === "stars") return features.favorites;
-    if (id === "trash") return features.trash;
+    if (inTrash(id)) return features.trash;
     return features.tags || !/^tag\d+$/.test(id);
   }
   const places = Object.fromEntries(
@@ -547,7 +561,7 @@ export function useFileBrowser(
     () => permissionChecks(items, getPermissions),
     [items, getPermissions],
   );
-  const { canBatch: permittedBatch } = useMemo(
+  const { canBatch: permittedBatch, firstDenied } = useMemo(
     () => permissionChecks(known, getPermissions),
     [known, getPermissions],
   );
@@ -579,7 +593,7 @@ export function useFileBrowser(
       next &&
       modal &&
       "point" in modal &&
-      ["create", "rename", "move", "tag"].includes(next.type)
+      ["create", "rename", "move", "tag", "color"].includes(next.type)
     )
       setModal({ point: modal.point, ...next } as DialogState);
     else setModal(next);
@@ -687,10 +701,17 @@ export function useFileBrowser(
       ? count
       : undefined;
   }
-  function resolvePlace(id: string) {
+  function resolvePlace(id: string, entries = items, byId = tree.byId) {
     if (!validPlace(id)) return "root";
     // The list can be incomplete while the host is loading it.
-    return status === "loading" ? id : reconcileLocation(id, tree.byId);
+    if (status === "loading" || byId.has(id)) return id;
+    if (inTrash(id))
+      return entries.some(
+        (x) => x.folder && x.deleted && trashPlace(x.id) === id,
+      )
+        ? id
+        : "trash";
+    return reconcileLocation(id, byId);
   }
   const place = resolvePlace(requestedPlace);
   useLayoutEffect(() => {
@@ -714,7 +735,20 @@ export function useFileBrowser(
     lazy.states.get(folder.id) !== "ready"
       ? folder
       : undefined;
-  const title = folder?.name || places[place] || labels[Number(place.slice(3))];
+  const trashed = !folder && inTrash(place);
+  /** The open trashed folder, after the folders it is in. */
+  const trashPath: Entry[] = [];
+  for (
+    let item = trashed ? get(place.slice(6)) : undefined;
+    item?.folder && item.deleted && !trashPath.includes(item);
+    item = item.trashRoot === item.id ? undefined : get(item.parent)
+  )
+    trashPath.unshift(item);
+  const title =
+    folder?.name ||
+    trashPath.at(-1)?.name ||
+    places[place] ||
+    labels[Number(place.slice(3))];
   function isDeletePending(item: Entry) {
     return (
       pendingDeleteIds.size > 0 &&
@@ -731,10 +765,7 @@ export function useFileBrowser(
       for (const folder of tree.path(item.parent))
         pendingParents.add(folder.id);
   }
-  function canBatch(
-    ids: readonly string[],
-    action: "move" | "copy" | "delete",
-  ) {
+  function canBatch(ids: readonly string[], action: BatchAction) {
     if (!pendingDeleteIds.size) return permittedBatch(ids, action);
     return (
       ids.every((id) => {
@@ -1150,7 +1181,9 @@ export function useFileBrowser(
           ? "tags"
           : details.type === "trash" || details.type === "restore"
             ? "trash"
-            : undefined;
+            : details.type === "color"
+              ? "colors"
+              : undefined;
     if (feature && !features[feature]) return;
     const before: EditSnapshot = { items: known, place, query, feature };
     if (recordEdit(edits, before, next) === edits) {
@@ -1203,7 +1236,11 @@ export function useFileBrowser(
     // The folder may only exist in the restored entries.
     setPlace(
       validPlace(next.place)
-        ? reconcileLocation(next.place, folderIndex(next.items).byId)
+        ? resolvePlace(
+            next.place,
+            [...next.items],
+            folderIndex(next.items).byId,
+          )
         : "root",
     );
     setQuery(controls.search ? next.query : "");
@@ -1226,18 +1263,30 @@ export function useFileBrowser(
   ) {
     commit(updateEntries(known, ids, changes), message, details);
   }
-  function tag(item: Entry, tag: number | undefined) {
-    patch([item.id], { tag }, t("tagChanged"), { type: "tag", tag });
+  function tag(ids: string[], tag: number | undefined) {
+    patch(ids, { tag }, t("tagChanged"), { type: "tag", tag });
   }
-  function star(item: Entry) {
-    patch(
-      [item.id],
-      { star: !item.star },
-      item.star ? t("unstarred") : t("starred"),
-      { type: "favorite", star: !item.star },
-    );
+  /** Add all to favorites unless they already are. */
+  const starred = (ids: readonly string[]) =>
+    ids.every((id) => knownIndex.get(id)?.star);
+  function star(ids: string[]) {
+    const star = !starred(ids);
+    patch(ids, { star }, t(star ? "starred" : "unstarred"), {
+      type: "favorite",
+      star,
+    });
   }
-  const nextColor = ["blue", "orange", "green", "violet"][folders.length % 4];
+  function paint(ids: string[], color: string) {
+    patch(ids, { color }, t("colorChanged"), { type: "color", color });
+  }
+  function canDownload(ids: readonly string[]) {
+    return !!onDownload && ids.length > 0 && canBatch(ids, "download");
+  }
+  function download(ids: readonly string[]) {
+    if (canDownload(ids))
+      onDownload?.(ids.flatMap((id) => knownIndex.get(id) ?? []));
+  }
+  const nextColor = folderColors[folders.length % folderColors.length];
   function rename(item: Entry | undefined, name: string, keepFocus = false) {
     if (item && !allowed(item, "rename")) return;
     const parent =
@@ -1251,6 +1300,7 @@ export function useFileBrowser(
       show(null);
       return;
     }
+    if (!item && !canAdd(parent)) return t("notAllowed");
     const error = nameError(items, name, parent, item?.id);
     if (error) return t(error);
     refocus.current = keepFocus ? id : null;
@@ -1328,12 +1378,18 @@ export function useFileBrowser(
         setClipboard(ids.length ? { ...clipboard, ids } : null);
     }
   }, [items, status]);
-  const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
+  /** Whether the host lets this folder receive entries. */
+  function canAdd(id: string) {
+    const target = get(id);
+    return id === "root" || (!!target && allowed(target, "add"));
+  }
+  const openFolder = folder?.id ?? (place === "root" ? "root" : null);
+  const pasteTarget = openFolder && canAdd(openFolder) ? openFolder : null;
   // Trash and search results have no visible target for new entries.
   // Recent, Favorites and tags list entries from many folders.
   const addHere = pasteTarget !== null && !query;
   function stage(ids: string[], cut: boolean) {
-    if (!canEdit || !ids.length || place === "trash") return;
+    if (!canEdit || !ids.length || trashed) return;
     if (!canBatch(ids, cut ? "move" : "copy")) return;
     setClipboard({ ids, cut });
     clear();
@@ -1344,7 +1400,7 @@ export function useFileBrowser(
     return (
       canEdit &&
       deletionMode !== "disabled" &&
-      place !== "trash" &&
+      (!trashed || features.emptyTrash) &&
       ids.length > 0 &&
       canBatch(ids, "delete") &&
       (deletionMode !== "permanent" ||
@@ -1355,9 +1411,18 @@ export function useFileBrowser(
         }))
     );
   }
+  /** Name what keeps a selection from being deleted. */
+  function undeletable(ids: readonly string[]) {
+    const id =
+      canEdit && deletionMode !== "disabled"
+        ? firstDenied(ids, "delete")
+        : undefined;
+    const item = id === undefined ? undefined : knownIndex.get(id);
+    return item && t("cannotDelete", { name: item.name });
+  }
   function requestRemoval(ids: readonly string[]) {
     if (!canRemove(ids)) return;
-    if (deletionMode === "permanent") {
+    if (deletionMode === "permanent" || trashed) {
       show({ type: "delete", ids: [...new Set(ids)] });
       return;
     }
@@ -1367,11 +1432,11 @@ export function useFileBrowser(
       go("root");
   }
   function confirmDeletion(ids: readonly string[]) {
-    if (deletionMode !== "permanent" || !canRemove(ids)) {
+    if ((deletionMode !== "permanent" && !trashed) || !canRemove(ids)) {
       show(null);
       return;
     }
-    const next = deleteEntries(known, ids);
+    const next = (trashed ? purgeEntries : deleteEntries)(known, ids);
     const details = { type: "delete", requestedIds: ids } as const;
     if (controlled && onFileAction) {
       const action = describe(next, details);
@@ -1434,6 +1499,10 @@ export function useFileBrowser(
   }
   function move(ids: string[], target: string, copy = false) {
     if (!canBatch(ids, copy ? "copy" : "move")) return;
+    if (!canAdd(target)) {
+      notify(t("notAllowed"));
+      return;
+    }
     const result = transferEntries(
       known,
       ids,
@@ -1523,6 +1592,10 @@ export function useFileBrowser(
       return;
     }
     const parent = target ?? folder?.id ?? "root";
+    if (!canAdd(parent)) {
+      notify(t("notAllowed"));
+      return;
+    }
     const preserve =
       uploadOptions?.allowFolders && uploadOptions.preserveStructure;
     const { entries: added, uploads } = imported(
@@ -1678,11 +1751,7 @@ export function useFileBrowser(
   function open(item: Entry, explicitPreview = false) {
     if (isDeletePending(item)) return;
     if (item.folder) {
-      if (item.deleted) {
-        show({ type: "actions", item });
-        return;
-      }
-      go(item.id);
+      go(item.deleted ? trashPlace(item.id) : item.id);
       return;
     }
     if (!allowed(item, "preview")) return;
@@ -1772,6 +1841,16 @@ export function useFileBrowser(
     const target = get(id);
     if ((!canEdit && !canUpload) || (target && isDeletePending(target)))
       return {};
+    if (!canAdd(id))
+      return {
+        // Refuse here, or the open folder behind it would take the files.
+        onDragOver: (e: DragEvent<HTMLElement>) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = "none";
+          setDragging(false);
+        },
+      };
     return {
       onDragOver: (e: DragEvent<HTMLElement>) => {
         if (canUpload && e.dataTransfer.types.includes("Files")) {
@@ -1956,7 +2035,7 @@ export function useFileBrowser(
         navigate(shortcut === "back");
         return;
       }
-      if (canEdit && mode !== "preview" && place !== "trash") {
+      if (canEdit && mode !== "preview" && !trashed) {
         if (
           (shortcut === "copy" || shortcut === "cut") &&
           selected.length &&
@@ -2090,7 +2169,7 @@ export function useFileBrowser(
     customFilters,
     applyFilters,
     applyNames(names: ReadonlyMap<string, string>) {
-      if (!bulkRename || !canEdit || place === "trash" || !names.size) return;
+      if (!bulkRename || !canEdit || trashed || !names.size) return;
       commit(
         known.map((item) =>
           names.has(item.id) ? { ...item, name: names.get(item.id)! } : item,
@@ -2181,6 +2260,10 @@ export function useFileBrowser(
     canGoBack: past.length > 0,
     canGoForward: future.length > 0,
     place,
+    trashed,
+    trashPath,
+    canAdd,
+    undeletable,
     title,
     folder,
     waitingFolder,
@@ -2267,7 +2350,11 @@ export function useFileBrowser(
     entryProps,
     destination,
     star,
+    starred,
     tag,
+    paint,
+    canDownload,
+    download,
     rename,
     restore,
     get,

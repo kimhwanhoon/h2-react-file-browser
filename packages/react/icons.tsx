@@ -57,6 +57,7 @@ import {
   Music as DefaultMusic,
   PanelLeftClose as DefaultPanelLeftClose,
   PanelLeftOpen as DefaultPanelLeftOpen,
+  Palette as DefaultPalette,
   PanelRight as DefaultPanelRight,
   Pencil as DefaultPencil,
   Plus as DefaultPlus,
@@ -133,6 +134,7 @@ export type FileBrowserIconName =
   | "music"
   | "panelLeftClose"
   | "panelLeftOpen"
+  | "palette"
   | "panelRight"
   | "pencil"
   | "plus"
@@ -337,6 +339,7 @@ export const PanelLeftOpen = bind(
   "lucide-panel-left-open",
   DefaultPanelLeftOpen,
 );
+export const Palette = bind("palette", "lucide-palette", DefaultPalette);
 export const PanelRight = bind(
   "panelRight",
   "lucide-panel-right",

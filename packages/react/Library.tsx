@@ -2,7 +2,7 @@ import { SurfaceSlot } from "./slots";
 import { BasketButton } from "./SelectionBasket";
 import { useLongPress } from "./gestures";
 import { useHoverPreview } from "./useHoverPreview";
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { DetailsPanel } from "./DetailsPanel";
 import { FileName } from "./FileName";
 import { FolderFeedback } from "./FolderFeedback";
@@ -28,10 +28,11 @@ import {
   Copy,
   Scissors,
   Send,
+  Download,
   Pencil,
   ArchiveRestore,
 } from "./icons";
-import { type Entry } from "@h2-internal/core";
+import { totalSize, trashPlace, type Entry } from "@h2-internal/core";
 import { Columns } from "./Columns";
 import { CustomButtons } from "./ActionButtons";
 import { useMarquee } from "./marquee";
@@ -45,6 +46,7 @@ import {
   More,
   Rows,
   Empty,
+  DeniedDelete,
 } from "./shared";
 import { isElement } from "./dom";
 import { attempt } from "./attempt";
@@ -73,6 +75,7 @@ export function Library() {
     addHere,
     setClipboard,
     clipboard,
+    place,
     canGoBack,
     toolbar,
     canEdit,
@@ -82,6 +85,11 @@ export function Library() {
     folder,
     query,
     go,
+    items,
+    features,
+    trashPath,
+    canRemove,
+    requestRemoval,
     show,
     input,
     folderInput,
@@ -96,6 +104,16 @@ export function Library() {
     picker,
     menuPoint,
   } = useDrive();
+  /** Everything in Trash, also what a filter hides. */
+  const trash = useMemo(
+    () =>
+      place === "trash"
+        ? items
+            .filter((x) => x.deleted && (!x.trashRoot || x.trashRoot === x.id))
+            .map((x) => x.id)
+        : [],
+    [place, items],
+  );
   const creating = naming?.type === "create";
   const press = useLongPress(gestures.longPress && !disabled && !picker);
   const hover = useHoverPreview(hoverPreview);
@@ -229,6 +247,24 @@ export function Library() {
                   ))}
               </>
             )}
+            {trashPath.length > 0 && !query && (
+              <>
+                <button type="button" onClick={() => go("trash")}>
+                  {t("trash")}
+                  <ChevronRight />
+                </button>
+                {trashPath.slice(0, -1).map((ancestor) => (
+                  <button
+                    type="button"
+                    key={ancestor.id}
+                    onClick={() => go(trashPlace(ancestor.id))}
+                  >
+                    <bdi>{ancestor.name}</bdi>
+                    <ChevronRight />
+                  </button>
+                ))}
+              </>
+            )}
             <h1>
               <bdi>{query ? t("results") : title}</bdi>
             </h1>
@@ -284,6 +320,17 @@ export function Library() {
                     />
                   )}
                 {intake}
+                {features.emptyTrash && place === "trash" && !query && (
+                  <button
+                    type="button"
+                    className="outline"
+                    disabled={!canRemove(trash)}
+                    onClick={() => requestRemoval(trash)}
+                  >
+                    <Trash2 />
+                    {t("emptyTrash")}
+                  </button>
+                )}
               </div>
             ) : picker ? (
               (canCreate || canUpload) && (
@@ -494,9 +541,15 @@ function Selection() {
     deletionMode,
     canRemove,
     requestRemoval,
-    place,
+    trashed,
     restore,
+    known,
+    bytes,
+    canDownload,
+    download,
   } = useDrive();
+  const key = selected.join("\0");
+  const size = useMemo(() => totalSize(known, selected), [known, key]);
   return (
     <div className="selection">
       <Icon
@@ -504,8 +557,18 @@ function Selection() {
         label={t("clearSelection")}
         onClick={() => setSelected([])}
       />
-      {t("selected", { count: selected.length })}
-      {copyDetails && place !== "trash" && (
+      <span>
+        {t("selected", { count: selected.length })}
+        {!!size && <small> · {bytes(size)}</small>}
+      </span>
+      {canDownload(selected) && (
+        <Icon
+          icon={Download}
+          label={t("download")}
+          onClick={() => download(selected)}
+        />
+      )}
+      {copyDetails && !trashed && (
         <button
           type="button"
           disabled={!canBatch(selected, "copy")}
@@ -514,15 +577,23 @@ function Selection() {
           {t("copyDetails")}
         </button>
       )}
-      {!canEdit ? null : place === "trash" ? (
-        <button
-          type="button"
-          disabled={!canBatch(selected, "delete")}
-          onClick={() => restore(selected)}
-        >
-          <ArchiveRestore />
-          {t("restore")}
-        </button>
+      {!canEdit ? null : trashed ? (
+        <>
+          <button
+            type="button"
+            disabled={!canBatch(selected, "delete")}
+            onClick={() => restore(selected)}
+          >
+            <ArchiveRestore />
+            {t("restore")}
+          </button>
+          {canRemove(selected) && (
+            <button type="button" onClick={() => requestRemoval(selected)}>
+              <Trash2 />
+              {t("deletePermanently")}
+            </button>
+          )}
+        </>
       ) : (
         <>
           {transfers && (
@@ -568,11 +639,13 @@ function Selection() {
             <FolderInput />
             {t("move")}
           </button>
-          {canRemove(selected) && (
+          {canRemove(selected) ? (
             <button type="button" onClick={() => requestRemoval(selected)}>
               <Trash2 />
               {t(deletionMode === "permanent" ? "deletePermanently" : "delete")}
             </button>
+          ) : (
+            <DeniedDelete ids={selected} />
           )}
         </>
       )}

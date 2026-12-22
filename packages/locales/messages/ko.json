@@ -274,5 +274,13 @@
   "rejectFolder": "폴더 업로드 불가",
   "rejectUnreadable": "읽을 수 없음",
   "numberSeparator": "구분자",
-  "numberDigits": "자릿수"
+  "numberDigits": "자릿수",
+  "emptyTrash": "휴지통 비우기",
+  "cannotDelete": "‘{name}’ 항목은 보호되어 있어 삭제할 수 없습니다.",
+  "editColor": "색상 변경",
+  "colorChanged": "색상을 변경했습니다",
+  "blue": "파랑",
+  "orange": "주황",
+  "green": "초록",
+  "violet": "보라"
 }

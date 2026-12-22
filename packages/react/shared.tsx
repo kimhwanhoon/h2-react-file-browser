@@ -23,6 +23,7 @@ import {
   Film,
   Music,
   FileType,
+  Trash2,
   Upload,
 } from "./icons";
 import { type Entry, previewKind, tooLarge } from "@h2-internal/core";
@@ -199,6 +200,8 @@ export function FolderCard({
     entryProps,
     activate,
     renderFolderCard,
+    features,
+    canAdd,
     isDeletePending,
     folderCount,
     dirs,
@@ -237,7 +240,10 @@ export function FolderCard({
       ) : (
         <button
           type="button"
-          disabled={pending || (target && !canBatch(selected, "move"))}
+          disabled={
+            pending ||
+            (target && (!canAdd(item.id) || !canBatch(selected, "move")))
+          }
           aria-label={!desk && renderFolderCard ? item.name : undefined}
           onClick={(e) =>
             desk
@@ -284,6 +290,9 @@ export function FolderCard({
                       )}
                 </small>
               </div>
+              {!desk && features.favorites && item.star && (
+                <Star className="gold" fill="currentColor" />
+              )}
               {desk && <ChevronRight />}
             </>
           )}
@@ -292,6 +301,24 @@ export function FolderCard({
       {!desk && <Select item={item} />}
       {!desk && <More item={item} />}
     </div>
+  );
+}
+/** Shown in place of Delete. It says which entry prevents it. */
+export function DeniedDelete({ ids }: { ids: readonly string[] }) {
+  const { t, undeletable, notify, deletionMode } = useDrive();
+  const reason = undeletable(ids);
+  if (!reason) return null;
+  return (
+    <button
+      type="button"
+      aria-disabled
+      aria-description={reason}
+      title={reason}
+      onClick={() => notify(reason)}
+    >
+      <Trash2 />
+      {t(deletionMode === "permanent" ? "deletePermanently" : "delete")}
+    </button>
   );
 }
 export function Select({ item }: { item: Entry }) {

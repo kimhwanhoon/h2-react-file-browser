@@ -11,6 +11,7 @@ export type ActionDetails =
   | { type: "delete"; readonly requestedIds: readonly string[] }
   | { type: "favorite"; star: boolean }
   | { type: "tag"; tag: number | undefined }
+  | { type: "color"; color: string }
   | {
       type: "import";
       parentId: string;
