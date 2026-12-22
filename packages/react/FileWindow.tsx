@@ -9,6 +9,7 @@ import {
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { fileWindow, keyboardIndex } from "./windowing";
+import { useRoving } from "./useRoving";
 import { isElement } from "./dom";
 
 export function FileWindow({
@@ -51,7 +52,17 @@ export function FileWindow({
         size.height,
       )
     : { start: 0, end: files.length, top: 0, bottom: 0 };
+  const onFocus = useRoving(wrap);
   const pending = useRef<number | undefined>(undefined);
+  const primary = (index: number) =>
+    [...(wrap.current?.querySelectorAll<HTMLElement>(itemSelector) ?? [])].find(
+      (x) =>
+        x.closest<HTMLElement>("[data-index]")?.dataset.index === String(index),
+    );
+  const columnsOf = (box: HTMLElement) =>
+    grid || folders
+      ? Math.max(1, getComputedStyle(box).gridTemplateColumns.split(" ").length)
+      : 1;
   useLayoutEffect(() => {
     const box = wrap.current;
     const area = box?.closest<HTMLElement>("main,.scroll");
@@ -64,14 +75,10 @@ export function FileWindow({
         pending.current !== undefined
       )
         return;
-      const style = getComputedStyle(box);
-      const columns =
-        grid || folders
-          ? Math.max(1, style.gridTemplateColumns.split(" ").length)
-          : 1;
+      const columns = columnsOf(box);
       const stride =
         box.firstElementChild.getBoundingClientRect().height +
-        (parseFloat(style.rowGap) || 0);
+        (parseFloat(getComputedStyle(box).rowGap) || 0);
       if (!stride) return;
       const offset =
         area.getBoundingClientRect().top - box.getBoundingClientRect().top;
@@ -97,12 +104,7 @@ export function FileWindow({
   }, [scrolling, folders, grid, virtual, thumbnail, files.length]);
   useLayoutEffect(() => {
     if (pending.current === undefined) return;
-    const el = wrap.current?.querySelector<HTMLElement>(
-      '[data-index="' +
-        pending.current +
-        '"]' +
-        (folders ? " > button:first-child" : " " + itemSelector),
-    );
+    const el = primary(pending.current);
     if (el) {
       const area = scrolling.current;
       if (area) {
@@ -142,7 +144,6 @@ export function FileWindow({
   });
   function navigate(e: KeyboardEvent<HTMLDivElement>) {
     if (
-      !virtual ||
       e.altKey ||
       e.ctrlKey ||
       e.metaKey ||
@@ -162,11 +163,15 @@ export function FileWindow({
           : e.key,
       index,
       files.length,
-      size.columns,
+      virtual ? size.columns : columnsOf(e.currentTarget),
     );
     const area = scrolling.current;
     if (next === undefined || !area) return;
     e.preventDefault();
+    if (!virtual) {
+      primary(next)?.focus();
+      return;
+    }
     const y = Math.floor(next / size.columns) * size.stride;
     const margin = grid || folders ? 8 : 45;
     const offset =
@@ -191,6 +196,7 @@ export function FileWindow({
         (virtual ? " windowed" : "")
       }
       onKeyDown={navigate}
+      onFocus={onFocus}
       style={{
         paddingTop: top,
         paddingBottom: bottom,

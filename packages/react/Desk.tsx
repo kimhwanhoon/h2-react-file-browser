@@ -1,6 +1,10 @@
 import { FolderPlus, X, ArrowRight, ArchiveRestore, Files } from "./icons";
+import type { Entry } from "@h2-internal/core";
 import { useMarquee } from "./marquee";
 import { useDrive } from "./controller";
+import { keyboardIndex } from "./windowing";
+import { useFixedWindow } from "./useFixedWindow";
+import { isElement } from "./dom";
 import { FolderFeedback } from "./FolderFeedback";
 import { Icon, Thumb, Controls, FolderCard, Rows, Empty } from "./shared";
 export function Desk() {
@@ -31,7 +35,7 @@ export function Desk() {
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files, dirs);
   const selectedIds = new Set(selected);
-  const locations = [
+  const locations: Entry[] = [
     {
       id: "root",
       name: t("root"),
@@ -41,7 +45,7 @@ export function Desk() {
       date: 0,
     },
     ...folders,
-  ];
+  ].filter((x) => query || x.id !== place);
   return (
     <main className="desk">
       <div className="heading">
@@ -139,13 +143,46 @@ export function Desk() {
                 {t("restoreTo")}
               </button>
             ) : (
-              locations
-                .filter((x) => query || x.id !== place)
-                .map((x) => <FolderCard key={x.id} item={x} desk />)
+              <Targets locations={locations} />
             )}
           </div>
         </section>
       </div>
     </main>
+  );
+}
+/** Folder cards to move a selection to. A long list mounts what is in view. */
+function Targets({ locations }: { locations: readonly Entry[] }) {
+  const window = useFixedWindow(locations.length, 86, ".scroll");
+  if (!window.windowed)
+    return locations.map((x) => <FolderCard key={x.id} item={x} desk />);
+  const { start, end } = window.range;
+  return (
+    <div
+      ref={window.ref}
+      className="windowed-targets"
+      style={window.style}
+      onKeyDown={(e) => {
+        const row = isElement(e.target)
+          ? e.target.closest<HTMLElement>("[data-window-index]")
+          : null;
+        const next = keyboardIndex(
+          e.key,
+          Number(row?.dataset.windowIndex),
+          locations.length,
+          1,
+        );
+        if (!row || next === undefined || e.altKey || e.ctrlKey || e.metaKey)
+          return;
+        e.preventDefault();
+        window.focus(next, "button");
+      }}
+    >
+      {locations.slice(start, end).map((x, i) => (
+        <div key={x.id} data-window-index={start + i}>
+          <FolderCard item={x} desk />
+        </div>
+      ))}
+    </div>
   );
 }

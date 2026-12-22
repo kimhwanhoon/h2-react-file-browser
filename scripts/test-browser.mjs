@@ -19,6 +19,7 @@ const suites = [
   "finding",
   "saving",
   "host-api",
+  "large-folders",
   "dx",
   "host-feedback",
   "touch",

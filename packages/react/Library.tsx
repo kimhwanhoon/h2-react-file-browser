@@ -11,6 +11,7 @@ import { PageControls } from "./Pagination";
 import { FilterBar } from "./FiltersPanel";
 import { FolderMenu } from "./Header";
 import { FileWindow } from "./FileWindow";
+import { Path } from "./Path";
 import { Sidebar } from "./Sidebar";
 import {
   Star,
@@ -32,7 +33,7 @@ import {
   Pencil,
   ArchiveRestore,
 } from "./icons";
-import { totalSize, trashPlace, type Entry } from "@h2-internal/core";
+import { totalSize, type Entry } from "@h2-internal/core";
 import { Columns } from "./Columns";
 import { CustomButtons } from "./ActionButtons";
 import { useMarquee } from "./marquee";
@@ -68,7 +69,6 @@ export function Library() {
     title,
     controls,
     allowed,
-    tree,
     navigate,
     clipIds,
     paste,
@@ -85,14 +85,11 @@ export function Library() {
     canGoForward,
     folder,
     query,
-    go,
     items,
     features,
-    trashPath,
     localScope,
     setSearchScope,
     resetVisibleSelection,
-    destination,
     canRemove,
     requestRemoval,
     show,
@@ -231,50 +228,7 @@ export function Library() {
                 onClick={() => navigate(false)}
               />
             </div>
-            {folder && !query && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => go("root")}
-                  {...destination("root")}
-                >
-                  {t("root")}
-                  <ChevronRight />
-                </button>
-                {tree
-                  .path(folder.id)
-                  .slice(0, -1)
-                  .map((ancestor) => (
-                    <button
-                      type="button"
-                      key={ancestor.id}
-                      onClick={() => go(ancestor.id)}
-                      {...destination(ancestor.id)}
-                    >
-                      <bdi>{ancestor.name}</bdi>
-                      <ChevronRight />
-                    </button>
-                  ))}
-              </>
-            )}
-            {trashPath.length > 0 && !query && (
-              <>
-                <button type="button" onClick={() => go("trash")}>
-                  {t("trash")}
-                  <ChevronRight />
-                </button>
-                {trashPath.slice(0, -1).map((ancestor) => (
-                  <button
-                    type="button"
-                    key={ancestor.id}
-                    onClick={() => go(trashPlace(ancestor.id))}
-                  >
-                    <bdi>{ancestor.name}</bdi>
-                    <ChevronRight />
-                  </button>
-                ))}
-              </>
-            )}
+            <Path />
             <h1>
               <bdi>{query ? t("results") : title}</bdi>
             </h1>

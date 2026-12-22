@@ -333,6 +333,12 @@ export type DialogState =
   | { type: "copyDetails" | "delete"; ids: readonly string[]; item?: undefined }
   | { type: "actions"; item: Entry; point?: MenuPoint }
   | { type: "space"; point?: MenuPoint; item?: undefined }
+  | {
+      type: "path";
+      places: readonly { id: string; name: string }[];
+      point?: MenuPoint;
+      item?: undefined;
+    }
   | { type: "move" | "tag" | "color"; item?: Entry; point?: MenuPoint }
   | { type: "rename"; item: Entry; point?: MenuPoint }
   | { type: "sharing" | "versions" | "quick"; item: Entry };

@@ -293,5 +293,6 @@
   "savingEntries": "正在保存 {count} 项…",
   "saveFailed": "未能保存更改。请重试。",
   "stillSaving": "上一次更改仍在保存中。",
-  "confirmOpen": "选择“{name}”"
+  "confirmOpen": "选择“{name}”",
+  "hiddenFolders": "上级文件夹"
 }

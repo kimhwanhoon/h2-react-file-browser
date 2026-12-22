@@ -172,15 +172,17 @@ function Actions({ locale }: { locale: Language }) {
           canLoad: (item) => item.id === archive.id,
           load: async (folder) => {
             await new Promise((resolve) => setTimeout(resolve, 450));
-            return photos
-              .slice(0, 3)
-              .map((item) => ({
-                ...item,
-                id: "old-" + item.id,
-                parent: folder.id,
-              }));
+            return photos.slice(0, 3).map((item) => ({
+              ...item,
+              id: "old-" + item.id,
+              parent: folder.id,
+            }));
           },
-          onLoaded: (_, rows) => setFiles((prev) => [...prev, ...rows]),
+          onLoaded: (_, rows) =>
+            setFiles((prev) => [
+              ...prev.filter((x) => !rows.some((row) => row.id === x.id)),
+              ...rows,
+            ]),
         }}
         versionHistory={(file) =>
           file.image

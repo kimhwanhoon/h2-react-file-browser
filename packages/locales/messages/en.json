@@ -311,5 +311,6 @@
   "savingEntries": {"one": "Saving {count} item…", "other": "Saving {count} items…"},
   "saveFailed": "The change was not saved. Try again.",
   "stillSaving": "The last change is still being saved.",
-  "confirmOpen": "Select “{name}”"
+  "confirmOpen": "Select “{name}”",
+  "hiddenFolders": "Folders above"
 }

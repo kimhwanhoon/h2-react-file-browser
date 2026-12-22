@@ -13,6 +13,7 @@ import { ChevronRight } from "./icons";
 import { useDrive } from "./controller";
 import { NameField, NewFolder } from "./NameField";
 import { More, Select, Thumb, Where } from "./shared";
+import { useRoving } from "./useRoving";
 import { isElement } from "./dom";
 
 export function Splitter({
@@ -239,6 +240,7 @@ function ColumnBranch({
   } = useDrive();
   const window = useFixedWindow(rows.length, 44, ".branch");
   const { start, end } = window.range;
+  const onFocus = useRoving(window.ref);
   const empty = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => ({
     focus(id) {
@@ -272,6 +274,7 @@ function ColumnBranch({
         ref={window.ref}
         className={window.windowed ? "windowed-branch" : undefined}
         style={window.style}
+        onFocus={onFocus}
         onKeyDown={(e) => {
           if (
             e.altKey ||
