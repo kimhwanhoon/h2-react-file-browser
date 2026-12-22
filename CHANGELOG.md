@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.0
 
 - Preview more text files as source, including Markdown variants, data and config files, `README` and `Dockerfile`. Say when no preview content was provided, and suggest a download only when one is available (#139).
 - Use an optional `Entry.downloadUrl` for the built-in download links, falling back to `url` (#137).
