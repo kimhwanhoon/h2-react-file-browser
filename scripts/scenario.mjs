@@ -22,7 +22,8 @@ export async function scenario(name, jsx, exercise, { dev, ...context } = {}) {
         viewport: { width: 1280, height: 840 },
         ...context,
       });
-      page.setDefaultTimeout(4000);
+      // CI runners can stall for seconds. A failure only takes longer there.
+      page.setDefaultTimeout(process.env.CI ? 15000 : 4000);
       const errors = [];
       page.on("pageerror", (err) => errors.push(err.message));
       await mount(page);

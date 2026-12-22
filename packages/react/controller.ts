@@ -361,8 +361,14 @@ function useBoundValue<T>(
 ) {
   const [local, setLocal] = useState(initial);
   const current = value ?? local;
+  // `current` is out of date between a change and its render.
+  const changed = useRef(false);
+  useLayoutEffect(() => {
+    changed.current = false;
+  });
   function change(next: T) {
-    if (Object.is(next, current)) return;
+    if (Object.is(next, current) && !changed.current) return;
+    changed.current = true;
     if (value === undefined) setLocal(next);
     notify?.(next);
   }
@@ -1329,16 +1335,22 @@ export function useFileBrowser(
     positions.current = { ...next.offsets };
     setVisitId((value) => value + 1);
   }
+  // The place shown is out of date between a navigation and its render.
+  const leaving = useRef(false);
+  useLayoutEffect(() => {
+    leaving.current = false;
+  });
   function go(next: string, retain = false) {
     const target = get(next);
     if (target && isDeletePending(target)) return;
     side.onNavigate?.(next);
     setDrawer(false);
-    if (next === place && !query) {
+    if (next === place && !query && !leaving.current) {
       if (retain || acrossLocations) return;
       clear();
       return;
     }
+    leaving.current = true;
     setPast([...past, snapshot()]);
     setFuture([]);
     visit({
