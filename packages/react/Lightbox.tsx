@@ -192,7 +192,7 @@ export function Lightbox() {
               <Icon
                 label={t("toggleFavorite")}
                 icon={Star}
-                style={item.star ? { color: "#ffc456", fill: "#ffc456" } : {}}
+                aria-pressed={!!item.star}
                 onClick={() => star(item)}
               />
             )}

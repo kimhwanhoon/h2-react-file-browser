@@ -1174,6 +1174,8 @@ export function useFileBrowser(
     }
   }, [items]);
   const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
+  // Trash and search results have no visible target for new entries.
+  const addHere = place !== "trash" && !query;
   function stage(ids: string[], cut: boolean) {
     if (!canEdit || !ids.length || place === "trash") return;
     if (!canBatch(ids, cut ? "move" : "copy")) return;
@@ -1961,6 +1963,7 @@ export function useFileBrowser(
     clipboard,
     setClipboard,
     pasteTarget,
+    addHere,
     entryProps,
     destination,
     star,

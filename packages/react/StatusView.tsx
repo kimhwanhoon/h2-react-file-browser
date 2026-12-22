@@ -1,6 +1,13 @@
 import { SurfaceSlot } from "./slots";
 import type { ReactNode } from "react";
-import { CircleAlert, Files, LoaderCircle, RotateCw } from "./icons";
+import {
+  CircleAlert,
+  Files,
+  LoaderCircle,
+  RotateCw,
+  Search,
+  Trash2,
+} from "./icons";
 import { useDrive } from "./controller";
 
 export type ManagerStatus = "ready" | "loading" | "error";
@@ -31,9 +38,11 @@ export function StatusMessage({ kind }: { kind: StatusKind }) {
       : kind === "loading"
         ? "loadingFiles"
         : "loadError";
-  const Symbol = { empty: Files, loading: LoaderCircle, error: CircleAlert }[
-    kind
-  ];
+  const Symbol = {
+    empty: query ? Search : place === "trash" ? Trash2 : Files,
+    loading: LoaderCircle,
+    error: CircleAlert,
+  }[kind];
   return (
     <div
       className="status-message"

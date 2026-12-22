@@ -691,11 +691,12 @@ if (!only || only === "hostReset")
       await page.keyboard.press("Escape");
       const card = root.locator('[data-entry="a"] .card');
       const at = await card.boundingBox();
-      await card.click({ button: "right", position: { x: 10, y: 10 } });
+      // Clear of the selection checkbox's hit area in the corner.
+      await card.click({ button: "right", position: { x: 40, y: 10 } });
       const menu = await page
         .locator("dialog[data-pointer][open]")
         .boundingBox();
       // The menu opens at the pointer; it may flip above when the panel is short.
-      assert(Math.abs(menu.x - (at.x + 10)) < 2, JSON.stringify([menu, at]));
+      assert(Math.abs(menu.x - (at.x + 40)) < 2, JSON.stringify([menu, at]));
     },
   );

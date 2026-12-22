@@ -347,7 +347,7 @@
   }
   kbd {
     font:
-      500 11px H2BrowserGeist,
+      500 12px H2BrowserGeist,
       sans-serif;
     white-space: nowrap;
     background: var(--bg);
@@ -700,6 +700,7 @@
     bottom: 10px;
   }
   .check {
+    position: relative;
     border: 1px solid var(--muted);
     width: 18px;
     height: 18px;
@@ -711,6 +712,12 @@
   .check svg {
     width: 13px;
     stroke-width: 3;
+  }
+  /* Grow the hit area past 24px without changing the box (WCAG 2.5.8). */
+  .check::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
   }
   .selection-status {
     position: absolute;
@@ -1110,7 +1117,14 @@
     margin-inline-start: auto;
   }
   .info-title .icon svg {
-    fill: inherit;
+    fill: none;
+  }
+  .info-title .icon[aria-pressed="true"] {
+    color: #ffc456;
+    background: transparent;
+    & svg {
+      fill: currentColor;
+    }
   }
   dl {
     display: grid;
@@ -1847,13 +1861,13 @@
     align-items: center;
   }
   aside .tree-line button:not(.icon) {
-    padding-inline-start: 21px;
+    padding-inline-start: 25px;
     padding-inline-end: 6px;
     gap: 8px;
   }
   .tree-line .icon {
     position: absolute;
-    width: 20px;
+    width: 24px;
     height: 26px;
   }
   .tree-line .icon svg {
@@ -1946,6 +1960,11 @@
   }
   &:has(.selection) .toast {
     bottom: 110px;
+  }
+  /* With no bottom bar, sit in the pane's bottom padding, not over the last row. */
+  &:has(> .library):not(:has(.selection, > .picker-footer, > .drop-bar))
+    > .toast {
+    bottom: 24px;
   }
 }
 .h2fb {

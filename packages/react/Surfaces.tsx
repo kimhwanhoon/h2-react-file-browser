@@ -120,6 +120,7 @@ export function Commands({ item }: { item?: Entry }) {
     stage,
     place,
     pasteTarget,
+    addHere,
     clipIds,
     paste,
     setWide,
@@ -156,7 +157,7 @@ export function Commands({ item }: { item?: Entry }) {
     );
   if (canEdit && mode !== "preview") {
     if (place !== "trash") {
-      add(t("newFolder"), () => show({ type: "create" }));
+      if (addHere) add(t("newFolder"), () => show({ type: "create" }));
       if (selected.length) {
         if (canBatch(selected, "copy"))
           add(t("copyItem"), () => stage(selected, false));

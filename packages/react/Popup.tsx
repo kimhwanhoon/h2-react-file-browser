@@ -57,6 +57,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     paste,
     clipIds,
     pasteTarget,
+    addHere,
     selectable,
     selectVisible,
     menuOpener,
@@ -419,13 +420,13 @@ export function Popup({ modal }: { modal: DialogState }) {
           {type === "actions" && <ItemActions item={item} ids={ids} />}
           {type === "space" && (
             <>
-              {canCreate && !toolbar?.hidden?.includes("create") && (
+              {addHere && canCreate && !toolbar?.hidden?.includes("create") && (
                 <button type="button" onClick={() => show({ type: "create" })}>
                   <FolderPlus />
                   {t("newFolder")}
                 </button>
               )}
-              {canUpload && !toolbar?.hidden?.includes("upload") && (
+              {addHere && canUpload && !toolbar?.hidden?.includes("upload") && (
                 <button
                   type="button"
                   onClick={() => {
