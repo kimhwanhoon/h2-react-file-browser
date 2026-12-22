@@ -16,6 +16,7 @@
 - Leave New folder and Upload out of Trash and search results (#126).
 - Enlarge small hit areas to 24px, and to 44px for icon buttons and checkboxes on touch screens (#127).
 - Use the library accent in the preview, lower the toast below the last row and enlarge shortcut hints (#128).
+- Open context menus at the pointer when the panel is offset from the viewport corner (#134).
 
 ## 2.2.0
 

@@ -134,7 +134,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     const view = dialog.ownerDocument.defaultView ?? window;
     function place() {
       if (!dialog || !point) return;
-      // A non-modal dialog is fixed to the panel root, its containing block.
+      // A non-modal dialog is positioned against the panel root's padding box.
       const root = dialog.closest(".h2fb");
       const panel = root?.getBoundingClientRect();
       const originX = panel && root ? panel.left + root.clientLeft : 0,
