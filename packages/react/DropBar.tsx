@@ -3,7 +3,7 @@ import { useDrive } from "./controller";
 import type { Transfers } from "./transfers";
 
 export function DropBar({ config }: { config: Transfers }) {
-  const { t, canBatch, items } = useDrive();
+  const { t, canBatch, getSelectionItem } = useDrive();
   const { channel, panelId, targets = [] } = config;
   const active = useSyncExternalStore(
     channel.subscribe,
@@ -17,9 +17,10 @@ export function DropBar({ config }: { config: Transfers }) {
     if (!source || !active) return;
     if (
       !canBatch([...active.ids], "move") ||
-      active.ids.some(
-        (id) => !items.some((item) => item.id === id && !item.deleted),
-      )
+      active.ids.some((id) => {
+        const item = getSelectionItem(id);
+        return !item || item.deleted;
+      })
     ) {
       channel.cancel();
       return;
@@ -33,7 +34,7 @@ export function DropBar({ config }: { config: Transfers }) {
     }
     window.addEventListener("keydown", escape, true);
     return () => window.removeEventListener("keydown", escape, true);
-  }, [channel, source, active, canBatch, items]);
+  }, [channel, source, active, canBatch, getSelectionItem]);
   useLayoutEffect(() => {
     if (ref.current) return channel.register(ref.current);
   }, [channel, active]);

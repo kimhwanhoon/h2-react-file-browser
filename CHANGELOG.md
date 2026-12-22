@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Limit Select all and Shift ranges in column view to one folder. They no longer reach files in ancestor columns (#150).
+- Include selected entries from other pages in bulk actions with `selectionScope="dataset"` and `selectionEntries`. `nextFiles` can now contain changed entries from other pages (#151).
+- Select the folders under the marquee when a folder has more than 200 subfolders (#152).
+- Load lazy children once when a folder is restored from Trash or the browser was loading or disabled in between (#153).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

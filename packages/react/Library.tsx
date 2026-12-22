@@ -96,7 +96,7 @@ export function Library() {
   const creating = naming?.type === "create";
   const press = useLongPress(gestures.longPress && !disabled && !picker);
   const hover = useHoverPreview(hoverPreview);
-  const marquee = useMarquee(selected, setSelected, files);
+  const marquee = useMarquee(selected, setSelected, files, dirs);
   const options = typeof detailsPanel === "object" ? detailsPanel : undefined;
   const [detailState, setDetailState] = useState(options?.defaultOpen ?? false);
   const showDetails = options?.open ?? detailState;

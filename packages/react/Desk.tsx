@@ -26,7 +26,7 @@ export function Desk() {
     menuPoint,
     folderCount,
   } = useDrive();
-  const marquee = useMarquee(selected, setSelected, files);
+  const marquee = useMarquee(selected, setSelected, files, dirs);
   const selectedIds = new Set(selected);
   const locations = [
     {

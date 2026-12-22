@@ -13,6 +13,7 @@ import {
   type Entry,
   type FileChanges,
   type EditHistory,
+  type EditSnapshot,
   recordEdit,
   stepEdit,
   type Sort,
@@ -480,13 +481,42 @@ export function useFileBrowser(
   const [pendingDeleteIds, setPendingDeleteIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const {
-    allowed,
-    canBatch: permittedBatch,
-    canRestoreSnapshot,
-  } = useMemo(
+  const itemIndex = useMemo(
+    () => new Map(items.map((item) => [item.id, item])),
+    [items],
+  );
+  const get = (id: string) => itemIndex.get(id);
+  const acrossLocations = selectionScope === "dataset";
+  /** Loaded entries, then the entries a paged host supplied for selection. */
+  const known = useMemo(() => {
+    const others = new Map<string, Entry>();
+    if (acrossLocations)
+      for (const item of selectionEntries ?? [])
+        if (!itemIndex.has(item.id)) others.set(item.id, item);
+    return others.size ? [...items, ...others.values()] : items;
+  }, [acrossLocations, selectionEntries, items, itemIndex]);
+  const knownIndex = useMemo(
+    () =>
+      known === items
+        ? itemIndex
+        : new Map(known.map((item) => [item.id, item])),
+    [known, items, itemIndex],
+  );
+  /** Leave out entries of other pages that the edit did not change. */
+  function proposed(next: readonly Entry[]) {
+    return known === items
+      ? next
+      : next.filter(
+          (item) => itemIndex.has(item.id) || knownIndex.get(item.id) !== item,
+        );
+  }
+  const { allowed, canRestoreSnapshot } = useMemo(
     () => permissionChecks(items, getPermissions),
     [items, getPermissions],
+  );
+  const { canBatch: permittedBatch } = useMemo(
+    () => permissionChecks(known, getPermissions),
+    [known, getPermissions],
   );
   const [mode, setMode] = useState<Mode>("library");
   const [requestedPlace, setPlace] = useBoundValue(
@@ -604,7 +634,7 @@ export function useFileBrowser(
   const tree = useMemo(() => folderIndex(items), [items]);
   const { folders } = tree;
   const activeLazy = !disabled && status === "ready" ? lazyFolders : undefined;
-  const lazy = useLazyFolders(activeLazy, tree.byId);
+  const lazy = useLazyFolders(activeLazy, tree.byId, items);
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items)
@@ -648,11 +678,6 @@ export function useFileBrowser(
       ? folder
       : undefined;
   const title = folder?.name || places[place] || labels[Number(place.slice(3))];
-  const itemIndex = useMemo(
-    () => new Map(items.map((item) => [item.id, item])),
-    [items],
-  );
-  const get = (id: string) => itemIndex.get(id);
   function isDeletePending(item: Entry) {
     return (
       pendingDeleteIds.size > 0 &&
@@ -676,7 +701,7 @@ export function useFileBrowser(
     if (!pendingDeleteIds.size) return permittedBatch(ids, action);
     return (
       ids.every((id) => {
-        const item = get(id);
+        const item = knownIndex.get(id);
         return !pendingParents.has(id) && (!item || !isDeletePending(item));
       }) && permittedBatch(ids, action)
     );
@@ -735,6 +760,8 @@ export function useFileBrowser(
       : columns.length
         ? columns.flatMap((c) => c.rows)
         : [...dirs, ...localFiles];
+  /** Rows of the open folder. Column view also lists its ancestors. */
+  const openRows = columns.at(-1)?.rows ?? selectable;
   const files = columns.length
     ? selectable.filter((x) => !x.folder)
     : localFiles;
@@ -765,21 +792,12 @@ export function useFileBrowser(
   }
   const choices =
     picker || pendingDeleteIds.size ? selectable.filter(eligible) : selectable;
-  const acrossLocations = selectionScope === "dataset";
-  const datasetEntries = useMemo(() => {
-    const byId = new Map<string, Entry>();
-    if (acrossLocations) {
-      for (const item of selectionEntries ?? []) byId.set(item.id, item);
-      for (const item of items) byId.set(item.id, item);
-    }
-    return byId;
-  }, [acrossLocations, selectionEntries, items]);
   const picked = new Map(
     picker && !acrossLocations ? choices.map((item) => [item.id, item]) : [],
   );
   function selectionEntry(id: string) {
     if (!acrossLocations) return picker ? picked.get(id) : get(id);
-    const item = datasetEntries.get(id);
+    const item = knownIndex.get(id);
     return item && !item.deleted && eligible(item) ? item : undefined;
   }
   const selected = (
@@ -1059,9 +1077,12 @@ export function useFileBrowser(
       refocus.current = null;
     }
   }, [items, modal]);
-  function report(next: readonly Entry[], details: ActionDetails) {
-    if (onFileAction) onFileAction(describeAction(items, next, details));
-    onFilesChange?.(next);
+  /** `next` is an edit of `known`, so other pages keep their place in it. */
+  function describe(next: readonly Entry[], details: ActionDetails) {
+    return {
+      ...describeAction(known, next, details),
+      nextFiles: proposed(next),
+    };
   }
   function commit(next: Entry[], message: string, details: ActionDetails) {
     const permitted =
@@ -1080,20 +1101,26 @@ export function useFileBrowser(
             ? "trash"
             : undefined;
     if (feature && !features[feature]) return;
-    const history = recordEdit(edits, { items, place, query, feature }, next);
-    if (history === edits) {
+    const before: EditSnapshot = { items: known, place, query, feature };
+    if (recordEdit(edits, before, next) === edits) {
       show(null);
       return;
     }
     hadFocus.current = !!container.current?.contains(document.activeElement);
-    report(next, details);
+    const action = describe(next, details);
+    onFileAction?.(action);
+    onFilesChange?.(action.nextFiles);
     if (controlled) {
       show(null);
       return;
     }
     const reversible = canEdit && details.type !== "delete";
-    setEdits(reversible ? history : { undo: [], redo: [] });
-    setItems(next);
+    setEdits(
+      reversible
+        ? recordEdit(edits, { ...before, items }, action.nextFiles)
+        : { undo: [], redo: [] },
+    );
+    setItems(action.nextFiles);
     clear();
     notify(message, reversible);
   }
@@ -1122,7 +1149,8 @@ export function useFileBrowser(
       positions.current = { library: 0, desk: 0 };
       setVisitId((n) => n + 1);
     }
-    report(next.items, { type: direction });
+    onFileAction?.(describeAction(items, next.items, { type: direction }));
+    onFilesChange?.(next.items);
     notify(t(direction === "undo" ? "undone" : "redone"));
     container.current?.focus({ preventScroll: true });
   }
@@ -1134,7 +1162,7 @@ export function useFileBrowser(
     message: string,
     details: ActionDetails,
   ) {
-    commit(updateEntries(items, ids, changes), message, details);
+    commit(updateEntries(known, ids, changes), message, details);
   }
   function tag(item: Entry, tag: number | undefined) {
     patch([item.id], { tag }, t("tagChanged"), { type: "tag", tag });
@@ -1172,7 +1200,7 @@ export function useFileBrowser(
     else {
       commit(
         [
-          ...items,
+          ...known,
           {
             id,
             parent,
@@ -1193,14 +1221,17 @@ export function useFileBrowser(
     cut: boolean;
   } | null>(null);
   const clipIds =
-    clipboard?.ids.filter((id) =>
-      items.some((item) => item.id === id && !item.deleted),
-    ) ?? [];
+    clipboard?.ids.filter((id) => {
+      const item = knownIndex.get(id);
+      return item && !item.deleted;
+    }) ?? [];
   const previousItems = useRef(items);
+  const previousKnown = useRef(known);
   useLayoutEffect(() => {
     if (previousItems.current === items) return;
-    const previous = previousItems.current;
+    const previous = previousKnown.current;
     previousItems.current = items;
+    previousKnown.current = known;
     if (!controlled) return;
     // Keep view state by ID, even when the host re-creates every object.
     if (requestedPlace !== place) setPlace(place);
@@ -1224,7 +1255,8 @@ export function useFileBrowser(
     if (clipboard) {
       const priorParents = new Map(previous.map((x) => [x.id, x.parent]));
       const ids = clipIds.filter(
-        (id) => !clipboard.cut || priorParents.get(id) === get(id)?.parent,
+        (id) =>
+          !clipboard.cut || priorParents.get(id) === knownIndex.get(id)?.parent,
       );
       if (ids.length !== clipboard.ids.length)
         setClipboard(ids.length ? { ...clipboard, ids } : null);
@@ -1250,7 +1282,8 @@ export function useFileBrowser(
       canBatch(ids, "delete") &&
       (deletionMode !== "permanent" ||
         ids.every((id) => {
-          const item = get(id);
+          // Only an action can name an entry of another page as deleted.
+          const item = onFileAction ? knownIndex.get(id) : get(id);
           return item && !item.deleted;
         }))
     );
@@ -1261,7 +1294,7 @@ export function useFileBrowser(
       show({ type: "delete", ids: [...new Set(ids)] });
       return;
     }
-    const next = trashEntries(items, ids);
+    const next = trashEntries(known, ids);
     commit(next, t("trashed"), { type: "trash" });
     if (!controlled && next.some((x) => x.id === place && x.deleted))
       go("root");
@@ -1271,10 +1304,10 @@ export function useFileBrowser(
       show(null);
       return;
     }
-    const next = deleteEntries(items, ids);
+    const next = deleteEntries(known, ids);
     const details = { type: "delete", requestedIds: ids } as const;
     if (controlled && onFileAction) {
-      const action = describeAction(items, next, details);
+      const action = describe(next, details);
       if (
         !action.ids.length ||
         action.ids.some((id) => deletingIds.current.has(id))
@@ -1319,7 +1352,7 @@ export function useFileBrowser(
       } else {
         release();
       }
-      onFilesChange?.(next);
+      onFilesChange?.(action.nextFiles);
       return;
     }
     commit(next, t("permanentlyDeleted"), details);
@@ -1336,7 +1369,7 @@ export function useFileBrowser(
   function move(ids: string[], target: string, copy = false) {
     if (!canBatch(ids, copy ? "copy" : "move")) return;
     const result = transferEntries(
-      items,
+      known,
       ids,
       target,
       copy ? newEntryId : undefined,
@@ -1359,7 +1392,7 @@ export function useFileBrowser(
   }
   function restore(ids: string[]) {
     if (!canBatch(ids, "delete")) return;
-    commit(restoreFiles(items, ids), t("restored", { count: ids.length }), {
+    commit(restoreFiles(known, ids), t("restored", { count: ids.length }), {
       type: "restore",
     });
   }
@@ -1414,7 +1447,7 @@ export function useFileBrowser(
       preserve ? paths : undefined,
     );
     for (const entry of added) if (entry.url) objectUrls.current.add(entry.url);
-    commit([...added, ...items], t("added", { count: accepted.length }), {
+    commit([...added, ...known], t("added", { count: accepted.length }), {
       type: "import",
       parentId: parent,
       files: accepted,
@@ -1453,8 +1486,11 @@ export function useFileBrowser(
         ? anchor.current
         : selected.at(-1);
     anchor.current = base ?? id;
+    const rows =
+      columns.find((column) => column.rows.some((x) => x.id === id))?.rows ??
+      selectable;
     const range = rangeSelection(
-      selectable.map((x) => x.id),
+      rows.map((x) => x.id),
       base,
       id,
     );
@@ -1818,7 +1854,7 @@ export function useFileBrowser(
     if (!acrossLocations) setSelected([]);
   }
   function selectVisible() {
-    const ids = selectable.map((item) => item.id);
+    const ids = openRows.map((item) => item.id);
     setSelected(acrossLocations ? [...selected, ...ids] : ids);
   }
   const ready = !disabled && status === "ready" && !modal;
@@ -1872,7 +1908,7 @@ export function useFileBrowser(
       if (!bulkRename || !canEdit || place === "trash" || !names.size) return;
       const date = Date.now();
       commit(
-        items.map((item) =>
+        known.map((item) =>
           names.has(item.id)
             ? { ...item, name: names.get(item.id)!, date }
             : item,
@@ -1948,6 +1984,7 @@ export function useFileBrowser(
     changeLanguage,
     previewOrigin,
     items,
+    known,
     folders,
     counts,
     folderCount,
@@ -2005,7 +2042,7 @@ export function useFileBrowser(
     conflicts,
     searches,
     changeSearches,
-    getSelectionItem: (id: string) => datasetEntries.get(id) ?? get(id),
+    getSelectionItem: (id: string) => knownIndex.get(id),
     resetVisibleSelection,
     selectVisible,
     menuPoint,
@@ -2014,6 +2051,7 @@ export function useFileBrowser(
     activate,
     toggle,
     selectable,
+    openRows,
     current,
     open,
     step,

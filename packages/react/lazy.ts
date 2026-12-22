@@ -11,9 +11,13 @@ type State = "pending" | "empty" | "error" | "ready";
 export function useLazyFolders(
   options: LazyFolders | undefined,
   folders: Map<string, Entry>,
+  items: readonly Entry[],
 ) {
   const [states, setStates] = useState(new Map<string, State>());
   const requests = useRef(new Map<string, AbortController>());
+  const children = useRef(new Map<string, readonly string[]>());
+  // Loaded folders that are in Trash, missing or inactive for now.
+  const paused = useRef(new Set<string>());
   const latest = useRef({ options, folders });
   function update(id: string, state: State) {
     setStates((prev) => new Map(prev).set(id, state));
@@ -27,10 +31,20 @@ export function useLazyFolders(
         requests.current.delete(id);
       }
     }
-    const invalid = [...states.keys()].filter(
-      (id) =>
-        !folders.has(id) || !options || !options.canLoad(folders.get(id)!),
-    );
+    const invalid = [...states].flatMap(([id, state]) => {
+      const folder = folders.get(id);
+      if (!folder || !options?.canLoad(folder)) {
+        if (state !== "ready" && state !== "empty") return id;
+        paused.current.add(id);
+        return [];
+      }
+      if (!paused.current.delete(id)) return [];
+      // The host may have replaced its files and dropped the loaded children.
+      const loaded = new Set(children.current.get(id));
+      return items.some((item) => item.parent === id || loaded.has(item.id))
+        ? []
+        : id;
+    });
     if (invalid.length)
       setStates((prev) => {
         const next = new Map(prev);
@@ -61,7 +75,7 @@ export function useLazyFolders(
       // Strict Mode can dispose a newly mounted panel before the first paint.
       await Promise.resolve();
       if (controller.signal.aborted) return;
-      const children = await options.load(folder, controller.signal);
+      const loaded = await options.load(folder, controller.signal);
       const current = latest.current.folders.get(id);
       if (
         controller.signal.aborted ||
@@ -70,12 +84,16 @@ export function useLazyFolders(
       )
         return;
       if (
-        children.some((child) => child.parent !== id || child.id === id) ||
-        new Set(children.map((c) => c.id)).size !== children.length
+        loaded.some((child) => child.parent !== id || child.id === id) ||
+        new Set(loaded.map((c) => c.id)).size !== loaded.length
       )
         throw Error("Invalid children");
-      latest.current.options.onLoaded(current, children);
-      update(id, children.length ? "ready" : "empty");
+      latest.current.options.onLoaded(current, loaded);
+      children.current.set(
+        id,
+        loaded.map((child) => child.id),
+      );
+      update(id, loaded.length ? "ready" : "empty");
     } catch {
       if (!controller.signal.aborted) update(id, "error");
     } finally {

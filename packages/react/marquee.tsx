@@ -23,6 +23,7 @@ export function useMarquee(
   selected: string[],
   onSelect: (ids: string[]) => void,
   files: readonly Entry[],
+  folders: readonly Entry[],
 ) {
   const origin = useRef<{
     point: Point;
@@ -75,13 +76,16 @@ export function useMarquee(
     setBox(rect);
     const ids = new Set(start.additive ? start.initial : []);
     // A drag can span rows that have already scrolled out of the DOM.
-    const windowed = area.querySelector<HTMLElement>(".windowed");
-    const cell = windowed?.firstElementChild;
-    if (windowed && cell) {
+    for (const windowed of area.querySelectorAll<HTMLElement>(".windowed")) {
+      const cell = windowed.firstElementChild;
+      if (!cell) continue;
+      const isFolders = windowed.classList.contains("folders");
+      const entries = isFolders ? folders : files;
       const style = getComputedStyle(windowed);
-      const cols = windowed.classList.contains("grid")
-        ? style.gridTemplateColumns.split(" ").length
-        : 1;
+      const cols =
+        isFolders || windowed.classList.contains("grid")
+          ? style.gridTemplateColumns.split(" ").length
+          : 1;
       const boundsOfList = windowed.getBoundingClientRect();
       const { height, width } = cell.getBoundingClientRect();
       const stride = height + (parseFloat(style.rowGap) || 0);
@@ -91,7 +95,7 @@ export function useMarquee(
       const endRow = Math.floor((rect.top + rect.height - top) / stride);
       for (
         let i = startRow * cols;
-        i < Math.min(files.length, (endRow + 1) * cols);
+        i < Math.min(entries.length, (endRow + 1) * cols);
         i++
       ) {
         const x =
@@ -103,11 +107,11 @@ export function useMarquee(
           x + width >= rect.left &&
           top + Math.floor(i / cols) * stride + height >= rect.top
         )
-          ids.add(files[i].id);
+          ids.add(entries[i].id);
       }
     }
     for (const node of area.querySelectorAll<HTMLElement>("[data-entry]")) {
-      if (windowed?.contains(node)) continue;
+      if (node.closest(".windowed")) continue;
       const item = node.getBoundingClientRect();
       const left = item.left - bounds.left + area.scrollLeft;
       const top = item.top - bounds.top + area.scrollTop;
