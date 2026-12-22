@@ -1,3 +1,4 @@
+import { detached } from "./useDialogFields";
 import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { ColumnHeading } from "./listColumns";
@@ -130,6 +131,7 @@ export function Controls() {
           aria-label={t("thumbnailSize")}
           title={t("thumbnailSize")}
           type="range"
+          form={detached}
           min="112"
           max="340"
           step="4"

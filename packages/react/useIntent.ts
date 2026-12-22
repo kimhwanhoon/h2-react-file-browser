@@ -1,8 +1,10 @@
 import { useEffect, useState, useRef } from "react";
+import { useDrive } from "./controller";
 
 // A host can return a localized validation message. Never expose a raw rejection.
 export type IntentResult = void | string | Promise<void | string>;
 export function useIntent(failure: string) {
+  const { notify } = useDrive();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
@@ -13,6 +15,11 @@ export function useIntent(failure: string) {
       mounted.current = false;
     };
   }, []);
+  function report(text: string) {
+    // The dialog can close before the host answers.
+    if (mounted.current) setMessage(text);
+    else notify(text);
+  }
   async function submit(action: () => IntentResult, done?: () => void) {
     if (lock.current) return;
     lock.current = true;
@@ -20,11 +27,10 @@ export function useIntent(failure: string) {
     setMessage("");
     try {
       const result = await action();
-      if (!mounted.current) return;
-      if (result) setMessage(result);
-      else done?.();
+      if (result) report(result);
+      else if (mounted.current) done?.();
     } catch {
-      if (mounted.current) setMessage(failure);
+      report(failure);
     } finally {
       lock.current = false;
       if (mounted.current) setPending(false);

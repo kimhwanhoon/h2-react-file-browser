@@ -58,7 +58,7 @@ Open **Developer** in the [offline examples](https://github.com/kimhwanhoon/h2-r
 
 ### Render your own file picker
 
-The stable `/headless` entry exposes a typed state snapshot and actions backed by the shared controller. A host renders and styles its own controls, manages keyboard focus, and presents its own previews or validation messages. Key the host component when switching between independent datasets.
+The stable `/headless` entry exposes a typed state snapshot and actions backed by the shared controller. A host renders and styles its own controls, manages keyboard focus, and presents its own previews or validation messages. Key the host component when switching between independent datasets. Selection and location calls in one event build on each other. Edits are one per render: a second edit in the same tick returns `accepted: false`.
 
 ```tsx
 import { type Entry } from "h2-react-file-browser";
@@ -507,7 +507,7 @@ export function MediaPanel({ files, preferences }: {
 - **Theme** accepts `"default"`, `"minimal"`, `"corporate"`, `"soft"` or `"monochrome"`. Override the preset with `primaryColor`, `onPrimary`, `selection`, `background`, `surface`, `foreground`, `muted`, `border`, `hover`, `fontFamily`, `borderRadius` in pixels, `density` or `iconStyle`. Use `dark` for dark palette overrides. Existing `--h2fb-*` CSS variables take precedence.
 - **Filters** combine `fileType`, inclusive local dates `from` and `to` (YYYY-MM-DD), byte limits `minSize` and `maxSize`, a numeric `tag` and `custom` predicate IDs. Use `filters={{ tags: false }}` to omit tags. With `filters={{ manual: true }}`, handle changes in your app and pass matching `files`. H2 makes no requests.
 - **Shortcuts** accept a chord or `false` per command. Use `Mod` for Command or Ctrl. Explicit assignments win over defaults. The first matching command in this order wins a tie — `search`, `commands`, `quick`, `help`, `selectAll`, `copy`, `cut`, `paste`, `trash`, `undo`, `redo`, `back`, `forward`. Use `shortcuts={false}` to disable these bindings. Navigation, selection and dialog controls remain available.
-- **Preferences** are off by default. In a browser, pass `preferences={{ key: "studio:media", storage: window.localStorage }}` or provide your own synchronous `getItem`, `setItem` and `removeItem` methods. Use a stable key per user and panel. Changing the key remounts the browser. Version 1 stores appearance, sidebar width and collapse state, thumbnail size and uncontrolled locale, view and sort. Files, selections, searches and filters stay out of storage. Choose **Reset preferences** in settings or call `ref.current?.resetPreferences()`.
+- **Preferences** are off by default. Pass `preferences={{ key: "studio:media" }}` to use `localStorage`, or provide a `storage` with your own synchronous `getItem`, `setItem` and `removeItem` methods. With server rendering, leave `storage` out. The first markup uses the defaults, and saved values apply right after hydration. Use a stable key per user and panel. Changing the key remounts the browser. Version 1 stores appearance, sidebar width and collapse state, thumbnail size and uncontrolled locale, view and sort. Files, selections, searches and filters stay out of storage. Choose **Reset preferences** in settings or call `ref.current?.resetPreferences()`.
 - **Menus** use the groups as an ordered list of allowed actions. Reference actions from `itemMenu.actions` as `"custom:your-id"`. Permissions and hidden actions still apply. Right-click or press Shift+F10, then use the arrow keys and Escape. The menu opens beside the pointer or item without blocking the page and closes on an outside click. The three-dot button opens a centered dialog on touch screens, and `placement: "center"` keeps that dialog everywhere. Right-click empty space in the file pane for New folder, Upload, Paste, Select all and the views. New folder and Upload are left out in Trash and search results, which have no folder to add to. Set the popover size in pixels with `itemMenu={{ width: 240, maxHeight: 320 }}`. It stays inside the panel and scrolls when the actions do not fit. New folder and Rename edit the name in place. Press Enter or click away to save, or Escape to cancel.
 
 Set `direction="rtl"` independently of `locale`. The sidebar, column navigation and preview controls mirror their positions. File names preserve their own text direction.
@@ -1003,7 +1003,7 @@ const files = [
 ];
 ```
 
-Browsers ignore the `download` attribute on links to another origin. Set `downloadUrl` to an address that answers with `Content-Disposition: attachment` to save the file instead of opening it. The download links fall back to `url`.
+Browsers ignore the `download` attribute on links to another origin. Set `downloadUrl` to an address that answers with `Content-Disposition: attachment` to save the file instead of opening it. The download links fall back to `url`. Links to another origin open in a new tab, so the host app stays open.
 
 See the [preview limits and browser requirements](ARCHITECTURE.md#data-and-commands).
 

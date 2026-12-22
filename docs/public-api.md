@@ -13,7 +13,7 @@ H2 React File Browser follows [Semantic Versioning](https://semver.org/). The np
 | `h2-react-file-browser/locales/{ar,de,es,fr,ja,zh-CN}` | Individually importable additional catalogs |
 | `h2-react-file-browser/logo.svg` | Packaged logo asset |
 
-React 19 remains the peer requirement. The package ships ESM and TypeScript declarations. The production package is checked with a React 19 host and a Next.js App Router host. The Next.js example demonstrates a client boundary with server-rendered initial output. Browser verification covers Chromium, Firefox and WebKit.
+React 19 remains the peer requirement. The package ships ESM and TypeScript declarations. The production package is checked with a React 19 host and a Next.js App Router host. The Next.js example demonstrates a client boundary with server-rendered initial output. The core and locales entries can also be called from server code. Browser verification covers Chromium, Firefox and WebKit.
 
 English, left-to-right direction and grid view remain the defaults. Controlled files, selection and navigation continue to belong to the host. Native upload and permission props govern UI behavior. The host implements storage and authorization.
 

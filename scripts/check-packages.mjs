@@ -92,8 +92,12 @@ try {
     external,
     outdir: stage,
     chunkNames: "chunks/[hash]",
-    banner: { js: '"use client";' },
   });
+  // Core and locale files hold no React state, so server code can call them.
+  for (const entry of ["index", "motion", "headless"]) {
+    const path = join(stage, entry + ".js");
+    writeFileSync(path, '"use client";\n' + readFileSync(path, "utf8"));
+  }
   for (const path of ["notices.txt", "LICENSE"])
     cpSync(path, join(stage, path));
   for (const path of ["README.md", "style.css", "assets"])

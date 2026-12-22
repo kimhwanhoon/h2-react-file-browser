@@ -17,6 +17,7 @@ import {
 } from "./icons";
 import type { Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
+import { DownloadLink } from "./DownloadLink";
 import {
   actionContext,
   collectBrowserActions,
@@ -130,10 +131,14 @@ export function ItemActions({ item, ids }: { item: Entry; ids: string[] }) {
       if (source)
         buttons.set(
           "download",
-          <a href={source} download={item.name} onClick={() => show(null)}>
+          <DownloadLink
+            href={source}
+            download={item.name}
+            onClick={() => show(null)}
+          >
             <Download />
             {t("download")}
-          </a>,
+          </DownloadLink>,
         );
     }
   }

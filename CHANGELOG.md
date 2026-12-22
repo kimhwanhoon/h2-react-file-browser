@@ -11,6 +11,16 @@
 - Consume Escape when it closes or clears something in the panel, so a host modal stays open. In a picker without `onCancel`, Escape reaches the host once nothing is selected (#156).
 - Add files dropped on a folder card, column row or sidebar folder to that folder (#157).
 - Remove the drop overlay when a drag leaves the panel (#158).
+- Play video and audio previews under React StrictMode in development (#159).
+- Hydrate dates in UTC and then switch to the visitor's time zone, so server and browser markup match (#160).
+- Call `core` and `locales` helpers from server code. Only the component entries are marked `"use client"` (#161).
+- Read `preferences` after hydration. `storage` is optional and defaults to `localStorage`, which works with server rendering (#162).
+- Keep uploads, media and pending lazy folders when React `Activity` hides and shows the panel (#163).
+- Keep the open folder while `status` is `loading`, even when `files` is empty (#164).
+- Keep Enter in the palette, sliders and settings from submitting the host form (#165).
+- Open downloads from another origin in a new tab, so the host app stays open (#166).
+- Report a failed save, restore, sharing change or conflict decision in a notification when its dialog was closed early (#167).
+- Apply several headless selection changes from one event. A second edit in the same tick returns `accepted: false` instead of replacing the first (#168).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

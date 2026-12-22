@@ -69,6 +69,7 @@ export function asHeadlessBrowser(
     if (
       !ready ||
       !drive.canEdit ||
+      drive.editing.current ||
       (item && (item.deleted || !drive.allowed(item, "rename")))
     )
       return { accepted: false };
@@ -113,12 +114,13 @@ export function asHeadlessBrowser(
         return true;
       },
       toggleSelection(id) {
+        const selected = drive.selection();
         if (
           !ready ||
           !drive.choices.some((item) => item.id === id) ||
-          (!drive.selected.includes(id) &&
+          (!selected.includes(id) &&
             drive.limit > 1 &&
-            drive.selected.length >= drive.limit)
+            selected.length >= drive.limit)
         )
           return false;
         drive.toggle(id, false, false);

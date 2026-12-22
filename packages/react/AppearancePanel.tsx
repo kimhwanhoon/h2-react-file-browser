@@ -1,3 +1,4 @@
+import { detached } from "./useDialogFields";
 import { useCallback, useSyncExternalStore } from "react";
 import { Keyboard, Monitor, Moon, Sun, ArrowRight } from "./icons";
 import { ThemeControls } from "./ThemeControls";
@@ -163,6 +164,7 @@ export function AppearancePanel() {
                 <label>
                   <input
                     type="checkbox"
+                    form={detached}
                     checked={appearance.reduceMotion}
                     disabled={!canChangeAppearance}
                     onChange={(e) =>
@@ -205,6 +207,7 @@ export function AppearancePanel() {
                   {t("thumbnailSize")}
                   <input
                     type="range"
+                    form={detached}
                     min={112}
                     max={340}
                     step={4}

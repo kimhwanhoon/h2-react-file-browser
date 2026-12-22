@@ -19,11 +19,15 @@ import { StatusView } from "./StatusView";
 import { ProgressPanel } from "./ProgressPanel";
 import { DropBar } from "./DropBar";
 import { Popup } from "./Popup";
+import { useHydrated } from "./useHydrated";
 export function FileBrowser(props: FileBrowserProps) {
+  // The server cannot read saved preferences. Apply them after hydration.
+  const preferences = useHydrated() ? props.preferences : undefined;
   return (
     <BrowserInstance
-      key={JSON.stringify([props.datasetKey, props.preferences?.key])}
+      key={JSON.stringify([props.datasetKey, preferences?.key])}
       {...props}
+      preferences={preferences}
     />
   );
 }
