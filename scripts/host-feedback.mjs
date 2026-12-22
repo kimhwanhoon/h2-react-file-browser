@@ -93,7 +93,9 @@ await scenario(
       },
     ]);
     await root.getByText("Accepted.txt", { exact: true }).waitFor();
-    await root.getByText("Files rejected · 1", { exact: true }).waitFor();
+    await root
+      .getByText(/Files rejected · 1\s+Rejected\.png \(type not allowed\)/)
+      .waitFor();
     assert.equal(await button("Undo").count(), 0);
   },
 );

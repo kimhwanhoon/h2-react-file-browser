@@ -46,6 +46,9 @@ import {
   Rows,
   Empty,
 } from "./shared";
+import { isElement } from "./dom";
+import { attempt } from "./attempt";
+import { HostBoundary } from "./HostContent";
 export function Library() {
   const {
     t,
@@ -172,7 +175,7 @@ export function Library() {
         onContextMenuCapture={press.contextMenu}
         onContextMenu={(e) => {
           // Item menus stop propagation; this handles empty space in the pane.
-          const target = e.target instanceof Element ? e.target : null;
+          const target = isElement(e.target) ? e.target : null;
           if (
             e.defaultPrevented ||
             target?.closest(
@@ -396,6 +399,7 @@ function Card({
     features,
     naming,
   } = useDrive();
+  const plain = <FileName name={item.name} />;
   return (
     <article
       role="listitem"
@@ -423,7 +427,16 @@ function Card({
           onClick={(e) => activate(item, e)}
         >
           {renderFileCard ? (
-            renderFileCard({ file: item, selected: selected.includes(item.id) })
+            <HostBoundary fallback={plain} reset={item}>
+              {attempt(() => (
+                <>
+                  {renderFileCard({
+                    file: item,
+                    selected: selected.includes(item.id),
+                  })}
+                </>
+              )) ?? plain}
+            </HostBoundary>
           ) : (
             <>
               <div className="cover">
@@ -447,9 +460,17 @@ function Card({
             </>
           )}
           {renderFileBadge && (
-            <span className="file-badge">{renderFileBadge(item)}</span>
+            <HostBoundary reset={item}>
+              <span className="file-badge">
+                {attempt(() => renderFileBadge(item))}
+              </span>
+            </HostBoundary>
           )}
-          {renderFileFooter?.(item)}
+          {renderFileFooter && (
+            <HostBoundary reset={item}>
+              {attempt(() => renderFileFooter(item))}
+            </HostBoundary>
+          )}
         </button>
       )}
       <Select item={item} />

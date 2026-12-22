@@ -237,6 +237,7 @@ function App(){
       // A refetch that drops the loaded children makes them load again.
       await go("root");
       await page.evaluate(() => window.setExtra({ status: "loading" }));
+      await page.locator('.h2fb[aria-busy="true"]').waitFor();
       await page.evaluate(() => window.setRows(window.start));
       await page.evaluate(() => window.setExtra({}));
       await reopen();

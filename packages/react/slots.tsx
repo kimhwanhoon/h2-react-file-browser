@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import { asHeadlessBrowser, type HeadlessFileBrowser } from "./browserState";
 import { useDrive } from "./controller";
 import type { StatusKind } from "./StatusView";
+import { HostBoundary } from "./HostContent";
 
 export interface FileBrowserSlotProps extends HeadlessFileBrowser {
   readonly defaultContent: ReactNode;
@@ -28,10 +29,12 @@ export function SurfaceSlot({
   const Slot = drive.slots?.[name];
   if (!Slot) return <>{children}</>;
   return (
-    <Slot
-      {...asHeadlessBrowser(drive)}
-      defaultContent={children}
-      statusKind={statusKind}
-    />
+    <HostBoundary fallback={children} reset={Slot}>
+      <Slot
+        {...asHeadlessBrowser(drive)}
+        defaultContent={children}
+        statusKind={statusKind}
+      />
+    </HostBoundary>
   );
 }

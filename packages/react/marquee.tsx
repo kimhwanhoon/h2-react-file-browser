@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 
 import type { Entry } from "@h2-internal/core";
+import { isElement } from "./dom";
 type Point = { x: number; y: number };
 function position(event: PointerEvent<HTMLElement>): Point {
   const area = event.currentTarget;
@@ -36,11 +37,7 @@ export function useMarquee(
     setBox(null);
   }
   function onPointerDown(e: PointerEvent<HTMLElement>) {
-    if (
-      e.button !== 0 ||
-      e.pointerType !== "mouse" ||
-      !(e.target instanceof Element)
-    )
+    if (e.button !== 0 || e.pointerType !== "mouse" || !isElement(e.target))
       return;
     if (
       e.target.closest(

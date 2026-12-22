@@ -27,6 +27,8 @@ import {
 } from "./icons";
 import { type Entry, previewKind, tooLarge } from "@h2-internal/core";
 import { useDrive } from "./controller";
+import { attempt } from "./attempt";
+import { HostBoundary } from "./HostContent";
 export function Icon({
   icon: Symbol,
   label,
@@ -68,14 +70,16 @@ export function FolderArt({ item }: { item: Pick<Entry, "color"> }) {
   );
 }
 export function Thumb({ item }: { item: Entry }) {
-  const { fileIcon, allowed } = useDrive();
+  const { fileIcon, allowed, limits } = useDrive();
   const [broken, setBroken] = useState<string>();
   if (item.folder) return <FolderArt item={item} />;
-  const custom = fileIcon?.(item);
+  const custom = attempt(() => fileIcon?.(item));
   if (custom != null)
     return (
       <div className="doc custom-icon" aria-hidden>
-        {custom}
+        <HostBoundary fallback={<FileText />} reset={item}>
+          {custom}
+        </HostBoundary>
       </div>
     );
   const Symbol = {
@@ -87,13 +91,11 @@ export function Thumb({ item }: { item: Entry }) {
   }[previewKind(item) ?? "image"];
   // The size limit applies to the original file, not a host-supplied thumbnail.
   const src =
-    item.thumbnailUrl ?? (tooLarge(item, "image") ? undefined : item.url);
-  if (
-    allowed(item, "preview") &&
-    previewKind(item) === "image" &&
-    src &&
-    src !== broken
-  )
+    item.thumbnailUrl ??
+    (previewKind(item) !== "image" || tooLarge(item, "image", limits)
+      ? undefined
+      : item.url);
+  if (allowed(item, "preview") && src && src !== broken)
     return (
       <img
         loading="lazy"
@@ -246,12 +248,18 @@ export function FolderCard({
           }
         >
           {!desk && renderFolderCard ? (
-            renderFolderCard({
-              folder: item,
-              selected: selected.includes(item.id),
-              count: count ?? 0,
-              countKnown: count !== undefined,
-            })
+            <HostBoundary fallback={<bdi>{item.name}</bdi>} reset={item}>
+              {attempt(() => (
+                <>
+                  {renderFolderCard({
+                    folder: item,
+                    selected: selected.includes(item.id),
+                    count: count ?? 0,
+                    countKnown: count !== undefined,
+                  })}
+                </>
+              )) ?? <bdi>{item.name}</bdi>}
+            </HostBoundary>
           ) : (
             <>
               <FolderArt item={item} />
@@ -395,8 +403,11 @@ export function Rows() {
             {list ? (
               list.cells.map((col) => {
                 const name = col.key === "name";
+                const plain = name && <FileName name={item.name} />;
                 const value = col.render ? (
-                  col.render(item)
+                  <HostBoundary fallback={plain} reset={item}>
+                    {attempt(() => <>{col.render!(item)}</>) ?? plain}
+                  </HostBoundary>
                 ) : name ? (
                   <>
                     <Thumb item={item} />

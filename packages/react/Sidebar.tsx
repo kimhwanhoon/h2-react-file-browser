@@ -28,6 +28,7 @@ import {
 import { useDrive } from "./controller";
 import { Splitter } from "./Columns";
 import { Icon, Dot } from "./shared";
+import { activeElement, isElement } from "./dom";
 
 export type SidebarLink = "allFiles" | "favorites" | "recent" | "trash";
 export interface SidebarItem {
@@ -123,7 +124,7 @@ function FolderTree() {
           event.altKey ||
           event.ctrlKey ||
           event.metaKey ||
-          !(event.target instanceof HTMLElement) ||
+          !isElement(event.target) ||
           !event.target.matches(".tree-name")
         )
           return;
@@ -480,7 +481,7 @@ export function Sidebar() {
           );
           // Safari skips buttons on Tab, so every step is made here.
           e.preventDefault();
-          const at = stops.findIndex((node) => node === document.activeElement);
+          const at = stops.findIndex((node) => node === activeElement(node));
           const next = e.shiftKey ? Math.max(at, 0) - 1 : at + 1;
           stops.at(next % stops.length)?.focus();
         }}

@@ -26,6 +26,8 @@ import { FiltersPanel } from "./FiltersPanel";
 import { AppearancePanel } from "./AppearancePanel";
 import { QuickLook, Commands } from "./Surfaces";
 import { Icon, Dot } from "./shared";
+import { activeElement, eventTarget, isElement, isNode } from "./dom";
+import { HostBoundary } from "./HostContent";
 export function Popup({ modal }: { modal: DialogState }) {
   const {
     t,
@@ -93,12 +95,12 @@ export function Popup({ modal }: { modal: DialogState }) {
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const trigger = document.activeElement;
+    const trigger = activeElement(dialog);
     // Safari does not focus clicked buttons, so prefer the recorded invoker.
     opener.current = menuOpener.current ?? trigger;
     menuOpener.current = null;
     const offsets: { node: HTMLElement; x: number; y: number }[] = [];
-    if (trigger instanceof HTMLElement)
+    if (isElement(trigger))
       for (let node = trigger.parentElement; node; node = node.parentElement) {
         if (
           node.scrollHeight > node.clientHeight ||
@@ -138,7 +140,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     return () => {
       dialog.close();
       if (!restoreFocus.current) return;
-      if (trigger instanceof HTMLElement && trigger.isConnected)
+      if (isElement(trigger) && trigger.isConnected)
         trigger.focus({ preventScroll: true });
       for (const { node, x, y } of offsets) {
         node.scrollTop = y;
@@ -147,11 +149,10 @@ export function Popup({ modal }: { modal: DialogState }) {
     };
   }, []);
   // Keys and Escape need the focus to stay in the dialog when a control leaves.
-  const hadFocus = !!ref.current?.contains(document.activeElement);
+  const hadFocus = !!ref.current?.contains(activeElement(ref.current));
   useLayoutEffect(() => {
     const dialog = ref.current;
-    if (!hadFocus || !dialog?.open || document.activeElement !== document.body)
-      return;
+    if (!hadFocus || !dialog?.open || activeElement(dialog)) return;
     const body = dialog.querySelector<HTMLElement>(".quick-body");
     (body ?? dialog).focus({ preventScroll: true });
   });
@@ -166,7 +167,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       const panel = root?.getBoundingClientRect();
       // A host can scale or zoom the panel. Measure on screen, place in its units.
       const scale =
-        (panel && root instanceof HTMLElement && root.offsetWidth
+        (panel && isElement(root) && root.offsetWidth
           ? panel.width / root.offsetWidth
           : 1) || 1;
       const originX = panel && root ? panel.left + root.clientLeft * scale : 0,
@@ -222,24 +223,29 @@ export function Popup({ modal }: { modal: DialogState }) {
     let triggerPress: number | undefined;
     function onTrigger(target: EventTarget | null) {
       return (
-        trigger instanceof HTMLButtonElement &&
-        target instanceof Node &&
+        trigger?.tagName === "BUTTON" &&
+        isNode(target) &&
         trigger.contains(target)
       );
     }
     function toggleOff(e: MouseEvent) {
-      if (!onTrigger(e.target)) return;
+      if (!onTrigger(eventTarget(e))) return;
       e.preventDefault();
       e.stopPropagation();
       close();
     }
     function dismiss(e: Event) {
-      const target = e.target instanceof Node ? e.target : null;
+      const origin = eventTarget(e);
+      const target = isNode(origin) ? origin : null;
       if (!popover || (target && dialog?.contains(target))) return;
       // Keep focus in the menu until the trigger click completes. A press
       // canceled outside the trigger leaves no click handler behind.
-      if (e instanceof PointerEvent && e.button === 0 && onTrigger(target)) {
-        triggerPress = e.pointerId;
+      if (
+        "pointerId" in e &&
+        (e as PointerEvent).button === 0 &&
+        onTrigger(target)
+      ) {
+        triggerPress = (e as PointerEvent).pointerId;
         e.preventDefault();
         return;
       }
@@ -251,7 +257,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     function endPress(e: PointerEvent) {
       if (e.pointerId !== triggerPress) return;
       triggerPress = undefined;
-      if (e.type === "pointercancel" || !onTrigger(e.target)) close();
+      if (e.type === "pointercancel" || !onTrigger(eventTarget(e))) close();
     }
     doc.addEventListener("click", toggleOff, true);
     doc.addEventListener("pointerup", endPress, true);
@@ -312,7 +318,7 @@ export function Popup({ modal }: { modal: DialogState }) {
             popover &&
             // StrictMode's simulated unmount closes the dialog and moves focus.
             e.currentTarget.open &&
-            e.relatedTarget instanceof Node &&
+            isNode(e.relatedTarget) &&
             !e.currentTarget.contains(e.relatedTarget)
           ) {
             restoreFocus.current = false;
@@ -338,7 +344,9 @@ export function Popup({ modal }: { modal: DialogState }) {
           );
           if (!entries.length) return;
           e.preventDefault();
-          const index = entries.indexOf(document.activeElement as HTMLElement);
+          const index = entries.indexOf(
+            activeElement(e.currentTarget) as HTMLElement,
+          );
           const next =
             e.key === "Home"
               ? 0
@@ -360,82 +368,87 @@ export function Popup({ modal }: { modal: DialogState }) {
             {titles[type] && <FileName name={titles[type]} />}
             <Icon label={t("close")} icon={X} onClick={close} />
           </h3>
-          {type === "sharing" && <Sharing item={item} />}
-          {type === "versions" && <Versions item={item} />}
-          {type === "saveAs" && saveAs && canEdit && (
-            <SaveAs options={saveAs} close={close} />
-          )}
-          {type === "copyDetails" && copyDetails && (
-            <CopyDetails
-              ids={modal.ids}
-              options={typeof copyDetails === "object" ? copyDetails : {}}
-            />
-          )}
-          {type === "savedSearches" && <SavedSearches close={close} />}
-          {type === "conflicts" && conflicts && canEdit && (
-            <Conflicts options={conflicts} close={close} />
-          )}
-          {type === "basket" && <SelectionBasket close={close} />}
-          {type === "bulkRename" && <BulkRename />}
-          {type === "filters" && <FiltersPanel />}
-          {type === "appearance" && <AppearancePanel />}
-          {type === "commands" && <Commands item={item} />}
-          {type === "quick" && allowed(item, "preview") && (
-            <QuickLook item={item} />
-          )}
-          {type === "help" && (
-            <>
-              {showDemoInfo && <p>{t("helpText")}</p>}
-              {[
-                [t("commands"), keys.hint("commands")],
-                ...(controls.search
-                  ? [[t("search"), keys.hint("search")]]
-                  : []),
-                [t("quick"), keys.hint("quick")],
-                [t("toggleItem"), "Ctrl + Space"],
-                [t("rangeSelect"), "Shift + Space"],
-                [t("contextActions"), "Shift + F10"],
-                [t("selectFiles"), keys.hint("selectAll")],
-                ...(canEdit
-                  ? [
-                      [t("copyItem"), keys.hint("copy")],
-                      [t("cut"), keys.hint("cut")],
-                      [t("paste"), keys.hint("paste")],
-                    ]
-                  : []),
-                ...(!canEdit || controlled
-                  ? []
-                  : [
-                      [t("undoLast"), keys.hint("undo")],
-                      [t("redoLast"), keys.hint("redo")],
-                    ]),
-                [t("shortcuts"), keys.hint("help")],
-                [t("goBack"), keys.hint("back")],
-                [t("goForward"), keys.hint("forward")],
-                ...(canEdit && deletionMode !== "disabled"
-                  ? [
-                      [
-                        t(
-                          deletionMode === "permanent"
-                            ? "deletePermanently"
-                            : "toTrash",
-                        ),
-                        keys.hint("trash"),
-                      ],
-                    ]
-                  : []),
-                [t("navigate"), "←   →"],
-                [t("escape"), "Esc"],
-              ]
-                .filter(([, key]) => !!key)
-                .map(([label, key]) => (
-                  <div className="hint" key={label}>
-                    {label}
-                    <kbd>{key}</kbd>
-                  </div>
-                ))}
-            </>
-          )}
+          <HostBoundary
+            fallback={<p role="alert">{t("unavailableItem")}</p>}
+            reset={item}
+          >
+            {type === "sharing" && <Sharing item={item} />}
+            {type === "versions" && <Versions item={item} />}
+            {type === "saveAs" && saveAs && canEdit && (
+              <SaveAs options={saveAs} close={close} />
+            )}
+            {type === "copyDetails" && copyDetails && (
+              <CopyDetails
+                ids={modal.ids}
+                options={typeof copyDetails === "object" ? copyDetails : {}}
+              />
+            )}
+            {type === "savedSearches" && <SavedSearches close={close} />}
+            {type === "conflicts" && conflicts && canEdit && (
+              <Conflicts options={conflicts} close={close} />
+            )}
+            {type === "basket" && <SelectionBasket close={close} />}
+            {type === "bulkRename" && <BulkRename />}
+            {type === "filters" && <FiltersPanel />}
+            {type === "appearance" && <AppearancePanel />}
+            {type === "commands" && <Commands item={item} />}
+            {type === "quick" && allowed(item, "preview") && (
+              <QuickLook item={item} />
+            )}
+            {type === "help" && (
+              <>
+                {showDemoInfo && <p>{t("helpText")}</p>}
+                {[
+                  [t("commands"), keys.hint("commands")],
+                  ...(controls.search
+                    ? [[t("search"), keys.hint("search")]]
+                    : []),
+                  [t("quick"), keys.hint("quick")],
+                  [t("toggleItem"), "Ctrl + Space"],
+                  [t("rangeSelect"), "Shift + Space"],
+                  [t("contextActions"), "Shift + F10"],
+                  [t("selectFiles"), keys.hint("selectAll")],
+                  ...(canEdit
+                    ? [
+                        [t("copyItem"), keys.hint("copy")],
+                        [t("cut"), keys.hint("cut")],
+                        [t("paste"), keys.hint("paste")],
+                      ]
+                    : []),
+                  ...(!canEdit || controlled
+                    ? []
+                    : [
+                        [t("undoLast"), keys.hint("undo")],
+                        [t("redoLast"), keys.hint("redo")],
+                      ]),
+                  [t("shortcuts"), keys.hint("help")],
+                  [t("goBack"), keys.hint("back")],
+                  [t("goForward"), keys.hint("forward")],
+                  ...(canEdit && deletionMode !== "disabled"
+                    ? [
+                        [
+                          t(
+                            deletionMode === "permanent"
+                              ? "deletePermanently"
+                              : "toTrash",
+                          ),
+                          keys.hint("trash"),
+                        ],
+                      ]
+                    : []),
+                  [t("navigate"), "←   →"],
+                  [t("escape"), "Esc"],
+                ]
+                  .filter(([, key]) => !!key)
+                  .map(([label, key]) => (
+                    <div className="hint" key={label}>
+                      {label}
+                      <kbd>{key}</kbd>
+                    </div>
+                  ))}
+              </>
+            )}
+          </HostBoundary>
           {["create", "rename"].includes(type) && (
             <div className="dialog-fields" {...nameFields.fields}>
               <input

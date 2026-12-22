@@ -3,6 +3,7 @@ import { animate } from "motion/mini";
 import { FileBrowser } from "./FileBrowser";
 import type { FileBrowserProps } from "./controller";
 import type { MotionEffectProps } from "./motionEffects";
+import { isElement } from "./dom";
 
 type Frame = { box: DOMRect; src: string };
 const standardTransition = {
@@ -101,7 +102,7 @@ function MotionEffects(state: MotionEffectProps) {
     const root = container.current;
     if (!root || !enabled) return;
     function remember(event: Event) {
-      if (!(event.target instanceof Element) || !root) return;
+      if (!isElement(event.target) || !root) return;
       const item = event.target.closest<HTMLElement>("main [data-entry]");
       if (!item || item.closest(".h2fb") !== root || !item.dataset.entry)
         return;

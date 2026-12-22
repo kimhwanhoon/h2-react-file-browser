@@ -11,6 +11,7 @@ import type { Entry } from "@h2-internal/core";
 import { scrollsSideways, useDrive } from "./controller";
 import { Preview } from "./Preview";
 import { Icon, Thumb } from "./shared";
+import { isElement } from "./dom";
 
 export function QuickLook({ item }: { item: Entry }) {
   const {
@@ -45,7 +46,7 @@ export function QuickLook({ item }: { item: Entry }) {
       onKeyDown={(e) => {
         if (
           e.nativeEvent.isComposing ||
-          !(e.target instanceof Element) ||
+          !isElement(e.target) ||
           e.target.closest(
             "input,textarea,select,video,audio,[contenteditable]",
           )

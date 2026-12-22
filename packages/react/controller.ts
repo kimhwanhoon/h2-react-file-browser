@@ -17,6 +17,8 @@ import {
   recordEdit,
   stepEdit,
   type Sort,
+  type PreviewKind,
+  previewLimits,
   nameError,
   normalizeTree,
   folderIndex,
@@ -92,6 +94,7 @@ import type { FileBrowserIcons } from "./icons";
 import type { FileBrowserSlots } from "./slots";
 import type { FileBrowserPlugin } from "./extensions";
 import type { MotionEffectProps } from "./motionEffects";
+import { activeElement, eventTarget, isElement, isNode } from "./dom";
 export type DeleteMode = "trash" | "permanent" | "disabled";
 /** Creation actions a picker may offer. Other edits stay unavailable. */
 export interface PickerActions {
@@ -217,6 +220,10 @@ export interface FileBrowserProps extends ProgressProps {
   onAppearanceChange?: (appearance: Appearance) => void;
   fileIcon?: (item: Entry) => React.ReactNode;
   renderers?: PreviewRenderers;
+  /** Largest file in bytes per preview kind. Omitted kinds keep the default. */
+  previewLimits?: Partial<Record<PreviewKind, number>>;
+  /** Fetch options for text and PDF previews, such as credentials or headers. */
+  previewRequest?: (item: Entry) => RequestInit;
   files?: readonly Entry[];
   initialFiles?: readonly Entry[];
   defaultView?: Layout;
@@ -378,6 +385,8 @@ export function useFileBrowser(
     renderFileFooter,
     fileIcon,
     renderers,
+    previewLimits: customLimits,
+    previewRequest,
     defaultView,
     viewPreset,
     locale,
@@ -970,14 +979,14 @@ export function useFileBrowser(
       // Safari can return focus to the preview container during teardown.
       // Retry only while the root still owns focus, never after Tab moves it.
       const frame = requestAnimationFrame(() => {
-        if (document.activeElement === root) restore();
+        if (activeElement(root) === root) restore();
       });
       return () => cancelAnimationFrame(frame);
     }
     // The virtual window can mount the original row after the scroll event.
     root.focus({ preventScroll: true });
     const observer = new MutationObserver(() => {
-      if (document.activeElement !== root || restore()) observer.disconnect();
+      if (activeElement(root) !== root || restore()) observer.disconnect();
     });
     observer.observe(root, { childList: true, subtree: true });
     const stop = () => observer.disconnect();
@@ -1095,17 +1104,19 @@ export function useFileBrowser(
   const refocus = useRef<string | null>(null);
   // An update can remove the focused control: a deleted row, an opened folder, a
   // dismissed dialog. Shortcuts need the focus to stay in the panel.
-  const hadFocus = !!container.current?.contains(document.activeElement);
+  const hadFocus = !!container.current?.contains(
+    activeElement(container.current),
+  );
   useLayoutEffect(() => {
-    if (hadFocus && document.activeElement === document.body)
+    if (hadFocus && !activeElement(container.current))
       container.current?.focus({ preventScroll: true });
   });
   useLayoutEffect(() => {
     if (!refocus.current || modal) return;
     const root = container.current;
-    const active = document.activeElement;
+    const active = activeElement(root);
     // A host may add the folder later. Leave focus alone if it moved on.
-    if (active !== document.body && active !== root) refocus.current = null;
+    if (active && active !== root) refocus.current = null;
     else {
       const target = root?.querySelector<HTMLElement>(
         `main [data-entry="${CSS.escape(refocus.current)}"] :is(.card,.row-name,.branch-name,button)`,
@@ -1319,7 +1330,8 @@ export function useFileBrowser(
   }, [items, status]);
   const pasteTarget = folder?.id ?? (place === "root" ? "root" : null);
   // Trash and search results have no visible target for new entries.
-  const addHere = place !== "trash" && !query;
+  // Recent, Favorites and tags list entries from many folders.
+  const addHere = pasteTarget !== null && !query;
   function stage(ids: string[], cut: boolean) {
     if (!canEdit || !ids.length || place === "trash") return;
     if (!canBatch(ids, cut ? "move" : "copy")) return;
@@ -1492,7 +1504,20 @@ export function useFileBrowser(
       paths,
     );
     if (rejected.length) onUploadRejected?.(rejected);
-    const rejectedMessage = t("rejectedFiles", { count: rejected.length });
+    const reasons = {
+      type: "rejectType",
+      size: "rejectSize",
+      count: "rejectCount",
+      folder: "rejectFolder",
+      unreadable: "rejectUnreadable",
+    } as const;
+    const rejectedMessage =
+      t("rejectedFiles", { count: rejected.length }) +
+      rejected
+        .slice(0, 3)
+        .map(({ name, reason }) => `\n${name} (${t(reasons[reason])})`)
+        .join("") +
+      (rejected.length > 3 ? "\n…" : "");
     if (!accepted.length) {
       if (rejected.length) notify(rejectedMessage);
       return;
@@ -1616,15 +1641,10 @@ export function useFileBrowser(
       e.preventDefault();
       e.stopPropagation();
       const target = e.currentTarget;
-      const point =
-        target instanceof HTMLElement
-          ? menuPoint(target, e.nativeEvent)
-          : undefined;
-      if (
-        point &&
-        target instanceof HTMLElement &&
-        !target.contains(document.activeElement)
-      )
+      const point = isElement(target)
+        ? menuPoint(target, e.nativeEvent)
+        : undefined;
+      if (point && isElement(target) && !target.contains(activeElement(target)))
         target.querySelector("button")?.focus({ preventScroll: true });
       show({ type: "actions", item, point });
     }
@@ -1638,7 +1658,7 @@ export function useFileBrowser(
           return actions(e);
         if (
           e.key === " " &&
-          e.target instanceof Element &&
+          isElement(e.target) &&
           !e.target.closest(".icon,input,select,textarea,[contenteditable]") &&
           (!keys.match(e.nativeEvent) || keys.match(e.nativeEvent) === "quick")
         ) {
@@ -1772,7 +1792,7 @@ export function useFileBrowser(
       },
       onDragLeave: (e: DragEvent<HTMLElement>) => {
         if (
-          !(e.relatedTarget instanceof Node) ||
+          !isNode(e.relatedTarget) ||
           !e.currentTarget.contains(e.relatedTarget)
         )
           e.currentTarget.classList.remove("over");
@@ -1827,7 +1847,7 @@ export function useFileBrowser(
       e.key !== "Escape" ||
       e.nativeEvent.isComposing ||
       e.keyCode === 229 ||
-      !(e.target instanceof Element) ||
+      !isElement(e.target) ||
       e.target.closest(".h2fb") !== e.currentTarget
     )
       return;
@@ -1841,32 +1861,38 @@ export function useFileBrowser(
     if (!managedSurface) return;
     // Modal libraries listen on the document before the event reaches the panel.
     // They leave an Escape alone when its default is already prevented.
+    const view = container.current?.ownerDocument.defaultView ?? window;
     function claim(e: KeyboardEvent) {
+      const target = eventTarget(e);
       if (
         e.key === "Escape" &&
         !e.isComposing &&
         e.keyCode !== 229 &&
-        e.target instanceof Element &&
-        e.target.closest(".h2fb") === container.current &&
-        escapeAction(e.target)
+        isElement(target) &&
+        target.closest(".h2fb") === container.current &&
+        escapeAction(target)
       )
         e.preventDefault();
     }
-    window.addEventListener("keydown", claim, true);
-    return () => window.removeEventListener("keydown", claim, true);
+    view.addEventListener("keydown", claim, true);
+    return () => view.removeEventListener("keydown", claim, true);
   });
   // Shortcuts must be ready as soon as the first interactive frame appears.
   useLayoutEffect(() => {
     if (!managedSurface || status !== "ready" || disabled) return;
+    const view = container.current?.ownerDocument.defaultView ?? window;
+    const ownerRoot = (container.current?.getRootNode() ??
+      document) as Document;
     function handle(e: KeyboardEvent) {
-      if (!(e.target instanceof Element)) return;
-      if (e.target.closest("[data-h2fb-brand]")) return;
-      const owner = e.target.closest(".h2fb");
+      const target = eventTarget(e);
+      if (!isElement(target)) return;
+      if (target.closest("[data-h2fb-brand]")) return;
+      const owner = target.closest(".h2fb");
       if (
         owner !== container.current &&
         (owner ||
           !globalShortcuts ||
-          document.querySelectorAll(".h2fb").length !== 1)
+          ownerRoot.querySelectorAll(".h2fb").length !== 1)
       )
         return;
       if (modal || e.isComposing || e.keyCode === 229 || e.defaultPrevented)
@@ -1874,18 +1900,16 @@ export function useFileBrowser(
       const mod = e.ctrlKey || e.metaKey;
       if (e.key === "Escape") {
         // With global shortcuts the key can come from outside the panel.
-        const action = owner ? undefined : escapeAction(e.target);
+        const action = owner ? undefined : escapeAction(target);
         if (action) e.preventDefault();
         action?.();
         return;
       }
-      if (
-        e.target.closest("input,select,textarea,[contenteditable],video,audio")
-      )
+      if (target.closest("input,select,textarea,[contenteditable],video,audio"))
         return;
       const shortcut = keys.match(e);
       const targetId =
-        e.target.closest<HTMLElement>("[data-entry]")?.dataset.entry ??
+        target.closest<HTMLElement>("[data-entry]")?.dataset.entry ??
         selected.at(-1);
       const entry = targetId ? get(targetId) : undefined;
       const item = entry && !isDeletePending(entry) ? entry : undefined;
@@ -1898,7 +1922,7 @@ export function useFileBrowser(
         shortcut === "quick" &&
         mode !== "preview" &&
         item &&
-        (e.key !== " " || !e.target.closest("button,a"))
+        (e.key !== " " || !target.closest("button,a"))
       ) {
         e.preventDefault();
         if (!e.repeat && allowed(item, "preview"))
@@ -1971,10 +1995,10 @@ export function useFileBrowser(
           }
           return;
         }
-        if (scrollsSideways(e.target)) return;
+        if (scrollsSideways(target)) return;
         if (e.key === "ArrowRight") step(rtl ? -1 : 1);
         if (e.key === "ArrowLeft") step(rtl ? 1 : -1);
-        if (e.key === " " && e.target.tagName !== "BUTTON") {
+        if (e.key === " " && target.tagName !== "BUTTON") {
           e.preventDefault();
           setWide((w) => !w);
         }
@@ -1984,8 +2008,8 @@ export function useFileBrowser(
         selectVisible();
       }
     }
-    window.addEventListener("keydown", handle);
-    return () => window.removeEventListener("keydown", handle);
+    view.addEventListener("keydown", handle);
+    return () => view.removeEventListener("keydown", handle);
   });
   // Context menus open as popovers at the pointer, or under the invoking element
   // for keyboard and buttons. Touch buttons and placement "center" keep the dialog.
@@ -1995,8 +2019,14 @@ export function useFileBrowser(
   ): MenuPoint | undefined {
     menuOpener.current = target;
     if (itemMenu?.placement === "center") return;
-    if (event instanceof MouseEvent && (event.clientX || event.clientY))
-      return { x: event.clientX, y: event.clientY, top: event.clientY };
+    if (
+      event &&
+      "clientX" in event &&
+      ((event as MouseEvent).clientX || (event as MouseEvent).clientY)
+    ) {
+      const { clientX: x, clientY: y } = event as MouseEvent;
+      return { x, y, top: y };
+    }
     if (
       target.ownerDocument.defaultView?.matchMedia("(pointer: coarse)").matches
     )
@@ -2123,6 +2153,8 @@ export function useFileBrowser(
     renderFileFooter,
     fileIcon,
     renderers,
+    limits: { ...previewLimits, ...customLimits },
+    previewRequest,
     available,
     container,
     showDemoInfo,

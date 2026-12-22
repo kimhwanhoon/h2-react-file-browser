@@ -5,10 +5,27 @@ import { planRename, type RenamePattern } from "@h2-internal/core";
 import { useDrive } from "./controller";
 
 export function BulkRename() {
-  const { t, known, selected, allowed, canEdit, bulkRename, applyNames } =
-    useDrive();
-  const [pattern, set] = useState<RenamePattern>({});
-  const rows = planRename(known, selected, pattern).map((row) => ({
+  const {
+    t,
+    known,
+    selected,
+    selectable,
+    allowed,
+    canEdit,
+    bulkRename,
+    applyNames,
+  } = useDrive();
+  const [pattern, set] = useState<RenamePattern>({ separator: "-" });
+  // Number files as they are listed. Entries of other pages follow.
+  const chosen = new Set(selected);
+  const ordered = selectable
+    .map((item) => item.id)
+    .filter((id) => chosen.has(id));
+  const rows = planRename(
+    known,
+    [...new Set([...ordered, ...selected])],
+    pattern,
+  ).map((row) => ({
     ...row,
     reason: allowed(row.item, "rename") ? row.error : ("renameDenied" as const),
   }));
@@ -28,10 +45,10 @@ export function BulkRename() {
   const dialog = useDialogFields(() => {
     if (!blocked) applyNames(changes);
   });
-  function field(key: "prefix" | "suffix" | "find" | "replace") {
+  function field(key: "prefix" | "suffix" | "find" | "replace" | "separator") {
     return (
       <label>
-        {t(key)}
+        {t(key === "separator" ? "numberSeparator" : key)}
         <input
           form={dialog.formId}
           value={pattern[key] ?? ""}
@@ -68,6 +85,25 @@ export function BulkRename() {
             }
           />
         </label>
+        {pattern.start !== undefined && field("separator")}
+        {pattern.start !== undefined && (
+          <label>
+            {t("numberDigits")}
+            <input
+              type="number"
+              form={dialog.formId}
+              min={1}
+              max={12}
+              value={pattern.digits ?? 1}
+              onChange={(e) =>
+                set({
+                  ...pattern,
+                  digits: Number(e.target.value) || undefined,
+                })
+              }
+            />
+          </label>
+        )}
         <label className="filter-toggle">
           <input
             type="checkbox"

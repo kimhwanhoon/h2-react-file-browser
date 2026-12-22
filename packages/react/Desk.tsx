@@ -25,6 +25,7 @@ export function Desk() {
     waitingFolder,
     menuPoint,
     folderCount,
+    addHere,
   } = useDrive();
   const marquee = useMarquee(selected, setSelected, files, dirs);
   const selectedIds = new Set(selected);
@@ -46,16 +47,18 @@ export function Desk() {
           <h1>{t("deskTitle")}</h1>
           <p>{place === "trash" ? t("restoreHint") : t("moveHint")}</p>
         </div>
-        <button
-          type="button"
-          className="outline"
-          onClick={(e) =>
-            show({ type: "create", point: menuPoint(e.currentTarget) })
-          }
-        >
-          <FolderPlus />
-          {t("newFolder")}
-        </button>
+        {addHere && (
+          <button
+            type="button"
+            className="outline"
+            onClick={(e) =>
+              show({ type: "create", point: menuPoint(e.currentTarget) })
+            }
+          >
+            <FolderPlus />
+            {t("newFolder")}
+          </button>
+        )}
       </div>
       <div className="board">
         <section>

@@ -1,4 +1,5 @@
 import type { Entry } from "@h2-internal/core";
+import { attempt } from "./attempt.ts";
 
 export type FilePermissions = Partial<
   Record<
@@ -31,7 +32,10 @@ export function permissionChecks(
       children.set(item.parent, group);
     }
   function allowed(item: Entry, action: keyof FilePermissions) {
-    return resolve?.(item)?.[action] !== false;
+    if (!resolve) return true;
+    // Without an answer from the host, nothing is allowed.
+    const answer = attempt(() => ({ value: resolve(item) }));
+    return !!answer && answer.value?.[action] !== false;
   }
   // Copying or deleting a parent must also respect its protected descendants.
   function canBatch(

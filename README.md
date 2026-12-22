@@ -48,6 +48,8 @@ export function Example() {
 
 Use a React 19 host with React DOM and an ESM-aware bundler. React is the only peer dependency. The package includes icons, styles, fonts, translations and types. Optional imports from `h2-react-file-browser/core` and `h2-react-file-browser/locales` come from the same package.
 
+Tests in jsdom need stubs for `matchMedia`, `ResizeObserver` and the `HTMLDialogElement` methods `show`, `showModal` and `close`. Tests in happy-dom and in a browser need none.
+
 Pass entries through `initialFiles` and observe edits with `onFilesChange`. The component manages edits in memory. Selecting files for import creates browser object URLs. H2 React File Browser does not send files to a storage service. If you supply a remote URL, the browser may request it to display a thumbnail, preview or download. Use local sources for fully offline use.
 
 ## Developer extension API
@@ -322,6 +324,8 @@ export function MultilingualFiles({ files }: { files: Entry[] }) {
 }
 ```
 
+A regional tag such as `en-GB` or `pt-BR` uses the closest catalog for words and keeps the region for dates, numbers and sizes.
+
 Omit `locale` and `onLocaleChange` to let the panel manage language selection. Use the same key in `locale` and `translations`, for example `translations={{ "zh-CN": zhCN }}`. Missing translations fall back to English. A dynamic import such as `await import("h2-react-file-browser/locales/de")` returns the catalog in `default`.
 
 The default direction remains `"ltr"`. Use `"auto"` to follow the active locale’s script, or force `"rtl"` or `"ltr"` for a specific panel. Arabic includes six plural forms, Arabic-Indic digits and mirrored keyboard navigation. To apply the same direction in your app, use `localeDirection(locale)` from `h2-react-file-browser/locales`.
@@ -372,7 +376,7 @@ Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-re
 
 ### Rename a selection
 
-Enable `bulkRename`, select at least two files or folders and choose **Rename multiple items**. Replace literal text, add a prefix or suffix, or set a starting number. File extensions stay intact unless you select **Include extensions**. The preview checks the final names against siblings and flags entries without rename permission. Resolve all warnings before applying.
+Enable `bulkRename`, select at least two files or folders and choose **Rename multiple items**. Replace literal text, add a prefix or suffix, or set a starting number. A separator and minimum number of digits give names such as `Trip-001`, and numbers follow the listed order. File extensions stay intact unless you select **Include extensions**. The preview checks the final names against siblings and flags entries without rename permission. Resolve all warnings before applying.
 
 ![Three photos with a prefix and sequential numbers in the rename preview](docs/screenshots/rename.jpg)
 
@@ -993,6 +997,10 @@ function Movie({ item, onError }: PreviewProps) {
 
 <FileBrowser initialFiles={files} renderers={{ video: Movie }} />
 ```
+
+Set `renderers.other` for types without a built-in preview, such as Office files. Raise or lower the size limits with `previewLimits`, in bytes per kind, for example `{ video: Infinity }`. Known sizes above a limit show a download button instead. Pass `previewRequest={(item) => ({ credentials: "include" })}` to add credentials or headers to the built-in text and PDF requests. Grid cards and hover previews use `Entry.thumbnailUrl` for any type.
+
+Text is read as UTF-8. Convert files in other encodings in your app and pass the result in `body`.
 
 Text, Markdown, data, config and source files show as plain text. Supply the text in `body`, or a `url` that your app can fetch. A URL on another origin must allow your app through CORS. To format Markdown, pass your own component as `renderers.code`.
 

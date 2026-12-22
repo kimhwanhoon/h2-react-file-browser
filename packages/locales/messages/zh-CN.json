@@ -267,5 +267,12 @@
   "readOnly": "只读",
   "enterFullscreen": "进入全屏",
   "exitFullscreen": "退出全屏",
-  "fullscreenFailed": "此处不支持全屏。"
+  "fullscreenFailed": "此处不支持全屏。",
+  "rejectType": "不允许的类型",
+  "rejectSize": "文件过大",
+  "rejectCount": "文件过多",
+  "rejectFolder": "不允许文件夹",
+  "rejectUnreadable": "无法读取",
+  "numberSeparator": "分隔符",
+  "numberDigits": "位数"
 }

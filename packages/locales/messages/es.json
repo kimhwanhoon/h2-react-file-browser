@@ -294,5 +294,12 @@
   "readOnly": "Solo lectura",
   "enterFullscreen": "Entrar en pantalla completa",
   "exitFullscreen": "Salir de pantalla completa",
-  "fullscreenFailed": "La pantalla completa no está disponible aquí."
+  "fullscreenFailed": "La pantalla completa no está disponible aquí.",
+  "rejectType": "tipo no permitido",
+  "rejectSize": "demasiado grande",
+  "rejectCount": "demasiados archivos",
+  "rejectFolder": "carpetas no permitidas",
+  "rejectUnreadable": "no se pudo leer",
+  "numberSeparator": "Separador",
+  "numberDigits": "Dígitos"
 }

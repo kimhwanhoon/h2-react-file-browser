@@ -6,6 +6,10 @@ export interface RenamePattern {
   find?: string;
   replace?: string;
   start?: number;
+  /** Text between the name and its number. */
+  separator?: string;
+  /** Pad numbers with zeros to this length, so that names sort in order. */
+  digits?: number;
   includeExtension?: boolean;
 }
 
@@ -29,7 +33,13 @@ export function planRename(
       ? stem.split(pattern.find).join(pattern.replace ?? "")
       : stem;
     const sequence =
-      pattern.start === undefined ? "" : String(pattern.start + changes.size);
+      pattern.start === undefined
+        ? ""
+        : (pattern.separator ?? "") +
+          String(pattern.start + changes.size).padStart(
+            Math.min(pattern.digits ?? 0, 12),
+            "0",
+          );
     const base =
       (pattern.prefix ?? "") + value + (pattern.suffix ?? "") + sequence;
     // Only the extension is left, which hides the file on many systems.

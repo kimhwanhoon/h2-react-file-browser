@@ -127,6 +127,8 @@ try {
     pkg.exports[entry === "index" ? "." : "./" + entry] = {
       types: "./types/react/" + entry + ".d.ts",
       import: "./" + entry + ".js",
+      // Jest and require() do not match the import condition.
+      default: "./" + entry + ".js",
     };
   }
   delete pkg.exports["./locales/*"];
@@ -134,6 +136,7 @@ try {
     pkg.exports["./" + entry] = {
       types: "./types/react/locale-" + entry.slice(8) + ".d.ts",
       import: "./" + entry + ".js",
+      default: "./" + entry + ".js",
     };
   }
   writeJSON(join(stage, "package.json"), pkg);

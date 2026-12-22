@@ -1,7 +1,8 @@
 import type { Entry } from "./entries.ts";
 
 const MiB = 1024 * 1024;
-export const previewLimits = {
+/** Largest file in bytes that each preview reads. */
+export const previewLimits: Record<PreviewKind, number> = {
   image: 25 * MiB,
   pdf: 25 * MiB,
   audio: 256 * MiB,
@@ -20,7 +21,7 @@ const textExtensions = new RegExp(
     ].join("|") +
     ")$",
 );
-export type PreviewKind = keyof typeof previewLimits;
+export type PreviewKind = "image" | "pdf" | "audio" | "video" | "code";
 export function previewKind(item: Entry): PreviewKind | undefined {
   if (item.folder) return;
   const mime = item.mime?.split(";")[0].toLowerCase() ?? "";
@@ -52,12 +53,16 @@ export function previewKind(item: Entry): PreviewKind | undefined {
   )
     return "code";
 }
-export function tooLarge(item: Entry, kind: PreviewKind) {
+export function tooLarge(
+  item: Entry,
+  kind: PreviewKind,
+  limits: Readonly<Record<PreviewKind, number>> = previewLimits,
+) {
   return (
-    (item.size ?? 0) > previewLimits[kind] ||
+    (item.size ?? 0) > limits[kind] ||
     (kind === "code" &&
       item.body !== undefined &&
-      (item.body.length > previewLimits.code ||
-        new TextEncoder().encode(item.body).length > previewLimits.code))
+      (item.body.length > limits.code ||
+        new TextEncoder().encode(item.body).length > limits.code))
   );
 }

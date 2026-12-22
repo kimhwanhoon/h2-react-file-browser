@@ -86,7 +86,7 @@ async function audit(engine) {
     await first.press("Control+Space");
     await cards.nth(1).press("Shift+Space");
     assert.match(
-      await p.locator(".selection-status").ariaSnapshot(),
+      await p.locator(".selection-status").first().ariaSnapshot(),
       /status.*2 selected/s,
     );
     assert.match(
@@ -147,7 +147,7 @@ async function audit(engine) {
     await mobile.locator("article .check").first().tap();
     await mobile.locator(".language select").selectOption("ko");
     assert.match(
-      await mobile.locator(".selection-status").ariaSnapshot(),
+      await mobile.locator(".selection-status").first().ariaSnapshot(),
       /1개 선택/,
     );
     assert.equal(await mobile.locator("html").getAttribute("lang"), "ko");

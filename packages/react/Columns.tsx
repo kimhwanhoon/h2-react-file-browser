@@ -13,6 +13,7 @@ import { ChevronRight } from "./icons";
 import { useDrive } from "./controller";
 import { NameField, NewFolder } from "./NameField";
 import { More, Select, Thumb } from "./shared";
+import { isElement } from "./dom";
 
 export function Splitter({
   label,
@@ -272,7 +273,7 @@ function ColumnBranch({
             e.altKey ||
             e.ctrlKey ||
             e.metaKey ||
-            !(e.target instanceof Element) ||
+            !isElement(e.target) ||
             !e.target.matches(".branch-name")
           )
             return;

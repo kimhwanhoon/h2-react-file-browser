@@ -291,5 +291,12 @@
   "readOnly": "Schreibgeschützt",
   "enterFullscreen": "Vollbild aktivieren",
   "exitFullscreen": "Vollbild verlassen",
-  "fullscreenFailed": "Vollbild ist hier nicht verfügbar."
+  "fullscreenFailed": "Vollbild ist hier nicht verfügbar.",
+  "rejectType": "Typ nicht erlaubt",
+  "rejectSize": "zu groß",
+  "rejectCount": "zu viele Dateien",
+  "rejectFolder": "Ordner nicht erlaubt",
+  "rejectUnreadable": "nicht lesbar",
+  "numberSeparator": "Trennzeichen",
+  "numberDigits": "Stellen"
 }

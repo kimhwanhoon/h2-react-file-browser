@@ -5,9 +5,10 @@ import {
   type FocusEvent,
   type PointerEvent,
 } from "react";
-import { previewKind, tooLarge } from "@h2-internal/core";
+import { previewKind, tooLarge, type Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { FileName } from "./FileName";
+import { isElement } from "./dom";
 
 export interface HoverPreviewOptions {
   delay?: number;
@@ -15,9 +16,7 @@ export interface HoverPreviewOptions {
 }
 
 function entry(target: EventTarget | null) {
-  return target instanceof Element
-    ? target.closest<HTMLElement>("[data-entry]")
-    : null;
+  return isElement(target) ? target.closest<HTMLElement>("[data-entry]") : null;
 }
 
 export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
@@ -28,10 +27,17 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
     get,
     isDeletePending,
     layout,
+    limits,
     modal,
     place,
     query,
   } = useDrive();
+  /** The small image if there is one, so a hover does not load the original. */
+  const picture = (file: Entry) =>
+    file.thumbnailUrl ??
+    (previewKind(file) === "image" && !tooLarge(file, "image", limits)
+      ? file.url
+      : undefined);
   const active = !!options && !disabled && !modal;
   const config = typeof options === "object" ? options : undefined;
   const delay = Number.isFinite(config?.delay)
@@ -69,11 +75,10 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
     if (!id || !node) return;
     const candidate = get(id);
     if (
-      !candidate?.url ||
+      !candidate ||
+      !picture(candidate) ||
       isDeletePending(candidate) ||
-      !allowed(candidate, "preview") ||
-      previewKind(candidate) !== "image" ||
-      tooLarge(candidate, "image")
+      !allowed(candidate, "preview")
     )
       return;
     target.current = node;
@@ -134,7 +139,7 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
         onFocus(event: FocusEvent<HTMLElement>) {
           if (
             config?.keyboard !== false &&
-            event.target instanceof Element &&
+            isElement(event.target) &&
             event.target.matches(":focus-visible")
           )
             prepare(entry(event.target));
@@ -149,20 +154,19 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
     content:
       active &&
       preview &&
-      item?.url &&
+      item &&
+      picture(item) &&
       !isDeletePending(item) &&
-      allowed(item, "preview") &&
-      previewKind(item) === "image" &&
-      !tooLarge(item, "image") ? (
+      allowed(item, "preview") ? (
         <div
           className="hover-preview"
           aria-hidden="true"
           style={{ top: preview.top, left: preview.left, width: preview.width }}
         >
           <img
-            key={item.id + item.url}
+            key={item.id + picture(item)}
             alt=""
-            src={item.url}
+            src={picture(item)}
             onError={dismiss}
           />
           <span>

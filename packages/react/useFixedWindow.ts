@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { fileWindow } from "./windowing";
+import { activeElement, isElement } from "./dom";
 
 export function useFixedWindow(
   count: number,
@@ -94,8 +95,8 @@ export function useFixedWindow(
       return;
     }
     target.current = { index, selector };
-    const active = list.ownerDocument.activeElement;
-    if (active instanceof HTMLElement && list.contains(active)) active.blur();
+    const active = activeElement(list);
+    if (isElement(active) && list.contains(active)) active.blur();
     if (offset !== previous) area.scrollTop += offset - previous;
     setViewport({ offset, height });
   }

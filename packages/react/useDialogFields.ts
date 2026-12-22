@@ -1,4 +1,5 @@
 import { useId, useRef, type KeyboardEvent } from "react";
+import { isElement } from "./dom";
 
 /** No form has this ID, so Enter in the control cannot submit the host's form. */
 export const detached = "h2fb-detached";
@@ -23,8 +24,8 @@ export function useDialogFields(onApply: () => void) {
       event.key !== "Enter" ||
       event.nativeEvent.isComposing ||
       event.keyCode === 229 ||
-      !(event.target instanceof HTMLInputElement) ||
-      event.target.type === "checkbox"
+      !isElement(event.target) ||
+      !event.target.matches("input:not([type=checkbox])")
     )
       return;
     event.preventDefault();
