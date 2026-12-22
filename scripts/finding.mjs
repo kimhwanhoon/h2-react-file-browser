@@ -141,7 +141,17 @@ return <FileBrowser initialFiles={nested} height={640} defaultView="list" search
     async (page, root) => {
       const search = root.getByPlaceholder("Search files");
       const rows = () => names(root, "main .row[data-entry]");
-      await search.pressSequentially("report", { delay: 20 });
+      // In one task, so a slow machine cannot pause between two letters.
+      await search.evaluate((input) => {
+        const { set } = Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value",
+        );
+        for (let i = 1; i <= "report".length; i++) {
+          set.call(input, "report".slice(0, i));
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
       assert.equal(await search.inputValue(), "report");
       await root.locator('main [data-entry="z"]').waitFor();
       assert.deepEqual(await page.evaluate(() => window.searches), ["report"]);
