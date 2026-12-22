@@ -246,7 +246,8 @@ export function WorkflowBrowser({
 | Copy details | Enable `copyDetails` for names and paths. Supply `copyDetails={{ getLink: item => knownLinks[item.id] }}` for links. Copy permissions apply. When clipboard access is unavailable, the dialog displays selectable text. |
 | Saved searches | Enable `savedSearches` to store named queries and filters. Give each panel a distinct `preferences` key, or pass `savedSearches={{ value, onChange }}` to manage the list in your application. |
 | Conflicts | Pass `conflicts={{ items, onResolve }}`. Each item has a stable ID, display name and allowed choices with IDs and labels. The callback receives ordered decisions after all rows have a choice. Return a validation message to keep the dialog open. |
-| Large folders | Folder grids, sidebar trees and column panes mount a window above 200 entries. Home, End and arrow keys work across the window boundary. |
+| Keyboard | Arrow keys, Home and End move between the files, folders or column rows of a list. Tab enters each list once, at the entry used last, with its checkbox and menu. |
+| Large folders | Folder grids, sidebar trees and column panes mount a window above 200 entries. The Move list and the target cards in Organize do the same. |
 
 ## Browsing and motion
 
@@ -407,7 +408,10 @@ export function ProjectFiles({ files, load, versions, preview, access }: {
       lazyFolders={{
         canLoad: folder => folder.id === "archive",
         load,
-        onLoaded: (_, children) => setRows(prev => [...prev, ...children]),
+        onLoaded: (_, children) => setRows(prev => [
+          ...prev.filter(row => !children.some(child => child.id === row.id)),
+          ...children,
+        ]),
       }}
       versionHistory={file => ({
         versions: versions(file),
@@ -424,7 +428,7 @@ export function ProjectFiles({ files, load, versions, preview, access }: {
 }
 ```
 
-**Lazy folders.** Pass controlled `files`. Return direct children with unique IDs and the requested parent ID. Merge the returned rows in `onLoaded`. Opening and expanding share one request per folder. A failed request offers a retry. Honor the abort signal and change `datasetKey` when switching data sources. The example initializes its own rows once, so remount `ProjectFiles` when switching projects.
+**Lazy folders.** Pass controlled `files`. Return direct children with unique IDs and the requested parent ID. Merge the returned rows by ID in `onLoaded`, because a folder loads again after the browser remounts. Opening and expanding share one request per folder. A failed request offers a retry. Honor the abort signal and change `datasetKey` when switching data sources. The example initializes its own rows once, so remount `ProjectFiles` when switching projects.
 
 **Version history.** Right-click a file or open its three-dot menu. Supply `versions`, optional `loading`, `error` and `onRetry`. Each version takes an ID, author, timestamp in milliseconds, size in bytes and optional label, metadata, current flag and permissions. Provide `onPreview`, `onDownload` and `onRestore` for available actions. Read-only mode hides restore. Use `getPermissions` to restrict `versions` and `restoreVersion` for a file.
 
@@ -1053,7 +1057,7 @@ Press Space on a focused item for Quick Look. Arrow keys step through items. Esc
 
 ## Large file collections
 
-Above 200 files, grid and list views mount a window of rows plus five rows of overscan in each direction. The organizer shares the list implementation. Folder grids, sidebar trees and column panes are also windowed at the same threshold. Use Home, End and arrow keys on a mounted file button to cross window boundaries. Thumbnails load lazily. Selection and sorting still operate on the full array.
+Above 200 files, grid and list views mount a window of rows plus five rows of overscan in each direction. The organizer shares the list implementation. Folder grids, sidebar trees and column panes are also windowed at the same threshold. The Move list and the target cards in Organize are too. Use Home, End and arrow keys on a file to reach any other. Thumbnails load lazily. Selection and sorting still operate on the full array.
 
 To reproduce the measurement, install the browser binaries with `npx playwright install chromium firefox webkit`. Playwright 1.63.0 is a development dependency. Run `node scripts/benchmark.mjs --verify` from the workspace root. To measure the baseline use the same scripts with the source at `9401262` and omit `--verify`.
 

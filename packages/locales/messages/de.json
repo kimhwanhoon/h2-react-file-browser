@@ -317,5 +317,6 @@
   "savingEntries": {"one": "{count} Element wird gespeichert…", "other": "{count} Elemente werden gespeichert…"},
   "saveFailed": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
   "stillSaving": "Die letzte Änderung wird noch gespeichert.",
-  "confirmOpen": "„{name}“ auswählen"
+  "confirmOpen": "„{name}“ auswählen",
+  "hiddenFolders": "Übergeordnete Ordner"
 }

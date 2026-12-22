@@ -6,7 +6,8 @@ import { SelectionBasket } from "./SelectionBasket";
 import { detached, useDialogFields } from "./useDialogFields";
 import { nameKey } from "@h2-internal/core";
 import { FileName } from "./FileName";
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef, useLayoutEffect, useMemo } from "react";
+import { useFixedWindow } from "./useFixedWindow";
 import {
   ClipboardPaste,
   Columns3,
@@ -47,6 +48,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     canPlace,
     language,
     show,
+    go,
     rename,
     tag,
     paint,
@@ -83,17 +85,44 @@ export function Popup({ modal }: { modal: DialogState }) {
     selected.includes(item.id);
   const ids = bulk || !item ? selected : [item.id];
   // Where a folder can go, without the folder itself and what is in it.
-  const targets =
-    type === "move"
-      ? [
-          { id: "root", label: t("root") },
-          ...folders
-            .filter((x) => !tree.path(x.id).some((f) => ids.includes(f.id)))
-            .map((x) => ({ id: x.id, label: tree.label(x.id) })),
-        ]
-      : [];
+  const moving = ids.join("\0");
+  const targets = useMemo(
+    () =>
+      type === "move"
+        ? [
+            { id: "root", label: t("root") },
+            ...folders
+              .filter((x) => !tree.path(x.id).some((f) => ids.includes(f.id)))
+              .map((x) => ({ id: x.id, label: tree.label(x.id) })),
+          ]
+        : [],
+    [type, tree, moving, language],
+  );
   const [filter, setFilter] = useState("");
   const key = nameKey(filter.trim()).toLocaleLowerCase(language);
+  const matches = useMemo(
+    () =>
+      targets.filter((x) =>
+        nameKey(x.label).toLocaleLowerCase(language).includes(key),
+      ),
+    [targets, key, language],
+  );
+  const list = useFixedWindow(matches.length, 40, "dialog");
+  const target = (x: { id: string; label: string }) => (
+    <button
+      type="button"
+      key={x.id}
+      title={list.windowed ? x.label : undefined}
+      disabled={!canPlace(ids, x.id)}
+      onClick={() => {
+        move(ids, x.id);
+        close();
+      }}
+    >
+      <Folder />
+      {list.windowed ? <span>{x.label}</span> : x.label}
+    </button>
+  );
   const ref = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
@@ -309,6 +338,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     rename: t("rename"),
     actions: bulk ? t("selected", { count: ids.length }) : item?.name,
     space: title,
+    path: t("hiddenFolders"),
     delete: t("deletePermanently"),
     move: t("destination"),
     tag: t("editTag"),
@@ -351,13 +381,32 @@ export function Popup({ modal }: { modal: DialogState }) {
             return;
           }
           if (
-            !["actions", "space", "move", "tag", "color"].includes(type) ||
+            !["actions", "space", "path", "move", "tag", "color"].includes(
+              type,
+            ) ||
             !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) ||
             (["Home", "End"].includes(e.key) &&
               isElement(e.target) &&
               e.target.matches("input"))
           )
             return;
+          if (list.windowed) {
+            const row = isElement(e.target)
+              ? e.target.closest<HTMLElement>("[data-window-index]")
+              : null;
+            const last = matches.length - 1;
+            const step = ["ArrowUp", "End"].includes(e.key) ? -1 : 1;
+            const from = row ? Number(row.dataset.windowIndex) : -1;
+            let next =
+              e.key === "Home" ? 0 : e.key === "End" ? last : from + step;
+            if (next < 0 || next > last) next = step < 0 ? last : 0;
+            // The folder that holds the selection cannot be chosen.
+            while (matches[next] && !canPlace(ids, matches[next].id))
+              next += step;
+            e.preventDefault();
+            list.focus(next, "button");
+            return;
+          }
           const entries = Array.from(
             e.currentTarget.querySelectorAll<HTMLElement>(
               ".menu button:not(:disabled), .menu a[href]",
@@ -607,24 +656,41 @@ export function Popup({ modal }: { modal: DialogState }) {
               </>
             )}
             {type === "move" &&
-              targets
-                .filter((x) =>
-                  nameKey(x.label).toLocaleLowerCase(language).includes(key),
-                )
-                .map((x) => (
-                  <button
-                    type="button"
-                    key={x.id}
-                    disabled={!canPlace(ids, x.id)}
-                    onClick={() => {
-                      move(ids, x.id);
-                      close();
-                    }}
-                  >
-                    <Folder />
-                    {x.label}
-                  </button>
-                ))}
+              (list.windowed ? (
+                <div
+                  ref={list.ref}
+                  className="windowed-menu"
+                  style={list.style}
+                >
+                  {matches
+                    .slice(list.range.start, list.range.end)
+                    .map((x, i) => (
+                      <div
+                        key={x.id}
+                        className="menu"
+                        data-window-index={list.range.start + i}
+                      >
+                        {target(x)}
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                matches.map(target)
+              ))}
+            {type === "path" &&
+              modal.places.map((place) => (
+                <button
+                  type="button"
+                  key={place.id}
+                  onClick={() => {
+                    close();
+                    go(place.id);
+                  }}
+                >
+                  <Folder />
+                  <bdi>{place.name}</bdi>
+                </button>
+              ))}
             {type === "tag" &&
               [...tags, { id: undefined, label: t("noTag") }].map(
                 ({ id, label }) => (

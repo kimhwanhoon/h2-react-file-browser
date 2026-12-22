@@ -130,6 +130,13 @@ createRoot(other).render(<FileBrowser ref={window.locked} initialFiles={files} r
       assert.equal(await call("createFolder", "Trips", "root"), true);
       await root.locator(".folder-tree").getByText("Trips").waitFor();
       await root.getByRole("heading", { name: "Photos" }).waitFor();
+      // The last of two navigations in one tick wins, also back to the start.
+      await page.evaluate(() => {
+        window.panel.current.navigateTo("root");
+        window.panel.current.navigateTo("folder");
+      });
+      await page.waitForTimeout(100);
+      assert.equal(await root.locator("h1").innerText(), "Photos");
       assert.equal(await call("notify", "Saved to the server"), true);
       await root
         .locator(".toast", { hasText: "Saved to the server" })

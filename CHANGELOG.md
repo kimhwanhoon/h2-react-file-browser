@@ -60,6 +60,10 @@
 - Keep cut and copied entries when their folder is no longer in `files`. Entries without their folder keep the host's `parent` and `name` in `nextFiles`, and development builds warn about them (#198).
 - Move, copy, trash, restore, tag, favorite, upload, sort, undo and redo from the headless API. The ref gains `upload`, `createFolder`, `undo` and `notify`. Start with `defaultFolderId`, `defaultSort` and `defaultSelectedIds` (#200).
 - Choose the open folder or All files in a folder picker with `pickerActions.openFolder`. `onConfirm` also receives the uploaded `File` objects, and their object URLs stay valid after the picker closes (#201).
+- Follow the last of several `navigateTo` calls made before the panel renders. Returning to the current folder was ignored.
+- Move between files with the arrow keys, Home and End at every folder size. Each list has one entry in the Tab order, with its checkbox and menu (#207).
+- Collapse the middle of a long path into a menu instead of wrapping it onto more lines (#209).
+- Mount only the visible target cards in Organize and rows in the Move list above 200 folders (#210).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

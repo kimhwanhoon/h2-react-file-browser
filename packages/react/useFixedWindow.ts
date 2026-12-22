@@ -2,6 +2,15 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { fileWindow } from "./windowing";
 import { activeElement, isElement } from "./dom";
 
+/** On-screen pixels per layout pixel, while a dialog opens or a host scales. */
+const scaleOf = (area: HTMLElement) =>
+  area.getBoundingClientRect().height / area.offsetHeight || 1;
+/** How far the list is scrolled under the top of its area. */
+const offsetOf = (area: HTMLElement, list: HTMLElement) =>
+  (area.getBoundingClientRect().top - list.getBoundingClientRect().top) /
+    scaleOf(area) +
+  area.clientTop;
+
 export function useFixedWindow(
   count: number,
   stride: number,
@@ -23,10 +32,7 @@ export function useFixedWindow(
     function measure() {
       if (!area || !list || target.current) return;
       const height = area.clientHeight;
-      const offset =
-        area.getBoundingClientRect().top +
-        area.clientTop -
-        list.getBoundingClientRect().top;
+      const offset = offsetOf(area, list);
       setViewport((prev) =>
         prev.height === height && prev.offset === offset
           ? prev
@@ -59,10 +65,11 @@ export function useFixedWindow(
       const row = node
         .closest<HTMLElement>("[data-window-index]")!
         .getBoundingClientRect();
-      const bounds = area.getBoundingClientRect();
-      if (row.top < bounds.top) area.scrollTop += row.top - bounds.top;
-      else if (row.bottom > bounds.top + area.clientHeight)
-        area.scrollTop += row.bottom - bounds.top - area.clientHeight;
+      const scale = scaleOf(area);
+      const { top } = area.getBoundingClientRect();
+      const below = (row.bottom - top) / scale - area.clientHeight;
+      if (row.top < top) area.scrollTop += (row.top - top) / scale;
+      else if (below > 0) area.scrollTop += below;
     }
     node.focus({ preventScroll: true });
     target.current = null;
@@ -78,10 +85,7 @@ export function useFixedWindow(
       return;
     }
     const height = area.clientHeight;
-    const previous =
-      area.getBoundingClientRect().top +
-      area.clientTop -
-      list.getBoundingClientRect().top;
+    const previous = offsetOf(area, list);
     const row = index * stride;
     const offset =
       row < previous

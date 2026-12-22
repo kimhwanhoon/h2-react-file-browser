@@ -3266,9 +3266,20 @@
 }
 
 .h2fb .folders.windowed { grid-auto-rows: 80px; }
+.h2fb .windowed-targets .folder-card { height: 76px; min-width: 0; margin-bottom: 10px; overflow: hidden; }
+.h2fb .windowed-targets .folder-card > button { height: 100%; }
+.h2fb .windowed-targets .folder-card strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h2fb .targets .scroll:has(> .windowed-targets) { display: block; }
+.h2fb .windowed-menu { padding: 0; }
+.h2fb .windowed-menu > .menu > button { height: 40px; padding-block: 0; }
+.h2fb .windowed-menu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container h2fb (max-width: 740px) {
+  .h2fb .targets .scroll:has(> .windowed-targets) { max-height: 220px; }
+  .h2fb .windowed-targets { margin-top: 8px; }
+}
 .h2fb .folders.windowed .folder-card > :is(button, .naming):first-child { height: 100%; padding-block: 0; min-width: 0; }
 .h2fb .folders.windowed .folder-card strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.h2fb :is(main:has(.windowed),.branch:has(.windowed-branch),.side-scroll:has(.windowed-tree)) { overflow-anchor: none; }
+.h2fb :is(dialog:has(.windowed-menu),.targets .scroll,main:has(.windowed),.branch:has(.windowed-branch),.side-scroll:has(.windowed-tree)) { overflow-anchor: none; }
 
 /* Modern depth and interaction motion. Every transform and animation sits behind
    both the reduced-motion preference and the component's own reduceMotion. */
