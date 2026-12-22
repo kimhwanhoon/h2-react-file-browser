@@ -57,7 +57,7 @@ export function visibleEntries(
   }
   if (sort === "size")
     return visible.sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
-  return visible.sort((a, b) => b.date - a.date);
+  return visible.sort((a, b) => (b.date || 0) - (a.date || 0));
 }
 
 export function toggleSelection(selected: readonly string[], id: string) {
@@ -121,6 +121,13 @@ export function normalizeTree(entries: readonly Entry[]) {
   const folders = new Map(
     entries.filter((item) => item.folder).map((item) => [item.id, item]),
   );
+  // Untyped host data can lack a name, which every view reads.
+  if (entries.some((item) => typeof item.name !== "string"))
+    entries = entries.map((item) =>
+      typeof item.name === "string"
+        ? item
+        : { ...item, name: String(item.name ?? "") },
+    );
   const settled = new Set<string>();
   const repair = new Set<string>();
   for (const entry of entries) {

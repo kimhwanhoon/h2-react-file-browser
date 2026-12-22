@@ -98,6 +98,7 @@ export function ThemeControls() {
                 onKeyDown={(e) => {
                   if (draft !== undefined && e.key === "Escape") {
                     e.preventDefault();
+                    e.stopPropagation();
                     setDraft(undefined);
                   }
                 }}

@@ -11,6 +11,7 @@ const suites = [
   "ui17",
   "files18",
   "bulk-selection",
+  "host-input",
   "dx",
   "host-feedback",
   "touch",

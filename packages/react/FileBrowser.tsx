@@ -1,15 +1,12 @@
 import { SurfaceSlot } from "./slots";
 import { BasketButton } from "./SelectionBasket";
 import {
-  useLayoutEffect,
-  useRef,
   useImperativeHandle,
   useEffect,
   useState,
   type CSSProperties,
 } from "react";
 import { themeStyle } from "./theme";
-import { collectDrop } from "./intake";
 import { Upload, Check, X, Undo2, IconOverrides } from "./icons";
 import { Context, useFileBrowser, type FileBrowserProps } from "./controller";
 import { Icon } from "./shared";
@@ -33,10 +30,6 @@ export function FileBrowser(props: FileBrowserProps) {
 function BrowserInstance(props: FileBrowserProps) {
   const drive = useFileBrowser(props);
   useImperativeHandle(props.ref, () => drive.handle);
-  const latest = useRef(drive);
-  useLayoutEffect(() => {
-    latest.current = drive;
-  });
   const resolved = useAppearance(drive.appearance);
   const {
     t,
@@ -145,21 +138,19 @@ function BrowserInstance(props: FileBrowserProps) {
               setDragging(true);
           }}
           onDragLeave={(e) => {
-            if (!e.relatedTarget) setDragging(false);
+            if (
+              !(e.relatedTarget instanceof Node) ||
+              !e.currentTarget.contains(e.relatedTarget)
+            )
+              setDragging(false);
           }}
           onDrop={(e) => {
             e.preventDefault();
             setDragging(false);
             if (!drive.canUpload || !drive.addHere) return;
-            const root = e.currentTarget;
-            void collectDrop(
-              e.dataTransfer,
-              !!props.uploadOptions?.allowFolders,
-            ).then(({ files, rejected, paths }) => {
-              if (root.isConnected && latest.current.place === drive.place)
-                latest.current.upload(files, rejected, paths);
-            });
+            drive.receiveDrop(e.dataTransfer);
           }}
+          onKeyDown={drive.handleEscape}
         >
           {MotionEffect && status === "ready" && (
             <MotionEffect
@@ -265,7 +256,9 @@ function BrowserInstance(props: FileBrowserProps) {
                   </button>
                 </div>
               )}
-              {!disabled && modal && !drive.naming && <Popup key={modal.type} modal={modal} />}
+              {!disabled && modal && !drive.naming && (
+                <Popup key={modal.type} modal={modal} />
+              )}
               {toast && (
                 <div className="toast" role="status">
                   <Check />
@@ -285,8 +278,10 @@ function BrowserInstance(props: FileBrowserProps) {
               )}
               {dragging && (
                 <div className="drop">
-                  <Upload />
-                  {t("drop")}
+                  <span>
+                    <Upload />
+                    {t("drop")}
+                  </span>
                 </div>
               )}
             </>

@@ -94,7 +94,11 @@ export function createI18n(requested: string, available: Catalogs = catalogs) {
     t,
     number,
     bytes,
-    stamp: dates.format,
+    /** An invalid date is blank. It must not take the host app down. */
+    stamp: (value: number) =>
+      Number.isFinite(value) && Math.abs(value) <= 8.64e15
+        ? dates.format(value)
+        : "",
     language,
     labels: [t("review"), t("approved"), t("reference")],
     places,

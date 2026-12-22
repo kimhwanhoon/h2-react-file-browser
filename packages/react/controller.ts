@@ -53,6 +53,7 @@ import { describeAction, type ActionDetails, type FileAction } from "./actions";
 import type { ActionGroup, ToolbarAction, ItemMenuOptions } from "./extensions";
 import {
   accepts,
+  collectDrop,
   validateFiles,
   type UploadOptions,
   type UploadRejection,
@@ -1055,13 +1056,13 @@ export function useFileBrowser(
       : undefined;
   /** Entry to focus once inline naming ends. */
   const refocus = useRef<string | null>(null);
-  // A deleted row or dismissed dialog can take the shortcut target with it.
-  const hadFocus = useRef(false);
+  // An update can remove the focused control: a deleted row, an opened folder, a
+  // dismissed dialog. Shortcuts need the focus to stay in the panel.
+  const hadFocus = !!container.current?.contains(document.activeElement);
   useLayoutEffect(() => {
-    if (hadFocus.current && document.activeElement === document.body)
+    if (hadFocus && document.activeElement === document.body)
       container.current?.focus({ preventScroll: true });
-    hadFocus.current = false;
-  }, [items, pendingDeleteIds]);
+  });
   useLayoutEffect(() => {
     if (!refocus.current || modal) return;
     const root = container.current;
@@ -1106,7 +1107,6 @@ export function useFileBrowser(
       show(null);
       return;
     }
-    hadFocus.current = !!container.current?.contains(document.activeElement);
     const action = describe(next, details);
     onFileAction?.(action);
     onFilesChange?.(action.nextFiles);
@@ -1322,7 +1322,6 @@ export function useFileBrowser(
         for (const id of affected) deletingIds.current.delete(id);
       }
 
-      hadFocus.current = !!container.current?.contains(document.activeElement);
       show(null);
       let result: unknown;
       try {
@@ -1423,6 +1422,7 @@ export function useFileBrowser(
     incoming: FileList | File[] | null,
     errors: UploadRejection[] = [],
     paths: ReadonlyMap<File, string> = new Map(),
+    target?: string,
   ) {
     if (!canUpload || !incoming || modal) return;
     const { files: accepted, rejected } = validateFiles(
@@ -1437,7 +1437,7 @@ export function useFileBrowser(
       if (rejected.length) notify(rejectedMessage);
       return;
     }
-    const parent = folder?.id || "root";
+    const parent = target ?? folder?.id ?? "root";
     const preserve =
       uploadOptions?.allowFolders && uploadOptions.preserveStructure;
     const { entries: added, uploads } = imported(
@@ -1458,9 +1458,30 @@ export function useFileBrowser(
       setImportRevision((n) => n + 1);
       return;
     }
+    if (target !== undefined) return;
     go(parent);
     setSort(0);
     setFocus(added[0].id);
+  }
+  const latest = useRef({ place, upload, get });
+  useLayoutEffect(() => {
+    latest.current = { place, upload, get };
+  });
+  function receiveDrop(data: DataTransfer, target?: string) {
+    const root = container.current;
+    void collectDrop(data, !!uploadOptions?.allowFolders).then(
+      ({ files, rejected, paths }) => {
+        const now = latest.current;
+        const folder = target && now.get(target);
+        if (
+          root?.isConnected &&
+          (target === undefined
+            ? now.place === place
+            : target === "root" || (folder && !folder.deleted))
+        )
+          now.upload(files, rejected, paths, target);
+      },
+    );
   }
   function toggle(id: string, shift: boolean, additive: boolean) {
     const entry = get(id);
@@ -1663,9 +1684,18 @@ export function useFileBrowser(
   }
   function destination(id: string) {
     const target = get(id);
-    if (!canEdit || (target && isDeletePending(target))) return {};
+    if ((!canEdit && !canUpload) || (target && isDeletePending(target)))
+      return {};
     return {
       onDragOver: (e: DragEvent<HTMLElement>) => {
+        if (canUpload && e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.classList.add("over");
+          // This folder receives the files, not the open one.
+          setDragging(false);
+          return;
+        }
         if (
           draggingIds.current.length &&
           e.dataTransfer.types.includes("application/x-h2fb")
@@ -1683,6 +1713,13 @@ export function useFileBrowser(
       },
       onDrop: (e: DragEvent<HTMLElement>) => {
         e.currentTarget.classList.remove("over");
+        if (canUpload && e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          e.stopPropagation();
+          setDragging(false);
+          receiveDrop(e.dataTransfer, id);
+          return;
+        }
         const data = e.dataTransfer.getData("application/x-h2fb");
         if (data) {
           e.preventDefault();
@@ -1698,6 +1735,58 @@ export function useFileBrowser(
     const timer = setTimeout(() => setToast(null), 5500);
     return () => clearTimeout(timer);
   }, [toast]);
+  /** What Escape closes or clears in the panel, if anything. */
+  function escapeAction(target: Element | null) {
+    if (disabled || status !== "ready") return;
+    if (modal) return () => show(null);
+    if (drawer) return () => setDrawer(false);
+    if (wide) return () => setWide(false);
+    if (target === search.current && filter)
+      return () => {
+        setQuery("");
+        resetVisibleSelection();
+        container.current?.focus({ preventScroll: true });
+      };
+    if (mode === "preview") return () => switchMode(previewOrigin);
+    if (picker) return onCancel || selected.length ? cancel : undefined;
+    if (selected.length) return clear;
+    if (query) return () => setQuery("");
+    if (mode === "organize") return () => switchMode("library");
+  }
+  /** Runs after the panel's own controls and before the host's handlers. */
+  function handleEscape(e: React.KeyboardEvent<HTMLElement>) {
+    if (
+      e.key !== "Escape" ||
+      e.nativeEvent.isComposing ||
+      e.keyCode === 229 ||
+      !(e.target instanceof Element) ||
+      e.target.closest(".h2fb") !== e.currentTarget
+    )
+      return;
+    const action = escapeAction(e.target);
+    if (!action) return;
+    e.preventDefault();
+    e.stopPropagation();
+    action();
+  }
+  useLayoutEffect(() => {
+    if (!managedSurface) return;
+    // Modal libraries listen on the document before the event reaches the panel.
+    // They leave an Escape alone when its default is already prevented.
+    function claim(e: KeyboardEvent) {
+      if (
+        e.key === "Escape" &&
+        !e.isComposing &&
+        e.keyCode !== 229 &&
+        e.target instanceof Element &&
+        e.target.closest(".h2fb") === container.current &&
+        escapeAction(e.target)
+      )
+        e.preventDefault();
+    }
+    window.addEventListener("keydown", claim, true);
+    return () => window.removeEventListener("keydown", claim, true);
+  });
   // Shortcuts must be ready as soon as the first interactive frame appears.
   useLayoutEffect(() => {
     if (!managedSurface || status !== "ready" || disabled) return;
@@ -1716,17 +1805,10 @@ export function useFileBrowser(
         return;
       const mod = e.ctrlKey || e.metaKey;
       if (e.key === "Escape") {
-        if (drawer) setDrawer(false);
-        else if (wide) setWide(false);
-        else if (e.target === search.current) {
-          setQuery("");
-          resetVisibleSelection();
-          search.current?.blur();
-        } else if (mode === "preview") switchMode(previewOrigin);
-        else if (picker) cancel();
-        else if (selected.length) clear();
-        else if (query) setQuery("");
-        else if (mode === "organize") switchMode("library");
+        // With global shortcuts the key can come from outside the panel.
+        const action = owner ? undefined : escapeAction(e.target);
+        if (action) e.preventDefault();
+        action?.();
         return;
       }
       if (
@@ -1978,6 +2060,8 @@ export function useFileBrowser(
     dragging,
     setDragging,
     upload,
+    receiveDrop,
+    handleEscape,
     toast,
     setToast,
     language,

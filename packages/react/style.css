@@ -915,7 +915,7 @@
     color: var(--muted);
   }
   .empty > svg,
-  .drop > svg {
+  .drop svg {
     width: 32px;
     height: 32px;
   }
@@ -923,12 +923,21 @@
     position: absolute;
     inset: 12px;
     pointer-events: none;
-    background: var(--light);
+    /* Folders stay visible, because each one accepts a drop. */
+    background: color-mix(in srgb, var(--light) 45%, transparent);
     border: 2px dashed var(--accent);
     border-radius: 18px;
     color: var(--accent);
     font-size: 20px;
     z-index: 7;
+  }
+  .drop > span {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: var(--light);
   }
   @container (max-width:980px) {
     .grid {
