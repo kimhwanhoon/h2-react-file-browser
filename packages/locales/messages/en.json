@@ -307,5 +307,8 @@
   "relevance": "Relevance",
   "showInFolder": "Show in folder",
   "searchScope": "Search in",
-  "findFolder": "Find a folder"
+  "findFolder": "Find a folder",
+  "savingEntries": {"one": "Saving {count} item…", "other": "Saving {count} items…"},
+  "saveFailed": "The change was not saved. Try again.",
+  "stillSaving": "The last change is still being saved."
 }

@@ -61,6 +61,7 @@ export type {
 } from "./controller";
 export type { PreviewProps, PreviewRenderers } from "./Preview";
 export type { Entry, PreviewKind, Sort } from "@h2-internal/core";
+export { applyFileAction } from "@h2-internal/core";
 
 export type { DetailsPanelOptions } from "./DetailsPanel";
 export type { HoverPreviewOptions } from "./useHoverPreview";

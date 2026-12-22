@@ -927,6 +927,23 @@ function handleAction(action: FileAction) {
 
 Import the `FileAction` type from `h2-react-file-browser`. Every event includes the next snapshot and affected IDs, including changed descendants and IDs removed during undo. The type distinguishes create, rename, copy, move, trash, restore, favorite, tag, import, undo and redo. Copy includes a source-to-copy ID map named `copies`. Import provides the original browser files. With `preserveStructure`, `ids` also names the new folders, so match files through `uploads`, which pairs each `entryId` with its file. File bytes stay in the browser.
 
+Return your request from `onFileAction`. With controlled `files` the entries show as saving until it settles, and a rejected request shows a message. `nextFiles` lacks edits that are still saving, so merge each result by ID:
+
+```tsx
+import { FileBrowser, applyFileAction, type FileAction } from "h2-react-file-browser";
+
+async function save(action: FileAction) {
+  await api.save(action);
+  setFiles(files => applyFileAction(files, action));
+}
+```
+
+### Load one folder at a time
+
+`files` may hold only the open folder. Include that folder and its ancestors too, so the path and folder tree stay complete. An entry whose folder is missing is shown at the root, and development builds log a warning. Its `parent` and `name` in `nextFiles` stay as you supplied them.
+
+Cut and copied entries stay available while their folder is not in `files`. On paste, `ids` names the moved entries or their copies. The browser cannot tell an unloaded entry from one deleted elsewhere, so check on the server that it still exists. Copying a folder lists only the contents that were loaded.
+
 ### Extend the toolbar and item menu
 
 See [exampleActions](apps/playground/exampleActions.ts) for a shared action with English and Korean labels. Pass the result as `<FileBrowser initialFiles={files} {...exampleActions(ids => console.log(ids))} />`. Each factory receives `{ ids, entries, language, place }` and returns buttons with a stable `id`, a text `label`, optional `icon` and `disabled`, and an `onSelect(context)` callback. Use `hidden` to omit named built-ins on that surface. Keyboard shortcuts and other surfaces remain available.

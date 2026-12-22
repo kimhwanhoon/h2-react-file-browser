@@ -289,5 +289,8 @@
   "relevance": "相关性",
   "showInFolder": "在文件夹中显示",
   "searchScope": "搜索范围",
-  "findFolder": "查找文件夹"
+  "findFolder": "查找文件夹",
+  "savingEntries": "正在保存 {count} 项…",
+  "saveFailed": "未能保存更改。请重试。",
+  "stillSaving": "上一次更改仍在保存中。"
 }

@@ -338,5 +338,8 @@
   "relevance": "الصلة",
   "showInFolder": "إظهار في المجلد",
   "searchScope": "البحث في",
-  "findFolder": "البحث عن مجلد"
+  "findFolder": "البحث عن مجلد",
+  "savingEntries": "جارٍ حفظ العناصر ({count})…",
+  "saveFailed": "لم يُحفظ التغيير. حاول مرة أخرى.",
+  "stillSaving": "لا يزال حفظ التغيير الأخير جاريًا."
 }

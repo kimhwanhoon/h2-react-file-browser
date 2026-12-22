@@ -316,5 +316,8 @@
   "relevance": "Pertinence",
   "showInFolder": "Afficher dans le dossier",
   "searchScope": "Rechercher dans",
-  "findFolder": "Rechercher un dossier"
+  "findFolder": "Rechercher un dossier",
+  "savingEntries": {"one": "Enregistrement de {count} élément…", "other": "Enregistrement de {count} éléments…"},
+  "saveFailed": "La modification n’a pas été enregistrée. Réessayez.",
+  "stillSaving": "La dernière modification est encore en cours d’enregistrement."
 }

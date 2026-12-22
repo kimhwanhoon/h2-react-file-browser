@@ -1493,6 +1493,11 @@
   [data-delete-pending] {
     opacity: .64;
   }
+  /* A quick save must not make the entry flicker. */
+  [data-saving] {
+    opacity: .64;
+    transition: opacity .15s .2s;
+  }
   .menu .danger,
   [role="alert"] {
     color: var(--danger, #b81d39);

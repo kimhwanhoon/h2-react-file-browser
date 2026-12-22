@@ -271,7 +271,7 @@ export interface FileBrowserProps extends ProgressProps {
   onDownload?: (items: readonly Entry[]) => void;
   /** Delegate file activation to onFileOpen while keeping explicit previews. */
   fileOpenMode?: "preview" | "host";
-  /** For controlled permanent deletes, return the host request to track it until it settles. */
+  /** Return the host request to show it as saving until it settles, and a message if it fails. */
   onFileAction?: (action: FileAction) => unknown;
   onFilesChange?: (items: readonly Entry[]) => void;
   previewHistory?: boolean;
@@ -338,6 +338,23 @@ function useBoundValue<T>(
     notify?.(next);
   }
   return [current, change] as const;
+}
+function isPromise(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value !== null &&
+    (typeof value === "object" || typeof value === "function") &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+}
+/** Bundlers replace the expression. Without one, `process` does not exist. */
+declare const process: { env: { NODE_ENV?: string } };
+function inDevelopment() {
+  try {
+    return process.env.NODE_ENV !== "production";
+  } catch {
+    return false;
+  }
 }
 /** The user marked text in the panel, so copy means that text. */
 function highlighted(root: HTMLElement | null) {
@@ -559,6 +576,11 @@ export function useFileBrowser(
     [controlledFiles, localItems],
   );
   const deletingIds = useRef(new Set<string>());
+  /** Entries in edits the host is still saving. The ref is current within a tick. */
+  const savingNow = useRef(new Set<string>());
+  const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [pendingDeleteIds, setPendingDeleteIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -583,14 +605,56 @@ export function useFileBrowser(
         : new Map(known.map((item) => [item.id, item])),
     [known, items, itemIndex],
   );
-  /** Leave out entries of other pages that the edit did not change. */
+  /** Entries that are shown in another place because their folder is missing. */
+  const repaired = useMemo(() => {
+    const result = new Map<string, Entry>();
+    if (controlledFiles && items !== controlledFiles)
+      controlledFiles.forEach((item, i) => {
+        if (items[i] !== item) result.set(item.id, item);
+      });
+    return result;
+  }, [items, controlledFiles]);
+  /**
+   * Leave out entries of other pages that the edit did not change, and report
+   * repaired entries where the host has them.
+   */
   function proposed(next: readonly Entry[]) {
-    return known === items
-      ? next
-      : next.filter(
-          (item) => itemIndex.has(item.id) || knownIndex.get(item.id) !== item,
-        );
+    const changed =
+      known === items
+        ? next
+        : next.filter(
+            (item) =>
+              itemIndex.has(item.id) || knownIndex.get(item.id) !== item,
+          );
+    if (!repaired.size) return changed;
+    return changed.map((item) => {
+      const original = repaired.get(item.id);
+      const shown = itemIndex.get(item.id);
+      if (!original || !shown) return item;
+      if (item === shown) return original;
+      // A restored entry needs the folder it was put in.
+      if (item.parent !== shown.parent || item.deleted !== shown.deleted)
+        return item;
+      return {
+        ...item,
+        parent: original.parent,
+        name: item.name === shown.name ? original.name : item.name,
+      };
+    });
   }
+  const warned = useRef(false);
+  useEffect(() => {
+    if (warned.current || !repaired.size || !inDevelopment()) return;
+    const orphan = [...repaired.values()].find(
+      (item) =>
+        !item.deleted && item.parent !== "root" && !itemIndex.has(item.parent),
+    );
+    if (!orphan) return;
+    warned.current = true;
+    console.warn(
+      `H2 React File Browser: the parent "${orphan.parent}" of "${orphan.id}" is not in files, so the entry is shown at the root. Include the ancestor folders.`,
+    );
+  }, [repaired]);
   const { allowed, canRestoreSnapshot } = useMemo(
     () => permissionChecks(items, getPermissions),
     [items, getPermissions],
@@ -1302,6 +1366,27 @@ export function useFileBrowser(
       nextFiles: proposed(next),
     };
   }
+  /** Show a controlled edit as saving, and any failed one as a message. */
+  function track(result: unknown, ids: readonly string[]) {
+    if (!isPromise(result)) return;
+    if (controlled) {
+      for (const id of ids) savingNow.current.add(id);
+      setSavingIds(new Set(savingNow.current));
+    }
+    const settle = () => {
+      if (!controlled) return;
+      for (const id of ids) savingNow.current.delete(id);
+      setSavingIds(new Set(savingNow.current));
+    };
+    void Promise.resolve(result).then(settle, (error) => {
+      settle();
+      console.error("H2 React File Browser: an edit was not saved.", error);
+      notify(t("saveFailed"));
+    });
+  }
+  /** Its next snapshot would undo the edit that is still on its way. */
+  const isSaving = (ids: readonly string[]) =>
+    ids.some((id) => savingNow.current.has(id));
   /** An edit was made in this tick, so `known` is out of date. */
   const editing = useRef(false);
   function commit(next: Entry[], message: string, details: ActionDetails) {
@@ -1329,12 +1414,17 @@ export function useFileBrowser(
       return;
     }
     const action = describe(next, details);
+    if (isSaving(action.ids)) {
+      show(null);
+      notify(t("stillSaving"));
+      return;
+    }
     editing.current = true;
     queueMicrotask(() => {
       editing.current = false;
     });
     try {
-      onFileAction?.(action);
+      track(onFileAction?.(action), action.ids);
       onFilesChange?.(action.nextFiles);
     } finally {
       // An error in the host's callback must not lose the user's edit.
@@ -1386,7 +1476,8 @@ export function useFileBrowser(
       positions.current = { library: 0, desk: 0 };
       setVisitId((n) => n + 1);
     }
-    onFileAction?.(describeAction(items, next.items, { type: direction }));
+    const action = describeAction(items, next.items, { type: direction });
+    track(onFileAction?.(action), action.ids);
     onFilesChange?.(next.items);
     notify(t(direction === "undo" ? "undone" : "redone"));
     container.current?.focus({ preventScroll: true });
@@ -1427,6 +1518,8 @@ export function useFileBrowser(
   const nextColor = folderColors[folders.length % folderColors.length];
   function rename(item: Entry | undefined, name: string, keepFocus = false) {
     if (item && !allowed(item, "rename")) return;
+    if (item && item.name !== name && isSaving([item.id]))
+      return t("stillSaving");
     const parent =
       item?.parent ??
       (modal?.type === "create" ? modal.parent : undefined) ??
@@ -1470,11 +1563,13 @@ export function useFileBrowser(
   const [clipboard, setClipboard] = useState<{
     ids: string[];
     cut: boolean;
+    /** As they were, for a host that unloads the folder they came from. */
+    entries: ReadonlyMap<string, Entry>;
   } | null>(null);
   const clipIds =
     clipboard?.ids.filter((id) => {
-      const item = knownIndex.get(id);
-      return item && !item.deleted;
+      const live = knownIndex.get(id);
+      return live ? !live.deleted : controlled;
     }) ?? [];
   const previousItems = useRef(items);
   const previousKnown = useRef(known);
@@ -1507,11 +1602,26 @@ export function useFileBrowser(
       else if (live !== modal.item) show({ ...modal, item: live });
     } else if (modal?.type === "move" && !kept.length) show(null);
     if (clipboard) {
-      const priorParents = new Map(previous.map((x) => [x.id, x.parent]));
-      const ids = clipIds.filter(
-        (id) =>
-          !clipboard.cut || priorParents.get(id) === knownIndex.get(id)?.parent,
-      );
+      const prior = new Set(previous.map((x) => x.id));
+      const above = new Set(tree.path(place));
+      const ids = clipIds.filter((id) => {
+        const entry = clipboard.entries.get(id)!;
+        const live = knownIndex.get(id);
+        if (live) return !clipboard.cut || live.parent === entry.parent;
+        // Its folder is still loaded without it, so the host removed it.
+        // shortcut: the last file of a folder looks like an unloaded folder,
+        // so the host has to refuse that paste. Upgrade with a host signal.
+        return !(
+          prior.has(id) &&
+          (place === entry.parent ||
+            known.some(
+              (x) =>
+                x.parent === entry.parent &&
+                !x.folder === !entry.folder &&
+                !above.has(x),
+            ))
+        );
+      });
       if (ids.length !== clipboard.ids.length)
         setClipboard(ids.length ? { ...clipboard, ids } : null);
     }
@@ -1529,7 +1639,11 @@ export function useFileBrowser(
   function stage(ids: string[], cut: boolean) {
     if (!canEdit || !ids.length || trashed) return;
     if (!canBatch(ids, cut ? "move" : "copy")) return;
-    setClipboard({ ids, cut });
+    setClipboard({
+      ids,
+      cut,
+      entries: new Map(ids.map((id) => [id, knownIndex.get(id)!])),
+    });
     clear();
     notify(t(cut ? "cutReady" : "copyReady", { count: ids.length }));
     container.current?.focus({ preventScroll: true });
@@ -1578,6 +1692,11 @@ export function useFileBrowser(
     const details = { type: "delete", requestedIds: ids } as const;
     if (controlled && onFileAction) {
       const action = describe(next, details);
+      if (isSaving(action.ids)) {
+        show(null);
+        notify(t("stillSaving"));
+        return;
+      }
       if (
         !action.ids.length ||
         action.ids.some((id) => deletingIds.current.has(id))
@@ -1601,12 +1720,7 @@ export function useFileBrowser(
         notify(t("deleteFailed"));
         return;
       }
-      if (
-        result !== null &&
-        (typeof result === "object" || typeof result === "function") &&
-        "then" in result &&
-        typeof result.then === "function"
-      ) {
+      if (isPromise(result)) {
         setPendingDeleteIds(new Set(deletingIds.current));
         if (selected.some((id) => affected.has(id)))
           setSelected(selected.filter((id) => !affected.has(id)));
@@ -1630,19 +1744,35 @@ export function useFileBrowser(
   }
   function paste(target = pasteTarget) {
     if (!clipboard || !clipIds.length || !target) return;
-    const success = move(clipIds, target, !clipboard.cut);
+    const unloaded = clipIds.flatMap((id) =>
+      knownIndex.has(id) ? [] : clipboard.entries.get(id)!,
+    );
+    const success = move(clipIds, target, !clipboard.cut, unloaded);
     if (controlled) return;
     if (success && clipboard.cut) setClipboard(null);
     if (success && query) setQuery("");
   }
-  function move(ids: string[], target: string, copy = false) {
-    if (!canBatch(ids, copy ? "copy" : "move")) return;
+  function move(
+    ids: string[],
+    target: string,
+    copy = false,
+    unloaded: readonly Entry[] = [],
+  ) {
+    const permission = copy ? "copy" : "move";
+    const loaded = unloaded.length
+      ? ids.filter((id) => knownIndex.has(id))
+      : ids;
+    if (
+      !canBatch(loaded, permission) ||
+      !unloaded.every((item) => allowed(item, permission))
+    )
+      return;
     if (!canAdd(target)) {
       notify(t("notAllowed"));
       return;
     }
     const result = transferEntries(
-      known,
+      unloaded.length ? [...known, ...unloaded] : known,
       ids,
       target,
       copy ? newEntryId : undefined,
@@ -1652,7 +1782,9 @@ export function useFileBrowser(
       return;
     }
     commit(
-      result.items,
+      unloaded.length
+        ? result.items.filter((item) => !unloaded.includes(item))
+        : result.items,
       t(copy ? "copiedItems" : "moved", {
         count: result.count,
         folder: get(target)?.name || places.root,
@@ -1862,6 +1994,9 @@ export function useFileBrowser(
     return {
       ...dragProps(item),
       "data-entry": item.id,
+      ...(savingIds.has(item.id)
+        ? { "data-saving": true, "aria-busy": true }
+        : {}),
       onContextMenu: actions,
       onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
         if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -2504,6 +2639,7 @@ export function useFileBrowser(
     stage,
     deletionMode,
     pendingDeleteCount: pendingDeleteIds.size,
+    savingCount: savingIds.size,
     isDeletePending,
     canRemove,
     requestRemoval,
