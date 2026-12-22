@@ -49,6 +49,7 @@ function BrowserInstance(props: FileBrowserProps) {
     modal,
     toast,
     setToast,
+    holdToast,
     undo,
     input,
     upload,
@@ -264,7 +265,21 @@ function BrowserInstance(props: FileBrowserProps) {
                 <Popup key={modal.type} modal={modal} />
               )}
               {toast && (
-                <div className="toast" role="status">
+                <div
+                  className="toast"
+                  role="status"
+                  onMouseEnter={() => holdToast(true)}
+                  onFocus={() => holdToast(true)}
+                  onMouseLeave={(e) =>
+                    holdToast(e.currentTarget.contains(document.activeElement))
+                  }
+                  onBlur={(e) =>
+                    holdToast(
+                      e.currentTarget.matches(":hover") ||
+                        e.currentTarget.contains(e.relatedTarget),
+                    )
+                  }
+                >
                   <Check />
                   {toast.message}
                   {toast.undoable && (

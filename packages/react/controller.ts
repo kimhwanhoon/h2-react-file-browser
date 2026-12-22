@@ -36,6 +36,7 @@ import {
   catalogs,
   localeDirection,
   createI18n,
+  isLanguageTag,
   type Catalogs,
 } from "@h2-internal/locales";
 import type { SidebarOptions } from "./Sidebar";
@@ -294,6 +295,16 @@ function useBoundValue<T>(
   }
   return [current, change] as const;
 }
+/** The user marked text in the panel, so copy means that text. */
+function highlighted(root: HTMLElement | null) {
+  const text = root?.ownerDocument.getSelection();
+  return !!text && !text.isCollapsed && !!root?.contains(text.anchorNode);
+}
+/** Arrow keys scroll a text preview whose lines are cut off. */
+export function scrollsSideways(target: Element) {
+  const text = target.closest("pre");
+  return !!text && text.scrollWidth > text.clientWidth;
+}
 export function useFileBrowser(
   {
     bulkRename,
@@ -433,10 +444,19 @@ export function useFileBrowser(
       ? saved.locale
       : "en",
   );
-  const available = useMemo(
-    () => ({ ...catalogs, ...translations }),
-    [translations],
-  );
+  const available = useMemo(() => {
+    const entries = Object.entries({ ...catalogs, ...translations });
+    const usable = entries.filter(([code]) => isLanguageTag(code));
+    if (usable.length < entries.length)
+      console.error(
+        "H2 React File Browser ignores translations whose key is not a BCP 47 language tag: " +
+          entries
+            .filter((entry) => !usable.includes(entry))
+            .map(([code]) => code)
+            .join(", "),
+      );
+    return Object.fromEntries(usable);
+  }, [translations]);
   // Server and browser time zones can differ, so hydrate with a fixed one.
   const timeZone = useHydrated() ? undefined : "UTC";
   const i18n = useMemo(
@@ -642,7 +662,9 @@ export function useFileBrowser(
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items)
-      if (!item.deleted) map.set(item.parent, (map.get(item.parent) ?? 0) + 1);
+      // Entries that went to Trash with their folder still belong to it.
+      if (!item.deleted || (item.trashRoot && item.trashRoot !== item.id))
+        map.set(item.parent, (map.get(item.parent) ?? 0) + 1);
     return map;
   }, [items]);
   /** Undefined while a lazy folder's children are unknown. */
@@ -1129,21 +1151,24 @@ export function useFileBrowser(
     queueMicrotask(() => {
       editing.current = false;
     });
-    onFileAction?.(action);
-    onFilesChange?.(action.nextFiles);
-    if (controlled) {
-      show(null);
-      return;
+    try {
+      onFileAction?.(action);
+      onFilesChange?.(action.nextFiles);
+    } finally {
+      // An error in the host's callback must not lose the user's edit.
+      if (controlled) show(null);
+      else {
+        const reversible = canEdit && details.type !== "delete";
+        setEdits(
+          reversible
+            ? recordEdit(edits, { ...before, items }, action.nextFiles)
+            : { undo: [], redo: [] },
+        );
+        setItems(action.nextFiles);
+        clear();
+        notify(message, reversible);
+      }
     }
-    const reversible = canEdit && details.type !== "delete";
-    setEdits(
-      reversible
-        ? recordEdit(edits, { ...before, items }, action.nextFiles)
-        : { undo: [], redo: [] },
-    );
-    setItems(action.nextFiles);
-    clear();
-    notify(message, reversible);
   }
   function canReplay(direction: keyof EditHistory) {
     const target = edits[direction].at(-1);
@@ -1164,7 +1189,12 @@ export function useFileBrowser(
     setEdits(history);
     setItems(next.items);
     clear();
-    setPlace(resolvePlace(next.place));
+    // The folder may only exist in the restored entries.
+    setPlace(
+      validPlace(next.place)
+        ? reconcileLocation(next.place, folderIndex(next.items).byId)
+        : "root",
+    );
     setQuery(controls.search ? next.query : "");
     if (next.place !== place || next.query !== query) {
       positions.current = { library: 0, desk: 0 };
@@ -1204,16 +1234,17 @@ export function useFileBrowser(
       (modal?.type === "create" ? modal.parent : undefined) ??
       folder?.id ??
       "root";
-    const error = nameError(items, name, parent, item?.id);
-    if (error) return t(error);
     const id = item?.id ?? newEntryId();
-    refocus.current = keepFocus ? id : null;
     if (item?.name === name) {
+      refocus.current = keepFocus ? id : null;
       show(null);
       return;
     }
+    const error = nameError(items, name, parent, item?.id);
+    if (error) return t(error);
+    refocus.current = keepFocus ? id : null;
     if (item)
-      patch([item.id], { name, date: Date.now() }, t("renamed"), {
+      patch([item.id], { name }, t("renamed"), {
         type: "rename",
         name,
         previousName: item.name,
@@ -1453,7 +1484,7 @@ export function useFileBrowser(
     paths: ReadonlyMap<File, string> = new Map(),
     target?: string,
   ) {
-    if (!canUpload || !incoming || modal) return;
+    if (!canUpload || !incoming) return;
     const { files: accepted, rejected } = validateFiles(
       Array.from(incoming),
       uploadOptions,
@@ -1489,9 +1520,14 @@ export function useFileBrowser(
     }
     if (target !== undefined) return;
     go(parent);
-    setSort(0);
-    setFocus(added[0].id);
+    reveal.current = added[0].id;
   }
+  /** An entry to scroll to once it is in the list. */
+  const reveal = useRef<string | null>(null);
+  useEffect(() => {
+    // The lists read it first. A filter can also hide the new entry.
+    reveal.current = null;
+  }, [items]);
   const latest = useRef({ place, upload, get });
   useLayoutEffect(() => {
     latest.current = { place, upload, get };
@@ -1760,11 +1796,13 @@ export function useFileBrowser(
       },
     };
   }
+  const [toastHeld, holdToast] = useState(false);
   useEffect(() => {
-    if (!toast) return;
+    if (!toast) holdToast(false);
+    if (!toast || toastHeld) return;
     const timer = setTimeout(() => setToast(null), 5500);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, toastHeld]);
   /** What Escape closes or clears in the panel, if anything. */
   function escapeAction(target: Element | null) {
     if (disabled || status !== "ready") return;
@@ -1895,7 +1933,11 @@ export function useFileBrowser(
         return;
       }
       if (canEdit && mode !== "preview" && place !== "trash") {
-        if ((shortcut === "copy" || shortcut === "cut") && selected.length) {
+        if (
+          (shortcut === "copy" || shortcut === "cut") &&
+          selected.length &&
+          !highlighted(container.current)
+        ) {
           e.preventDefault();
           stage(selected, shortcut === "cut");
           return;
@@ -1929,6 +1971,7 @@ export function useFileBrowser(
           }
           return;
         }
+        if (scrollsSideways(e.target)) return;
         if (e.key === "ArrowRight") step(rtl ? -1 : 1);
         if (e.key === "ArrowLeft") step(rtl ? 1 : -1);
         if (e.key === " " && e.target.tagName !== "BUTTON") {
@@ -2018,12 +2061,9 @@ export function useFileBrowser(
     applyFilters,
     applyNames(names: ReadonlyMap<string, string>) {
       if (!bulkRename || !canEdit || place === "trash" || !names.size) return;
-      const date = Date.now();
       commit(
         known.map((item) =>
-          names.has(item.id)
-            ? { ...item, name: names.get(item.id)!, date }
-            : item,
+          names.has(item.id) ? { ...item, name: names.get(item.id)! } : item,
         ),
         t("renamed"),
         { type: "bulkRename", names },
@@ -2094,6 +2134,8 @@ export function useFileBrowser(
     handleEscape,
     toast,
     setToast,
+    holdToast,
+    reveal,
     language,
     changeLanguage,
     previewOrigin,

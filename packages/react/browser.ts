@@ -1,5 +1,5 @@
 import { directoryParts, type DirectoryUpload } from "./intake";
-import { reserveName, type Entry } from "@h2-internal/core";
+import { nameKey, reserveName, type Entry } from "@h2-internal/core";
 // Embedded documents may lack the secure-context randomUUID API.
 export function newEntryId() {
   return (
@@ -28,7 +28,7 @@ export function imported(
     return names;
   }
   for (const item of current)
-    if (!item.deleted) names(item.parent).add(item.name);
+    if (!item.deleted) names(item.parent).add(nameKey(item.name));
   const date = Date.now();
   for (const file of files) {
     let target = parent;
@@ -46,7 +46,7 @@ export function imported(
         folder = {
           id: newEntryId(),
           parent: target,
-          name: reserveName(segment, names(target)),
+          name: reserveName(segment, names(target), true),
           folder: true,
           date,
         };

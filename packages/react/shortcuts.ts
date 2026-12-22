@@ -19,14 +19,22 @@ export type Shortcuts =
 type KeyEvent = Pick<
   KeyboardEvent,
   "key" | "isComposing" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey"
->;
+> & { code?: string };
+const mac = () =>
+  typeof navigator !== "undefined" &&
+  /^(Mac|iP)/.test(navigator.platform ?? "");
 function chord(e: KeyEvent) {
-  const key = e.key === " " ? "space" : e.key.toLowerCase();
+  let key = e.key === " " ? "space" : e.key.toLowerCase();
+  // Ctrl+A on a Cyrillic or Arabic layout names the letter of that layout.
+  if ((e.ctrlKey || e.metaKey) && /^[^\x00-\x7f]$/.test(key))
+    key = /^Key([A-Z])$/.exec(e.code ?? "")?.[1].toLowerCase() ?? key;
+  // Layouts differ in which symbols need Shift, so the symbol alone counts.
+  const symbol = /^[^\p{L}\p{N}]$/u.test(key);
   return [
     e.ctrlKey && "ctrl",
     e.metaKey && "meta",
     e.altKey && "alt",
-    e.shiftKey && key !== "?" && "shift",
+    e.shiftKey && !symbol && "shift",
     key,
   ]
     .filter(Boolean)
@@ -76,6 +84,17 @@ export function shortcutMap(options: Shortcuts = {}) {
           value.replace(/\s*\+\s*/g, " + ").replace(/mod/i, "⌘ / Ctrl"),
         );
       }
+    if (options.trash === undefined && mac()) {
+      // The delete key of a Mac keyboard sends Backspace.
+      for (const [key, hint] of [
+        ["backspace", "⌫"],
+        ["meta+backspace", "⌘ + ⌫"],
+      ])
+        if (!bindings.has(key)) {
+          bindings.set(key, "trash");
+          hints.set("trash", hint);
+        }
+    }
     if (options.redo === undefined && !bindings.has("ctrl+y"))
       bindings.set("ctrl+y", "redo");
   }

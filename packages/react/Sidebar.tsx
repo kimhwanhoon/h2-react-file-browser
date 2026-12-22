@@ -427,14 +427,31 @@ export function Sidebar() {
     if (!drawer) return;
     const trigger =
       container.current?.querySelector<HTMLButtonElement>(".folder-menu");
-    if (!trigger) return;
-    ref.current?.querySelector("button")?.focus({ preventScroll: true });
+    const drawerNode = ref.current;
+    if (!trigger || !drawerNode) return;
+    // Everything beside the drawer is covered. The shade stays clickable.
+    const covered: Element[] = [];
+    for (
+      let node: Element = drawerNode;
+      node !== container.current && node.parentElement;
+      node = node.parentElement
+    )
+      for (const other of node.parentElement.children)
+        if (
+          other !== node &&
+          !other.matches("[inert],.shade,.toast,dialog,style")
+        ) {
+          other.setAttribute("inert", "");
+          covered.push(other);
+        }
+    drawerNode.querySelector("button")?.focus({ preventScroll: true });
     const observer = new ResizeObserver(() => {
       if (!trigger.offsetWidth) setDrawer(false);
     });
     observer.observe(trigger);
     return () => {
       observer.disconnect();
+      for (const node of covered) node.removeAttribute("inert");
       if (trigger.isConnected && trigger.offsetWidth)
         trigger.focus({ preventScroll: true });
     };
@@ -446,6 +463,27 @@ export function Sidebar() {
         ref={ref}
         id={sidebarId}
         className={drawer ? "shown" : ""}
+        role={drawer ? "dialog" : undefined}
+        aria-modal={drawer || undefined}
+        aria-label={drawer ? t("navigation") : undefined}
+        onKeyDown={(e) => {
+          if (!drawer || e.key !== "Tab" || !ref.current) return;
+          const stops = Array.from(
+            ref.current.querySelectorAll<HTMLElement>(
+              "a[href],button,input,select,textarea,[tabindex]",
+            ),
+          ).filter(
+            (node) =>
+              node.tabIndex >= 0 &&
+              !node.matches(":disabled") &&
+              node.getClientRects().length > 0,
+          );
+          // Safari skips buttons on Tab, so every step is made here.
+          e.preventDefault();
+          const at = stops.findIndex((node) => node === document.activeElement);
+          const next = e.shiftKey ? Math.max(at, 0) - 1 : at + 1;
+          stops.at(next % stops.length)?.focus();
+        }}
         data-rail={rail || undefined}
         style={drawer ? undefined : { width: rail ? 68 : sidebar }}
       >

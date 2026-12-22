@@ -21,6 +21,23 @@
 - Open downloads from another origin in a new tab, so the host app stays open (#166).
 - Report a failed save, restore, sharing change or conflict decision in a notification when its dialog was closed early (#167).
 - Apply several headless selection changes from one event. A second edit in the same tick returns `accepted: false` instead of replacing the first (#168).
+- Find decomposed (NFD) names in search and duplicate checks. Stored names do not change (#169).
+- Keep the keyboard in the preview after a click inside a text file (#170).
+- Pan a zoomed image with the mouse, one finger, the wheel or the arrow keys (#171).
+- Keep "Select all" above the rows on touch devices, and let phone details scroll above the selection bar (#172, #173).
+- Trash with the delete key of a Mac keyboard. Symbols such as `/` work on layouts that need Shift, and letter shortcuts work on non-Latin layouts (#174).
+- Show a check mark only on selected files in forced colors mode (#175).
+- Keep a notification while it is hovered or focused (#176).
+- Accept dropped files while a menu is open (#177).
+- Keep the sort order after an upload and scroll to the new file (#178).
+- Keep Tab inside the open folder drawer (#179).
+- Copy highlighted text instead of the selected files (#180).
+- Number folder copies at the end, as in `Release v1.2 (2)`. Refuse `.`, `..`, slashes, backslashes and control characters in every rename field. Say why a name was dropped after a click elsewhere (#181).
+- Show GB and TB, a dash for an unknown size and the item count of folders in Trash. Renaming keeps the modified date (#182).
+- Match `accept` without MIME parameters and open `.ts` files as text (#183).
+- Return to the trashed folder on undo, keep focus in the Sharing dialog, scroll long preview lines with the arrow keys and give breadcrumbs a 24px hit area (#184).
+- Keep heading weight, hidden inputs and menu positions intact under host resets, transforms and `zoom` (#185).
+- Store the first change after a preference reset, ignore invalid translation keys, apply edits when a host callback throws and fix TS1543 under NodeNext (#186).
 - Keep the library theme in Organize. It no longer switches to a separate green palette (#147).
 - Open the command palette inside its panel instead of over the whole page. The host page stays usable, and the list shrinks to fit short panels (#148).
 - Keep menus and other popovers open under React StrictMode in development (#145).

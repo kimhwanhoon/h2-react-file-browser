@@ -42,7 +42,7 @@ export function DetailsPanel({
             {!item.folder && (
               <>
                 <dt>{t("fileSize")}</dt>
-                <dd>{bytes(item.size ?? 0)}</dd>
+                <dd>{bytes(item.size)}</dd>
               </>
             )}
             <dt>{t("modified")}</dt>

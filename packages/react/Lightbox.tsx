@@ -1,6 +1,5 @@
 import { usePreviewGestures } from "./gestures";
 import { previewKind } from "@h2-internal/core";
-import type { CSSProperties } from "react";
 import { FileName } from "./FileName";
 import { StatusMessage } from "./StatusView";
 import { useState, useRef, useEffect } from "react";
@@ -65,7 +64,8 @@ export function Lightbox() {
   const colors = swatches && swatches.id === item?.id ? swatches.colors : [];
   const strip = useRef<HTMLDivElement>(null);
   const pinch = gestures.pinch && !!item && previewKind(item) === "image";
-  const { scale, magnify, handlers } = usePreviewGestures({
+  const { scale, magnify, stage, style, handlers } = usePreviewGestures({
+    container,
     id: item?.id,
     rtl,
     swipe: gestures.swipe,
@@ -141,7 +141,9 @@ export function Lightbox() {
         <div
           className="stage"
           data-pinch={pinch || undefined}
-          style={{ "--preview-zoom": scale } as CSSProperties}
+          data-zoomed={scale > 1 || undefined}
+          ref={stage}
+          style={style}
           {...handlers}
         >
           <Icon icon={ChevronLeft} label={t("prev")} onClick={() => step(-1)} />

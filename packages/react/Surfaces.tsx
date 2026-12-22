@@ -8,7 +8,7 @@ import {
   CornerDownLeft,
 } from "./icons";
 import type { Entry } from "@h2-internal/core";
-import { useDrive } from "./controller";
+import { scrollsSideways, useDrive } from "./controller";
 import { Preview } from "./Preview";
 import { Icon, Thumb } from "./shared";
 
@@ -51,6 +51,7 @@ export function QuickLook({ item }: { item: Entry }) {
           )
         )
           return;
+        if (scrollsSideways(e.target)) return;
         if (e.key === "ArrowLeft") step(rtl ? 1 : -1);
         if (e.key === "ArrowRight") step(rtl ? -1 : 1);
         if (e.key === " " && e.target === area.current) {

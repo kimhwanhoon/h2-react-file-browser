@@ -6,14 +6,16 @@ import { FolderArt } from "./shared";
 
 /** Edits a name where it is shown. Without an item it names a new folder. */
 export function NameField({ item }: { item?: Entry }) {
-  const { t, items, place, rename, show, refocus, menuOpener } = useDrive();
+  const { t, items, place, rename, show, notify, refocus, menuOpener } =
+    useDrive();
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<Element | null>(null);
   const settled = useRef(false);
   const errorId = useId();
   const [error, setError] = useState("");
   const [initial] = useState(
-    () => item?.name ?? reserveName(t("newFolder"), usedNames(items, place)),
+    () =>
+      item?.name ?? reserveName(t("newFolder"), usedNames(items, place), true),
   );
   const { fields, formId } = useDialogFields(() => save(true));
   useLayoutEffect(() => {
@@ -35,7 +37,11 @@ export function NameField({ item }: { item?: Entry }) {
     const failure = rename(item, input.current.value.trim(), keyboard);
     if (!failure) settled.current = true;
     else if (keyboard) setError(failure);
-    else cancel();
+    else {
+      cancel();
+      // The typed name is dropped, so say why.
+      if (input.current.value.trim()) notify(failure);
+    }
   }
   return (
     <div
@@ -60,7 +66,7 @@ export function NameField({ item }: { item?: Entry }) {
         aria-label={t("name")}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
-        maxLength={120}
+        maxLength={Math.max(120, initial.length)}
         required
         dir="auto"
         defaultValue={initial}

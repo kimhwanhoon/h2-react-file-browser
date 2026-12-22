@@ -146,6 +146,15 @@ export function Popup({ modal }: { modal: DialogState }) {
       }
     };
   }, []);
+  // Keys and Escape need the focus to stay in the dialog when a control leaves.
+  const hadFocus = !!ref.current?.contains(document.activeElement);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!hadFocus || !dialog?.open || document.activeElement !== document.body)
+      return;
+    const body = dialog.querySelector<HTMLElement>(".quick-body");
+    (body ?? dialog).focus({ preventScroll: true });
+  });
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!popover || !dialog) return;
@@ -155,27 +164,34 @@ export function Popup({ modal }: { modal: DialogState }) {
       // A non-modal dialog is positioned against the panel root's padding box.
       const root = dialog.closest(".h2fb");
       const panel = root?.getBoundingClientRect();
-      const originX = panel && root ? panel.left + root.clientLeft : 0,
-        originY = panel && root ? panel.top + root.clientTop : 0;
+      // A host can scale or zoom the panel. Measure on screen, place in its units.
+      const scale =
+        (panel && root instanceof HTMLElement && root.offsetWidth
+          ? panel.width / root.offsetWidth
+          : 1) || 1;
+      const originX = panel && root ? panel.left + root.clientLeft * scale : 0,
+        originY = panel && root ? panel.top + root.clientTop * scale : 0;
       const left = Math.max(0, panel?.left ?? 0) + 8,
         top = Math.max(0, panel?.top ?? 0) + 8,
         right = Math.min(view.innerWidth, panel?.right ?? Infinity) - 8,
         bottom = Math.min(view.innerHeight, panel?.bottom ?? Infinity) - 8;
       const room = Math.min(
         Math.max(0, bottom - top),
-        (point && itemMenu?.maxHeight) ?? Infinity,
+        ((point && itemMenu?.maxHeight) ?? Infinity) * scale,
       );
       if (point)
         dialog.style.width =
           itemMenu?.width === undefined ? "" : itemMenu.width + "px";
-      dialog.style.maxWidth = Math.max(0, right - left) + "px";
-      dialog.style.maxHeight = room + "px";
+      dialog.style.maxWidth = Math.max(0, right - left) / scale + "px";
+      dialog.style.maxHeight = room / scale + "px";
       // Layout sizes ignore the entrance animation's transform.
-      const width = dialog.offsetWidth,
-        height = Math.min(dialog.offsetHeight, room);
+      const width = dialog.offsetWidth * scale,
+        height = Math.min(dialog.offsetHeight * scale, room);
       if (!point) {
-        dialog.style.left = (left + right - width) / 2 - originX + "px";
-        dialog.style.top = (top + bottom - height) / 2 - originY + "px";
+        dialog.style.left =
+          ((left + right - width) / 2 - originX) / scale + "px";
+        dialog.style.top =
+          ((top + bottom - height) / 2 - originY) / scale + "px";
         return;
       }
       const rtl = getComputedStyle(dialog).direction === "rtl";
@@ -192,8 +208,8 @@ export function Popup({ modal }: { modal: DialogState }) {
           bottom - height,
         ),
       );
-      dialog.style.left = x - originX + "px";
-      dialog.style.top = y - originY + "px";
+      dialog.style.left = (x - originX) / scale + "px";
+      dialog.style.top = (y - originY) / scale + "px";
     }
     place();
     view.addEventListener("resize", place);
@@ -286,6 +302,7 @@ export function Popup({ modal }: { modal: DialogState }) {
       )}
       <dialog
         ref={ref}
+        tabIndex={-1}
         className={type + "-dialog"}
         aria-label={titles[type]}
         data-pointer={point ? true : undefined}
@@ -426,7 +443,7 @@ export function Popup({ modal }: { modal: DialogState }) {
                 ref={nameInput}
                 form={nameFields.formId}
                 aria-label={t("name")}
-                maxLength={120}
+                maxLength={Math.max(120, item?.name.length ?? 0)}
                 required
                 dir="auto"
                 defaultValue={item?.name}

@@ -23,7 +23,7 @@ export function accepts(
   mime: string | undefined,
   patterns?: readonly string[],
 ) {
-  const type = mime?.toLowerCase() ?? "";
+  const type = mime?.split(";")[0].trim().toLowerCase() ?? "";
   return (
     !patterns?.length ||
     patterns.some((pattern) => {

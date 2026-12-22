@@ -1,5 +1,5 @@
 import { readSavedSearches, type SavedSearch } from "./savedSearchData";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Sort } from "@h2-internal/core";
 import { readChoice, type ThemeChoice } from "./themeEditor";
 import type { Appearance } from "./appearance";
@@ -61,6 +61,8 @@ export function useSavePreferences(
   const snapshot = JSON.stringify({ version: 1, ...values });
   const last = useRef(snapshot);
   const reset = useRef(false);
+  // A reset of host-owned values changes nothing here, so render for the effect.
+  const [, render] = useState(0);
   useEffect(() => {
     const changed = last.current !== snapshot;
     last.current = snapshot;
@@ -78,6 +80,7 @@ export function useSavePreferences(
   return () => {
     if (!adapter?.key) return false;
     reset.current = true;
+    render((n) => n + 1);
     try {
       store(adapter).removeItem(adapter.key);
     } catch {

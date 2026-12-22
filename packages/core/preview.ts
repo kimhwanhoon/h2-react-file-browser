@@ -37,6 +37,8 @@ export function previewKind(item: Entry): PreviewKind | undefined {
     /\.(mp3|wav|m4a|ogg|flac|aac|opus)$/.test(name)
   )
     return "audio";
+  // Browsers report TypeScript sources as an MPEG transport stream.
+  if (mime === "video/mp2t" && /\.[cm]?tsx?$/.test(name)) return "code";
   if (mime.startsWith("video/") || /\.(webm|m4v|mp4|mov|ogv)$/.test(name))
     return "video";
   if (

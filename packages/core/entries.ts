@@ -33,15 +33,19 @@ export interface Query {
   sort: Sort;
 }
 
+/** Compare names by this. macOS often decomposes accents and Hangul. */
+export const nameKey = (name: string) => name.normalize("NFC");
+
 export function visibleEntries(
   items: readonly Entry[],
   { place, query, language, sort }: Query,
 ) {
-  const needle = query.trim().toLocaleLowerCase(language);
+  const needle = nameKey(query.trim()).toLocaleLowerCase(language);
   const visible = items.filter((item) => {
     if (item.trashRoot && item.trashRoot !== item.id) return false;
     if (Boolean(item.deleted) !== (place === "trash")) return false;
-    if (needle) return item.name.toLocaleLowerCase(language).includes(needle);
+    if (needle)
+      return nameKey(item.name).toLocaleLowerCase(language).includes(needle);
     if (place === "trash") return true;
     if (place === "stars") return item.star;
     if (place === "recent") return !item.folder;
@@ -86,33 +90,40 @@ export function nameError(
   parent: string,
   exceptId?: string,
 ) {
-  if (!name.trim() || name.includes("/")) return "invalidName";
+  // Control characters, slashes and dot names have no safe path on a server.
+  if (!name.trim() || /^\.\.?$|[/\\\p{Cc}]/u.test(name.trim()))
+    return "invalidName";
+  const key = nameKey(name);
   if (
     items.some(
       (x) =>
         !x.deleted &&
         x.parent === parent &&
         x.id !== exceptId &&
-        x.name === name,
+        nameKey(x.name) === key,
     )
   )
     return "duplicate";
 }
 
+/** Name keys taken in a folder, for reserveName. */
 export function usedNames(items: readonly Entry[], parent: string) {
   return new Set(
-    items.filter((x) => !x.deleted && x.parent === parent).map((x) => x.name),
+    items
+      .filter((x) => !x.deleted && x.parent === parent)
+      .map((x) => nameKey(x.name)),
   );
 }
 
 // Reserve each generated name so a single batch cannot create duplicates.
-export function reserveName(name: string, used: Set<string>) {
-  const dot = name.lastIndexOf(".");
+export function reserveName(name: string, used: Set<string>, folder = false) {
+  // A folder has no extension, so "v1.2" is numbered at the end.
+  const dot = folder ? -1 : name.lastIndexOf(".");
   const stem = dot > 0 ? name.slice(0, dot) : name;
   let next = name;
-  for (let n = 2; used.has(next); n++)
+  for (let n = 2; used.has(nameKey(next)); n++)
     next = stem + " (" + n + ")" + name.slice(stem.length);
-  used.add(next);
+  used.add(nameKey(next));
   return next;
 }
 
@@ -152,7 +163,11 @@ export function normalizeTree(entries: readonly Entry[]) {
   const names = usedNames(entries, "root");
   return entries.map((item) =>
     repair.has(item.id)
-      ? { ...item, parent: "root", name: reserveName(item.name, names) }
+      ? {
+          ...item,
+          parent: "root",
+          name: reserveName(item.name, names, item.folder),
+        }
       : item,
   );
 }

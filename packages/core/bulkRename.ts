@@ -1,4 +1,4 @@
-import { nameError, type Entry } from "./entries.ts";
+import { nameError, nameKey, type Entry } from "./entries.ts";
 
 export interface RenamePattern {
   prefix?: string;
@@ -17,6 +17,7 @@ export function planRename(
 ) {
   const index = new Map(entries.map((item) => [item.id, item]));
   const changes = new Map<string, string>();
+  const unnamed = new Set<string>();
   for (const id of ids) {
     const item = index.get(id);
     if (!item || item.deleted || changes.has(id)) continue;
@@ -29,17 +30,15 @@ export function planRename(
       : stem;
     const sequence =
       pattern.start === undefined ? "" : String(pattern.start + changes.size);
-    changes.set(
-      id,
-      (pattern.prefix ?? "") +
-        value +
-        (pattern.suffix ?? "") +
-        sequence +
-        extension,
-    );
+    const base =
+      (pattern.prefix ?? "") + value + (pattern.suffix ?? "") + sequence;
+    // Only the extension is left, which hides the file on many systems.
+    if (!base.trim()) unnamed.add(id);
+    changes.set(id, base + extension);
   }
   const counts = new Map<string, number>();
-  const key = (parent: string, name: string) => JSON.stringify([parent, name]);
+  const key = (parent: string, name: string) =>
+    JSON.stringify([parent, nameKey(name)]);
   for (const item of entries) {
     if (item.deleted) continue;
     const k = key(item.parent, changes.get(item.id) ?? item.name);
@@ -48,7 +47,7 @@ export function planRename(
   return Array.from(changes, ([id, name]) => {
     const item = index.get(id)!;
     const error: "invalidName" | "duplicate" | undefined =
-      nameError([], name, item.parent) ??
+      (unnamed.has(id) ? "invalidName" : nameError([], name, item.parent)) ??
       ((counts.get(key(item.parent, name)) ?? 0) > 1
         ? ("duplicate" as const)
         : undefined);
