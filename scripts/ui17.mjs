@@ -61,7 +61,8 @@ if (!cli || cli === "sidebar")
       await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2 - 26, box.y + 50);
       await page.mouse.up();
-      assert.equal(await grip.getAttribute("aria-valuenow"), "278");
+      // React renders pointer moves in a later task, which a busy runner delays.
+      await root.locator('.sidebar-grip[aria-valuenow="278"]').waitFor();
       assert.deepEqual(await page.evaluate(() => window.widths), [252, 278]);
       await page.evaluate(() => window.remount());
       assert.equal(await grip.getAttribute("aria-valuenow"), "278");
