@@ -163,7 +163,7 @@ try {
     .getByText("Highlands.jpg")
     .waitFor();
   await button("모션").click();
-  assert.equal(await experience.getAttribute("data-h2-motion"), null);
+  assert.equal(await experience.getAttribute("data-motion"), "reduced");
   await button("로딩 표시").click();
   await experience.locator('.loading-skeleton[data-layout="grid"]').waitFor();
   await page.getByLabel("보기 프리셋").selectOption("workspace");

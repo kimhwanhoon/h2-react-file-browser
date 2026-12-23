@@ -22,7 +22,6 @@
   },
   "devDependencies": {
     "lucide-react": "1.52.0",
-    "motion": "15.0.3",
     "react": "19.2.8"
   },
   "description": "H2 React File Browser for React 19. Browse, preview and organize files with controlled or local state and eight built-in languages.",

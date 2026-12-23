@@ -253,6 +253,10 @@ function PreviewContent({
     return (
       <>
         <img
+          // A cached or server-rendered image can be ready before onLoad.
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth) setLoaded(true);
+          }}
           alt={item.name}
           src={item.url}
           data-loading={!loaded || undefined}

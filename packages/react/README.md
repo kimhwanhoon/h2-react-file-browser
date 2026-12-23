@@ -263,13 +263,12 @@ Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-re
 ![Embedded photo browser with the Gallery preset, adjustable sidebar and file details panel](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.5.0/docs/screenshots/browsing.jpg)
 
 ```tsx
-import { type Entry } from "h2-react-file-browser";
-import { MotionFileBrowser } from "h2-react-file-browser/motion";
+import { FileBrowser, type Entry } from "h2-react-file-browser";
 import "h2-react-file-browser/style.css";
 
 export function ExperienceBrowser({ files }: { files: Entry[] }) {
   return (
-    <MotionFileBrowser
+    <FileBrowser
       files={files}
       viewPreset="gallery"
       height={520}
@@ -282,7 +281,7 @@ export function ExperienceBrowser({ files }: { files: Entry[] }) {
 }
 ```
 
-- **Transitions.** Import `MotionFileBrowser` from the optional `/motion` entry. It accepts the standard file browser props, plus `motion={false}` for a runtime toggle. System and panel reduced-motion settings take precedence. When a matching thumbnail is visible, the preview animates between the two image positions. Other transitions use a short fade. See [Motion's animation reference](https://motion.dev/docs/animate).
+- **Transitions.** `FileBrowser` animates by default. A picture grows from its thumbnail into the preview and returns to it. Other files grow out of their card. Folders, dialogs, menus, side panels and the selection bar have short entrances. System and panel reduced-motion settings turn all of it off, and so does `defaultAppearance={{ reduceMotion: true }}`. `MotionFileBrowser` from `/motion` is the same component with a `motion={false}` switch that leaves the user's setting alone.
 - **Loading.** Set `skeleton` and pass `status="loading"` while the host fetches entries. The skeleton follows the active grid, list or column view. It also works with lazy folder loading.
 - **Sidebar.** Resize the desktop sidebar with its separator or the arrow keys. Use Home and End for the limits. Set `sidebar={{ resizable: false }}` to remove the handle, or `onWidthChange` to observe the new width. The optional preferences adapter saves width per panel.
 - **Details and hover.** Enable `detailsPanel` for selected metadata. Supply `open` and `onOpenChange` to control it, and `render(file)` to add app metadata. Set `hoverPreview` for a delayed image preview on mouse hover or keyboard focus. Set `keyboard: false` in its options to disable the focus trigger. Quick Look is still available from the item menu.

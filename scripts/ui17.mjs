@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 const cli = process.argv[2];
 if (!cli || cli === "skeleton")
   await scenario(
@@ -434,6 +434,7 @@ for (const touch of !cli || cli === "hit" ? [false, true] : [])
         root.evaluate((e) => getComputedStyle(e).getPropertyValue("--accent"));
       for (const view of ["Grid view", "Column view", "List view"]) {
         await root.getByRole("button", { name: view }).click();
+        await settled(page);
         const { count, found } = await small(
           ":is(.icon, .check, .sort select)",
         );

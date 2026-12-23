@@ -21,6 +21,7 @@ import { DropBar } from "./DropBar";
 import { Popup } from "./Popup";
 import { useHydrated } from "./useHydrated";
 import { activeElement, isElement, isNode } from "./dom";
+import { MotionEffects } from "./motionEffects";
 export function FileBrowser(props: FileBrowserProps) {
   // The server cannot read saved preferences. Apply them after hydration.
   const preferences = useHydrated() ? props.preferences : undefined;
@@ -92,7 +93,8 @@ function BrowserInstance(props: FileBrowserProps) {
       drive.notify(t("fullscreenFailed"));
     }
   }
-  const MotionEffect = props.motionEffect;
+  const { motionEffect: MotionEffect = MotionEffects } = props;
+  const still = resolved.reduceMotion || !MotionEffect;
   const compact = props.compact && !(enabled && fullscreen);
   const theme = drive.editor.theme;
   const height = props.height ?? (props.compact ? 420 : undefined);
@@ -111,10 +113,7 @@ function BrowserInstance(props: FileBrowserProps) {
           data-density={theme?.density}
           data-icons={theme?.iconStyle}
           data-radius={theme?.borderRadius !== undefined || undefined}
-          data-h2-motion={
-            MotionEffect && !resolved.reduceMotion ? true : undefined
-          }
-          data-motion={resolved.reduceMotion ? "reduced" : "normal"}
+          data-motion={still ? "reduced" : "normal"}
           ref={container}
           data-compact={compact || undefined}
           style={
@@ -177,7 +176,7 @@ function BrowserInstance(props: FileBrowserProps) {
           {MotionEffect && status === "ready" && (
             <MotionEffect
               container={container}
-              enabled={!resolved.reduceMotion && !disabled}
+              enabled={!still && !disabled}
               surface={mode}
               location={drive.place}
               parent={drive.folder?.parent}

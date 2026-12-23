@@ -3108,17 +3108,6 @@
   z-index: 20;
   pointer-events: none;
   object-fit: cover;
-  transform-origin: top left;
-  border-radius: 8px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .h2fb[data-h2-motion][data-motion="normal"] :is(dialog[open], aside.shown, .lightbox .info) {
-    animation: h2fb-enter 160ms ease-out;
-  }
-}
-@keyframes h2fb-enter {
-  from { opacity: 0; }
 }
 
 .h2fb {
@@ -3183,10 +3172,6 @@
     .file-details { flex: 0 1 auto; max-height: 36%; border-inline-start: 0; border-top: 1px solid var(--line); padding: 8px 14px; }
     /* Let the last details scroll above the selection bar. */
     .library:has(> .selection) > .file-details { padding-bottom: 116px; }
-  }
-  &[data-h2-motion][data-motion="normal"] .file-details { animation: h2fb-enter 160ms ease-out; }
-  @media (prefers-reduced-motion: reduce) {
-    .file-details { animation: none !important; }
   }
 }
 
@@ -3286,6 +3271,10 @@
 .h2fb {
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dir: 1;
+  &[dir="rtl"] {
+    --dir: -1;
+  }
   .search:focus-within {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
   }
@@ -3342,6 +3331,51 @@
     .toast {
       animation: h2fb-toast 0.32s var(--ease);
     }
+    /* Previews. A view transition from motionEffects takes precedence on opening. */
+    :is(.stage, .peek) > :not(.icon, img, .image-loading) {
+      animation: h2fb-preview 0.24s var(--ease);
+    }
+    :is(.stage, .peek) > img:not([data-loading]),
+    :is(.viewer-bar, .strip) {
+      animation: h2fb-enter 0.24s ease-out;
+    }
+    dialog[open]:not([data-pointer]) {
+      animation: h2fb-dialog 0.24s var(--ease);
+    }
+    dialog[open]::backdrop,
+    .shade,
+    .progress-panel,
+    .status-view,
+    .folder-tree .folder-tree {
+      animation: h2fb-enter 0.2s ease-out;
+    }
+    :is(.file-details, .lightbox .info) {
+      --slide: 16px;
+      animation: h2fb-slide 0.24s var(--ease);
+    }
+    .library aside.shown {
+      --slide: -40px;
+      animation: h2fb-slide 0.24s var(--ease);
+    }
+    .pane {
+      --slide: -12px;
+      animation: h2fb-slide 0.24s var(--ease);
+    }
+    :is(.selection, .clipboard, .drop-bar) {
+      animation: h2fb-lift 0.24s var(--ease);
+    }
+    :is(.hover-preview, .filter-chip) {
+      animation: h2fb-popover 0.16s var(--ease);
+    }
+    .check[aria-checked="true"] svg {
+      animation: h2fb-pop 0.2s var(--spring);
+    }
+    .tree-line .icon svg {
+      transition: transform 0.2s var(--ease);
+    }
+    .loading-skeleton > div {
+      animation: h2fb-pulse 0.9s ease-in-out infinite alternate;
+    }
   }
 }
 @keyframes h2fb-rise {
@@ -3349,6 +3383,27 @@
     opacity: 0;
     transform: translateY(10px);
   }
+}
+@keyframes h2fb-enter {
+  from { opacity: 0; }
+}
+@keyframes h2fb-preview {
+  from { opacity: 0; transform: scale(0.97); }
+}
+@keyframes h2fb-dialog {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+@keyframes h2fb-slide {
+  from { opacity: 0; translate: calc(var(--slide) * var(--dir, 1)); }
+}
+@keyframes h2fb-lift {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes h2fb-pop {
+  from { transform: scale(0.4); }
+}
+@keyframes h2fb-pulse {
+  to { opacity: 0.55; }
 }
 @keyframes h2fb-toast {
   from {
@@ -3361,10 +3416,6 @@
    as rounded surfaces on a tinted canvas. Hosts can set --h2fb-canvas. */
 .h2fb:not([data-compact]) {
   --canvas: var(--h2fb-canvas, color-mix(in srgb, var(--tint) 55%, var(--line)));
-  --dir: 1;
-  &[dir="rtl"] {
-    --dir: -1;
-  }
   @container h2fb (min-width: 891px) {
     &:has(> .library) > header,
     .library {

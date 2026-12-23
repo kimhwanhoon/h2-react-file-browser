@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 await scenario(
   "scoped theme",
   `root.render(<><FileBrowser initialFiles={files} height={390} theme={{primaryColor:"#006649",borderRadius:3,fontFamily:"monospace",density:"compact",iconStyle:"bold"}}/><FileBrowser height={390} initialFiles={files} defaultAppearance={{theme:"dark"}} theme={{dark:{primaryColor:"#ffee77"}}}/></>);`,
@@ -280,6 +280,7 @@ await scenario(
     await small.getByRole("button", { name: "Open menu" }).click();
     const drawer = small.locator("aside.shown");
     await drawer.waitFor();
+    await settled(page);
     assert(
       await small.evaluate(
         (el) =>
