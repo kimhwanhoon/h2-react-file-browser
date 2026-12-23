@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 2.5.0
+
+### Check when upgrading
+
+No import or required prop changes. These behaviors differ from 2.4.0:
+
+- `Sort` has three more values: `oldest`, `name-desc` and `smallest`. Extend exhaustive `switch` statements and stored-value checks.
+- People can delete trashed items for good. Set `features.emptyTrash` to `false` when the host must keep them.
+- `onFolderChange` can report `trash:<id>` for a folder opened inside Trash.
+- When `onFileAction` returns a promise, controlled entries show as saving until it settles. A second edit of the same entry is refused until then.
+- `getPermissions` denies every action on an entry when it throws.
+- New folder and Upload are hidden in Recent, Favorites, tags and Trash.
+- Release the object URLs of uploads passed to the picker's `onConfirm`. They now stay valid after the picker closes.
+
+### Changes
 
 - Limit Select all and Shift ranges in column view to one folder. They no longer reach files in ancestor columns (#150).
 - Include selected entries from other pages in bulk actions with `selectionScope="dataset"` and `selectionEntries`. `nextFiles` can now contain changed entries from other pages (#151).
