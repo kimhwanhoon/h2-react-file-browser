@@ -199,7 +199,7 @@ try {
         .click();
       const code = await page.evaluate(() => window.copiedDocumentation);
       assert.match(code, /direction="rtl"/);
-      assert.match(code, /import ar from "h2-react-file-browser\/locales\/ar"/);
+      assert.match(code, /locale="ar"/);
       assert.match(code, /export default function App\(\)/);
       await docs
         .getByRole("link", { name: "Theme builder", exact: true })

@@ -11,7 +11,7 @@ assert(["candidate", "registry"].includes(mode), "Use candidate or registry");
 const { name, version } = JSON.parse(
   readFileSync("packages/react/package.json", "utf8"),
 );
-const baseline = process.argv[3] ?? "2.3.0";
+const baseline = process.argv[3] ?? "2.4.0";
 const upgrade =
   mode === "registry"
     ? name + "@" + version

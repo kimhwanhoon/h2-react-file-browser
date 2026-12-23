@@ -20,9 +20,7 @@ for (const file of readdirSync(directory).filter((name) =>
     Intl.getCanonicalLocales(file.slice(0, -5));
     const messages = JSON.parse(readFileSync(new URL(file, directory), "utf8"));
     assert.ok(messages.languageName);
-    if (
-      ["ko", "ja", "zh-CN", "es", "fr", "de", "ar"].includes(file.slice(0, -5))
-    )
+    if (Object.hasOwn(catalogs, file.slice(0, -5)))
       assert.deepEqual(
         Object.keys(messages).sort(),
         Object.keys(catalogs.en).sort(),
@@ -70,13 +68,19 @@ test("status and retry labels follow the host locale", () => {
     );
   }
 });
-test("optional languages preserve file names and format counts, dates and sizes", () => {
-  assert.deepEqual(Object.keys(catalogs), ["en", "ko"]);
+test("built-in languages preserve file names and format counts, dates and sizes", () => {
+  assert.deepEqual(Object.keys(catalogs), [
+    "en",
+    "ko",
+    "ja",
+    "zh-CN",
+    "es",
+    "fr",
+    "de",
+    "ar",
+  ]);
   for (const code of ["ja", "zh-CN", "es", "fr", "de"]) {
-    const pack = JSON.parse(
-      readFileSync(new URL(code + ".json", directory), "utf8"),
-    );
-    const api = createI18n(code, { [code]: pack });
+    const api = createI18n(code);
     assert.equal(api.language, code);
     assert.ok(api.t("selectItem", { name: "旅行.AVI" }).includes("旅行.AVI"));
     assert.equal(
@@ -97,8 +101,7 @@ test("optional languages preserve file names and format counts, dates and sizes"
   }
 });
 test("Arabic covers all six plural categories and formats numbers and dates", () => {
-  const ar = JSON.parse(readFileSync(new URL("ar.json", directory), "utf8"));
-  const api = createI18n("ar", { ar });
+  const api = createI18n("ar");
   assert.deepEqual(
     [0, 1, 2, 3, 11, 100].map((count) => api.t("fileCount", { count })),
     ["لا توجد ملفات", "ملف واحد", "ملفان", "٣ ملفات", "١١ ملفًا", "١٠٠ ملف"],

@@ -1,15 +1,8 @@
 import { useState } from "react";
 import { FileBrowser, type Preferences } from "h2-react-file-browser";
-import ar from "h2-react-file-browser/locales/ar";
-import de from "h2-react-file-browser/locales/de";
-import es from "h2-react-file-browser/locales/es";
-import fr from "h2-react-file-browser/locales/fr";
-import ja from "h2-react-file-browser/locales/ja";
-import zhCN from "h2-react-file-browser/locales/zh-CN";
 import { initial } from "./sample";
 import type { Language } from "./examplePanels";
 
-const translations = { ar, ja, "zh-CN": zhCN, es, fr, de };
 const files = initial.map((file) =>
   file.id === "photo0"
     ? { ...file, name: "الهضاب 2026.jpg" }
@@ -53,7 +46,6 @@ export function LanguageLab({ language }: { language: Language }) {
       <FileBrowser
         key={language}
         initialFiles={files}
-        translations={translations}
         direction={direction}
         preferences={preferences}
         settings={{ themeEditor: true }}

@@ -1,5 +1,11 @@
+import ar from "./messages/ar.json" with { type: "json" };
+import de from "./messages/de.json" with { type: "json" };
 import en from "./messages/en.json" with { type: "json" };
+import es from "./messages/es.json" with { type: "json" };
+import fr from "./messages/fr.json" with { type: "json" };
+import ja from "./messages/ja.json" with { type: "json" };
 import ko from "./messages/ko.json" with { type: "json" };
+import zhCN from "./messages/zh-CN.json" with { type: "json" };
 
 export type MessageKey = keyof typeof en;
 type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
@@ -9,7 +15,16 @@ export type Catalog = Partial<Record<MessageKey, string | PluralForms>> & {
   languageName: string;
 };
 export type Catalogs = Record<string, Catalog>;
-export const catalogs: Catalogs = { en, ko };
+export const catalogs: Catalogs = {
+  en,
+  ko,
+  ja,
+  "zh-CN": zhCN,
+  es,
+  fr,
+  de,
+  ar,
+};
 
 export function isLanguageTag(code: string) {
   try {

@@ -2,7 +2,7 @@
 
 # H2 React File Browser
 
-Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with English and Korean built in and six optional language packs.
+Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with eight languages built in.
 
 ![All files in grid view with four folders, photo thumbnails and a sidebar for favorites, trash and tags](docs/screenshots/library.jpg)
 
@@ -30,7 +30,7 @@ npm install h2-react-file-browser
 
 The [latest release](https://github.com/kimhwanhoon/h2-react-file-browser/releases/latest) includes the package archive, checksums and two offline demos.
 
-To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-2.4.0.tgz` to your app and run `npm install ./h2-react-file-browser-2.4.0.tgz`. Use the same imports for either installation.
+To build the package locally, run `npm ci` and `npm run check:packages` in this repository. Copy `dist/packages/h2-react-file-browser-2.5.0.tgz` to your app and run `npm install ./h2-react-file-browser-2.5.0.tgz`. Use the same imports for either installation.
 
 ```tsx
 import { FileBrowser } from "h2-react-file-browser";
@@ -54,7 +54,7 @@ Pass entries through `initialFiles` and observe edits with `onFilesChange`. The 
 
 ## Developer extension API
 
-Open **Developer** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html) to compare a custom view from the headless controller with the standard component extended through slots, icons, CSS and an action plugin.
+Open **Developer** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html) to compare a custom view from the headless controller with the standard component extended through slots, icons, CSS and an action plugin.
 
 ![A custom headless file list next to the standard file browser with replacement styling and a plugin action](docs/screenshots/developer.jpg)
 
@@ -202,7 +202,7 @@ Return the server request from the controlled `onFileAction` handler for permane
 
 ## File workflows
 
-Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
+Open **Workflows** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html). Review selected items from two locations in the basket, try the host-driven Save As dialog, or switch to **10,000 folders**.
 
 ![Selection basket listing a photo and a brand guide from different folders](docs/screenshots/workflows.jpg)
 
@@ -251,7 +251,7 @@ export function WorkflowBrowser({
 
 ## Browsing and motion
 
-Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html). Open a photo, return to its thumbnail, and toggle **Motion** to compare. Try **Show loading** and change the view preset to compare the placeholders. Watch the [thumbnail and folder transitions](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.7.0/H2-Motion.webm).
+Open **Browsing** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html). Open a photo, return to its thumbnail, and toggle **Motion** to compare. Try **Show loading** and change the view preset to compare the placeholders. Watch the [thumbnail and folder transitions](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v1.7.0/H2-Motion.webm).
 
 ![Embedded photo browser with the Gallery preset, adjustable sidebar and file details panel](docs/screenshots/browsing.jpg)
 
@@ -286,30 +286,28 @@ The standard `FileBrowser` entry supports the same loading, sidebar, details, ho
 
 ## Languages and themes
 
-Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
+Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html). Choose **العربية** from the file browser’s language menu, then switch to **Français**. The layout follows the language while file names and selections stay intact.
 
 ![Arabic file browser with navigation on the right, localized dates and mixed-language file names](docs/screenshots/arabic.jpg)
 
-### Load only the languages you need
+### Choose a language
 
-English is the default. English and Korean ship in the main bundle. Each additional catalog has a separate import in the same npm package.
+English is the default. Eight languages ship in the main bundle and appear in the language menu. No import is needed.
 
-| Language | Code | Import path |
-| --- | --- | --- |
-| English | `en` | Built in |
-| 한국어 | `ko` | Built in |
-| 日本語 | `ja` | `h2-react-file-browser/locales/ja` |
-| 简体中文 | `zh-CN` | `h2-react-file-browser/locales/zh-CN` |
-| Español | `es` | `h2-react-file-browser/locales/es` |
-| Français | `fr` | `h2-react-file-browser/locales/fr` |
-| Deutsch | `de` | `h2-react-file-browser/locales/de` |
-| العربية | `ar` | `h2-react-file-browser/locales/ar` |
+| Language | Code |
+| --- | --- |
+| English | `en` |
+| 한국어 | `ko` |
+| 日本語 | `ja` |
+| 简体中文 | `zh-CN` |
+| Español | `es` |
+| Français | `fr` |
+| Deutsch | `de` |
+| العربية | `ar` |
 
 ```tsx
 import { useState } from "react";
 import { FileBrowser, type Entry } from "h2-react-file-browser";
-import ar from "h2-react-file-browser/locales/ar";
-import fr from "h2-react-file-browser/locales/fr";
 import "h2-react-file-browser/style.css";
 
 export function MultilingualFiles({ files }: { files: Entry[] }) {
@@ -317,10 +315,8 @@ export function MultilingualFiles({ files }: { files: Entry[] }) {
   return (
     <FileBrowser
       initialFiles={files}
-      translations={{ ar, fr }}
       locale={locale}
       onLocaleChange={setLocale}
-      direction="auto"
       settings={{ themeEditor: true }}
     />
   );
@@ -329,9 +325,11 @@ export function MultilingualFiles({ files }: { files: Entry[] }) {
 
 A regional tag such as `en-GB` or `pt-BR` uses the closest catalog for words and keeps the region for dates, numbers and sizes.
 
-Omit `locale` and `onLocaleChange` to let the panel manage language selection. Use the same key in `locale` and `translations`, for example `translations={{ "zh-CN": zhCN }}`. Missing translations fall back to English. A dynamic import such as `await import("h2-react-file-browser/locales/de")` returns the catalog in `default`.
+Omit `locale` and `onLocaleChange` to let the panel manage language selection. Pass `locale` alone to fix the language, or `header={{ language: false }}` to hide the menu.
 
-The default direction remains `"ltr"`. Use `"auto"` to follow the active locale’s script, or force `"rtl"` or `"ltr"` for a specific panel. Arabic includes six plural forms, Arabic-Indic digits and mirrored keyboard navigation. To apply the same direction in your app, use `localeDirection(locale)` from `h2-react-file-browser/locales`.
+Add a language with `translations={{ it }}`. A key that matches a built-in code replaces that catalog, and its missing keys fall back to English. To change a few words, spread the original: `translations={{ fr: { ...catalogs.fr, root: "Documents" } }}` with `catalogs` from `h2-react-file-browser/locales`. The single-language imports such as `h2-react-file-browser/locales/de` still work.
+
+The layout follows the script of the active language, so Arabic reads from right to left. Force `direction="rtl"` or `"ltr"` for a specific panel. Arabic includes six plural forms, Arabic-Indic digits and mirrored keyboard navigation. To apply the same direction in your app, use `localeDirection(locale)` from `h2-react-file-browser/locales`.
 
 <details>
 <summary>French with left-to-right navigation</summary>
@@ -375,7 +373,7 @@ export function BrandPanel({ files }: { files: Entry[] }) {
 
 ## Advanced file management
 
-Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
+Open **Advanced** in the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html) to try all six integrations. Everything runs in the tab. Your application owns loading, sharing, version storage and transfers.
 
 ### Rename a selection
 
@@ -475,7 +473,7 @@ export function ConnectedPanels({ files, paging, receive }: {
 
 ## Personalize a panel
 
-Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
+Open **Personalize** in [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html). Choose **Soft**, open **Filters** and select **Images**. Remove the chip to see all files again. Folders stay available for navigation.
 
 ![Soft preset with an active Images filter](docs/screenshots/personalize.jpg)
 
@@ -676,7 +674,7 @@ export function TeamFiles({ files }: { files: Entry<{ owner: string }>[] }) {
 - **Permissions** support `preview`, `download`, `rename`, `delete`, `move` and `copy`. Return `false` for a denied action. One protected descendant blocks a batch move, copy or deletion. The host must authorize access to data and URLs, including custom actions. A hidden download button cannot prevent saving accessible media.
 - **Uploads** apply to the chooser and drops. Limits use bytes per file and accepted files per batch. Set `allowMultiple: false` for one file or `allowFolders: true` to import readable directory contents as a flat batch where supported. Rejections include a name, an optional file and a reason of `type`, `size`, `count`, `folder` or `unreadable`. Your app handles actual transfers and server validation.
 
-Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.4.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
+Download [H2-Examples.html](https://github.com/kimhwanhoon/h2-react-file-browser/releases/download/v2.5.0/H2-Examples.html) and choose **Picker** or **Team files** to try these features offline.
 
 ## Customize the header
 
@@ -799,7 +797,7 @@ To replace the dialog body, use `settings={{ render: context => <MySettings {...
 
 View controls appear in the library, with thumbnail size available in grid view. Language is available when the language control is enabled and the locale can change. For a controlled `locale`, provide `onLocaleChange`. Existing `defaultAppearance` and `onAppearanceChange` props still apply.
 
-Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v2.4.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
+Try the [offline examples](https://github.com/kimhwanhoon/h2-react-file-browser/releases/tag/v2.5.0) by opening **H2-Examples.html**, choosing **Configure**, then selecting **Workspace** under **Sidebar**. Open **Settings** to toggle the storage meter.
 
 ## Embed a small panel
 
@@ -850,7 +848,7 @@ Choose **Personalize** to try [five presets](apps/playground/PersonalizationLab.
 
 Run `npm run storybook` and open [Storybook](http://localhost:6006). The [six stories](apps/playground/FileBrowser.stories.tsx) cover the default library, read-only view, Korean list, dark columns, host-owned data and live configuration. All file data is local. Build with `npm run build-storybook` and serve `dist/storybook` over local HTTP.
 
-To contribute, pick an issue, branch from main and follow [the working agreements](AGENTS.md). Keep new interface strings in both catalogs, include focused regression coverage and update [the API guide](ARCHITECTURE.md) for prop changes. Run `npm run check`, `npm run build-storybook`, `npm run check:packages` and `git diff --check`. With Playwright installed, run `node scripts/examples.mjs` to mount each built story and exercise the configuration panel. Include the issue link, test results and relevant screenshots in the pull request.
+To contribute, pick an issue, branch from main and follow [the working agreements](AGENTS.md). Add new interface strings to every built-in catalog, include focused regression coverage and update [the API guide](ARCHITECTURE.md) for prop changes. Run `npm run check`, `npm run build-storybook`, `npm run check:packages` and `git diff --check`. With Playwright installed, run `node scripts/examples.mjs` to mount each built story and exercise the configuration panel. Include the issue link, test results and relevant screenshots in the pull request.
 
 ### Screen reader review
 
@@ -1114,14 +1112,14 @@ The app checks valid and invalid props with TypeScript 5.9.3 in strict bundler m
 
 | Entry | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
-| `h2-react-file-browser/core` | 6,933 | 3,027 |
-| `h2-react-file-browser/locales` | 23,405 | 7,414 |
-| `h2-react-file-browser` | 200,048 | 68,314 |
-| `h2-react-file-browser/headless` | 67,548 | 25,020 |
-| `h2-react-file-browser/motion` | 211,847 | 72,604 |
-| `h2-react-file-browser/style.css` | 126,436 | 66,894 |
+| `h2-react-file-browser/core` | 8,648 | 3,690 |
+| `h2-react-file-browser/locales` | 121,822 | 29,137 |
+| `h2-react-file-browser` | 326,787 | 100,846 |
+| `h2-react-file-browser/headless` | 178,537 | 52,104 |
+| `h2-react-file-browser/motion` | 338,338 | 105,106 |
+| `h2-react-file-browser/style.css` | 128,990 | 67,339 |
 
-Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, both built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The Motion row includes the UI and the optional Motion code. It costs 4,290 more gzip bytes than the standard entry in this measurement. Optional languages, demo code and sample images are excluded.
+Each row measures a separate browser bundle using esbuild 0.27.3, ES2022, minification and Node 22.18.0 gzip level 9. React and its JSX runtime are external. The component includes the core functions it uses, all eight built-in catalogs and the icons it imports, so adding the JS rows would double-count code. The optional stylesheet measurement inlines the logo and all four Geist fonts. The Motion row includes the UI and the optional Motion code. It costs 4,260 more gzip bytes than the standard entry in this measurement. Demo code and sample images are excluded.
 
 ## Release checks
 

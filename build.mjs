@@ -1,14 +1,14 @@
 import { build } from "esbuild";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { catalogs as builtIn } from "./packages/locales/index.ts";
 
 function extraCatalogs() {
   const catalogs = {};
   const directory = "packages/locales/messages";
   for (const file of readdirSync(directory)) {
-    if (!file.endsWith(".json") || file === "en.json" || file === "ko.json")
-      continue;
     const code = file.slice(0, -5);
+    if (!file.endsWith(".json") || Object.hasOwn(builtIn, code)) continue;
     Intl.getCanonicalLocales(code);
     const messages = JSON.parse(readFileSync(directory + "/" + file, "utf8"));
     if (!messages.languageName) throw new Error(file + " needs a languageName");

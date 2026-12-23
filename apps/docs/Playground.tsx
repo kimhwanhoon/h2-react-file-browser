@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FileBrowser, type Layout } from "h2-react-file-browser";
-import ar from "h2-react-file-browser/locales/ar";
+import { catalogs } from "h2-react-file-browser/locales";
 import { Code } from "./Code";
 import { PageTitle } from "./Guides";
 import {
@@ -90,13 +90,13 @@ export function Playground() {
             Language
             <select
               value={options.locale}
-              onChange={(event) =>
-                set("locale", event.target.value as PlaygroundOptions["locale"])
-              }
+              onChange={(event) => set("locale", event.target.value)}
             >
-              <option value="en">English</option>
-              <option value="ko">한국어</option>
-              <option value="ar">العربية</option>
+              {Object.entries(catalogs).map(([code, { languageName }]) => (
+                <option key={code} value={code}>
+                  {languageName}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -110,6 +110,7 @@ export function Playground() {
                 )
               }
             >
+              <option value="auto">Follow the language</option>
               <option value="ltr">Left to right</option>
               <option value="rtl">Right to left</option>
             </select>
@@ -137,7 +138,6 @@ export function Playground() {
             <FileBrowser
               key={revision}
               initialFiles={playgroundFiles}
-              translations={options.locale === "ar" ? { ar } : undefined}
               locale={options.locale}
               view={options.view}
               onViewChange={(value) => set("view", value)}
