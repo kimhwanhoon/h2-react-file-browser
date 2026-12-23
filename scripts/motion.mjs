@@ -134,13 +134,18 @@ await scenario(
 );
 // Records each closed surface that comes back to animate, and where it does.
 const watch = `window.left=[];
-  new MutationObserver((records)=>{for(const {addedNodes} of records)for(const node of addedNodes)if(node.dataset?.leaving!==undefined){
+  // Closing a menu restores the page scroll, so only modal dialogs stay put on screen.
+  window.place=(node)=>{
     const {x,y,width,height}=node.getBoundingClientRect();
+    const last=[...node.querySelectorAll("button")].at(-1)?.getBoundingClientRect()??{x,y};
+    const from=node.matches(":modal, :popover-open")?{x:0,y:0}:node.closest(".h2fb").getBoundingClientRect();
+    return [x-from.x,y-from.y,width,height,last.x-from.x,last.y-from.y];
+  };
+  new MutationObserver((records)=>{for(const {addedNodes} of records)for(const node of addedNodes)if(node.dataset?.leaving!==undefined){
     const within=()=>node.getBoundingClientRect().y-node.parentElement.getBoundingClientRect().y;
-    const last=[...node.querySelectorAll("button")].at(-1)?.getBoundingClientRect();
     // Later effects must not move it, so look again once they have started.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{entry.later=node.isConnected?within():"gone"}));
-    const entry={within:within(),name:node.className||node.localName,box:[x,y,width,height,last?.x??0,last?.y??0],inert:node.inert,hidden:node.ariaHidden,animation:getComputedStyle(node).animationName,modal:node.matches(":popover-open"),panel:[...document.querySelectorAll(".h2fb")].indexOf(node.closest(".h2fb"))};
+    const entry={within:within(),name:node.className||node.localName,box:window.place(node),inert:node.inert,hidden:node.ariaHidden,animation:getComputedStyle(node).animationName,modal:node.matches(":popover-open"),panel:[...document.querySelectorAll(".h2fb")].indexOf(node.closest(".h2fb"))};
     window.left.push(entry);
   }}).observe(document,{childList:true,subtree:true});`;
 await scenario(
@@ -158,13 +163,7 @@ await scenario(
       const surface = scope.locator(`${selector}:not([data-leaving])`).first();
       await surface.waitFor();
       await settled(page);
-      const box = await surface.evaluate((e) => {
-        const { x, y, width, height } = e.getBoundingClientRect();
-        const last = [...e.querySelectorAll("button")]
-          .at(-1)
-          ?.getBoundingClientRect();
-        return [x, y, width, height, last?.x ?? 0, last?.y ?? 0];
-      });
+      const box = await surface.evaluate((e) => window.place(e));
       await page.evaluate(() => (window.left.length = 0));
       await close();
       await surface.waitFor({ state: "detached" });
@@ -194,6 +193,10 @@ await scenario(
     await closes(root, ".selection", "h2fb-lift", () =>
       root.locator(".selection .icon").first().click(),
     );
+    await card.click({ button: "right" });
+    await closes(root, "dialog[data-pointer]", "h2fb-popover", escape);
+    // Opening scrolls the page here, and closing scrolls it back.
+    await page.evaluate(() => scrollTo(0, 208));
     await card.click({ button: "right" });
     await closes(root, "dialog[data-pointer]", "h2fb-popover", escape);
     // Leaving a folder slides the whole list, which must not carry the column away.
