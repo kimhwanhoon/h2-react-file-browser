@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { browsers, fixture } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 
 const mount = await fixture(`
  const files=[{id:"file",parent:"root",name:"Notes.txt",date:1,body:"Test"}];
@@ -38,6 +39,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       original,
     );
     await page.goForward();
+    await settled(page);
     assert.equal(await title.innerText(), next);
     for (const exit of ["button", "Escape", "Alt+ArrowLeft"]) {
       if (exit === "button")
@@ -47,6 +49,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.waitForFunction(() => !history.state?.h2fbPreview);
       assert.equal(page.url(), url);
       await first.click();
+      await settled(page);
       await title.waitFor();
       assert.equal((await snapshot(page))[1], count + 1);
     }

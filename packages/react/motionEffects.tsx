@@ -106,6 +106,88 @@ function flyImage(
   };
 }
 
+/**
+ * React removes a closed surface at once. This puts it back for a moment, out of
+ * the layout and out of reach, while style.css plays its entrance in reverse.
+ * Call it before the removal. With `copy`, the node stays and a copy leaves.
+ */
+export function leave(node: HTMLElement, copy = false) {
+  const parent = node.parentElement;
+  // Test environments such as jsdom have no Web Animations.
+  if (!parent?.getAnimations || !parent.closest('.h2fb[data-motion="normal"]'))
+    return;
+  const box = node.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const style = getComputedStyle(node);
+  // A size a fraction too small would wrap the last button of a bar.
+  const width = Math.ceil(parseFloat(style.width)) + "px";
+  const height = Math.ceil(parseFloat(style.height)) + "px";
+  const scaleX = box.width / node.offsetWidth || 1;
+  const scaleY = box.height / node.offsetHeight || 1;
+  const modal = node.matches(":modal");
+  // The parent can move meanwhile, such as when a list scrolls back to its top.
+  const origin = () =>
+    modal ? { left: 0, top: 0 } : parent.getBoundingClientRect();
+  const start = origin();
+  const open = node.hasAttribute("open");
+  const ghost = copy ? (node.cloneNode(true) as HTMLElement) : node;
+  const inner = ghost.getElementsByTagName("*");
+  const scrolled = [node, ...node.querySelectorAll("*")].flatMap((from, i) =>
+    from.scrollTop || from.scrollLeft
+      ? [{ to: i ? inner[i - 1] : ghost, x: from.scrollLeft, y: from.scrollTop }]
+      : [],
+  );
+  queueMicrotask(() => {
+    // Strict Mode runs cleanups without a removal. A removed parent takes all along.
+    if (copy ? node.matches(".shown") : node.parentNode) return;
+    if (!parent.isConnected) return;
+    ghost.inert = true;
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.dataset.leaving = "";
+    ghost.removeAttribute("id");
+    for (const entry of ghost.querySelectorAll("[data-entry]"))
+      entry.removeAttribute("data-entry");
+    // A frame would load again.
+    for (const frame of ghost.querySelectorAll("iframe, object, embed"))
+      frame.remove();
+    Object.assign(ghost.style, {
+      position: modal ? "fixed" : "absolute",
+      inset: "0 auto auto 0",
+      margin: "0",
+      maxWidth: "none",
+      maxHeight: "none",
+      width,
+      height,
+    });
+    parent.append(ghost);
+    if (modal && ghost.showPopover) {
+      // Back above the page, with its backdrop.
+      ghost.popover = "manual";
+      ghost.showPopover();
+    }
+    if (open) ghost.setAttribute("open", "");
+    const at = ghost.getBoundingClientRect();
+    const now = origin();
+    const x = box.left - start.left - (at.left - now.left);
+    const y = box.top - start.top - (at.top - now.top);
+    ghost.style.left = x / scaleX + "px";
+    ghost.style.top = y / scaleY + "px";
+    for (const { to, x, y } of scrolled) {
+      to.scrollLeft = x;
+      to.scrollTop = y;
+    }
+    const remove = () => ghost.remove();
+    Promise.all(ghost.getAnimations().map((a) => a.finished)).then(
+      remove,
+      remove,
+    );
+  });
+}
+
+/** A ref for surfaces that animate when they close. */
+export const exits = (node: HTMLElement | null) =>
+  node ? () => leave(node) : undefined;
+
 /** Ends entrance animations, so positions are final and files do not arrive twice. */
 function settle(view: HTMLElement) {
   for (const animation of view.getAnimations({ subtree: true }))
@@ -213,15 +295,29 @@ export function MotionEffects(state: MotionEffectProps) {
       ]);
     }
     function leavePreview() {
-      const target = before.activeId
-        ? root!.querySelector<HTMLImageElement>(
-            `main [data-entry="${CSS.escape(before.activeId)}"] :is(${cover})`,
+      const entry = before.activeId
+        ? root!.querySelector<HTMLElement>(
+            `main [data-entry="${CSS.escape(before.activeId)}"]`,
           )
         : null;
+      const target = entry?.querySelector<HTMLImageElement>(cover);
       const to = imageFrame(target, root!);
-      play(view!, [{ opacity: 0.3 }, { opacity: 1 }]);
-      if (previousPreview && to && target)
+      const content = root!.querySelector<HTMLElement>(
+        ".lightbox[data-leaving] .stage > :not(.icon, .image-loading)",
+      );
+      if (previousPreview && to && target) {
+        if (content) content.style.visibility = "hidden";
         stops.push(flyImage(root!, previousPreview, to, target));
+      } else if (content && entry) {
+        // Without a picture, the content shrinks back into the entry.
+        const box = content.getBoundingClientRect();
+        const card = entry.getBoundingClientRect();
+        const transformOrigin = `${card.x + card.width / 2 - box.x}px ${card.y + card.height / 2 - box.y}px`;
+        play(content, [
+          { transform: "none", transformOrigin },
+          { transform: "scale(0.9)", transformOrigin },
+        ]);
+      }
     }
     const frame = viewWindow.requestAnimationFrame(() => {
       if (before.surface !== surface) {
@@ -240,7 +336,7 @@ export function MotionEffects(state: MotionEffectProps) {
       const x = before.location === location ? 0 : backwards === rtl ? 14 : -14;
       // The pane and its heading stay in place. Only what it lists moves.
       for (const part of view.children)
-        if (!part.matches(".heading"))
+        if (!part.matches(".heading, [data-leaving]"))
           play(part, [
             { opacity: 0.4, transform: `translateX(${x}px)` },
             { opacity: 1, transform: "none" },

@@ -4,6 +4,7 @@ import { ChevronDown, RotateCw, X } from "./icons";
 import { liveProgress, type ProgressProps } from "./progress";
 import { useDrive } from "./controller";
 import { Icon } from "./shared";
+import { exits } from "./motionEffects";
 
 export function ProgressPanel({
   fileProgress = [],
@@ -20,7 +21,11 @@ export function ProgressPanel({
   const completed = rows.filter((x) => x.update.status === "complete").length;
   const formatter = new Intl.NumberFormat(language, { style: "percent" });
   return (
-    <section className="progress-panel" aria-label={t("activity")}>
+    <section
+      ref={exits}
+      className="progress-panel"
+      aria-label={t("activity")}
+    >
       <div className="progress-head">
         <button
           type="button"

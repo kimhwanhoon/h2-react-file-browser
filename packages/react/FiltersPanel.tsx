@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ListFilter, X } from "./icons";
 import { useDrive } from "./controller";
 import type { FileFilters } from "./filters";
+import { exits } from "./motionEffects";
 
 function useFilterLabels() {
   const { t, tagLabel, number } = useDrive();
@@ -42,6 +43,7 @@ export function FilterBar() {
     <button
       type="button"
       key={key}
+      ref={exits}
       className="filter-chip"
       aria-label={t("removeFilter", { name: label })}
       onClick={() => applyFilters(next)}

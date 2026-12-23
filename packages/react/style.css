@@ -2072,11 +2072,11 @@
       opacity: 1;
     }
   }
-  &:has(.selection) .toast {
+  &:has(.selection:not([data-leaving])) .toast {
     bottom: 110px;
   }
   /* With no bottom bar, sit in the pane's bottom padding, not over the last row. */
-  &:has(> .library):not(:has(.selection, > .picker-footer, > .drop-bar))
+  &:has(> .library):not(:has(:is(.selection, .drop-bar):not([data-leaving]), > .picker-footer))
     > .toast {
     bottom: 24px;
   }
@@ -3168,10 +3168,10 @@
   .file-details dt,.file-details p { color: var(--muted); }
   .file-details dd { margin: 0; }
   @container h2fb (max-width: 760px) {
-    .library:has(> .file-details) { flex-direction: column; min-height: 0; }
+    .library:has(> .file-details:not([data-leaving])) { flex-direction: column; min-height: 0; }
     .file-details { flex: 0 1 auto; max-height: 36%; border-inline-start: 0; border-top: 1px solid var(--line); padding: 8px 14px; }
     /* Let the last details scroll above the selection bar. */
-    .library:has(> .selection) > .file-details { padding-bottom: 116px; }
+    .library:has(> .selection:not([data-leaving])) > .file-details { padding-bottom: 116px; }
   }
 }
 
@@ -3375,6 +3375,29 @@
     }
     .loading-skeleton > div {
       animation: h2fb-pulse 0.9s ease-in-out infinite alternate;
+    }
+    .lightbox[data-leaving] {
+      z-index: 7;
+      animation: h2fb-enter 0.2s ease-out;
+    }
+    /* Closing plays the entrance in reverse. motionEffects removes the node after. */
+    [data-leaving],
+    [data-leaving]::backdrop {
+      pointer-events: none;
+      animation-duration: 0.18s !important;
+      animation-direction: reverse !important;
+      animation-fill-mode: forwards !important;
+    }
+    /* What closes these is already laid out behind them. */
+    :is(.lightbox, .info, .file-details, .pane)[data-leaving] {
+      background: var(--bg);
+    }
+    /* Folder changes move these, which would shift what is leaving them. */
+    :is(.panes, .filter-bar) {
+      position: relative;
+    }
+    [data-leaving] * {
+      animation: none !important;
     }
   }
 }

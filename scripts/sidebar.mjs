@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { browsers, fixture } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 const mount = await fixture(`
 const entries=[{id:"1",name:"Notes.txt",date:1,parent:"root",star:true}];
 function App(){
@@ -99,6 +100,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
     await mode("compact");
     await button("Open menu").tap();
     await button("Alpha").tap();
+    await settled(page);
     await aside.waitFor({ state: "hidden" });
     await button("Enter fullscreen").click();
     await aside.waitFor();

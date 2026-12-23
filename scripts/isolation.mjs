@@ -1,4 +1,5 @@
 import { browsers, fixture } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 import assert from "node:assert/strict";
 
 const mount = await fixture(`
@@ -72,6 +73,7 @@ try {
   await key("Escape");
   await card(right).press("Control+k");
   await right.locator(".commands-dialog").waitFor();
+  await settled(page);
   assert.doesNotMatch(
     await right.locator("dialog").innerText(),
     /Rename|Move to|New folder|Organize|Upload/,

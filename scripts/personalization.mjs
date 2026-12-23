@@ -133,6 +133,7 @@ await scenario(
       .focus();
     await page.keyboard.press("F2");
     await page.keyboard.press("Control+k");
+    await settled(page);
     assert.equal(await page.locator("dialog").count(), 0);
   },
 );
@@ -204,6 +205,7 @@ await scenario(
     await dialog.locator(".custom-action").click();
     assert.deepEqual(await page.evaluate(() => window.sent), ["a"]);
     await root.locator('[data-entry="a"] .icon').last().click();
+    await settled(page);
     await dialog.waitFor();
     assert.equal(await dialog.getAttribute("data-pointer"), "true");
   },

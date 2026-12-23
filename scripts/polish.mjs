@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 
 const only = process.env.H2_TEST_CASE;
 const run = (name) => !only || only === name;
@@ -221,6 +221,7 @@ if (run("drawer"))
       assert(await root.locator("main").evaluate((node) => node.inert));
       await page.keyboard.press("Escape");
       await drawer.waitFor({ state: "detached" });
+      await settled(page);
       assert.equal(await root.locator("[inert]").count(), 0);
       assert.equal(
         await page.evaluate(() =>
@@ -361,6 +362,7 @@ root.render(<><div id="scale" style={{transform:"scale(.8)",transformOrigin:"0 0
         await page.keyboard.press("Escape");
         await panels.nth(i).locator('[data-entry="a"] .card').focus();
         await page.keyboard.press("Control+k");
+        await settled(page);
         await dialog.waitFor();
         await dialog.evaluate((node) =>
           Promise.all(node.getAnimations().map((a) => a.finished)),

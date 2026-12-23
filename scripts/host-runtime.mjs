@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 
 const only = process.env.H2_TEST_CASE;
 const run = (name) => !only || only === name;
@@ -147,6 +147,7 @@ root.render(<FileBrowser height={600} files={[{id:"far",name:"Far.txt",parent:"r
           button: "right",
         });
         const link = root.locator("dialog a[download]");
+        await settled(page);
         assert.equal(await link.getAttribute("target"), target);
         await page.keyboard.press("Escape");
         await root.locator(`[data-entry="${id}"] .card`).click();

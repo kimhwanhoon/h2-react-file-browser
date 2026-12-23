@@ -21,7 +21,7 @@ import { DropBar } from "./DropBar";
 import { Popup } from "./Popup";
 import { useHydrated } from "./useHydrated";
 import { activeElement, isElement, isNode } from "./dom";
-import { MotionEffects } from "./motionEffects";
+import { MotionEffects, exits } from "./motionEffects";
 export function FileBrowser(props: FileBrowserProps) {
   // The server cannot read saved preferences. Apply them after hydration.
   const preferences = useHydrated() ? props.preferences : undefined;
@@ -299,6 +299,7 @@ function BrowserInstance(props: FileBrowserProps) {
               )}
               {toast && (
                 <div
+                  ref={exits}
                   className="toast"
                   role="status"
                   onMouseEnter={() => holdToast(true)}

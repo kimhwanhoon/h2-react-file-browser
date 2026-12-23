@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { browsers, fixture } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 
 const mount = await fixture(`
 const entries = [
@@ -84,6 +85,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     await page.keyboard.press("Escape");
     await other.locator('[data-entry="1"] .card:focus').waitFor();
     await panel.locator(".card").first().press("Enter");
+    await settled(page);
     await page.locator(".viewer-bar").waitFor();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Escape");

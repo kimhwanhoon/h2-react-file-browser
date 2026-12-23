@@ -4,6 +4,7 @@ import { X } from "./icons";
 import { FileName } from "./FileName";
 import { useDrive } from "./controller";
 import { Icon } from "./shared";
+import { exits } from "./motionEffects";
 import { attempt } from "./attempt";
 import { HostBoundary } from "./HostContent";
 
@@ -26,7 +27,7 @@ export function DetailsPanel({
   const { t, get, bytes, stamp, selected, places } = useDrive();
   const item = selected.length === 1 ? get(selected[0]) : undefined;
   return (
-    <section className="file-details" id={id} aria-labelledby={id + "-title"}>
+    <section ref={exits} className="file-details" id={id} aria-labelledby={id + "-title"}>
       <div className="file-details-heading">
         <h3 id={id + "-title"}>{t("details")}</h3>
         <Icon label={t("closeInfo")} icon={X} onClick={close} />

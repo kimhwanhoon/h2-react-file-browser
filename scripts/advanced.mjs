@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 await scenario(
   "atomic rename and permissions",
   `root.render(<><FileBrowser bulkRename initialFiles={files} height={550}/><FileBrowser bulkRename files={files} selectedIds={["a","b"]} getPermissions={item=>({rename:item.id!=="a"})}/></>)`,
@@ -12,6 +12,7 @@ await scenario(
     await dialog.getByLabel("Start numbering at").fill("4");
     assert.match(await dialog.innerText(), /Raw-Alpha-\d.txt/);
     await dialog.locator(".primary").click();
+    await settled(page);
     await root.getByText(/^Raw-Alpha/).waitFor();
     await root.focus();
     await page.keyboard.press("Control+z");
@@ -236,6 +237,7 @@ root.render(<><FileBrowser files={files} selectedIds={["a"]} transfers={{channel
       dataTransfer = await page.evaluateHandle(() => new DataTransfer());
     await source.dispatchEvent("dragstart", { dataTransfer });
     const denied = page.locator('[data-drop="rejected"]');
+    await settled(page);
     await denied.dispatchEvent("dragover", { dataTransfer });
     await denied.dispatchEvent("drop", { dataTransfer });
     await source.dispatchEvent("dragend", { dataTransfer });

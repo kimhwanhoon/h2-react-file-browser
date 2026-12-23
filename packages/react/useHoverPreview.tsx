@@ -9,6 +9,7 @@ import { previewKind, tooLarge, type Entry } from "@h2-internal/core";
 import { useDrive } from "./controller";
 import { FileName } from "./FileName";
 import { isElement } from "./dom";
+import { exits } from "./motionEffects";
 
 export interface HoverPreviewOptions {
   delay?: number;
@@ -159,6 +160,7 @@ export function useHoverPreview(options?: boolean | HoverPreviewOptions) {
       !isDeletePending(item) &&
       allowed(item, "preview") ? (
         <div
+          ref={exits}
           className="hover-preview"
           aria-hidden="true"
           style={{ top: preview.top, left: preview.left, width: preview.width }}

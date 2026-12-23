@@ -51,6 +51,7 @@ import {
   Where,
 } from "./shared";
 import { isElement } from "./dom";
+import { exits } from "./motionEffects";
 import { attempt } from "./attempt";
 import { HostBoundary } from "./HostContent";
 export function Library() {
@@ -332,7 +333,7 @@ export function Library() {
         <FilterBar />
         {waitingFolder && <FolderFeedback folder={waitingFolder} />}
         {!!clipIds.length && (
-          <div className="clipboard">
+          <div ref={exits} className="clipboard">
             <span>
               {t(clipboard?.cut ? "cutReady" : "copyReady", {
                 count: clipIds.length,
@@ -537,7 +538,7 @@ function Selection() {
   const key = selected.join("\0");
   const size = useMemo(() => totalSize(known, selected), [known, key]);
   return (
-    <div className="selection">
+    <div ref={exits} className="selection">
       <Icon
         icon={X}
         label={t("clearSelection")}
