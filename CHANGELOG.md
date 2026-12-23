@@ -12,10 +12,14 @@ No import or required prop changes. These behaviors differ from 2.4.0:
 - When `onFileAction` returns a promise, controlled entries show as saving until it settles. A second edit of the same entry is refused until then.
 - `getPermissions` denies every action on an entry when it throws.
 - New folder and Upload are hidden in Recent, Favorites, tags and Trash.
+- The language menu lists eight languages instead of two, and `onLocaleChange` can report any of them. Set `header={{ language: false }}` or a fixed `locale` to keep one language.
+- `direction` defaults to `auto`, so Arabic and other right-to-left locales mirror the panel. Set `direction="ltr"` to keep the old layout.
+- The component is about 101 kB gzipped, up from 68 kB. The six added languages account for 21 kB.
 - Release the object URLs of uploads passed to the picker's `onConfirm`. They now stay valid after the picker closes.
 
 ### Changes
 
+- Include Japanese, Simplified Chinese, Spanish, French, German and Arabic in the main bundle, next to English and Korean. Their separate imports still work.
 - Limit Select all and Shift ranges in column view to one folder. They no longer reach files in ancestor columns (#150).
 - Include selected entries from other pages in bulk actions with `selectionScope="dataset"` and `selectionEntries`. `nextFiles` can now contain changed entries from other pages (#151).
 - Select the folders under the marquee when a folder has more than 200 subfolders (#152).

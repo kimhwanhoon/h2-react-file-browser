@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { scenario } from "./scenario.mjs";
 await scenario(
-  "opt-in languages and compact layouts",
-  `import de from "h2-react-file-browser/locales/de";
-import es from "h2-react-file-browser/locales/es";
-import fr from "h2-react-file-browser/locales/fr";
-import ja from "h2-react-file-browser/locales/ja";
-import zh from "h2-react-file-browser/locales/zh-CN";
-root.render(<div style={{width:360}}><FileBrowser initialFiles={files} compact settings={{}} filters translations={{de,es,fr,ja,"zh-CN":zh}}/></div>);`,
+  "built-in languages and compact layouts",
+  `root.render(<div style={{width:360}}><FileBrowser initialFiles={files} compact settings={{}} filters/></div>);`,
   async (page, root, button) => {
     const menu = root.locator(".language select");
     assert.equal(await root.getAttribute("lang"), "en");
+    assert.deepEqual(
+      await menu
+        .locator("option")
+        .evaluateAll((options) => options.map((option) => option.value)),
+      ["en", "ko", "ja", "zh-CN", "es", "fr", "de", "ar"],
+    );
     for (const [code, title] of Object.entries({
       ja: "すべてのファイル",
       "zh-CN": "所有文件",
@@ -38,9 +39,8 @@ root.render(<div style={{width:360}}><FileBrowser initialFiles={files} compact s
 );
 await scenario(
   "Arabic selection, menu, traversal and direction changes",
-  `import ar from "h2-react-file-browser/locales/ar";
-files[1].name="تقرير Q3 2026.pdf";files[2].name="Cover واجهة.png";
-root.render(<><FileBrowser initialFiles={files} translations={{ar}} direction="auto" height={530} itemMenu={{placement:"pointer"}}/><div style={{width:355}}><FileBrowser compact direction="auto" initialFiles={files} translations={{ar}}/><FileBrowser locale="ar" translations={{ar}}/><FileBrowser locale="en" direction="rtl"/></div></>);`,
+  `files[1].name="تقرير Q3 2026.pdf";files[2].name="Cover واجهة.png";
+root.render(<><FileBrowser initialFiles={files} height={530} itemMenu={{placement:"pointer"}}/><div style={{width:355}}><FileBrowser compact direction="auto" initialFiles={files}/><FileBrowser locale="ar" direction="ltr"/><FileBrowser locale="en" direction="rtl"/></div></>);`,
   async (page, root, button) => {
     const menu = root.locator(".language select"),
       a = root.locator('[data-entry="a"] .card'),

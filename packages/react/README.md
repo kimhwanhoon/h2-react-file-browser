@@ -1,6 +1,6 @@
 # H2 React File Browser
 
-Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with English and Korean built in and six optional language packs.
+Browse, preview and organize files in a React 19 app. Bring your own file data and storage. H2 handles navigation, selection and local edits, with eight languages built in.
 
 ![All files in grid view with four folders, photo thumbnails and a sidebar for favorites, trash and tags](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.5.0/docs/screenshots/library.jpg)
 
@@ -297,26 +297,24 @@ Open **Languages** in the [offline examples](https://github.com/kimhwanhoon/h2-r
 
 ![Arabic file browser with navigation on the right, localized dates and mixed-language file names](https://raw.githubusercontent.com/kimhwanhoon/h2-react-file-browser/v2.5.0/docs/screenshots/arabic.jpg)
 
-### Load only the languages you need
+### Choose a language
 
-English is the default. English and Korean ship in the main bundle. Each additional catalog has a separate import in the same npm package.
+English is the default. Eight languages ship in the main bundle and appear in the language menu. No import is needed.
 
-| Language | Code | Import path |
-| --- | --- | --- |
-| English | `en` | Built in |
-| 한국어 | `ko` | Built in |
-| 日本語 | `ja` | `h2-react-file-browser/locales/ja` |
-| 简体中文 | `zh-CN` | `h2-react-file-browser/locales/zh-CN` |
-| Español | `es` | `h2-react-file-browser/locales/es` |
-| Français | `fr` | `h2-react-file-browser/locales/fr` |
-| Deutsch | `de` | `h2-react-file-browser/locales/de` |
-| العربية | `ar` | `h2-react-file-browser/locales/ar` |
+| Language | Code |
+| --- | --- |
+| English | `en` |
+| 한국어 | `ko` |
+| 日本語 | `ja` |
+| 简体中文 | `zh-CN` |
+| Español | `es` |
+| Français | `fr` |
+| Deutsch | `de` |
+| العربية | `ar` |
 
 ```tsx
 import { useState } from "react";
 import { FileBrowser, type Entry } from "h2-react-file-browser";
-import ar from "h2-react-file-browser/locales/ar";
-import fr from "h2-react-file-browser/locales/fr";
 import "h2-react-file-browser/style.css";
 
 export function MultilingualFiles({ files }: { files: Entry[] }) {
@@ -324,10 +322,8 @@ export function MultilingualFiles({ files }: { files: Entry[] }) {
   return (
     <FileBrowser
       initialFiles={files}
-      translations={{ ar, fr }}
       locale={locale}
       onLocaleChange={setLocale}
-      direction="auto"
       settings={{ themeEditor: true }}
     />
   );
@@ -336,9 +332,11 @@ export function MultilingualFiles({ files }: { files: Entry[] }) {
 
 A regional tag such as `en-GB` or `pt-BR` uses the closest catalog for words and keeps the region for dates, numbers and sizes.
 
-Omit `locale` and `onLocaleChange` to let the panel manage language selection. Use the same key in `locale` and `translations`, for example `translations={{ "zh-CN": zhCN }}`. Missing translations fall back to English. A dynamic import such as `await import("h2-react-file-browser/locales/de")` returns the catalog in `default`.
+Omit `locale` and `onLocaleChange` to let the panel manage language selection. Pass `locale` alone to fix the language, or `header={{ language: false }}` to hide the menu.
 
-The default direction remains `"ltr"`. Use `"auto"` to follow the active locale’s script, or force `"rtl"` or `"ltr"` for a specific panel. Arabic includes six plural forms, Arabic-Indic digits and mirrored keyboard navigation. To apply the same direction in your app, use `localeDirection(locale)` from `h2-react-file-browser/locales`.
+Add a language with `translations={{ it }}`. A key that matches a built-in code replaces that catalog, and its missing keys fall back to English. To change a few words, spread the original: `translations={{ fr: { ...catalogs.fr, root: "Documents" } }}` with `catalogs` from `h2-react-file-browser/locales`. The single-language imports such as `h2-react-file-browser/locales/de` still work.
+
+The layout follows the script of the active language, so Arabic reads from right to left. Force `direction="rtl"` or `"ltr"` for a specific panel. Arabic includes six plural forms, Arabic-Indic digits and mirrored keyboard navigation. To apply the same direction in your app, use `localeDirection(locale)` from `h2-react-file-browser/locales`.
 
 <details>
 <summary>French with left-to-right navigation</summary>

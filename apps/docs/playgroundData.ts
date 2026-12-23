@@ -3,8 +3,8 @@ import type { Entry, Layout } from "h2-react-file-browser";
 export interface PlaygroundOptions {
   view: Layout;
   height: number;
-  locale: "en" | "ko" | "ar";
-  direction: "ltr" | "rtl";
+  locale: string;
+  direction: "auto" | "ltr" | "rtl";
   compact: boolean;
   sidebar: boolean;
   readOnly: boolean;
@@ -46,7 +46,7 @@ const embedded: PlaygroundOptions = {
   view: "list",
   height: 360,
   locale: "en",
-  direction: "ltr",
+  direction: "auto",
   compact: true,
   sidebar: true,
   readOnly: false,
@@ -77,7 +77,6 @@ export function playgroundCode(options: PlaygroundOptions) {
     `      height={${options.height}}`,
     `      locale=${JSON.stringify(options.locale)}`,
     `      direction=${JSON.stringify(options.direction)}`,
-    options.locale === "ar" ? "      translations={{ ar }}" : "",
     options.compact ? "      compact" : "",
     !options.sidebar ? "      sidebar={false}" : "",
     options.readOnly ? "      readOnly" : "",
@@ -85,9 +84,6 @@ export function playgroundCode(options: PlaygroundOptions) {
   ].filter(Boolean);
   return [
     'import { FileBrowser, type Entry } from "h2-react-file-browser";',
-    ...(options.locale === "ar"
-      ? ['import ar from "h2-react-file-browser/locales/ar";']
-      : []),
     'import "h2-react-file-browser/style.css";',
     "",
     "const files: Entry[] = [",

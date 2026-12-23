@@ -6,7 +6,7 @@
   "exports": {
     ".": "./index.ts"
   },
-  "description": "English and Korean catalogs and locale helpers for the H2 React File Browser.",
+  "description": "Eight language catalogs and locale helpers for the H2 React File Browser.",
   "license": "MIT",
   "author": "kimhwanhoon",
   "repository": {

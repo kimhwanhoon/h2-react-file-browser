@@ -299,6 +299,7 @@ export interface FileBrowserProps extends ProgressProps {
   onFilesChange?: (items: readonly Entry[]) => void;
   previewHistory?: boolean;
   shortcuts?: Shortcuts;
+  /** Defaults to `auto`, which follows the script of the active language. */
   direction?: "ltr" | "rtl" | "auto";
   globalShortcuts?: boolean;
   showDemoInfo?: boolean;
@@ -497,7 +498,7 @@ export function useFileBrowser(
     fileOpenMode = "preview",
     previewHistory = false,
     shortcuts,
-    direction = "ltr",
+    direction = "auto",
     globalShortcuts = false,
     showDemoInfo = false,
   }: FileBrowserProps,

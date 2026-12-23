@@ -9,8 +9,8 @@ H2 React File Browser follows [Semantic Versioning](https://semver.org/). The np
 | `h2-react-file-browser/headless` | Typed state and actions for host-rendered React interfaces |
 | `h2-react-file-browser/motion` | Opt-in animated React component |
 | `h2-react-file-browser/core` | Pure file data types and operations |
-| `h2-react-file-browser/locales` | Catalog utilities and built-in English and Korean |
-| `h2-react-file-browser/locales/{ar,de,es,fr,ja,zh-CN}` | Individually importable additional catalogs |
+| `h2-react-file-browser/locales` | Catalog utilities and the eight built-in catalogs |
+| `h2-react-file-browser/locales/{ar,de,es,fr,ja,zh-CN}` | Single built-in catalogs |
 | `h2-react-file-browser/logo.svg` | Packaged logo asset |
 
 React 19 remains the peer requirement. The package ships ESM and TypeScript declarations. The production package is checked with a React 19 host and a Next.js App Router host. The Next.js example demonstrates a client boundary with server-rendered initial output. The core and locales entries can also be called from server code. Browser verification covers Chromium, Firefox and WebKit.

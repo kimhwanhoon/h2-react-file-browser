@@ -67,7 +67,7 @@ try {
     JSON.parse(readFileSync("packages/locales/messages/en.json", "utf8")),
   );
   const inlined = readFileSync(localeTypes, "utf8")
-    .replace(/^import en from .*\n/m, "")
+    .replace(/^import \w+ from .*\.json.*\n/gm, "")
     .replace(
       "keyof typeof en;",
       keys.map((key) => JSON.stringify(key)).join(" | ") + ";",
@@ -381,12 +381,6 @@ try {
       target: "es2022",
       loader: { ".woff2": "dataurl", ".svg": "dataurl" },
     });
-    assert(
-      !Object.keys(metafile.inputs).some((path) =>
-        path.includes("/h2-react-file-browser/locales/"),
-      ),
-      "Optional language in default bundle",
-    );
     if (!pkg.endsWith("/motion"))
       assert(
         !Object.keys(metafile.inputs).some((path) =>
