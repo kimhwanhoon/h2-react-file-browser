@@ -1,10 +1,19 @@
 # Changelog
 
-## Unreleased
+## 2.6.0
+
+### Check when upgrading
+
+No import or prop changes. These behaviors differ from 2.5.0:
+
+- `FileBrowser` animates by default. Before, only `MotionFileBrowser` animated previews. Set `motionEffect={null}` to turn all of it off.
+- A closed preview, dialog or panel stays in the page for about 0.2 seconds. Browser tests that count elements right after closing should skip `[data-leaving]` or wait.
+
+### Changes
 
 - Animate previews in the standard `FileBrowser`. A picture grows from its thumbnail and returns to it, without stretching. Text, PDF, video and audio files grow out of their card.
 - Add short entrances to dialogs, the folder drawer, details, columns, the selection bar, hover previews and nested folders, and a pulse to loading placeholders. Opening a folder moves only its content, not the whole pane.
-- Close previews, dialogs, menus, the drawer, side panels, columns, bars and messages with the same motion in reverse. A closed surface stays in the page for about 0.2 seconds, marked `data-leaving`, `inert` and `aria-hidden`. Browser tests that count elements right after closing should skip `[data-leaving]` or wait.
+- Close previews, dialogs, menus, the drawer, side panels, columns, bars and messages with the same motion in reverse. A closed surface stays in the page for about 0.2 seconds, marked `data-leaving`, `inert` and `aria-hidden`.
 - Turn off every animation with `motion={false}` on `MotionFileBrowser` or `motionEffect={null}`. Device and panel reduced-motion settings still apply.
 - Remove the bundled Motion library. The `/motion` entry stays.
 - Slide the view switch in the right direction in compact right-to-left panels.
