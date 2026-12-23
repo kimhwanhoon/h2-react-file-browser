@@ -1,5 +1,18 @@
 import { browsers, fixture } from "./browser.mjs";
 import assert from "node:assert/strict";
+/** Waits for entrance animations, before a test measures final positions. */
+export const settled = (page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    await frame();
+    await frame();
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    );
+  });
 export async function scenario(name, jsx, exercise, { dev, ...context } = {}) {
   const mount = await fixture(
     `

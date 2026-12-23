@@ -15,6 +15,7 @@ import { NameField, NewFolder } from "./NameField";
 import { More, Select, Thumb, Where } from "./shared";
 import { useRoving } from "./useRoving";
 import { isElement } from "./dom";
+import { exits } from "./motionEffects";
 
 export function Splitter({
   label,
@@ -151,6 +152,7 @@ export function Columns() {
         const previous = columns[index - 1]?.parent;
         return (
           <section
+            ref={exits}
             className="pane"
             key={parent}
             aria-label={name}

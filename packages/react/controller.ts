@@ -184,8 +184,8 @@ export interface FolderCardContext {
   countKnown?: boolean;
 }
 export interface FileBrowserProps extends ProgressProps {
-  /** Optional animation effect used by the Motion entry point. */
-  motionEffect?: React.ComponentType<MotionEffectProps>;
+  /** Replaces the built-in view transitions. `null` turns all animation off. */
+  motionEffect?: React.ComponentType<MotionEffectProps> | null;
   theme?: BrowserTheme | ThemePreset;
   slots?: FileBrowserSlots;
   icons?: FileBrowserIcons;

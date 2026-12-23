@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 await scenario(
   "built-in languages and compact layouts",
   `root.render(<div style={{width:360}}><FileBrowser initialFiles={files} compact settings={{}} filters/></div>);`,
@@ -83,6 +83,7 @@ root.render(<><FileBrowser initialFiles={files} height={530} itemMenu={{placemen
     );
     await a.focus();
     await page.keyboard.press("Space");
+    await settled(page);
     await root.locator("dialog").waitFor();
     await page.keyboard.press("ArrowLeft");
     await root.getByRole("dialog", { name: "Cover واجهة.png" }).waitFor();
@@ -99,6 +100,7 @@ root.render(<><FileBrowser initialFiles={files} height={530} itemMenu={{placemen
       await small.locator(".language select").selectOption(code);
       assert.equal(await small.getAttribute("dir"), dir);
       await small.getByRole("button", { name: label }).click();
+      await settled(page);
       await small.locator("aside.shown").waitFor();
       await page.keyboard.press("Escape");
     }

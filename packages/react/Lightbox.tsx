@@ -26,6 +26,7 @@ import { Preview } from "./Preview";
 import { DownloadLink } from "./DownloadLink";
 import { palette } from "./browser";
 import { Icon, Dot, Thumb } from "./shared";
+import { exits } from "./motionEffects";
 export function Lightbox() {
   const {
     rtl,
@@ -102,7 +103,7 @@ export function Lightbox() {
       .catch(() => notify(color));
   }
   return (
-    <div className={"lightbox " + (info ? "" : "no-info")}>
+    <div ref={exits} className={"lightbox " + (info ? "" : "no-info")}>
       <div className="viewer">
         <div className="viewer-bar">
           <Icon
@@ -178,7 +179,7 @@ export function Lightbox() {
         )}
       </div>
       {!wide && info && (
-        <div className="info">
+        <div ref={exits} className="info">
           <h3>
             {t("details")}
             <Icon

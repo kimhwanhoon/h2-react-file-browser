@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 
 const only = process.env.H2_TEST_CASE;
 const run = (name) => !only || only === name;
@@ -249,6 +249,7 @@ root.render(<form onSubmit={e=>{e.preventDefault();window.moved.push("submit")}}
       const dialog = root.locator("dialog");
       await dialog.getByRole("button", { name: "Move", exact: true }).click();
       const list = dialog.locator(".menu button");
+      await settled(page);
       assert.equal(await list.count(), 14);
       assert.equal(await dialog.getByText("Trip").count(), 0);
       assert(await list.first().isDisabled());

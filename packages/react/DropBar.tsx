@@ -1,5 +1,11 @@
-import { useLayoutEffect, useSyncExternalStore, useRef } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useSyncExternalStore,
+  useRef,
+} from "react";
 import { useDrive } from "./controller";
+import { leave } from "./motionEffects";
 import type { Transfers } from "./transfers";
 
 export function DropBar({ config }: { config: Transfers }) {
@@ -11,6 +17,13 @@ export function DropBar({ config }: { config: Transfers }) {
     () => undefined,
   );
   const ref = useRef<HTMLDivElement>(null);
+  const attach = useCallback((node: HTMLDivElement) => {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+      leave(node);
+    };
+  }, []);
   const source = active?.sourcePanel === panelId;
   useLayoutEffect(() => () => channel.finish(panelId), [channel, panelId]);
   useLayoutEffect(() => {
@@ -40,7 +53,12 @@ export function DropBar({ config }: { config: Transfers }) {
   }, [channel, active]);
   if (!active || (!targets.length && !source)) return null;
   return (
-    <div ref={ref} className="drop-bar" role="group" aria-label={t("sendTo")}>
+    <div
+      ref={attach}
+      className="drop-bar"
+      role="group"
+      aria-label={t("sendTo")}
+    >
       {source && (
         <span role="status">
           {t("chooseTarget", { count: active.ids.length })}

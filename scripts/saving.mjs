@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 
 const only = process.env.H2_TEST_CASE;
 const run = (name) => !only || only === name;
@@ -100,6 +100,7 @@ root.render(<App/>);`,
       await enter("two", "z");
       await page.keyboard.press("ControlOrMeta+v");
       await item("x").waitFor();
+      await settled(page);
       assert.equal(await root.locator(".clipboard").count(), 0);
       await item("x").locator(".check").click();
       await page.keyboard.press("ControlOrMeta+c");

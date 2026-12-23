@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { browsers, fixture } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 
 const mount = await fixture(`
 const entries = [
@@ -131,6 +132,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     await panel.locator("aside.shown").waitFor();
     await page.keyboard.press("Escape");
     await panel.locator(".card").first().press("Control+k");
+    await settled(page);
     await panel.locator(".command-list").waitFor();
     assert.doesNotMatch(
       await panel.locator(".command-list").innerText(),

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 const cli = process.argv[2];
 if (!cli || cli === "skeleton")
   await scenario(
@@ -61,7 +61,8 @@ if (!cli || cli === "sidebar")
       await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2 - 26, box.y + 50);
       await page.mouse.up();
-      assert.equal(await grip.getAttribute("aria-valuenow"), "278");
+      // React renders pointer moves in a later task, which a busy runner delays.
+      await root.locator('.sidebar-grip[aria-valuenow="278"]').waitFor();
       assert.deepEqual(await page.evaluate(() => window.widths), [252, 278]);
       await page.evaluate(() => window.remount());
       assert.equal(await grip.getAttribute("aria-valuenow"), "278");
@@ -434,6 +435,7 @@ for (const touch of !cli || cli === "hit" ? [false, true] : [])
         root.evaluate((e) => getComputedStyle(e).getPropertyValue("--accent"));
       for (const view of ["Grid view", "Column view", "List view"]) {
         await root.getByRole("button", { name: view }).click();
+        await settled(page);
         const { count, found } = await small(
           ":is(.icon, .check, .sort select)",
         );

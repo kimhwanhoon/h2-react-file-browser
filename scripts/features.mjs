@@ -1,4 +1,5 @@
 import { browsers, fixture } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -62,6 +63,7 @@ try {
   await button("Actions for A.jpg").click();
   await button("Change tag").click();
   await set({ features: { tags: false } });
+  await settled(page);
   assert.equal(await left.locator("dialog,.dot").count(), 0);
   assert.equal(await left.locator(".star").count(), 1);
   await card.click();
@@ -76,6 +78,7 @@ try {
   await set(allOff);
   await card.press("Control+Space");
   await key("Delete");
+  await settled(page);
   assert.doesNotMatch(await left.innerText(), /Delete|Trash|Favorites|Tags/);
   await key("Control+k");
   assert.doesNotMatch(
@@ -84,6 +87,7 @@ try {
   );
   await key("Escape");
   await card.press("Shift+F10");
+  await settled(page);
   assert.doesNotMatch(
     await left.locator("dialog").innerText(),
     /favorites|tag|trash/i,

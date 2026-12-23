@@ -29,6 +29,7 @@ import { useDrive } from "./controller";
 import { Splitter } from "./Columns";
 import { Icon, Dot } from "./shared";
 import { activeElement, isElement, isNode } from "./dom";
+import { leave } from "./motionEffects";
 
 export type SidebarLink = "allFiles" | "favorites" | "recent" | "trash";
 export interface SidebarItem {
@@ -447,6 +448,15 @@ function Sections() {
   );
 }
 
+/** The shade goes just before the drawer closes, so both can still be measured. */
+const closing = (shade: HTMLDivElement | null) =>
+  shade
+    ? () => {
+        leave(shade);
+        leave(shade.nextElementSibling as HTMLElement, true);
+      }
+    : undefined;
+
 export function Sidebar() {
   const {
     t,
@@ -499,7 +509,13 @@ export function Sidebar() {
   }, [drawer, container, setDrawer]);
   return (
     <>
-      {drawer && <div className="shade" onClick={() => setDrawer(false)} />}
+      {drawer && (
+        <div
+          ref={closing}
+          className="shade"
+          onClick={() => setDrawer(false)}
+        />
+      )}
       <aside
         ref={ref}
         id={sidebarId}

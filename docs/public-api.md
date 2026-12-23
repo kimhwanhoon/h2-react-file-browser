@@ -7,7 +7,7 @@ H2 React File Browser follows [Semantic Versioning](https://semver.org/). The np
 | `h2-react-file-browser` | React component, public props, ref handle, extension types and UI helpers |
 | `h2-react-file-browser/style.css` | Scoped styles and documented customization tokens |
 | `h2-react-file-browser/headless` | Typed state and actions for host-rendered React interfaces |
-| `h2-react-file-browser/motion` | Opt-in animated React component |
+| `h2-react-file-browser/motion` | `FileBrowser` with a `motion` switch |
 | `h2-react-file-browser/core` | Pure file data types and operations |
 | `h2-react-file-browser/locales` | Catalog utilities and the eight built-in catalogs |
 | `h2-react-file-browser/locales/{ar,de,es,fr,ja,zh-CN}` | Single built-in catalogs |

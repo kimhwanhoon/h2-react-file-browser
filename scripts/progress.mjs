@@ -1,4 +1,5 @@
 import { browsers } from "./browser.mjs";
+import { settled } from "./scenario.mjs";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -35,6 +36,7 @@ try {
   await page.getByText("한국어", { exact: true }).click();
   await panel.getByText("취소됨").waitFor();
   await page.getByLabel("진행률 예제").uncheck();
+  await settled(page);
   assert.equal(await panel.count(), 0);
   assert.deepEqual(requests, []);
   console.log(

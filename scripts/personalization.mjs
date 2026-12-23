@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 await scenario(
   "scoped theme",
   `root.render(<><FileBrowser initialFiles={files} height={390} theme={{primaryColor:"#006649",borderRadius:3,fontFamily:"monospace",density:"compact",iconStyle:"bold"}}/><FileBrowser height={390} initialFiles={files} defaultAppearance={{theme:"dark"}} theme={{dark:{primaryColor:"#ffee77"}}}/></>);`,
@@ -133,6 +133,7 @@ await scenario(
       .focus();
     await page.keyboard.press("F2");
     await page.keyboard.press("Control+k");
+    await settled(page);
     assert.equal(await page.locator("dialog").count(), 0);
   },
 );
@@ -204,6 +205,7 @@ await scenario(
     await dialog.locator(".custom-action").click();
     assert.deepEqual(await page.evaluate(() => window.sent), ["a"]);
     await root.locator('[data-entry="a"] .icon').last().click();
+    await settled(page);
     await dialog.waitFor();
     assert.equal(await dialog.getAttribute("data-pointer"), "true");
   },
@@ -280,6 +282,7 @@ await scenario(
     await small.getByRole("button", { name: "Open menu" }).click();
     const drawer = small.locator("aside.shown");
     await drawer.waitFor();
+    await settled(page);
     assert(
       await small.evaluate(
         (el) =>

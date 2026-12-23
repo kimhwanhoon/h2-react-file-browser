@@ -30,6 +30,7 @@ import { AppearancePanel } from "./AppearancePanel";
 import { QuickLook, Commands } from "./Surfaces";
 import { Icon, Dot } from "./shared";
 import { activeElement, eventTarget, isElement, isNode } from "./dom";
+import { exits, leave } from "./motionEffects";
 import { HostBoundary } from "./HostContent";
 export function Popup({ modal }: { modal: DialogState }) {
   const {
@@ -184,6 +185,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     field?.select();
     if (contained) dialog.style.position = "";
     return () => {
+      leave(dialog);
       dialog.close();
       if (!restoreFocus.current) return;
       if (isElement(trigger) && trigger.isConnected)
@@ -348,6 +350,7 @@ export function Popup({ modal }: { modal: DialogState }) {
     <>
       {contained && (
         <div
+          ref={exits}
           className="shade contained"
           // Keep focus in the palette until the click closes it.
           onMouseDown={(e) => e.preventDefault()}

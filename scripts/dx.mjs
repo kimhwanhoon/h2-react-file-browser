@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scenario } from "./scenario.mjs";
+import { scenario, settled } from "./scenario.mjs";
 const only = process.argv[2];
 
 if (!only || only === "headless")
@@ -675,6 +675,8 @@ if (!only || only === "hostReset")
     async (page, root, button) => {
       await button("Appearance").click();
       const dialog = page.getByRole("dialog", { name: "Appearance" });
+      await dialog.waitFor();
+      await settled(page);
       const box = await dialog.boundingBox();
       const view = page.viewportSize();
       // Tailwind preflight and similar resets remove the browser's margin: auto.
