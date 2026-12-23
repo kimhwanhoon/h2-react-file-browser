@@ -172,6 +172,10 @@ H2 React File Browser is a React UI library. The host supplies file metadata and
 - [#209 Collapse long breadcrumb paths](https://github.com/kimhwanhoon/h2-react-file-browser/issues/209)
 - [#210 Keep Organize and the Move list fast with thousands of folders](https://github.com/kimhwanhoon/h2-react-file-browser/issues/210)
 
+### v2.6.0 · Motion
+
+- [#223 Animate previews, entrances and closing in the standard FileBrowser](https://github.com/kimhwanhoon/h2-react-file-browser/pull/223)
+
 ## [v1.3.0 · Integration & Productivity](https://github.com/kimhwanhoon/h2-react-file-browser/milestone/9)
 
 Make file selection, navigation, presentation, access rules and local intake adaptable to an embedded React host.
